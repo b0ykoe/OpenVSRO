@@ -375,6 +375,58 @@ Common
 Only a valid `a.b.c.d` value is taken; without the line the detected address is used, as in the
 original. The original servers ignore the line.
 
+### Window or console
+
+Not in the originals. Every server runs with its window (the default) or in a console:
+
+```
+Common
+{
+	ServerUI                        "console"
+	...
+}
+```
+
+`"window"` is the other value; any other one is a configuration error. The line can also stand in
+one module's block. A switch on the command line comes first:
+
+```
+GatewayServer.exe -console
+GatewayServer.exe -window
+```
+
+Console mode does not load `ServerFrameworkRes.dll`. The log goes to a console of its own or, when
+the output is redirected, into that file or pipe. Nothing waits for a click: message boxes and
+failed assertions become log lines. The exit code is 0 after a regular stop, and not 0 when the
+start failed.
+
+The commands of the window's menus are typed there:
+
+| Command | What it does |
+|---|---|
+| `status` | state and counters of the server (the monitor view) |
+| `servers` | the servers of the farm and the links of this one |
+| `dump [version \| msg \| custom \| all]` | the diagnostic dumps |
+| `log save \| clear \| saveclear` | the log since the start, as `ReportLog_[...].txt` |
+| `suspected register \| unregister \| show` | suspected users (SR_ShardManager) |
+| `reload` | quest scripts (SR_GameServer) |
+| `quit` | stops the server, like Ctrl+C. With `PromptAtClose` it has to be typed twice |
+
+Use `quit`, Ctrl+C or MachineManager to stop a server. Windows itself ends a console program a few
+seconds after its window is closed, and SR_ShardManager needs up to 45 seconds to save everything
+(that is why the close button is switched off there).
+
+MachineManager starts the other servers without a switch, so they follow `Server.cfg`. It asks
+them to stop through an event and waits up to 120 seconds (`ShutdownProcessTimeout`, in
+milliseconds, changes that); only then it ends the process.
+
+After a restart of SR_ShardManager restart SR_GameServer too. A running game server connects
+again, but its monster counters start from zero and it writes more than a thousand dump files when
+it stops. The VC++ 2005 build does the same.
+
+`build.cmd NO_UI=1 servers gameserver gfxfilemanager` builds servers without any window code, below
+`build\noui`. They always run in console mode.
+
 ### Crash reports
 
 Not in the originals. **Crash reporting is on by default** in the release builds: every program
