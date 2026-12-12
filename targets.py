@@ -11,6 +11,7 @@ IDE projects from here as well.
     build.cmd launcher          Silkroad.exe
     build.cmd gfxfilemanager    GFXFileManager.dll
     build.cmd tests             the tests of tests\, built and run
+    build.cmd gamemath          the math of SR_GameServer (tests\GameMath.cpp), built and run
     build.cmd clean             deletes the configuration's output folder
 
 Options are NAME=VALUE arguments of build.cmd (or environment variables, as toolchain\local.cmd
@@ -134,11 +135,13 @@ def describe(b, o):
         # /arch:IA32: floating point on the x87 unit like the originals. The current default
         # (SSE2) rounds every intermediate result to float, so a product of several floats
         # truncated to an integer (damage, prices, positions) comes out one lower or higher in
-        # some cases (tests\FloatMath.cpp).
+        # some cases (tests\GameMath.cpp).
         # The _CRT_* / _WINSOCK_* defines silence the deprecation warnings of the CRT and Winsock
         # functions the 2005 code calls.
+        # /Zc:implicitNoexcept-: a destructor may throw, as in C++98 (a failed check in one would
+        # end the process otherwise: destructors are noexcept since C++11).
         b.stl = out + '\\stl'
-        CFLAGS += ['/arch:IA32', '/D_ITERATOR_DEBUG_LEVEL=1', '/D_CRT_SECURE_NO_WARNINGS',
+        CFLAGS += ['/arch:IA32', '/Zc:implicitNoexcept-', '/D_ITERATOR_DEBUG_LEVEL=1', '/D_CRT_SECURE_NO_WARNINGS',
                    '/D_CRT_NONSTDC_NO_WARNINGS', '/D_WINSOCK_DEPRECATED_NO_WARNINGS',
                    '/I' + b.stl]
     CFLAGS += ['/FIBSLib\\Toolset.h', '/IJMX_Library', '/IJMX_ServerFramework',
@@ -192,7 +195,10 @@ def describe(b, o):
         # /MANIFESTUAC:NO: no UAC trustInfo, like the originals' manifest, so Windows treats the
         # programs as before (file / registry virtualization for a client installed below Program
         # Files).
-        PEFLAGS = ['/NXCOMPAT', '/DYNAMICBASE:NO', '/MANIFEST', '/MANIFESTUAC:NO',
+        # legacy_stdio_float_rounding.obj (of the CRT): printf rounds an exact half up as in VC++
+        # 2005 (%.0f of 2.5 is 3), not to the even digit.
+        PEFLAGS = ['legacy_stdio_float_rounding.obj',
+                   '/NXCOMPAT', '/DYNAMICBASE:NO', '/MANIFEST', '/MANIFESTUAC:NO',
                    '/SUBSYSTEM:WINDOWS,5.01']
     LDFLAGS = ['/nologo', '/DEBUG', '/INCREMENTAL:NO', '/RELEASE'] + ltcg + PEFLAGS + \
               ['/OPT:NOREF', '/OPT:NOICF']
@@ -396,7 +402,7 @@ def describe(b, o):
     GS_DEFS = ['/DJMX_FRAMEWORK_2011', '/DJMX_FRAMEWORK_2011_01', '/DJMX_FRAMEWORK_2011_08',
                '/DSR_GAMESERVER', r'/DSERVER_MODULE_NAME=\"SR_GameServer\"',
                r'/DSERVER_CONFIG_MODULE_NAME=\"SR_GameServer\"']
-    cc = b.compiler(CFLAGS + GS_DEFS + ['/ISilkroadOnline\\Server'], OBJ + '\\gs')
+    cc_gs = b.compiler(CFLAGS + GS_DEFS + ['/ISilkroadOnline\\Server'], OBJ + '\\gs')
     lua = b.compiler(CFLAGS + GS_DEFS, OBJ + '\\gs')
     # The DLLs of the original's import table: ADVAPI32 GDI32 iphlpapi KERNEL32 ODBC32 ole32
     # SHELL32 (ShellExecuteA of the endless loop checker) USER32 WININET WS2_32. Unlike
@@ -407,8 +413,38 @@ def describe(b, o):
     GS_SYSLIBS = ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'shell32.lib', 'wininet.lib',
                   'iphlpapi.lib', 'ws2_32.lib', 'advapi32.lib', 'ole32.lib', 'odbc32.lib']
     b.link(BIN + '\\SR_GameServer.exe', LDFLAGS_ICF + ['/LARGEADDRESSAWARE'],
-           cc(GS) + lua(GS_LUA) + GS_SYSLIBS, manifest=1)
+           cc_gs(GS) + lua(GS_LUA) + GS_SYSLIBS, manifest=1)
     b.alias('gameserver', BIN + '\\SR_GameServer.exe')
+
+    # ------------------------------------------------------------------ the tests
+    # tests\*.cpp: what the programs need from the compiler, the C++ library and Windows. Console
+    # exes of the same flags and libraries; building the alias runs them (the output of a run is
+    # the stamp, so an unchanged test does not run again). docs\MODERNIZE.md.
+    TEST_OBJ, TEST = OBJ + '\\tests', out + '\\tests'
+    cc = b.compiler(CFLAGS, TEST_OBJ, {'tests': ''})
+    console = [f.replace('/SUBSYSTEM:WINDOWS', '/SUBSYSTEM:CONSOLE') for f in LDFLAGS_ICF]
+
+    def test(name, objs, args='', then='', deps=(), link=()):
+        exe, result = TEST + '\\' + name + '.exe', TEST + '\\' + name + '.txt'
+        b.link(exe, console + list(link), objs, manifest=1)
+        b.command(result, [exe] + list(deps), 'cmd /c %s %s%s' % (
+            exe, args or '> ' + result + ' || (type %s & exit 1)' % result, then), 'TEST')
+        return result
+
+    tests = [test(name, cc(['tests\\%s.cpp' % name]) + LIBS + GATEWAY_SYSLIBS)
+             for name in ('StlChecks', 'ThreadDep')]
+    # The output of the VC++ 2005 build is committed; every build has to write the same.
+    expected = 'tests\\expected\\CrtRuntime.txt'
+    tests.append(test('CrtRuntime', cc(['tests\\CrtRuntime.cpp']) + LIBS + GATEWAY_SYSLIBS,
+                      TEST + '\\CrtRuntime.txt', ' && python -I tools\\check_output.py %s %s'
+                      % (expected, TEST + '\\CrtRuntime.txt'),
+                      [expected, 'tools\\check_output.py']))
+    b.alias('tests', tests)
+
+    # The game server with another main: the objects of SR_GameServer.exe and tests\GameMath.cpp.
+    gm = b.compiler(CFLAGS + GS_DEFS + ['/ISilkroadOnline\\Server'], TEST_OBJ, {'tests': ''})
+    b.alias('gamemath', test('GameMath', gm(['tests\\GameMath.cpp']) + cc_gs(GS) + lua(GS_LUA) +
+                             GS_SYSLIBS, TEST + '\\GameMath.txt', link=['/LARGEADDRESSAWARE']))
 
     # ------------------------------------------------------------------ the launcher
     # Silkroad.exe (SilkroadOnline\Client\Launcher): an MFC dialog application, MFC linked
