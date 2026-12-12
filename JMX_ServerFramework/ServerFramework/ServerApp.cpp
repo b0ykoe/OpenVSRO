@@ -916,7 +916,12 @@ int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
 #else
     if (!bConsole)
     {
+#ifdef _WIN64
+        // A DLL of resources only (menus, icons); as a data file the 32-bit original will do.
+        g_hServerFrameworkRes = LoadLibraryExA("ServerFrameworkRes.dll", NULL, LOAD_LIBRARY_AS_DATAFILE);
+#else
         g_hServerFrameworkRes = LoadLibraryA("ServerFrameworkRes.dll");
+#endif
         if (!g_hServerFrameworkRes)
         {
             return StartupError(&hSemaphore, "cannot load ServerFrameworkRes.dll",
