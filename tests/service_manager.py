@@ -51,10 +51,13 @@ def main():
         else:
             request = {'start': 0x7006, 'stop': 0x7007, 'end': 0x7308}[a.command]
             c.send(request, struct.pack('<H', body))
-            data = c.expect(request + 0x4000, timeout=60)
-        ok = data[0] == 1
+            data = c.expect(request + 0x4000, timeout=180)
+        # Error 0x0103 for "in": the server is in that state already.
+        already = a.command in ('in', 'out') and data[:3] == b'\x02\x03\x01'
+        ok = data[0] == 1 or already
         failed += not ok
-        print('%s %s: %s' % (a.command, name, 'done' if ok else 'refused ' + data.hex()))
+        print('%s %s: %s' % (a.command, name, 'already' if already else 'done' if ok
+                             else 'refused ' + data.hex()))
     c.close()
     return 1 if failed else 0
 
