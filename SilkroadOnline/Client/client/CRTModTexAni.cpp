@@ -2,6 +2,9 @@
 #include "CGlobalObj.h"   // g_GlobalObj (0x01112FB0): the render context
 #include "CRStateMgr.h"   // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
 #include "ICompoundObj.h" // the owner the context pointer names
+#include "CCompoundObj.h"
+#include "CAniMixer.h"
+#include "CRTModSet.h"
 #include <string.h>
 
 // The context object CRTMod::m_context08 points to is the owning compound object (ICompoundObj);
@@ -11,7 +14,8 @@
 // modelled; a 4x4-aligned scroll block holds the per-tick texture-matrix velocities.
 struct TexAniMeshView
 {
-    BYTE  _r00[0x14];
+    void* _vftable;        // +0x00
+    BYTE  _r04[0x10];
     int   id;             // +0x14  matched against the render-pass id
     BYTE  _r18[0x08];
     BYTE  startFrame;     // +0x20  first cell
@@ -41,12 +45,6 @@ C_ASSERT(offsetof(TexAniMeshView, scrollM20)  == 0x58);
 // by m_field0C: its vtable slot 0 receives the finished notification.
 struct TexAniEventVtbl { int (__thiscall* Notify)(void* self, int code, int param, int flag); };
 struct TexAniEventSink { TexAniEventVtbl* vtbl; };
-struct TexAniContextExt
-{
-    BYTE _r00[0xF8];
-    struct { BYTE _r[0x14]; TexAniEventSink* pSink; }* pEventOwner;   // +0xF8 -> (+0x14) sink
-};
-C_ASSERT(offsetof(TexAniContextExt, pEventOwner) == 0xF8);
 
 // 0xC82A00
 CRTModTexAni::CRTModTexAni()
@@ -197,12 +195,12 @@ int CRTModTexAni::TickFrames(CRTModTexAni* self, int deltaMs)
     if (!self->m_active)
     {
         // notify the owning context that this one-shot animation finished.
-        const TexAniContextExt* ctx = reinterpret_cast<const TexAniContextExt*>(self->m_context08);
-        if (ctx->pEventOwner && self->m_field0C)
+        const CAniMixer* pMixer = reinterpret_cast<const CCompoundObj*>(self->m_context08)->m_pMixer;
+        if (pMixer && self->m_field0C)
         {
-            TexAniEventSink* sink = ctx->pEventOwner->pSink;
+            TexAniEventSink* sink = reinterpret_cast<TexAniEventSink*>(pMixer->m_pEventSink);
             if (sink)
-                result = sink->vtbl->Notify(sink, 104, self->m_field0C + 28, 0);
+                result = sink->vtbl->Notify(sink, 104, (int)(INT_PTR)&reinterpret_cast<CRTModSet*>(self->m_field0C)->m_str0, 0);
         }
     }
     return result;

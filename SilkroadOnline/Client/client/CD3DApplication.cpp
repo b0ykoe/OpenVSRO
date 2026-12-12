@@ -54,7 +54,7 @@ namespace
     {
         if (pApp->m_bShowCursorWhenFullscreen && !pApp->m_bWindowed)
         {
-            HCURSOR hCursor = (HCURSOR)(ULONG_PTR)GetClassLongA(pApp->m_hWnd, GCL_HCURSOR);
+            HCURSOR hCursor = (HCURSOR)GetClassLongPtrA(pApp->m_hWnd, GCLP_HCURSOR);
             D3DUtil_SetDeviceCursor(pApp->m_pd3dDevice, hCursor, TRUE);
             pApp->m_pd3dDevice->ShowCursor(TRUE);
         }

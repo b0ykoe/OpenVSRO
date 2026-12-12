@@ -93,7 +93,6 @@
 #include "CICCos.h"                             // g_CICCosRuntimeClass
 #include "CICUser.h"                            // g_CICUserRuntimeClass
 #include "CICMonsterNPC.h"                      // g_CICMonsterNPCRuntimeClass
-#include "SNIFCommunityWndView.h"
 #include "BSLib/BSDebug.h"                      // BSAssertDialog
 #include "CIFStretchWnd.h"                      // the notice lines' frames (LoadEdgeTextures)
 #include "CIFHelperBubbleWindow.h"
@@ -442,7 +441,7 @@ CGInterface::CGInterface()   // : CIFWnd() (0x654520)
     m_pItemReuseDelay = new CItemReuseDelayManager();
     m_pSkillRunTime = new CSkillRunTimeManager();   // operator new(0x24) + 0x9C0320
     m_pTargetingObject = NULL;
-    if ( void* pMemory = MemCacheAlloc(0x20) )
+    if ( void* pMemory = MemCacheAlloc(sizeof(CPreUseItem)) )
         m_pTargetingObject = new (pMemory) CPreUseItem();
     m_f63C = 20.0f;
     m_f638 = 40.0f;
@@ -1150,7 +1149,7 @@ CNIFFreeBattlePvp* CGInterface::GetFrPvpWnd()
 // 0x7994F0: the tab window of the community window (no NULL test, as the original).
 CGWnd* CGInterface::GetCommunityTabWnd()
 {
-    return reinterpret_cast<SNIFCommunityWndView*>(g_NInterfaceResource.GetInterface(NIF_COMMUNITY))->pTabWnd;
+    return static_cast<CNIFGuildWnd*>(g_NInterfaceResource.GetInterface(NIF_COMMUNITY))->m_pCommunityView;
 }
 
 // 0x798B70
@@ -4450,9 +4449,6 @@ namespace
     // The payment devices that turn a shop purchase into a mall purchase (operation 43), in the
     // original's test order.
     const int kMallDevices[] = { 6, 7, 8, 10, 9 };
-
-    // The inventory window's package item of a pending purchase (+0x3D4).
-    struct SInventoryWndView { BYTE abyIFWnd[0x3D4]; CSOPackageItem* pPendingPackage; };
 }
 
 // 0x7950B0
@@ -4510,7 +4506,7 @@ void CGInterface::SendItemMovePacket(int nSrcArea, int nSrcSlot, int nDstArea, i
             op.by002 = (BYTE)(nSrcSlot / kShopTabSlots);
             op.bySlotFrom = (BYTE)(nSrcSlot % kShopTabSlots);
             op.wQuantity = (WORD)nQuantity;
-            CSOPackageItem* pPackage = reinterpret_cast<SInventoryWndView*>(pInventory)->pPendingPackage;
+            CSOPackageItem* pPackage = static_cast<CIFInventory*>(pInventory)->m_pPurchasePackage;
             if ( !pPackage )
                 break;
             op.byOperation = 8;

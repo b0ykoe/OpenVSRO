@@ -54,8 +54,8 @@ CMsgHooker* g_pMsgHooker = &g_MsgHooker;    // 0xEECD4C (static-init pointer ass
 BOOL CMsgHooker::InstallHooks(HWND hWnd)
 {
     g_hMsgHook = SetWindowsHookExA(WH_KEYBOARD, MsgHookProc, NULL, GetCurrentThreadId());
-    g_pfnPrevWndProc = (WNDPROC)GetWindowLongA(hWnd, GWL_WNDPROC);
-    SetWindowLongA(hWnd, GWL_WNDPROC, (LONG)MsgHookWndProc);
+    g_pfnPrevWndProc = (WNDPROC)GetWindowLongPtrA(hWnd, GWLP_WNDPROC);
+    SetWindowLongPtrA(hWnd, GWLP_WNDPROC, (LONG_PTR)MsgHookWndProc);
     return TRUE;
 }
 

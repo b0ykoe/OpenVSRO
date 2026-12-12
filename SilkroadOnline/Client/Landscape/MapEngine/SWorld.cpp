@@ -438,15 +438,15 @@ SWorld::SWorld()
     // Four 8 KB buffers (2048 block pointers each; the visible-block list at +0x2787 is a second
     // pointer to the one at +0x278B). operator new is malloc in this CRT; the destructor frees them
     // with free.
-    m_ppSortedBlocks = static_cast<SBlockCache**>(operator new(0x2000));
-    m_apVisibleBlockBuffer[0] = static_cast<SBlockCache**>(operator new(0x2000));
-    m_apVisibleBlockBuffer[1] = static_cast<SBlockCache**>(operator new(0x2000));
-    m_ppReflectionBlocks = static_cast<SBlockCache**>(operator new(0x2000));
+    m_ppSortedBlocks = static_cast<SBlockCache**>(operator new(2048 * sizeof(SBlockCache*)));
+    m_apVisibleBlockBuffer[0] = static_cast<SBlockCache**>(operator new(2048 * sizeof(SBlockCache*)));
+    m_apVisibleBlockBuffer[1] = static_cast<SBlockCache**>(operator new(2048 * sizeof(SBlockCache*)));
+    m_ppReflectionBlocks = static_cast<SBlockCache**>(operator new(2048 * sizeof(SBlockCache*)));
     m_ppVisibleBlocks = m_apVisibleBlockBuffer[0];
-    memset(m_ppSortedBlocks, 0, 0x2000);
-    memset(m_apVisibleBlockBuffer[0], 0, 0x2000);
-    memset(m_apVisibleBlockBuffer[1], 0, 0x2000);
-    memset(m_ppReflectionBlocks, 0, 0x2000);
+    memset(m_ppSortedBlocks, 0, 2048 * sizeof(SBlockCache*));
+    memset(m_apVisibleBlockBuffer[0], 0, 2048 * sizeof(SBlockCache*));
+    memset(m_apVisibleBlockBuffer[1], 0, 2048 * sizeof(SBlockCache*));
+    memset(m_ppReflectionBlocks, 0, 2048 * sizeof(SBlockCache*));
 
     m_nSortedBlocks = 0;
     m_nVisibleBlocks = 0;

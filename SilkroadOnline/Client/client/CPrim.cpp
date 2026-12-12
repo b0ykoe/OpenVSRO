@@ -18,20 +18,6 @@ extern "C" size_t __cdecl _mbstrlen(const char* s);   // 0xCC8378
 
 namespace {
 
-// Loader/stream view used by CheckFileSignature.
-struct PrimLoader
-{
-    DWORD  _reserved00;
-    void** reader;              // +0x04  reader object ([0] is its vtable)
-    void*  context;             // +0x08  reader context handle
-    BYTE   _reserved0C[0x14];   // +0x0C..+0x1F
-    int*   cursor;              // +0x20  stream read cursor
-    DWORD  streamEnd;           // +0x24  stream end address
-};
-C_ASSERT(offsetof(PrimLoader, reader)    == 0x04);
-C_ASSERT(offsetof(PrimLoader, cursor)    == 0x20);
-C_ASSERT(offsetof(PrimLoader, streamEnd) == 0x24);
-
 // Reproduce the original's in-word signature byte-swap exactly (bit-for-bit).
 inline DWORD SwapSignature(DWORD x)
 {
@@ -50,21 +36,8 @@ int* ReleaseNodeToPool(void* pPool, void*** pNode)
     typedef void (__thiscall* FnNodeDtor)(void*, int);
     ((FnNodeDtor)(**pNode))(pNode, 0);                  // node's non-deleting destructor (flags 0)
 
-    *pNode = (void**)0xFEEDFEEE;                        // free-list poison marker (-17891602)
-
-    int* header = (int*)pNode - 2;                      // 2-dword allocation header precedes the node
-    header[1] = 0;
-    ++pool->m_nFree;
-    header[0] = 0;
-    if (pool->m_pFreeHead)
-        *(int**)pool->m_pFreeTail = header;             // link onto the current tail
-    else
-        pool->m_pFreeHead = (DWORD*)header;
-    pool->m_pFreeTail = (DWORD*)header;
-
-    if (pool->m_nAlloc-- == 1)                          // last live node: release the whole pool
-        pool->FreeAll(FALSE);                           // (original returned FreeAll's residual eax; callers ignore it)
-    return header;
+    pool->PushFree(pNode);
+    return NULL;                                        // (the original left the item or FreeAll's eax; callers ignore it)
 }
 
 } // namespace
@@ -143,24 +116,24 @@ int CPrim::ReadFromArchive(CJArchiveFm* /*pAr*/, BOOL /*bKeepData*/)
 // 0xBC5690
 bool CPrim::CheckFileSignature(void* pLoader)
 {
-    PrimLoader* ldr = (PrimLoader*)pLoader;
+    CJArchiveFm* ldr = static_cast<CJArchiveFm*>(pLoader);
 
     char path[1024];
-    void** readerObj  = ldr->reader;
+    void** readerObj  = reinterpret_cast<void**>(ldr->m_pFileManager);
     void** readerVtbl = (void**)readerObj[0];
     typedef void (__thiscall* FnGetPath)(void*, void*, char*, int);
     typedef int  (__thiscall* FnRemaining)(void*, void*, int);
-    ((FnGetPath)readerVtbl[34])(readerObj, ldr->context, path, 1024);          // reader vtable +0x88
-    if ((unsigned int)((FnRemaining)readerVtbl[35])(readerObj, ldr->context, 0) < 0xC)
+    ((FnGetPath)readerVtbl[34])(readerObj, ldr->m_hFile, path, 1024);          // reader vtable +0x88
+    if ((unsigned int)((FnRemaining)readerVtbl[35])(readerObj, ldr->m_hFile, 0) < 0xC)
         return false;                                                          // fewer than 12 header bytes
 
-    if ((DWORD)(ldr->cursor) + 12 > ldr->streamEnd)
-        ((CJArchiveFm*)pLoader)->Refill((DWORD)(ldr->cursor) + 12 - ldr->streamEnd);
+    if (ldr->m_pCur + 12 > ldr->m_pEnd)
+        ldr->Refill((UINT)(ldr->m_pCur + 12 - ldr->m_pEnd));
 
-    int* src = ldr->cursor;
+    const int* src = reinterpret_cast<const int*>(ldr->m_pCur);
     DWORD signature = (DWORD)src[1];
     DWORD version   = (DWORD)src[2];
-    ldr->cursor = src + 3;
+    ldr->m_pCur += 12;
 
     DWORD wantSignature, wantVersion;
     switch (m_formatType & 0xFFFF)

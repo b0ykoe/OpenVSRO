@@ -12,7 +12,7 @@
 // as a named struct so the bodies read through fields instead of raw offsets.
 struct SModDataArchive
 {
-    unsigned char _pad00[0x20];
+    unsigned char _pad00[sizeof(void*) == 8 ? 0x30 : 0x20];   // CJArchiveFm up to m_pCur
     int* cursor;   // +0x20: current write/read position
     int* end;      // +0x24: one-past-the-last writable/readable position
 };

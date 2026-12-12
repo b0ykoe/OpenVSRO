@@ -81,10 +81,10 @@ C_ASSERT(offsetof(SParticleContextVtbl, Query)      == 0x120);
 struct SParticleContext
 {
     SParticleContextVtbl* vtbl;        // +0x00
-    BYTE  _pad04[0xF4 - 0x04];         // +0x04..+0xF3
-    CRTSkeleton* attachments;          // +0xF4  the context's skeleton (0 when the context has none)
+
+    // +0xF4: the context's skeleton (0 when the context has none).
+    CRTSkeleton* Skeleton() { return reinterpret_cast<CCompoundObj*>(this)->m_pSkeleton; }
 };
-C_ASSERT(offsetof(SParticleContext, attachments) == 0xF4);
 
 
 // --- the particle factory (render-context +0x24). -------------------------------------------------
@@ -208,7 +208,9 @@ C_ASSERT(offsetof(ParticleEntry, delayRemaining) == 0xC4);
 C_ASSERT(offsetof(ParticleEntry, runtimeValue)   == 0xC8);
 C_ASSERT(offsetof(ParticleEntry, registryKey)    == 0xCC);
 C_ASSERT(sizeof(ParticleEntry) == 0xD0);
-C_ASSERT(sizeof(ParticleEntry) == sizeof(CEffectParticle));
+BS_WIRE_ASSERT(sizeof(ParticleEntry) == sizeof(CEffectParticle));
+BS_WIRE_ASSERT(offsetof(ParticleEntry, desc) + offsetof(ParticleDescriptor, effectName) == offsetof(CEffectParticle, m_name));
+BS_WIRE_ASSERT(offsetof(ParticleEntry, worldPosition) == offsetof(CEffectParticle, m_worldPosition));
 
 static ParticleEntry* AsEntry(CEffectParticle* raw) { return reinterpret_cast<ParticleEntry*>(raw); }
 
@@ -231,21 +233,7 @@ static void DestroyParticleEntry(CEffectParticle* entry)
     pool->CheckFree(entry);
     entry->~CEffectParticle();                     // vtable slot 0 with flags 0 = non-deleting destructor
 
-    void** block = reinterpret_cast<void**>(entry);
-    *block = reinterpret_cast<void*>(0xFEEDFEEE);  // free-list poison marker (-17891602)
-
-    int* header = reinterpret_cast<int*>(entry) - 2;   // 2-dword allocation header precedes the block
-    header[1] = 0;
-    ++pool->m_nFree;
-    header[0] = 0;
-    if (pool->m_pFreeHead)
-        *reinterpret_cast<int**>(pool->m_pFreeTail) = header;
-    else
-        pool->m_pFreeHead = reinterpret_cast<DWORD*>(header);
-    pool->m_pFreeTail = reinterpret_cast<DWORD*>(header);
-
-    if (pool->m_nAlloc-- == 1)
-        pool->FreeAll(FALSE);
+    pool->PushFree(entry);
 }
 
 // ---------------------------------------------- ParticleDescriptor ----------------------------------
@@ -536,11 +524,11 @@ BOOL ParticleEntry::InitAttached(int selector, const LString* attachmentName,
         return FALSE;
 
     desc.Assign(source);
-    if (!source->context->attachments)
+    if (!source->context->Skeleton())
         return FALSE;
 
     // An unknown branch has no socket (the original calls FindSocket on its NULL).
-    CRTBranch* pBranch = source->context->attachments->FindBranch(static_cast<char>(selector));
+    CRTBranch* pBranch = source->context->Skeleton()->FindBranch(static_cast<char>(selector));
     attachment = pBranch ? pBranch->FindSocket(*attachmentName) : NULL;
     if (!attachment)
     {
@@ -590,10 +578,10 @@ BOOL ParticleEntry::InitRuntimeEffect(int selector, const LString* effectName, c
     }
     else
     {
-        if (!desc.context->attachments)
+        if (!desc.context->Skeleton())
             return FALSE;
         // An unknown branch has no socket (as in InitAttached).
-        CRTBranch* pBranch = desc.context->attachments->FindBranch(static_cast<char>(selector));
+        CRTBranch* pBranch = desc.context->Skeleton()->FindBranch(static_cast<char>(selector));
         attachment = pBranch ? pBranch->FindSocket(*attachmentName) : NULL;
         if (!attachment)
             return FALSE;

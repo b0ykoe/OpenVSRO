@@ -235,16 +235,24 @@ int CGWndBase::DispatchEnabledPhases()
 #pragma warning(pop)
 
 // 0xB8F240 (slot 14), raw body C3 - no-op, EAX untouched.
+#ifdef _WIN64
+int CGWndBase::OnPhaseMiddle() { return 0; }
+#else
 __declspec(naked) int CGWndBase::OnPhaseMiddle()
 {
     __asm { ret }
 }
+#endif
 
 // 0xB8F250 (slot 15), raw body C3 - no-op, EAX untouched.
+#ifdef _WIN64
+int CGWndBase::OnPhaseLast() { return 0; }
+#else
 __declspec(naked) int CGWndBase::OnPhaseLast()
 {
     __asm { ret }
 }
+#endif
 
 // 0xB8F260 (slot 16): tail jump to the base DispatchEnabledPhases body (static, not a virtual call).
 int CGWndBase::DispatchEnabledPhasesAlias()
@@ -259,10 +267,14 @@ char CGWndBase::RejectMessageArgument(const MSG* /*pMsg*/)
 }
 
 // 0xB8F3C0 (slot 19), raw body C2 04 00 - no-op with one argument, EAX untouched.
+#ifdef _WIN64
+void CGWndBase::OnWndMessage(const MSG* /*pMsg*/) {}
+#else
 __declspec(naked) void CGWndBase::OnWndMessage(const MSG* /*pMsg*/)
 {
     __asm { ret 4 }
 }
+#endif
 
 // 0xB90C00 (slot 20): byte-identical to RequestTailReorderAlternate (0xB90BD0).
 char CGWndBase::RequestTailReorder()

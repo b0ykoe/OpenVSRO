@@ -33,6 +33,24 @@ inline CJArchiveFm& operator>>(CJArchiveFm& archive, T& value)
     return archive.ReadValue(value);
 }
 
+// A graph pointer ("BlendScaleGraphPointer") lies in the effect files as the 4 bytes the x86 program
+// wrote; the value means nothing (Evaluate looks the graph up again).
+template <class T>
+inline IEESaveArchive& operator<<(IEESaveArchive& archive, T* const& /*value*/)
+{
+    DWORD dwSlot = 0;
+    archive.Write(&dwSlot, sizeof(dwSlot));
+    return archive;
+}
+
+template <class T>
+inline CJArchiveFm& operator>>(CJArchiveFm& archive, T*& value)
+{
+    DWORD dwSlot;
+    value = NULL;
+    return archive.ReadValue(dwSlot);
+}
+
 // 0xC9A300: an animation by its file name (GetEFAnimationName).
 IEESaveArchive& operator<<(IEESaveArchive& archive, CPrimAnimation* const& pAnimation);
 // 0xC9A580: an animation by its file name, acquired from the effect caches (AcquireEFAnimationByName).

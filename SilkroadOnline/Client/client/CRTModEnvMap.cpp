@@ -1,4 +1,5 @@
 #include "CRTModEnvMap.h"
+#include "CCompoundObj.h"
 #include "CGlobalObj.h"   // g_GlobalObj (0x01112FB0): the render context
 #include "CRStateMgr.h"   // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
 
@@ -8,7 +9,8 @@
 // The animated mesh/material subobject m_field04 points to. Only the fields the passes touch are modeled.
 struct EnvMapMeshView
 {
-    BYTE  _r00[0x14];
+    void* _vftable;        // +0x00
+    BYTE  _r04[0x10];
     int   id;              // +0x14  matched against the render-pass id
     BYTE  _r18[0x04];
     BYTE  flags1C;         // +0x1C  bit0 selects direct vs. callback path, bit1 enables alpha states
@@ -31,15 +33,7 @@ struct EnvMapColorSourceView
     float f14;    // +0x14
     float f18;    // +0x18  (alpha)
 };
-struct EnvMapContextView
-{
-    BYTE  _r00[0x4C];
-    int   signature4C;                       // +0x4C  must equal 0xFF000000 to render
-    BYTE  _r50[0x1E4 - 0x50];
-    const EnvMapColorSourceView* pColorSource;   // +0x1E4  float color source (or null)
-};
-C_ASSERT(offsetof(EnvMapContextView, signature4C) == 0x4C);
-C_ASSERT(offsetof(EnvMapContextView, pColorSource) == 0x1E4);
+// (the CCompoundObj: m_packedColor has to be 0xFF000000, m_auxiliaryValue is the colour source or null)
 
 // 0xC83A90
 CRTModEnvMap::CRTModEnvMap()
@@ -81,9 +75,9 @@ int CRTModEnvMap::Reserved04(int id, int /*param2*/, int* pStateFlags)
     if (!g_GlobalObj.GetDetailLevel())
         return result;
 
-    const EnvMapContextView* pCtx = reinterpret_cast<const EnvMapContextView*>(m_context08);
+    const CCompoundObj* pCtx = reinterpret_cast<const CCompoundObj*>(m_context08);
     result = static_cast<int>(m_context08);   // original leaves the context pointer in the result register
-    if (pCtx->signature4C != static_cast<int>(0xFF000000) || pMesh->id != id)
+    if (pCtx->m_packedColor != 0xFF000000 || pMesh->id != id)
         return result;
 
     *pStateFlags |= 0x1000000;
@@ -97,7 +91,7 @@ int CRTModEnvMap::Reserved04(int id, int /*param2*/, int* pStateFlags)
     else
     {
         *pStateFlags |= 0x80000000;
-        const EnvMapColorSourceView* pColor = pCtx->pColorSource;
+        const EnvMapColorSourceView* pColor = reinterpret_cast<const EnvMapColorSourceView*>(pCtx->m_auxiliaryValue);
         if (pColor)
         {
             // Pack the float color source into the 0xFFrrggbb texture factor exactly as the original x87
@@ -151,7 +145,7 @@ int CRTModEnvMap::Reserved05(int id, int* pStateFlags)
 
     result = MeetsContextThreshold();
     if (result && g_GlobalObj.GetDetailLevel()
-        && reinterpret_cast<const EnvMapContextView*>(m_context08)->signature4C == static_cast<int>(0xFF000000))
+        && reinterpret_cast<const CCompoundObj*>(m_context08)->m_packedColor == 0xFF000000)
     {
         result = static_cast<int>(m_field04);
         if (pMesh->id == id)

@@ -292,9 +292,9 @@ char CNIFEdit::OnCreate(int /*nParam*/)
 {
     m_hEdit = CreateWindowExA(0, "EDIT", "", WS_CHILD | WS_VISIBLE, -100, -100, 200, 14,
                               GetGameWindow(), NULL, NULL, NULL);
-    SetWindowLongA(m_hEdit, GWL_USERDATA, (LONG)this);
-    m_pfnEditWndProc = (WNDPROC)GetWindowLongA(m_hEdit, GWL_WNDPROC);
-    SetWindowLongA(m_hEdit, GWL_WNDPROC, (LONG)StaticWndProc);
+    SetWindowLongPtrA(m_hEdit, GWLP_USERDATA, (LONG_PTR)this);
+    m_pfnEditWndProc = (WNDPROC)GetWindowLongPtrA(m_hEdit, GWLP_WNDPROC);
+    SetWindowLongPtrA(m_hEdit, GWLP_WNDPROC, (LONG_PTR)StaticWndProc);
     m_dwImeSentence = 0;
     m_dwImeConversion = 0;
     HIMC hImc = ImmGetContext(m_hEdit);
@@ -952,7 +952,7 @@ void CNIFEdit::SyncTextFromBuffer()
 // 0x47D9D0
 LRESULT CALLBACK CNIFEdit::StaticWndProc(HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lParam)
 {
-    CNIFEdit* pEdit = reinterpret_cast<CNIFEdit*>(GetWindowLongA(hWnd, GWL_USERDATA));
+    CNIFEdit* pEdit = reinterpret_cast<CNIFEdit*>(GetWindowLongPtrA(hWnd, GWLP_USERDATA));
     return pEdit->EditWndProc(hWnd, nMsg, wParam, lParam);
 }
 

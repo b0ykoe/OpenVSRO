@@ -74,7 +74,7 @@ BOOL CDxSound::SetPrimaryBufferFormat(int nRateCode, WORD wBitsPerSample, WORD w
 {
     DSBUFFERDESC desc;
     ZeroMemory(&desc, sizeof(desc));
-    desc.dwSize  = 36;   // DSBUFFERDESC1 (pre-DX8) layout
+    desc.dwSize  = offsetof(DSBUFFERDESC, guid3DAlgorithm);   // 36: DSBUFFERDESC1 (pre-DX8) layout (40 on x64)
     desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRLVOLUME;   // 0x81
 
     IDirectSoundBuffer* pPrimary = NULL;
@@ -122,7 +122,7 @@ BOOL CDxSound::Get3DListenerInterface(IDirectSound3DListener8** ppListener)
 
     DSBUFFERDESC desc;
     ZeroMemory(&desc, sizeof(desc));
-    desc.dwSize  = 36;
+    desc.dwSize  = offsetof(DSBUFFERDESC, guid3DAlgorithm);
     // quirk: 0xC1 lacks DSBCAPS_CTRL3D, so the QueryInterface below normally fails and the 3D
     // listener stays NULL, yet the function still returns TRUE.
     desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLPAN;   // 0xC1

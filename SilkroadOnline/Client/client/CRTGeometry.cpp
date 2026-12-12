@@ -66,21 +66,7 @@ static CAllocPool* CachePool()       { return &g_geometryCachePool; }
 // releasing the whole pool once the last live object is returned.
 static void PoolPushFree(CAllocPool* pool, void* object)
 {
-    void** block = reinterpret_cast<void**>(object);
-    *block = reinterpret_cast<void*>(0xFEEDFEEE);          // free-list poison marker (-17891602)
-
-    int* header = reinterpret_cast<int*>(object) - 2;      // 2-dword allocation header precedes the block
-    header[1] = 0;
-    ++pool->m_nFree;
-    header[0] = 0;
-    if (pool->m_pFreeHead)
-        *reinterpret_cast<int**>(pool->m_pFreeTail) = header;
-    else
-        pool->m_pFreeHead = reinterpret_cast<DWORD*>(header);
-    pool->m_pFreeTail = reinterpret_cast<DWORD*>(header);
-
-    if (pool->m_nAlloc-- == 1)
-        pool->FreeAll(FALSE);
+    pool->PushFree(object);
 }
 
 // 0xC3A5B0 wrapper: check, destroy the data stream, return the block (used by ClearRuntimeMeshes).

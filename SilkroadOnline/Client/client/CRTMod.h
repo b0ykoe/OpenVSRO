@@ -20,9 +20,17 @@ struct SRTModContext
 {
     enum { SIGNATURE_RENDER = 0xFF000000 };   // the passes run only with this signature
 
+#ifdef _WIN64
+    BYTE  _reserved[0x50];   // CCompoundObj up to m_packedColor
+#else
     BYTE  _reserved[0x4C];   // +0x00 unknown foreign state
+#endif
     DWORD signature4C;       // +0x4C SIGNATURE_RENDER while the modifiers' passes apply
+#ifdef _WIN64
+    BYTE  _reserved50[0x3C]; // CCompoundObj up to m_lodNormalized
+#else
     BYTE  _reserved50[0x2C]; // +0x50
+#endif
     float compareValue;      // +0x7C the float compared against m_threshold
 };
 C_ASSERT(offsetof(SRTModContext, signature4C)  == 0x4C);

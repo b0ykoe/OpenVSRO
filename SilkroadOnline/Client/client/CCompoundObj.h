@@ -99,23 +99,6 @@ C_ASSERT(sizeof(SCCompoundObjRotationElem) == 0x20);
 C_ASSERT(offsetof(SCCompoundObjRotationElem, speed) == 0x18);
 C_ASSERT(offsetof(SCCompoundObjRotationElem, stopWhenReached) == 0x1C);
 
-// Foreign socket, borrowed by the afterimage endpoints (only touched offsets modelled).
-struct SCompoundSocketView
-{
-    void* vptr; void* descriptor; DWORD field08[(0x2C - 8) / 4];
-    SCompoundVec4   rotation;      // +0x2C
-    SCompoundVec3   position;      // +0x3C
-    SCompoundVec4   rotation2;     // +0x48
-    DWORD           field58[(0x80 - 0x58) / 4];
-    SCompoundMatrix* transform;    // +0x80
-    DWORD           field84[3];
-    DWORD           mode;          // +0x90
-    DWORD           field94;
-    float           weight, weight2; // +0x98, +0x9C
-};
-C_ASSERT(sizeof(SCompoundSocketView) == 0xA0);
-C_ASSERT(offsetof(SCompoundSocketView, transform) == 0x80);
-
 // One owned afterimage trail object (0xB8), lazily new(0xB8)'d by StartAfterimage.
 struct SCCompoundObjAfterimageElem
 {
@@ -124,8 +107,8 @@ struct SCCompoundObjAfterimageElem
     DWORD primitiveCount;                  // +0x08
     void* vertices;                        // +0x0C  owned raw vertex array (20/28-byte stride)
     DWORD field10;                         // +0x10
-    SCompoundSocketView* startSocket;      // +0x14
-    SCompoundSocketView* endSocket;        // +0x18
+    CRTSocket* startSocket;      // +0x14
+    CRTSocket* endSocket;        // +0x18
     // 0xC2C970: both splines empty (default Catmull-Rom, unbounded), flags clear; the other members
     // are set by StartAfterimage.
     SCCompoundObjAfterimageElem() : flags(0) {}

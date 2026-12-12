@@ -85,8 +85,11 @@ void CClientProcessBase<TDerived, TData>::Notify(UINT uMsg, WPARAM wParam, LPARA
         return;
     }
     CMsg* pMsg = g_pClientNet->AllocMsg((WORD)(uMsg - WM_USER), FALSE);
-    pMsg->WriteBytes(&wParam, 4);
-    pMsg->WriteBytes(&lParam, 4);
+    // (4 bytes each for the reader of the queue; an x64 client runs below 2 GB, targets.py)
+    DWORD dwWParam = (DWORD)wParam;
+    DWORD dwLParam = (DWORD)lParam;
+    pMsg->WriteBytes(&dwWParam, 4);
+    pMsg->WriteBytes(&dwLParam, 4);
     g_pClientNetData->m_RecvQueue.Push(pMsg);
 }
 
@@ -328,7 +331,8 @@ void CClientProcessBase<TDerived, TData>::OnMsg_1005(CMsg* pMsg, ServerFramework
 {
     DWORD dwSessionID;
     IFile* pFile;
-    *pMsg >> dwSessionID >> pFile;
+    *pMsg >> dwSessionID;
+    pMsg->ReadPointer(pFile);   // from this process (CSession::PostEvent)
     if (!g_ClientNetShared.dwDownloading)
         return;
 

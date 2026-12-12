@@ -174,7 +174,7 @@ LRESULT CALLBACK CLogViewer::StaticWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, 
         return 0;
     }
 
-    CLogViewer* pViewer = (CLogViewer*)GetWindowLongA(hWnd, GWL_USERDATA);
+    CLogViewer* pViewer = (CLogViewer*)GetWindowLongPtrA(hWnd, GWLP_USERDATA);
     if (pViewer != NULL)
     {
         return pViewer->WndProc(hWnd, uMsg, wParam, lParam);
@@ -203,7 +203,7 @@ LRESULT CALLBACK CLogViewer::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
             AppendMenuA(hFileMenu, MF_STRING, ID_SAVE, "Save(S)");
             SetMenu(hWnd, hMenu);
         }
-        SetWindowLongA(hWnd, GWL_USERDATA, (LONG)this);
+        SetWindowLongPtrA(hWnd, GWLP_USERDATA, (LONG_PTR)this);
         return 0;
     }
 

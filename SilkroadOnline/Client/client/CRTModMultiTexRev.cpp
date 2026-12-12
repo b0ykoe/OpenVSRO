@@ -12,7 +12,8 @@ extern int g_renderPassCounter_11143BC;   // 0x11143BC  running stage-token coun
 // The detail-texture mesh/material subobject m_field04 points to.
 struct MultiTexRevMeshView
 {
-    BYTE    _r00[0x14];
+    void*   _vftable;     // +0x00
+    BYTE    _r04[0x10];
     int     id;           // +0x14  matched against the render-pass id
     BYTE    _r18[0x0C];
     int     selector;     // +0x24  picks m_pApply[0|1] / m_pTeardown[0|1]

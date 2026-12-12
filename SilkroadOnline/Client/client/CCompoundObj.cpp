@@ -19,6 +19,8 @@
 #include "CAniMixer.h"                   // m_pMixer (g_poolAniMixer)
 #include "CRTAniCyclic.h"
 #include "CRTAniOneShot.h"
+#include "CPrimNode.h"
+#include "CRTBone.h"
 #include "SCompoundFileHeader.h"        // the .cpd header; ReadAndValidateCompoundHeader (0xC27FD0)
 #include "JmxvFileHeader.h"             // ReadJmxvFileHeader: the shared header check
 #include "ClothSimulation.h"            // UpdateAllClothInObject (0xC0D720): the cloth step
@@ -61,33 +63,12 @@ static SCompoundBounds ResourceBounds(const CResObject* pResource)
     return bounds;
 }
 
-// Borrowed runtime-geometry prefix for the two fields CCompoundObj reads directly.
-struct SCompoundGeometryView
+// The byte CCompoundObj filters the geometries by: +0x84 of the geometry, the low byte of the end
+// pointer of its fourth material slot list.
+static BYTE FilterClass(const CRTGeometry* pGeometry)
 {
-    void* vptr;                                       // +0x00
-    DWORD field04, resourceKey;                       // +0x04, +0x08
-    DWORD field0C[7];
-    CResObject* resource;                             // +0x28
-    DWORD lod;                                        // +0x2C
-    DWORD field30[(0x84 - 0x30) / 4];
-    BYTE  filterClass;                                // +0x84
-    BYTE  field85[3];
-    DWORD field88[4];
-    DWORD visible;                                    // +0x98
-};
-C_ASSERT(offsetof(SCompoundGeometryView, resource) == 0x28);
-C_ASSERT(offsetof(SCompoundGeometryView, filterClass) == 0x84);
-C_ASSERT(offsetof(SCompoundGeometryView, visible) == 0x98);
-
-// The mixer holds a callback pointer at +0x14 (distinct interface from the attachment callbacks).
-struct SCompoundMixerView { DWORD field00[5]; void* callback; };
-C_ASSERT(offsetof(SCompoundMixerView, callback) == 0x14);
-
-// An attached-operation entry: the operation index is at +0x0C.
-struct SCompoundOperationEntryView { DWORD field00, field04, field08; int operationIndex; };
-C_ASSERT(offsetof(SCompoundOperationEntryView, operationIndex) == 0x0C);
-
-
+    return reinterpret_cast<const BYTE*>(&pGeometry->m_materialSlots[3])[3 * sizeof(void*)];
+}
 
 // --------------------------------------------------------------------------------------------------
 // Foreign virtual-call interfaces (reinterpret_cast the borrowed pointer to call through its vtable;
@@ -580,7 +561,7 @@ void CCompoundObj::SetAnimationSpeed(float speed)
     {
         CRTBranch* branch = m_pSkeleton->m_roots.empty() ? NULL : m_pSkeleton->m_roots.front();
         if (branch)
-            *reinterpret_cast<float*>(reinterpret_cast<char*>(branch) + 0xA4) = speed;
+            branch->m_scale = speed;
     }
 }
 
@@ -588,14 +569,14 @@ void CCompoundObj::SetAnimationSpeed(float speed)
 void CCompoundObj::SetAttachedCallback(void* callback)
 {
     if (m_pMixer)
-        reinterpret_cast<SCompoundMixerView*>(m_pMixer)->callback = callback;
+        m_pMixer->m_pEventSink = static_cast<SRTAnimationApplySink*>(callback);
 }
 
 // slot 28 (0xC255A0). Attached operation index, or -1.
 int CCompoundObj::GetAttachedOperationIndex(void* entry)
 {
     if (m_pMixer && entry)
-        return reinterpret_cast<SCompoundOperationEntryView*>(entry)->operationIndex;
+        return static_cast<CRTAnimation*>(entry)->m_animationKind;
     return -1;
 }
 
@@ -604,7 +585,7 @@ int CCompoundObj::InvokeAttachedCallback(int event)
 {
     if (m_pMixer)
     {
-        void* callback = reinterpret_cast<SCompoundMixerView*>(m_pMixer)->callback;
+        void* callback = m_pMixer->m_pEventSink;
         if (callback)
             return reinterpret_cast<IMixerCallback*>(callback)->Invoke(event, 0, 0);
     }
@@ -781,9 +762,7 @@ CResObject* CCompoundObj::FindResourceByName(const LString& name, DWORD* outKey)
 {
     for (LMap<DWORD, CResObject*>::Type::iterator it = m_resources.begin(); it != m_resources.end(); ++it)
     {
-        // The name string lives at resource +0x14 (the resource descriptor's inline name).
-        const char* resName = reinterpret_cast<const char*>(
-            reinterpret_cast<char*>(it->second) + 0x14 + 4);
+        const char* resName = it->second->m_generalInfo.name.c_str();
         if (_stricmp(resName, name.c_str()) == 0)
         {
             if (outKey) *outKey = it->first;
@@ -1028,10 +1007,10 @@ int CCompoundObj::TestGeometryIntersection(int a, int b, int c)
 {
     for (LMap<DWORD, CRTGeometry*>::Type::iterator it = m_geometry.begin(); it != m_geometry.end(); ++it)
     {
-        SCompoundGeometryView* gv = reinterpret_cast<SCompoundGeometryView*>(it->second);
-        if (!gv->resource)
+        CRTGeometry* gv = it->second;
+        if (!gv->m_resource)
             continue;
-        if (!gv->resource->m_bHasSerializedMesh)
+        if (!gv->m_resource->m_bHasSerializedMesh)
             continue;
         if (it->second->IntersectSegment(reinterpret_cast<const D3DXVECTOR3*>(a), reinterpret_cast<const D3DXVECTOR3*>(b),
                                          reinterpret_cast<SSegmentHit*>(c), 1) == 1)
@@ -1093,10 +1072,10 @@ void CCompoundObj::SetAttachmentVisibility(int filter, int suppress)
         ClearAllAfterimagePositions();
     for (LMap<DWORD, CRTGeometry*>::Type::iterator it = m_geometry.begin(); it != m_geometry.end(); ++it)
     {
-        SCompoundGeometryView* gv = reinterpret_cast<SCompoundGeometryView*>(it->second);
-        if (filter && gv->filterClass != (BYTE)filter)
+        CRTGeometry* gv = it->second;
+        if (filter && FilterClass(gv) != (BYTE)filter)
             continue;
-        gv->visible = suppress ? 0u : 1u;
+        gv->m_field98 = suppress ? 0u : 1u;
     }
     if (m_pModDriver)
         m_pModDriver->ReactivateAllModSets();
@@ -1109,8 +1088,8 @@ void CCompoundObj::RefreshResourceAnimations()
     RefreshResourceFlags();
     for (LMap<DWORD, CRTGeometry*>::Type::iterator it = m_geometry.begin(); it != m_geometry.end(); ++it)
     {
-        SCompoundGeometryView* gv = reinterpret_cast<SCompoundGeometryView*>(it->second);
-        CResObject* resource = gv->resource;
+        CRTGeometry* gv = it->second;
+        CResObject* resource = gv->m_resource;
         if (resource->m_bHasClothMesh)
         {
             resource->UpdateMeshKinds();                    // 0xBD2CD0
@@ -1186,18 +1165,18 @@ void CCompoundObj::RemoveQueuedCommandsByFilter(int filter, int mode)
         CRTGeometry* geom = it->geometry;
         if (geom)
         {
-            SCompoundGeometryView* gv = reinterpret_cast<SCompoundGeometryView*>(geom);
+            CRTGeometry* gv = geom;
             bool filterMatch = (filter == 0) ||
                                (it->resourceFilter == (DWORD)filter) ||
-                               (reinterpret_cast<DWORD>(gv->resource) == (DWORD)filter);
+                               (reinterpret_cast<DWORD>(gv->m_resource) == (DWORD)filter);
             if (filterMatch)
             {
                 if (mode == -1)
                     remove = true;
                 else if (mode == 1)
-                    remove = (gv->filterClass != 0);
+                    remove = (FilterClass(gv) != 0);
                 else if (mode == 2)
-                    remove = (gv->filterClass == 0);
+                    remove = (FilterClass(gv) == 0);
             }
         }
         if (remove)
@@ -1386,7 +1365,7 @@ void CCompoundObj::ResetActivePaletteModifiers()
     for (LMap<DWORD, CRTModParticle*>::Type::iterator it = m_paletteModifiers.begin(); it != m_paletteModifiers.end(); ++it)
     {
         CRTGeometry* geom = FindRuntimeGeometry(it->first);
-        if (reinterpret_cast<SCompoundGeometryView*>(geom)->visible)
+        if (geom->m_field98)
             it->second->Reserved03();   // slot 3: render the entries
     }
 }
@@ -1434,7 +1413,7 @@ void CCompoundObj::SetNamedNodeWeight(const LString& name, float weight)
     CRTSocket* socket = NULL;
     CRTBranch* branch = m_pSkeleton->FindBranchContainingSocket(name, &socket);
     if (branch)
-        *reinterpret_cast<float*>(reinterpret_cast<char*>(branch) + 0xA4) = weight;
+        branch->m_scale = weight;
 }
 
 // slot 49 (0xC2CA90). For index<38 set the weight using the global 28-byte name table. The name table
@@ -2002,7 +1981,7 @@ void CCompoundObj::UpdateNodeRotations(int dt)
 
     for (LMap<DWORD, SCCompoundObjRotationElem>::Type::iterator it = m_rotations.begin(); it != m_rotations.end(); )
     {
-        SCompoundSocketView* socket = reinterpret_cast<SCompoundSocketView*>(it->first);
+        CRTBone* socket = reinterpret_cast<CRTBone*>(it->first);   // (a dummy has no weights, m_kind is 2)
         SCCompoundObjRotationElem& rot = it->second;
 
         float step = rot.speed * (float)dt * 0.001000000047497451f;
@@ -2013,23 +1992,23 @@ void CCompoundObj::UpdateNodeRotations(int dt)
         D3DXQUATERNION quat;
         D3DXQuaternionRotationYawPitchRoll(&quat, rot.current.x, rot.current.y, rot.current.z);   // 0xAA5553
 
-        if (socket->mode == 1 && socket->weight2 == 0.0f)
+        if (socket->m_kind == 1 && socket->m_pendingWeight == 0.0f)
         {
-            socket->weight = 1.0f;
-            socket->weight2 = 1.0f;
-            socket->rotation.w = 1.0f;
-            socket->rotation.z = 0.0f;
-            socket->rotation.y = 0.0f;
-            socket->rotation.x = 0.0f;
+            socket->m_animWeight = 1.0f;
+            socket->m_pendingWeight = 1.0f;
+            socket->m_transformA.quat[3] = 1.0f;
+            socket->m_transformA.quat[2] = 0.0f;
+            socket->m_transformA.quat[1] = 0.0f;
+            socket->m_transformA.quat[0] = 0.0f;
             const SCompoundMatrix* bind =
-                *reinterpret_cast<SCompoundMatrix**>(reinterpret_cast<char*>(socket->descriptor) + 0x20);
-            socket->position.x = bind->m[12];
-            socket->position.y = bind->m[13];
-            socket->position.z = bind->m[14];
+                reinterpret_cast<const SCompoundMatrix*>(static_cast<CPrimNode*>(socket->m_pPrimitive)->m_pPose);
+            socket->m_transformA.trans[0] = bind->m[12];
+            socket->m_transformA.trans[1] = bind->m[13];
+            socket->m_transformA.trans[2] = bind->m[14];
         }
 
-        D3DXQUATERNION* pRotation  = reinterpret_cast<D3DXQUATERNION*>(&socket->rotation);
-        D3DXQUATERNION* pRotation2 = reinterpret_cast<D3DXQUATERNION*>(&socket->rotation2);
+        D3DXQUATERNION* pRotation  = reinterpret_cast<D3DXQUATERNION*>(socket->m_transformA.quat);
+        D3DXQUATERNION* pRotation2 = reinterpret_cast<D3DXQUATERNION*>(socket->m_transformB.quat);
         D3DXQuaternionMultiply(pRotation, pRotation, &quat);     // 0xAA563F
         D3DXQuaternionMultiply(pRotation2, pRotation2, &quat);
 
@@ -2148,7 +2127,7 @@ BOOL CCompoundObj::StartAfterimage(unsigned channel, DWORD resourceKey, DWORD li
     SCCompoundObjAfterimageElem* trail = m_pTrails[channel];
     if (!trail)
     {
-        trail = new (::operator new(0xB8)) SCCompoundObjAfterimageElem;   // 0xC2C970
+        trail = new (::operator new(sizeof(SCCompoundObjAfterimageElem))) SCCompoundObjAfterimageElem;   // 0xC2C970
         m_pTrails[channel] = trail;
         trail->vertexCapacity = 0;
         trail->vertices = NULL;
@@ -2168,9 +2147,9 @@ BOOL CCompoundObj::StartAfterimage(unsigned channel, DWORD resourceKey, DWORD li
     trail->fieldA8 = arg7;
     trail->field10 = arg5;
     trail->pointLifetimeMs = lifetime;
-    trail->startSocket = reinterpret_cast<SCompoundSocketView*>(startSocket);
+    trail->startSocket = startSocket;
     trail->primitiveCount = 0;
-    trail->endSocket = reinterpret_cast<SCompoundSocketView*>(endSocket);
+    trail->endSocket = endSocket;
 
     m_trailEnabled[channel] = 1;
     m_trailPositionActive[channel] = 1;
@@ -2298,14 +2277,14 @@ unsigned int CCompoundObj::UpdateAfterimageChannel(unsigned int channel, unsigne
     if (m_trailPositionActive[channel])
     {
         // Each socket's world matrix is the matrix after its transform (transform + 1).
-        const SCompoundMatrix& startWorld = trail->startSocket->transform[1];
+        const SCompoundMatrix& startWorld = reinterpret_cast<const SCompoundMatrix*>(trail->startSocket->m_pPose)[1];
         Vector3 startPos;
         startPos.x = startWorld.m[12];
         startPos.y = startWorld.m[13];
         startPos.z = startWorld.m[14];
         trail->startSpline.AddPoint(startPos, (int)trail->pointLifetimeMs);
 
-        const SCompoundMatrix& endWorld = trail->endSocket->transform[1];
+        const SCompoundMatrix& endWorld = reinterpret_cast<const SCompoundMatrix*>(trail->endSocket->m_pPose)[1];
         Vector3 endPos;
         endPos.x = endWorld.m[12];
         endPos.y = endWorld.m[13];
@@ -2496,7 +2475,7 @@ int CCompoundObj::SaveCompoundArchive(void* archivePtr)
     for (LMap<DWORD, CResObject*>::Type::iterator it = m_resources.begin(); it != m_resources.end(); ++it)
     {
         LString path;
-        path.assign(*reinterpret_cast<const LString*>(reinterpret_cast<char*>(it->second) + 0x258), 0, (size_t)-1);
+        path.assign(it->second->m_strCacheKey, 0, (size_t)-1);
         const char* p = path.c_str();
         // BUG(CL-save-mbstrlen): writes _mbstrlen (character) count but that many BYTES.
         DWORD pathLen = (DWORD)_mbstrlen(p);

@@ -1,4 +1,6 @@
 #include "CRTModBumpEnv.h"
+#include "CPrimTexture.h"
+#include "SBumpTexture.h"
 #include "CGlobalObj.h"   // g_GlobalObj (0x01112FB0): the render context
 #include "CRStateMgr.h"   // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
 
@@ -18,7 +20,8 @@ struct CheckedVec
 // The animated mesh/material subobject m_field04 points to. Only the fields the passes touch are modeled.
 struct BumpMeshView
 {
-    BYTE       _r00[0x14];
+    void*      _vftable;        // +0x00
+    BYTE       _r04[0x10];
     int        id;              // +0x14  matched against the render-pass id
     BYTE       _r18[0x0C];
     int        textureHandle;   // +0x24  resolved to a stage index
@@ -37,8 +40,7 @@ C_ASSERT(offsetof(BumpMeshView, textureHandle) == 0x24);
 C_ASSERT(offsetof(BumpMeshView, bump34) == 0x34);
 C_ASSERT(offsetof(BumpMeshView, vec4C) == 0x4C);
 
-// The bump-binding COM-like subobject reached through vec[id] -> +0x1C: its vtable pointer sits at +0x50
-// and slot 2 resolves the bump texture stage.
+// The bump texture's runtime (CPrimTexture::m_runtime): slot 2 resolves the bump texture stage.
 struct BumpBindingVtbl
 {
     void* _slot0;
@@ -47,8 +49,7 @@ struct BumpBindingVtbl
 };
 struct BumpBindingObj
 {
-    BYTE             _r00[0x50];
-    BumpBindingVtbl* vtbl;    // +0x50
+    BumpBindingVtbl* vtbl;    // +0x00
 };
 
 // 0xC83E20
@@ -83,11 +84,12 @@ int CRTModBumpEnv::Reserved04(int id, int param2, int* /*pStateFlags*/)
     if (!*ppElem)
         return result;
 
-    BumpBindingObj* pBinding = *reinterpret_cast<BumpBindingObj**>(static_cast<char*>(*ppElem) + 0x1C);
-    if (!pBinding)
+    CPrimTexture* pTexture = static_cast<SBumpTexture*>(*ppElem)->pTexture;
+    if (!pTexture)
         return result;
 
-    int bumpStage = pBinding->vtbl->ResolveBumpStage(&pBinding->vtbl, param2);
+    BumpBindingObj* pBinding = reinterpret_cast<BumpBindingObj*>(&pTexture->m_runtime);
+    int bumpStage = pBinding->vtbl->ResolveBumpStage(pBinding, param2);
     g_RStateMgr.SetTexture(m_stage0, reinterpret_cast<IDirect3DBaseTexture9*>(bumpStage));
     g_RStateMgr.SetTextureStageState(m_stage0, D3DTSS_TEXCOORDINDEX, 0);
     if (g_GlobalObj.GetBumpMapFormat() == D3DFMT_V8U8)   // 0xBC10F0
@@ -155,9 +157,9 @@ int CRTModBumpEnv::ApplyBumpPass1(CRTModBumpEnv* self)
 int CRTModBumpEnv::VectorAt(void* pVec, unsigned int index)
 {
     const CheckedVec* v = reinterpret_cast<const CheckedVec*>(pVec);
-    if (!v->first || index >= static_cast<unsigned int>((v->last - v->first) >> 2))
+    if (!v->first || index >= static_cast<unsigned int>((v->last - v->first) / sizeof(void*)))
         _invalid_parameter_noinfo();
-    return reinterpret_cast<int>(v->first) + 4 * static_cast<int>(index);
+    return reinterpret_cast<int>(v->first) + (int)sizeof(void*) * static_cast<int>(index);
 }
 
 // 0xC83AD0: orphan accessor, no call sites; reads a dword at +0x198 past the constructed object. Modeled

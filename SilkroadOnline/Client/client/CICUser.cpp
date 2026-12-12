@@ -29,7 +29,8 @@
 #include "CGFXVideo3d.h"                // g_pCamera (the video object)
 #include "CGlobalObj.h"                        // g_GlobalObj (0x01112FB0): the render context
 #include "ISNGDynVB.h"                 // g_pFontDynVB_EECD74: the screen-space vertex ring
-#include "SEquipCooldownWndView.h"
+#include "CNIFFreeBattlePvp.h"
+#include "CNIFFreeBattlePvpSlot.h"
 #include "CNInterfaceResource.h"                // g_NInterfaceResource: the interface windows by id
 #include "CGInterface.h"
 #include "TypeID.h"                             // STypeID: the shield / job-suit predicates
@@ -375,11 +376,11 @@ void CICUser::Render()
         m_byEquipCooldownSeconds = 0;
         s_fCooldownShrink  = 0.0f;
         s_byCooldownTenths = 0;
-        // The cooldown gauge of interface window 187 (the original looks the window up at every step).
-        SEquipCooldownWndView* pWnd = static_cast<SEquipCooldownWndView*>(
+        // The cape slot of the free-PVP window (the original looks the window up at every step).
+        CNIFFreeBattlePvp* pWnd = static_cast<CNIFFreeBattlePvp*>(
             g_NInterfaceResource.GetInterface(kInterfaceEquipCooldown));
-        if (pWnd && pWnd->pGauge)
-            pWnd->pGauge->dwValue = 0;
+        if (pWnd && pWnd->m_pCapeButtons)
+            pWnd->m_pCapeButtons->m_bCapeTakenOff = FALSE;
         return;
     }
 

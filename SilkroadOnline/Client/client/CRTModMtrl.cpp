@@ -6,8 +6,6 @@
 
 // The context object m_context08 points to (the CCompoundObj the modifier animates). Reserved04 reads a
 // "lighting disabled" byte at +0x1EC.
-struct MtrlContextFlags { BYTE _r00[0x1EC]; BYTE noLighting; };
-C_ASSERT(offsetof(MtrlContextFlags, noLighting) == 0x1EC);
 
 // The colour block Initialize copies from a batch: diffuse, ambient, specular, emissive (16 floats),
 // then the specular power.
@@ -22,19 +20,21 @@ struct PowerKey { unsigned key; float value; };            // 0x08 stride
 // The animated material mesh subobject m_field04 points to.
 struct MtrlMeshView
 {
-    BYTE  _r00[0x14];
+    void* _vftable;        // +0x00
+    BYTE  _r04[0x10];
     int   id;                 // +0x14  matched against the render-pass id
     BYTE  _r18[0x0C];
     int   period;             // +0x24  frame-advance period
     int   flags;              // +0x28  bit0/1 colour target, bit2 two-sided
     int   advanceMode;        // +0x2C  picks m_pAdvance[0..2]
-    BYTE  _r30[0x04];         // +0x30  colour keyframe vector proxy
+    const void* _colorProxy;  // +0x30  colour keyframe vector proxy
     const ColorKey* colorKeyFirst;  // +0x34
     const ColorKey* colorKeyLast;   // +0x38
-    BYTE  _r3C[0x08];         // +0x3C  colour vector end-cap + power vector proxy (+0x40)
+    const void* _colorEnd;    // +0x3C  colour vector end-cap
+    const void* _powerProxy;  // +0x40  power vector proxy
     const PowerKey* powerKeyFirst;  // +0x44
     const PowerKey* powerKeyLast;   // +0x48
-    BYTE  _r4C[0x04];         // +0x4C
+    const void* _powerEnd;    // +0x4C
     int   lightingEnable;     // +0x50
     int   fogBlock;           // +0x54
     int   blendEnable;        // +0x58
@@ -342,8 +342,8 @@ int CRTModMtrl::Reserved04(int id, int param2, int* pStateFlags)
     if (mesh->zwriteMode == 1)
         g_RStateMgr.SetRenderState(D3DRS_CULLMODE, 1);
 
-    const MtrlContextFlags* ctx = reinterpret_cast<const MtrlContextFlags*>(m_context08);
-    if (!ctx->noLighting)
+    const CCompoundObj* ctx = reinterpret_cast<const CCompoundObj*>(m_context08);
+    if (!ctx->m_movementEnabled)
     {
         float ambient[4];
         float light[4];

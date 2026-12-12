@@ -424,8 +424,8 @@ int CPrimSound::SetChannelVolume(int channel, int value)
 // 0xC1E310
 int CPrimSound::CreateSound3DBuffers()
 {
-    m_sound3DBuffers = (void**)malloc(4 * (size_t)m_desc.dwBufferCount);
-    memset(m_sound3DBuffers, 0, 4 * (size_t)m_desc.dwBufferCount);
+    m_sound3DBuffers = (void**)malloc(sizeof(void*) * (size_t)m_desc.dwBufferCount);
+    memset(m_sound3DBuffers, 0, sizeof(m_sound3DBuffers[0]) * (size_t)m_desc.dwBufferCount);
 
     for (unsigned i = 0; i < m_desc.dwBufferCount; ++i)
     {
@@ -471,8 +471,8 @@ int CPrimSound::CreateSoundBuffer(const LString* pName, int nLoop)
     if (!OpenWaveFormat(&wave, pName, (char)m_desc.dwFlags))
         return 0;
 
-    m_soundBuffers = (void**)malloc(4 * (size_t)m_desc.dwBufferCount);
-    memset(m_soundBuffers, 0, 4 * (size_t)m_desc.dwBufferCount);
+    m_soundBuffers = (void**)malloc(sizeof(void*) * (size_t)m_desc.dwBufferCount);
+    memset(m_soundBuffers, 0, sizeof(m_soundBuffers[0]) * (size_t)m_desc.dwBufferCount);
 
     // Derive the playback length (ms) from the data size and the sample rate (wfx->nSamplesPerSec).
     int dataSize = wave.GetSize();

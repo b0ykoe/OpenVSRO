@@ -2,6 +2,8 @@
 #include "CPrimSound.h"           // the ported 3D-sound primitive (Play / StopChannel)
 #include "ModDataSound.h"        // ModDataSound::FindSndSet
 #include "BSLib/BSDebug.h"        // BSAssertDialog
+#include "CCompoundObj.h"         // the context
+#include "CAniMixer.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);   // CRT: _SECURE_SCL range-check trap
 
@@ -12,12 +14,14 @@ static const char kSrcFile[] =
 // ---- unported foreign helpers this modifier calls (addresses in comments) --------------------------
 
 // The animated mesh/material subobject m_field04 points to (only the listener parameter is read).
-struct SoundMeshView
+// m_desc.fReserved14 (+0x44), read as an int: listener parameter / flags (bit0 gates channel stop in slot 7).
+typedef ModDataSound SoundMeshView;
+static int SoundParam(const SoundMeshView* pMesh)
 {
-    BYTE _r00[0x44];
-    int  param44;    // +0x44  listener parameter / flags (bit0 gates channel stop in slot 7)
-};
-C_ASSERT(offsetof(SoundMeshView, param44) == 0x44);
+    int nParam;
+    memcpy(&nParam, &pMesh->m_desc.fReserved14, sizeof(nParam));
+    return nParam;
+}
 
 // The 3D-sound manager reached through context -> device(+0xF8) -> manager(+0x14); slot 0 primes a track.
 struct SoundManagerVtbl
@@ -25,22 +29,11 @@ struct SoundManagerVtbl
     int (__thiscall* PrepareTrack)(void* self, int a, int pDesc, int b);   // slot 0
 };
 struct SoundManager { SoundManagerVtbl* vtbl; };
-struct SoundDevice  { BYTE _r00[0x14]; SoundManager* pManager; };          // device+0x14
 
 // The context/descriptor object m_context08 points to. Holds the sound device, the sound-set key (an empty
 // key means no sound set) and the set name (used only in the oversize-assert message).
-struct SoundContextView
-{
-    BYTE         _r00[0xD4];
-    LString      name;        // +0xD4  sound-set name (for the oversize assert)
-    BYTE         _rF0[0xF8 - (0xD4 + 0x1C)];
-    SoundDevice* pDevice;     // +0xF8
-    BYTE         _rFC[0x120 - 0xFC];
-    LString      key;         // +0x120  the sound-set key (ModDataSound::FindSndSet)
-};
-C_ASSERT(offsetof(SoundContextView, name)     == 0xD4);
-C_ASSERT(offsetof(SoundContextView, pDevice)  == 0xF8);
-C_ASSERT(offsetof(SoundContextView, key)      == 0x120);
+// (the CCompoundObj: m_generalInfo's name, m_pMixer, m_animationNames[0])
+typedef CCompoundObj SoundContextView;
 
 // A checked pointer-vector iterator image ({container, cursor}) used by AdvanceIterator.
 struct CheckedIter
@@ -72,17 +65,17 @@ int CRTModSound::Initialize(int param0C, int context08, int param10, int param04
         return 0;
 
     SoundContextView* pCtx = reinterpret_cast<SoundContextView*>(context08);
-    if (pCtx->key.empty())
+    if (pCtx->m_animationNames[0].empty())
         return 0;
 
-    m_pSndSet = reinterpret_cast<ModDataSound*>(param04)->FindSndSet(pCtx->key, 1);
+    m_pSndSet = reinterpret_cast<ModDataSound*>(param04)->FindSndSet(pCtx->m_animationNames[0], 1);
     if (!m_pSndSet)
         return 0;
 
     // Debug guard: the Tracks vector must fit the fixed per-animation channel arrays.
     if (m_pSndSet->Tracks.size() > (size_t)MAX_SOUND_TRACK_PER_ANI
         && !BSAssertDialog(46, kSrcFile, "(%s) m_pSndSet->Tracks.size()(%d) <= MAX_SOUND_TRACK_PER_ANI",
-                           pCtx->name.c_str(), (int)m_pSndSet->Tracks.size()))
+                           pCtx->m_generalInfo.name.c_str(), (int)m_pSndSet->Tracks.size()))
     {
         __debugbreak();
     }
@@ -104,7 +97,7 @@ int CRTModSound::Reserved02(int)
         if (pTrack && pTrack->m_pSound
             && !pTrack->m_pSound->IsChannelPlaying(m_channels[k]))
         {
-            m_channels[k] = pTrack->m_pSound->Play(0, 1, pMesh->param44, 0);
+            m_channels[k] = pTrack->m_pSound->Play(0, 1, SoundParam(pMesh), 0);
         }
     }
     return 0;
@@ -119,7 +112,7 @@ int CRTModSound::Reserved07()
          it != m_pSndSet->Tracks.end(); ++it, ++k)
     {
         m_active[k] = 1;
-        if ((pMesh->param44 & 1) != 0)
+        if ((SoundParam(pMesh) & 1) != 0)
         {
             SndTrack* pTrack = *it;
             if (pTrack)
@@ -145,7 +138,7 @@ int CRTModSound::Reserved08(int index)
     }
 
     SoundContextView* pCtx = reinterpret_cast<SoundContextView*>(m_context08);
-    SoundManager* pMgr = pCtx->pDevice->pManager;
+    SoundManager* pMgr = reinterpret_cast<SoundManager*>(pCtx->m_pMixer->m_pEventSink);
     SndTrack* pTrack = m_pSndSet->Tracks[index];          // _SECURE_SCL range-checked
 
     int result = reinterpret_cast<int>(&*m_pSndSet->Tracks.begin());
@@ -155,7 +148,7 @@ int CRTModSound::Reserved08(int index)
         if (pTrack->m_pSound)
         {
             const SoundMeshView* pMesh = reinterpret_cast<const SoundMeshView*>(m_field04);
-            result = pTrack->m_pSound->Play(0, 1, pMesh->param44, 0);
+            result = pTrack->m_pSound->Play(0, 1, SoundParam(pMesh), 0);
             m_channels[index] = result;
         }
     }
@@ -198,8 +191,8 @@ void* CRTModSound::AdvanceIterator(void* self, void* out, int /*unused*/)
     if (!pSelf->container)
         _invalid_parameter_noinfo();
     // container+8 is the vector's end pointer; the cursor must not be past it.
-    if (pSelf->cursor >= *reinterpret_cast<char**>(static_cast<char*>(pSelf->container) + 8))
+    if (pSelf->cursor >= *reinterpret_cast<char**>(static_cast<char*>(pSelf->container) + 2 * sizeof(void*)))
         _invalid_parameter_noinfo();
-    pSelf->cursor += 4;
+    pSelf->cursor += sizeof(void*);
     return pOut;
 }

@@ -29,16 +29,16 @@ public:
     void TickVisibilityAlpha();
 
     // vptr occupies +0x00.
-    int            m_field04;        // +0x04
+    void*          m_field04;        // +0x04 - the owning CRTModParticle
     unsigned char  m_flag08;         // +0x08
     unsigned char  gap_09[3];        // +0x09
     float          m_transform[16];  // +0x0C - 4x4 matrix, constructed to identity
     unsigned char  m_flag4C;         // +0x4C
     unsigned char  gap_4D[3];        // +0x4D
-    int            m_field50;        // +0x50
+    void*          m_field50;        // +0x50 - the attachment socket
     void*          m_field54;        // +0x54 - referenced foreign object (released in the destructor)
-    int            gap_58;           // +0x58
-    int            m_field5C;        // +0x5C
+    void*          gap_58;           // +0x58 - the context matrix
+    void*          m_field5C;        // +0x5C - the context (the CCompoundObj)
     LString        m_name;           // +0x60 - pooled narrow name (proxy +0x60, buffer +0x64); proxy
                                      //         word left untouched by the ctor, as the original did
     float          m_offset[3];      // +0x7C - descriptor offset (CRTModParticle's ParticleEntry view)

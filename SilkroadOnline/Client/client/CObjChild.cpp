@@ -320,11 +320,11 @@ const SMsgMapEntry* FindMessageMapEntry(const SMsgMapEntry* pEntries, UINT nCode
 
 // The handler forms of InvokeMessageHandler: the stored code address called on the adjusted object.
 typedef int  (__thiscall* PFN_MSG_I)(void* pThis);
-typedef int  (__thiscall* PFN_MSG_I_U)(void* pThis, UINT n);
-typedef int  (__thiscall* PFN_MSG_I_UU)(void* pThis, UINT n1, UINT n2);
-typedef int  (__thiscall* PFN_MSG_I_UUU)(void* pThis, UINT n1, UINT n2, UINT n3);
+typedef int  (__thiscall* PFN_MSG_I_U)(void* pThis, UINT_PTR n);
+typedef int  (__thiscall* PFN_MSG_I_UU)(void* pThis, UINT_PTR n1, UINT_PTR n2);
+typedef int  (__thiscall* PFN_MSG_I_UUU)(void* pThis, UINT_PTR n1, UINT_PTR n2, UINT_PTR n3);
 typedef int  (__thiscall* PFN_MSG_I_MSG)(void* pThis, MSG* pMsg);
-typedef int  (__thiscall* PFN_MSG_I_MSG_U)(void* pThis, MSG* pMsg, UINT n);
+typedef int  (__thiscall* PFN_MSG_I_MSG_U)(void* pThis, MSG* pMsg, UINT_PTR n);
 
 // 0xB92540
 int InvokeMessageHandler(CObjChild* pTarget, UINT nId, const SMsgMapEntry* pEntry, const MSG* pMsg)
@@ -359,15 +359,15 @@ int InvokeMessageHandler(CObjChild* pTarget, UINT nId, const SMsgMapEntry* pEntr
     case MSGSIG_I:
         return reinterpret_cast<PFN_MSG_I>(pfn)(pThis);
     case MSGSIG_V_MESSAGE_HWND:
-        reinterpret_cast<PFN_MSG_I_UU>(pfn)(pThis, pMsg->message, (UINT)(DWORD_PTR)pMsg->hwnd);
+        reinterpret_cast<PFN_MSG_I_UU>(pfn)(pThis, pMsg->message, (UINT_PTR)pMsg->hwnd);
         return 1;
     case MSGSIG_I_MESSAGE_HWND:
-        return reinterpret_cast<PFN_MSG_I_UU>(pfn)(pThis, pMsg->message, (UINT)(DWORD_PTR)pMsg->hwnd);
+        return reinterpret_cast<PFN_MSG_I_UU>(pfn)(pThis, pMsg->message, (UINT_PTR)pMsg->hwnd);
     case MSGSIG_V_ID_MESSAGE_HWND:
-        reinterpret_cast<PFN_MSG_I_UUU>(pfn)(pThis, nId, pMsg->message, (UINT)(DWORD_PTR)pMsg->hwnd);
+        reinterpret_cast<PFN_MSG_I_UUU>(pfn)(pThis, nId, pMsg->message, (UINT_PTR)pMsg->hwnd);
         return 1;
     case MSGSIG_I_ID_MESSAGE_HWND:
-        return reinterpret_cast<PFN_MSG_I_UUU>(pfn)(pThis, nId, pMsg->message, (UINT)(DWORD_PTR)pMsg->hwnd);
+        return reinterpret_cast<PFN_MSG_I_UUU>(pfn)(pThis, nId, pMsg->message, (UINT_PTR)pMsg->hwnd);
     case MSGSIG_V_MSG_RESULT:
         reinterpret_cast<PFN_MSG_I_MSG>(pfn)(pThis, pMutableMsg);
         bNotHandled = pMutableMsg->pt.x;
