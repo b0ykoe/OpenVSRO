@@ -2894,7 +2894,7 @@ void CGObjPC::OnNPCTalkReq(CMsg* pMsg)
     pAck->WriteBytes(&byOk, 1);
     pAck->WriteBytes(&byAnswerKind, 1);
     if (byKind == 12)
-        pAck->WriteBytes((BYTE*)GetSingleton_CMainProcess() + 0x42405, 1);
+        pAck->WriteBytes(&GetSingleton_CMainProcess()->m_ShardInfo.b05, 1);
     SendMsgToPeer(pAck);
     if (byKind == 12)
         RenewTradeTimedJob(this);
@@ -7190,10 +7190,8 @@ BOOL TypeID_Is3_3_12_1to3(const WORD* pwTypeID)
 
 void* CGuildManager::FindGuildByName(const std::string& strName)
 {
-    typedef stdext::hash_map<std::string, void*> GuildNameMap;
-    GuildNameMap& map = *(GuildNameMap*)((BYTE*)this + 0x2C);
-    GuildNameMap::iterator it = map.find(strName);
-    if (it == map.end())
+    GuildNameHashMap::iterator it = m_hashGuildByName.find(strName);
+    if (it == m_hashGuildByName.end())
         return NULL;
     return it->second;
 }
