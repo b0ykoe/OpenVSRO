@@ -7,7 +7,7 @@ SFrameTimeSmoother::SFrameTimeSmoother()
 }
 
 // 0xBA9C50
-void SFrameTimeSmoother::Init(DWORD dwWindow, DWORD dwMaxCarry)
+void SFrameTimeSmoother::Init(DWORD_PTR dwWindow, DWORD_PTR dwMaxCarry)
 {
     m_dwWindow = dwWindow;
     m_dwMaxCarry = dwMaxCarry;

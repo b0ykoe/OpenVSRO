@@ -10,6 +10,11 @@
 // assert) when the text does not fit. The high byte of dwFlags is the level (LogLevel_ToString).
 int LogPrintf(DWORD dwFlags, const char* pszFormat, ...);
 
+// LoadLibraryA of a DLL that comes without source (not in the originals): a failure is logged with
+// its reason, above all that the DLL is made for the other kind of process (the known ones are all
+// 32-bit, an x64 server cannot use them). The last error is kept.
+HMODULE LoadServerDll(const char* pszDll);
+
 // StrCmpI_Locale (0x41f430): CompareStringA(0x400, NORM_IGNORECASE | NORM_IGNOREKANATYPE)
 // minus 2, so 0 means equal. The length of psz2 is taken first.
 int StrCmpI_Locale(const char* psz1, const char* psz2);

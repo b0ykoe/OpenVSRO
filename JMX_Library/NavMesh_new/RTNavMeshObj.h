@@ -50,7 +50,7 @@ struct SNavBuildRecord3C
                             //     (CRTNavMeshObj::FindEdgeCross)
     Vector3* apVertex[2];   // +04 the two corners (the vertex array of the mesh)
     CRTNavCellTri* apCell[2]; // +0C the two cells (GetCell)
-    DWORD   dw14;           // +14
+    DWORD_PTR dw14;         // +14
     BYTE    by18;           // +18 the line is valid
     NavEdgeLine m_Line;     // +1C GetLine (the normal flag +34)
     BYTE    byUsed;         // +38 bits 6 / 7: an event kind, bits 0 .. 5 its index
@@ -60,7 +60,7 @@ struct SNavBuildRecord3C
     BOOL IsFree() const;
     // sub_9C0070 (record in eax; v0 in edx, dw14 in ecx; v1, cells and kind pushed; the builder
     // sub_9B36A0): the corners, cells, +14 and kind; the line flag by18 and byUsed cleared.
-    void Set(Vector3* pVertex0, DWORD dw14Value, Vector3* pVertex1, CRTNavCellTri* pCell0,
+    void Set(Vector3* pVertex0, DWORD_PTR dw14Value, Vector3* pVertex1, CRTNavCellTri* pCell0,
              CRTNavCellTri* pCell1, BYTE byKindValue);                      // 0x9C0070
     // sub_9C00A0 (record in eax, v1 in edx, v0 in ecx; the builder sub_9B6DE0): the corners;
     // the line flag by18 cleared.
@@ -182,16 +182,16 @@ struct SNavCellIdData
 C_ASSERT(sizeof(SNavCellIdData) == 0x20);
 
 // The maps of one collapse pass. The address keys are the DWORD values of vertex / cell / edge
-// pointers (all four maps are one std::map<DWORD, DWORD> instance in the binary: insert
+// pointers (all four maps are one std::map<DWORD_PTR, DWORD> instance in the binary: insert
 // sub_528020, destructor sub_9B9AB0).
 struct SNavCollapseState
 {
     std::map<DWORD, SNavVertexLinks> mapVLinks;     // vertex index -> its links
-    std::map<DWORD, DWORD>      mapVFindID;         // vertex address -> vertex index
-    std::map<DWORD, DWORD>      mapCellID;          // cell address -> cell index (never read)
-    std::map<DWORD, DWORD>      mapEdgeID;          // inner edge address -> edge index
+    std::map<DWORD_PTR, DWORD>      mapVFindID;         // vertex address -> vertex index
+    std::map<DWORD_PTR, DWORD>      mapCellID;          // cell address -> cell index (never read)
+    std::map<DWORD_PTR, DWORD>      mapEdgeID;          // inner edge address -> edge index
     // Vertex index -> the vertex it merges with (-1: none yet); only the vertices that may move.
-    std::map<DWORD, DWORD>      mapMerge;
+    std::map<DWORD_PTR, DWORD>      mapMerge;
     std::vector<DWORD>          VNewMapsV;          // old vertex index -> new vertex index
 };
 

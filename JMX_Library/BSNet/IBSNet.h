@@ -205,7 +205,7 @@ public:
                                           SECURITY_HANDSHAKE_PARAM* pParam) = 0;        // 17
     virtual CMsg* __stdcall AllocMsg(BOOL bEncrypted) = 0;                              // 18
     virtual LONG __stdcall ReleaseMsg(CMsg* pMsg) = 0;                                  // 19
-    virtual int __stdcall SendMsg(DWORD dwSessionID, CMsg* pMsg) = 0;                   // 20
+    virtual int __stdcall SendMsg(DWORD_PTR dwSessionID, CMsg* pMsg) = 0;                   // 20
     // Prepares the session to receive a file of dwSize bytes into strPath.
     virtual BOOL __stdcall BeginSessionFileTransfer(DWORD dwSessionID, std::string strPath,
                                                     DWORD dwSize, DWORD dwOffset,

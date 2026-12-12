@@ -45,7 +45,7 @@ void CPeerProcessIOCP::Close()
     }
 }
 
-DWORD CPeerProcessIOCP::Run(volatile LONG* /*pbStop*/, int /*nIndex*/)
+DWORD CPeerProcessIOCP::Run(volatile LONG* /*pbStop*/, INT_PTR /*nIndex*/)
 {
     InterlockedIncrement(&m_nWorkers);
     DWORD dwBytes = 0;
@@ -220,7 +220,7 @@ void CALLBACK PeerProcess_SendCompletion(DWORD /*dwError*/, DWORD cbTransferred,
     ((CEventHandler*)lpOverlapped->hEvent)->OnIOCompletion(cbTransferred, lpOverlapped);
 }
 
-DWORD CPeerProcessOverlapped::Run(volatile LONG* /*pbStop*/, int /*nIndex*/)
+DWORD CPeerProcessOverlapped::Run(volatile LONG* /*pbStop*/, INT_PTR /*nIndex*/)
 {
     DWORD cbTransfer;
     DWORD dwFlags;

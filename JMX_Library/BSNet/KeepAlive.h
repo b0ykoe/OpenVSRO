@@ -9,7 +9,8 @@ struct KEEPALIVE_ENTRY
 {
     // KeepAliveEntry_Init (0x4801a0). Without a bind address only its sin_addr is cleared (the
     // rest of the bind block is left as it was).
-    void Init(const sockaddr* pTo, const sockaddr* pBind, DWORD dwTaskIDArg, DWORD dwSessionIDArg)
+    void Init(const sockaddr* pTo, const sockaddr* pBind, DWORD dwTaskIDArg,
+              DWORD_PTR dwSessionIDArg)
     {
         To = *(const sockaddr_in*)pTo;
         if (pBind)
@@ -22,7 +23,7 @@ struct KEEPALIVE_ENTRY
             dwTaskID = dwTaskIDArg;
             Bind.sin_addr.s_addr = 0;
         }
-        dwSessionID = dwSessionIDArg;
+        dwSessionID = (DWORD)dwSessionIDArg;
         nFailCount = 0;
     }
 

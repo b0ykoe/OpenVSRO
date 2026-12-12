@@ -132,20 +132,20 @@ public:
     // Setup (0x448400): Init plus the relay data; marks the job as relay job with timeout
     // checking.
     virtual void Setup(CTask* pOwner, WORD wTargetBody, WORD wOpcode, WORD wSourceBody,
-                       DWORD dwSourceJobID, DWORD dwContext);   // 5
+                       DWORD dwSourceJobID, DWORD_PTR dwContext);   // 5
 
 public:
     WORD    m_wTargetBody;      // +1C  body the message went to
     WORD    m_wSourceBody;      // +1E  body the relay came from, 0 when it started here
     DWORD   m_dwSourceJobID;    // +20  job ID of the relay at m_wSourceBody
     WORD    m_wOpcode;          // +24  opcode of the relayed message
-    DWORD   m_dwContext;        // +28  passed back to the handler of the answer
+    DWORD_PTR m_dwContext;       // +28  passed back to the handler of the answer
 public:
     // RelayMsgPool_Acquire + PoolHandle_AcquireId (ServerFramework_LookupAndDispatch_448390)
     static COverlapJob_RelayMsg* Alloc();
     WORD GetSourceBody() const;
     DWORD GetSourceJobID() const;
-    DWORD GetContext() const;
+    DWORD_PTR GetContext() const;
     WORD GetOpcode() const;
     WORD GetTargetBody() const;
 };
@@ -214,7 +214,7 @@ public:
     // IdPool_PopFront (0x448f40)
     DWORD Pop();
     // The return half of COverlapJob::ReleaseId.
-    void Push(DWORD dwID);
+    void Push(DWORD_PTR dwID);
     // AgentServer 0x40ac20: snapshot the next ID and remaining count.
     DWORD SnapshotCounters();
 

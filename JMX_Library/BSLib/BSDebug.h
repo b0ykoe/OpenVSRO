@@ -79,6 +79,9 @@ void BSInstallSETranslator();
 // debugger.
 bool BSAssertDialog(int nLine, const char* pszFile, const char* pszFormat, ...);
 
+// LoadLibrary of dbghelp.dll; an x64 build takes that of Windows when the one next to the exe is
+// 32-bit.
+HMODULE BSLoadDbgHelp();
 bool BSDebugLoadDbgHelp();
 LONG BSDebugWriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo);
 

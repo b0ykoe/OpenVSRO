@@ -31,7 +31,7 @@ public:
     // array starts with 16 entries and doubles.
     HRESULT Add(void* pEntry);
     // 0xBAFAF0 (no caller): no range check; the entries after it move down.
-    void Remove(UINT Entry);
+    void Remove(UINT_PTR Entry);
     // 0xBAFB20: the entry's address (AL_VALUE) or the stored pointer (AL_REFERENCE); no check.
     void* GetPtr(UINT Entry);
     // inline

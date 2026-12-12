@@ -79,7 +79,7 @@ int CDBQuery::Execute()
             return -1;
         }
 
-        SQLUINTEGER nRowsFetched = 0;
+        SQLULEN nRowsFetched = 0;
         nLastRet = SQLSetStmtAttr(hStmt, SQL_ATTR_ROWS_FETCHED_PTR, &nRowsFetched, 0);
         SQLRETURN nRet = SQLExecDirect(hStmt, (SQLCHAR*)m_szQuery, SQL_NTS);
         nLastRet = nRet;
@@ -142,10 +142,10 @@ int CDBQuery::Execute()
             __leave;
         }
 
-        SQLUINTEGER nColumnSize = 0;
+        SQLULEN nColumnSize = 0;
         SQLSMALLINT nDataType = 0;
         SQLSMALLINT nNullable = 0;
-        SQLINTEGER nIndicator = 0;
+        SQLLEN nIndicator = 0;
         int nRow = 0;
         for (;;)
         {
@@ -153,7 +153,7 @@ int CDBQuery::Execute()
             if (m_pTrigger)
             {
                 m_bRowFetched = 0;
-                if (!m_pTrigger->OnTrigger2((DWORD)this, 0))
+                if (!m_pTrigger->OnTrigger2((DWORD_PTR)this, 0))
                 {
                     CDatabase::HandleSQLError(nLastRet, hStmt, DBQUERY_ERROR_TEXT);
                     nResult = 1;
@@ -222,14 +222,14 @@ int CDBQuery::Execute()
                 {
                     // At most the bytes written: a truncated value reports its full length
                     // (or SQL_NO_TOTAL).
-                    int nWritten = nIndicator;
+                    int nWritten = (int)nIndicator;
                     if (nWritten < 0 || nWritten > m_nRowSize - nUsed - 1)
                         nWritten = m_nRowSize - nUsed - 1;
                     if (nWritten > 0)
                         DB_TrimRightSpaces((char*)p, nWritten);
                     nIndicator = nColumnSize;
                 }
-                nUsed += nIndicator;
+                nUsed += (int)nIndicator;
                 p += nIndicator;
                 if (nColumn + 1 <= nColumns && nUsed > m_nRowSize - 1)
                 {
@@ -244,7 +244,7 @@ int CDBQuery::Execute()
             if (m_pTrigger)
             {
                 m_bRowFetched = 1;
-                if (!m_pTrigger->OnTrigger2((DWORD)this, 0))
+                if (!m_pTrigger->OnTrigger2((DWORD_PTR)this, 0))
                 {
                     CDatabase::HandleSQLError(nLastRet, hStmt, DBQUERY_ERROR_TEXT);
                     nResult = 1;

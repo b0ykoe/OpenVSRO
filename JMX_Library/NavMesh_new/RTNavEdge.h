@@ -51,7 +51,7 @@ public:
 #endif
 
 public:
-    DWORD   m_dw04;     // +04
+    DWORD_PTR   m_dw04;     // +04
     DWORD   m_dw08;     // +08
 };
 

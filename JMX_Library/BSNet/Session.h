@@ -63,7 +63,7 @@ public:
     void DisconnectSocketIfAny();
     void ResetIoFields();
     // Allocates the event message and pushes it to the session's task (if it has a job).
-    void PostEvent(WORD wEvent, DWORD dwID, DWORD dwParam);
+    void PostEvent(WORD wEvent, DWORD dwID, DWORD_PTR dwParam);
     // Under the session lock: FALSE when there is no usable socket, the socket is closing
     // (close state 6) or nothing was received for more than dwTimeout ms (-1: no limit).
     BOOL IsAlive(DWORD dwTimeout);

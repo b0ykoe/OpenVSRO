@@ -303,11 +303,11 @@ BOOL LoadPackFiles(const char* pszDir, CPackFileManager* pManager)
 
 #ifdef AUTOFILEMANAGER_LAUNCHER
     IFileManager* pDirManager = pManager->m_Dll.CreateObject(LString(pszDir), 2, 1,
-                                                                (DWORD)(DWORD_PTR)&PackCallback,
+                                                                (DWORD_PTR)&PackCallback,
                                                                 LAUNCHER_PACK_KEY);
 #else
     // sro_client: the CAutoFileManager of the shared (server) shape, dwOption first.
-    IFileManager* pDirManager = pManager->m_Dll.CreateObject((DWORD)(DWORD_PTR)&PackCallback,
+    IFileManager* pDirManager = pManager->m_Dll.CreateObject((DWORD_PTR)&PackCallback,
                                                                 AUTOFM_STRING(pszDir), 2, 1,
                                                                 LAUNCHER_PACK_KEY);
 #endif
@@ -330,10 +330,10 @@ BOOL LoadPackFiles(const char* pszDir, CPackFileManager* pManager)
         strPath.append(fd.cFileName, strlen(fd.cFileName));
 #ifdef AUTOFILEMANAGER_LAUNCHER
         IFileManager* pPack = pManager->m_Dll.CreateObject(LString(strPath.c_str()), 1, 1,
-                                                              (DWORD)(DWORD_PTR)&PackCallback,
+                                                              (DWORD_PTR)&PackCallback,
                                                               LAUNCHER_PACK_KEY);
 #else
-        IFileManager* pPack = pManager->m_Dll.CreateObject((DWORD)(DWORD_PTR)&PackCallback,
+        IFileManager* pPack = pManager->m_Dll.CreateObject((DWORD_PTR)&PackCallback,
                                                               AUTOFM_STRING(strPath.c_str()), 1, 1,
                                                               LAUNCHER_PACK_KEY);
 #endif

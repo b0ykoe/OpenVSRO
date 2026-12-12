@@ -43,7 +43,7 @@ public:
     // nSize bytes from pSrc into the buffer; what does not fit is flushed, whole 4 KB pages go
     // straight to the file (abort() when the file manager writes fewer) and the rest into the
     // buffer. eax: memcpy's destination (void here).
-    void Write(const char* pSrc, UINT nSize);
+    void Write(const char* pSrc, UINT_PTR nSize);
     // sub_99ED70 (archive in eax): a DWORD length, then that many bytes skipped: in the buffer
     // when reading and they are all buffered, else Flush and a seek from the current position
     // (slot 38 of the file manager). The new read position or the seek's result.
@@ -109,7 +109,7 @@ public:
             return m_pFileManager->Seek(m_hFile, nSize, FILE_CURRENT);
         }
         m_pCur += nSize;
-        return (DWORD)m_pCur;
+        return (DWORD)(DWORD_PTR)m_pCur;
     }
     // sro_client 0x43C440: the buffer flushed, then the file position moved (IFileManager::Seek).
     DWORD Seek(LONG lDistance, DWORD dwMoveMethod)

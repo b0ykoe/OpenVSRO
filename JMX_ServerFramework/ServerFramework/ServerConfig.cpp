@@ -380,7 +380,7 @@ void Cfg_InitDefaultsFromFlags(BSNET_INIT_PARAM* pParam, DWORD dwFlags)
     {
         MEMORYSTATUS ms;
         GlobalMemoryStatus(&ms);
-        pParam->dwFileCacheLimit = ms.dwTotalPhys >> 2;
+        pParam->dwFileCacheLimit = (DWORD)(ms.dwTotalPhys >> 2);
         pParam->nSendFileType = 2;
         pParam->nRecvFileType = 1;
     }

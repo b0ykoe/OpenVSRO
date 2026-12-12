@@ -185,7 +185,7 @@ void CSession::FinishTransfer(int nResult)
         m_pFile->AddUser(0);
         IFile* pFile = m_pFile;
         CloseTransferFile();
-        PostEvent(SESSION_EVENT_FILE_DONE, m_dwID, (DWORD)(DWORD_PTR)pFile);
+        PostEvent(SESSION_EVENT_FILE_DONE, m_dwID, (DWORD_PTR)pFile);
     }
     else
     {

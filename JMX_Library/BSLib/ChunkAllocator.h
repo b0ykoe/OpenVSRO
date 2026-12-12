@@ -141,7 +141,7 @@ public:
 
 public:
     PFN_INIT      m_pfnInit;            // +0x00
-    DWORD         m_dw4;                // +0x04
+    DWORD_PTR     m_dw4;                // +0x04
     int           m_nItemsPerBlock;     // +0x08
     CQue<T*>      m_FreeQue;            // +0x0C
     BlockList     m_Blocks;             // +0x28

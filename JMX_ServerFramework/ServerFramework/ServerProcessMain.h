@@ -43,66 +43,66 @@ public:
     virtual void InitMsgHandlers();                                             // 6
 
     // 0x2001 {string module, BYTE not certified}: a peer server introduces itself.
-    virtual void OnMsg_2001(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_2001(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 20
     // 0x2002: ignored.
-    virtual void OnMsg_2002(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_2002(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 21
     // 0x6003 {module, address}: certification request; answers 0xA003 (massive).
-    virtual void OnMsg_6003(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_6003(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 22
     // 0xA003 (massive): the certification answer with the server architecture.
-    virtual void OnMsg_A003(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_A003(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 23
     // 0x6004 {DWORD file ID, DWORD offset}: file request; 0xA004 {0} when it cannot be served.
-    virtual void OnMsg_6004(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_6004(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 24
     // 0xA004 {BYTE 1 ok}: a requested file is complete; requests the next one.
-    virtual void OnMsg_A004(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_A004(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 25
     // 0x2005 (massive): body / cord states of other servers.
-    virtual void OnMsg_2005(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_2005(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 26
     // 0x6005 (massive): state query; answers 0x2005.
-    virtual void OnMsg_6005(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_6005(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 27
-    virtual void OnMsg_6006(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_6006(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 28 empty
-    virtual void OnMsg_A006(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_A006(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 29 empty
     // 0x1001 {session, role}: starts the handshake of accepted sessions (closes them while
     // this server is not certified).
-    virtual void OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                   CMassiveMsg* pMassive);                       // 30
     // 0x1002 {session, reason}: fails the relays routed through a lost cord, drops partial
     // massive messages and closes the cord.
-    virtual void OnSessionLost(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnSessionLost(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                CMassiveMsg* pMassive);                          // 31
     // 0x1003 {session, 6}: connected sessions introduce this server with 0x2001.
-    virtual void OnSessionHandshaked(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnSessionHandshaked(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                      CMassiveMsg* pMassive);                    // 32
-    virtual void OnMsg_1004(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_1004(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 33
-    virtual void OnMsg_1005(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_1005(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 34
-    virtual void OnMsg_1006(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_1006(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 35
     // 0x6300 (relayed): answers 0xA300 {1}.
-    virtual void OnMsg_6300(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_6300(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 36
     // 0x6303 {BYTE mode} (relayed): service mode change, answers 0xA303 {result, check, mode}.
-    virtual void OnMsg_6303(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_6303(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 37
     // 0x600D: parts of massive messages, dispatched when complete.
-    virtual void OnMsg_600D(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_600D(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 38
     // 0x2311 {WORD shard, BYTE type, ...}: shard name (type 0) or user limit changed;
     // forwarded to the bodies this server certifies.
-    virtual void OnMsg_2311(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_2311(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 39
 #if SERVER_MAIN_PROCESS_631D
     // 0x631D: state 7.
-    virtual void OnMsg_631D(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_631D(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 40
 #endif
 
@@ -120,7 +120,7 @@ public:
     virtual void OnFileFailed(DWORD dwSessionID);                              // 48
 
     // ClassTrigger_ForwardVf43 (0x4408d0): the trigger's target.
-    int ForwardBodyStateChanged(DWORD dwBody, DWORD dwOldState);
+    int ForwardBodyStateChanged(DWORD_PTR dwBody, DWORD_PTR dwOldState);
 
 public:
     MassiveMsgSessionMap                    m_mapMassive;   // +400B8 messages being received

@@ -50,7 +50,7 @@ IFileManager* CAutoFileManager::CreateObject(AUTOFM_STRING strName, DWORD dwType
         (PFN_GFXDLL_CREATE_OBJECT)GetProcAddress(m_hDll, "GFXDllCreateObject");
     pfnCreate(dwType, &pObject, GFXDLL_INTERFACE_VERSION);
     if (dwOption)
-        pObject->SetCallback((PFN_FM_CALLBACK)dwOption);   // slot 41
+        pObject->SetCallback((PFN_FM_CALLBACK)(DWORD_PTR)dwOption);   // slot 41
     else if (pObject && BSDebugIsHeadless())
         pObject->SetCallback(LogFileManagerError);
     ++m_nRef;
@@ -120,7 +120,7 @@ IFileManager* CAutoFileManager::CreateObject(DWORD dwOption, AUTOFM_STRING strNa
         (PFN_GFXDLL_CREATE_OBJECT)GetProcAddress(m_hDll, "GFXDllCreateObject");
     pfnCreate(dwType, &pObject, GFXDLL_INTERFACE_VERSION);
     if (dwOption)
-        pObject->SetCallback((PFN_FM_CALLBACK)dwOption);   // slot 41
+        pObject->SetCallback((PFN_FM_CALLBACK)(DWORD_PTR)dwOption);   // slot 41
     else if (pObject && BSDebugIsHeadless())
         pObject->SetCallback(LogFileManagerError);
     ++m_nRef;

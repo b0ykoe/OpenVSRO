@@ -74,6 +74,38 @@ int LogPrintf(DWORD dwFlags, const char* pszFormat, ...)
     return TRUE;
 }
 
+HMODULE LoadServerDll(const char* pszDll)
+{
+    HMODULE hModule = LoadLibraryA(pszDll);
+    if (hModule)
+        return hModule;
+    DWORD dwError = GetLastError();
+    if (dwError == ERROR_BAD_EXE_FORMAT)
+    {
+#ifdef _WIN64
+        LogPrintf(0x2000000,
+                  "%s cannot be loaded: it is not a 64-bit DLL and this is the x64 build "
+                  "of the server. Use a 64-bit version of the DLL or the x86 build of this server.",
+                  pszDll);
+#else
+        LogPrintf(0x2000000,
+                  "%s cannot be loaded: it is not a 32-bit DLL and this is the x86 build "
+                  "of the server.", pszDll);
+#endif
+    }
+    else if (dwError == ERROR_MOD_NOT_FOUND)
+    {
+        LogPrintf(0x2000000, "%s cannot be loaded: the file, or a DLL it needs, is missing.",
+                  pszDll);
+    }
+    else
+    {
+        LogPrintf(0x2000000, "%s cannot be loaded: error %u", pszDll, dwError);
+    }
+    SetLastError(dwError);
+    return NULL;
+}
+
 void LogQueue_PostToIOCP(CMsg* pMsg)
 {
     if (!PostQueuedCompletionStatus(g_hServerIOCP, 4, 1, &pMsg->m_Overlapped))

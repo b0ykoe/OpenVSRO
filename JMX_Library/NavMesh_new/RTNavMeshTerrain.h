@@ -115,7 +115,7 @@ extern CMemPool<0x4E564D3030330000ui64, SNavMeshInst, 1000, 1> g_poolNavMeshInst
 struct SNavEventArea
 {
     Vector3             vCenter;        // +00
-    std::set<DWORD>     setEdge;        // +0C SNavBuildRecord3C* of the object mesh
+    std::set<DWORD_PTR> setEdge;        // +0C SNavBuildRecord3C* of the object mesh
 };
 
 C_ASSERT(sizeof(SNavEventArea) == 0x18);

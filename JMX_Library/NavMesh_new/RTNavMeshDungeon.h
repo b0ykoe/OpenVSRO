@@ -184,7 +184,7 @@ public:
     virtual std::vector<DWORD>* GetBlockList104(size_t nBlock) = 0;             // 3
     virtual std::vector<DWORD>* GetBlockList114(size_t nBlock) = 0;             // 4
     // The neighbours of a block / cell into *pOut.
-    virtual int GetNeighbors(size_t nCell, std::vector<DWORD>* pOut) = 0;       // 5
+    virtual INT_PTR GetNeighbors(size_t nCell, std::vector<DWORD>* pOut) = 0;       // 5
     virtual Vector3* GetBlockPos(size_t nBlock) = 0;                            // 6
     // The position of a block / the centre of a cell (returned through a hidden pointer).
     virtual Vector3 GetCellPos(size_t nCell) = 0;                               // 7
@@ -230,7 +230,7 @@ public:
     virtual int Activate() { return 1; }                                        // 4
     // sub_99A180 (__stdcall, this unused): the three DWORDs +08 of the move context into the
     // 12-byte buffer of nArg; 1.
-    virtual int QueryMove(SNavMoveContext* pCtx, int nArg);                     // 5
+    virtual int QueryMove(SNavMoveContext* pCtx, INT_PTR nArg);                     // 5
 
     // IDungeon slots (CRTNavMeshDungeon::vf00 .. vf14).
     virtual size_t GetBlockCount();                                             // 0x99A1B0
@@ -238,7 +238,7 @@ public:
     virtual std::vector<DWORD>* GetLinkedBlocks(size_t nBlock);                 // 0x99A1D0
     virtual std::vector<DWORD>* GetBlockList104(size_t nBlock);                 // 0x99A200
     virtual std::vector<DWORD>* GetBlockList114(size_t nBlock);                 // 0x99A230
-    virtual int GetNeighbors(size_t nCell, std::vector<DWORD>* pOut);           // 0x99A600
+    virtual INT_PTR GetNeighbors(size_t nCell, std::vector<DWORD>* pOut);           // 0x99A600
     virtual Vector3* GetBlockPos(size_t nBlock);                                // 0x99A260
     virtual Vector3 GetCellPos(size_t nCell);                                   // 0x99A290
     // ReturnConst_0_4 (0x537ED0, shared body): 0.

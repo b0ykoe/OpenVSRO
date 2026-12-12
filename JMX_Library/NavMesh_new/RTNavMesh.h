@@ -34,7 +34,7 @@ public:
     // Called for every loaded mesh by CRegionManagerBody::ActivateMeshes.
     virtual int Activate() = 0;                                                 // 4
     // ReturnConst_0_5 (0x559000, retn 8): 0.
-    virtual int QueryMove(SNavMoveContext* pCtx, int nArg) { return 0; }        // 5
+    virtual int QueryMove(SNavMoveContext* pCtx, INT_PTR nArg) { return 0; }        // 5
 
     // sub_9C0860 (pEdgeA in edi, pEdgeB in esi; RTNavMesh.cpp): the two edges (two end points
     // each) are the same within 5 units, in either direction.

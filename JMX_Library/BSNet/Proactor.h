@@ -21,7 +21,7 @@ public:
     CProactorIOCP();
     virtual ~CProactorIOCP();                           // 1
 
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);   // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);   // 3
     // Posts one empty packet per running worker; a packet with key 0 ends a worker loop.
     virtual int SignalStop();                           // 4
     virtual BOOL AssociateHandle(HANDLE hHandle, CEventHandler* pHandler);     // 6
@@ -54,7 +54,7 @@ public:
     CProactorEvent();
     virtual ~CProactorEvent();                          // 1
 
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);   // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);   // 3
     virtual int SignalStop();                           // 4
     // pHandler must be a CSockStream; the handle itself is not used.
     virtual BOOL AssociateHandle(HANDLE hHandle, CEventHandler* pHandler);     // 6

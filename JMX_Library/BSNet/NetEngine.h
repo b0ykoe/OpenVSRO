@@ -114,7 +114,7 @@ public:
                                           SECURITY_HANDSHAKE_PARAM* pParam);            // 17
     virtual CMsg* __stdcall AllocMsg(BOOL bEncrypted);                                  // 18
     virtual LONG __stdcall ReleaseMsg(CMsg* pMsg);                                      // 19
-    virtual int __stdcall SendMsg(DWORD dwSessionID, CMsg* pMsg);                       // 20
+    virtual int __stdcall SendMsg(DWORD_PTR dwSessionID, CMsg* pMsg);                       // 20
     virtual BOOL __stdcall BeginSessionFileTransfer(DWORD dwSessionID, std::string strPath,
                                                     DWORD dwSize, DWORD dwOffset,
                                                     int nFileType);                     // 21

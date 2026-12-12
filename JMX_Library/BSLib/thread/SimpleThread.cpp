@@ -12,7 +12,9 @@ CSimpleThread::CSimpleThread()
     // The original starts the thread through a thunk written into the object (heap memory, which
     // faults under DEP); here StartProc gets the object and the argument instead, the thunk
     // bytes stay unused.
+#ifndef _WIN64
     InitThunk((DWORD_PTR)ThunkProc, this);
+#endif
 }
 
 namespace

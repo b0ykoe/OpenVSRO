@@ -35,7 +35,7 @@ void ILinkedNode::ClearName()
 }
 
 // 0x1000FC98
-BOOL ILinkedNode::Init(const char* pszName, int nData)
+BOOL ILinkedNode::Init(const char* pszName, INT_PTR nData)
 {
     if (pszName != NULL && strlen(pszName) != 0)
     {

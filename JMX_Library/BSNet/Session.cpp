@@ -77,7 +77,7 @@ void CSession::DisconnectSocketIfAny()
 }
 
 // Session_PostEvent (0x492320).
-void CSession::PostEvent(WORD wEvent, DWORD dwID, DWORD dwParam)
+void CSession::PostEvent(WORD wEvent, DWORD dwID, DWORD_PTR dwParam)
 {
     CTask* pTask = CSession::FindTask(m_dwTaskID);
     if (!pTask || !pTask->GetJob())
@@ -87,7 +87,12 @@ void CSession::PostEvent(WORD wEvent, DWORD dwID, DWORD dwParam)
     pMsg->SetOpcode(wEvent);
     pMsg->m_dwSessionID = dwID;
     pMsg->WriteBytes(&dwID, 4);
-    pMsg->WriteBytes(&dwParam, 4);
+    pMsg->WriteDword(dwParam);
+#ifdef _WIN64
+    // This message never leaves the process; the other half of the IFile*.
+    if (wEvent == SESSION_EVENT_FILE_DONE)
+        pMsg->WriteDword(dwParam >> 32);
+#endif
     if (pMsg->m_nCapacity >= MSG_HEADER_SIZE)
         pMsg->m_wReadPos = MSG_HEADER_SIZE;
     // A stopped queue refuses the event.

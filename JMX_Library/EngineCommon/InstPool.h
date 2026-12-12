@@ -22,7 +22,7 @@ public:
         Item*   pNext;      // +00 the next freed instance
         BYTE    byInUse;    // +04 1 while handed out
         BYTE    ab05[3];    // +05
-        DWORD   dwVftable;  // +08 the vftable of the freed instance
+        DWORD_PTR dwVftable;  // +08 the vftable of the freed instance
     };
 
     // The object follows the header at the alignment of T: +0C for the 4-aligned (and the packed)
@@ -56,13 +56,13 @@ public:
 #ifdef SRO_CLIENT
         : CAllocPool(qwTypeName, (ObjOffset() + sizeof(T) + 7) & ~7, nCount, nFlag, FALSE)
 #else
-        : CAllocPool(qwTypeName, ObjOffset() + sizeof(T), nCount)
+        : CAllocPool(qwTypeName, (int)(ObjOffset() + sizeof(T)), nCount)
 #endif
     {
         m_pInstTail = NULL;
         m_pInstHead = NULL;
         m_nInst = 0;
-        m_nObjOffset = ObjOffset();
+        m_nObjOffset = (int)ObjOffset();
         m_nObjSize2 = sizeof(T);
     }
 
@@ -82,7 +82,7 @@ public:
                 m_pInstTail = pNext;
             --m_nInst;
             p = ObjectOf(pItem);
-            DWORD* pdwVftable = reinterpret_cast<DWORD*>(p);
+            DWORD_PTR* pdwVftable = reinterpret_cast<DWORD_PTR*>(p);
             if (*pdwVftable == 0xFEEEFEEE)
                 *pdwVftable = pItem->dwVftable;
             if (m_bDebug)
@@ -121,8 +121,8 @@ public:
         else
             m_pInstHead = pItem;
         m_pInstTail = pItem;
-        pItem->dwVftable = *reinterpret_cast<DWORD*>(p);
-        *reinterpret_cast<DWORD*>(p) = 0xFEEEFEEE;
+        pItem->dwVftable = *reinterpret_cast<DWORD_PTR*>(p);
+        *reinterpret_cast<DWORD_PTR*>(p) = 0xFEEEFEEE;
     }
 
     // CInstPool<.., CRTNavMeshTerrain, ..>::dtor (0x9AC480) / <.., CRTNavMeshObj, ..>::dtor
@@ -149,7 +149,7 @@ public:
             pItem = pItem->pNext;
             CheckFree(pCur);
             T* p = ObjectOf(pCur);
-            *reinterpret_cast<DWORD*>(p) = pCur->dwVftable;
+            *reinterpret_cast<DWORD_PTR*>(p) = pCur->dwVftable;
             p->~T();
             ReleaseItem(pCur);
         }

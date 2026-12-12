@@ -458,7 +458,7 @@ struct DB_PARAM
         double      dValue;
         char*       pszValue;       // DBPARAM_VARCHAR
     };
-    SQLINTEGER  cbValue;        // +10  length / indicator
+    SQLLEN      cbValue;        // +10  length / indicator
 };
 
 C_ASSERT(sizeof(DB_PARAM) == 0x18);

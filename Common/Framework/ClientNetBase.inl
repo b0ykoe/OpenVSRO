@@ -52,7 +52,7 @@ BYTE CClientNetBase<TData, TShared>::Start(DWORD dwStartMode, DWORD dwTaskParam,
         }
         if (!g_pBSNet->RegisterProactor(g_dwClientTaskID, NULL,
                                         &CClientProcess::classCClientProcess,
-                                        (void*)(DWORD_PTR)dwTaskParam))
+                                        (void*)dwTaskParam))
         {
             Shutdown();
             g_pClientNetData->m_bConnecting = 0;

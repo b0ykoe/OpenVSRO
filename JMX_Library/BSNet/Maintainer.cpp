@@ -33,7 +33,7 @@ BOOL CMaintainer::Initialize(void* pOwner, void* pParam)
     return TRUE;
 }
 
-DWORD CMaintainer::Run(volatile LONG* pbStop, int /*nIndex*/)
+DWORD CMaintainer::Run(volatile LONG* pbStop, INT_PTR /*nIndex*/)
 {
     if (*pbStop)
         return 0;

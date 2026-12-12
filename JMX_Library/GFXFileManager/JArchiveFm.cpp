@@ -130,14 +130,14 @@ BYTE* CJArchiveFm::Refill(UINT nMissing)
 // sro_client 0x40EE60 (archive in ecx): the client build writes everything that does not fit
 // into the buffer straight to the file in one call (no 4 KB page split, nothing goes back into
 // the buffer); abort() when the file manager writes fewer bytes.
-void CJArchiveFm::Write(const char* pSrc, UINT nSize)
+void CJArchiveFm::Write(const char* pSrc, UINT_PTR nSize)
 {
-    UINT nCopy = (UINT)(m_pEnd - m_pCur);
+    UINT_PTR nCopy = (UINT)(m_pEnd - m_pCur);
     if (nSize < nCopy)
-        nCopy = nSize;
+        nCopy = (UINT)nSize;
     memcpy(m_pCur, pSrc, nCopy);
     m_pCur += nCopy;
-    UINT nLeft = nSize - nCopy;
+    UINT_PTR nLeft = nSize - nCopy;
     pSrc += nCopy;
 #ifdef SRO_CLIENT
     if (nLeft)
@@ -169,7 +169,7 @@ DWORD CJArchiveFm::SkipBlock()
     if (!m_bWrite && nSize >= 0 && nSize <= (int)(m_pEnd - m_pCur))
     {
         m_pCur += nSize;
-        return (DWORD)(INT_PTR)m_pCur;
+        return (DWORD)(DWORD_PTR)m_pCur;
     }
     Flush();
     return m_pFileManager->Seek(m_hFile, nSize, FILE_CURRENT);

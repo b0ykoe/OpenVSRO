@@ -132,13 +132,13 @@ BOOL CServerProcessBase::Initialize(void* pOwner, void* pParam)
 }
 
 // The structured exception handler cannot live in a function with C++ objects to unwind.
-static void DispatchProtected(CServerProcessBase* pProcess, CMsg* pMsg, int nIndex)
+static void DispatchProtected(CServerProcessBase* pProcess, CMsg* pMsg, INT_PTR nIndex)
 {
     __try
     {
         if (!nIndex)
             BSAssertFail();
-        pMsg->m_pOwner = (void*)(INT_PTR)nIndex;
+        pMsg->m_pOwner = (void*)nIndex;
         pProcess->Dispatch(pMsg, 0, 0, NULL);
         CheckMsgFullyConsumed(pMsg);
         g_pBSNet->ReleaseMsg(pMsg);
@@ -152,7 +152,7 @@ static void DispatchProtected(CServerProcessBase* pProcess, CMsg* pMsg, int nInd
     }
 }
 
-DWORD CServerProcessBase::Run(volatile LONG* pbStop, int nIndex)
+DWORD CServerProcessBase::Run(volatile LONG* pbStop, INT_PTR nIndex)
 {
     if (*pbStop)
         return 0;
@@ -197,7 +197,7 @@ void CServerProcessBase::RegisterHandler(WORD wOpcode, PFN_MSG_HANDLER pfnHandle
     m_aHandler[wOpcode] = pfnHandler;
 }
 
-void CServerProcessBase::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+void CServerProcessBase::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                   CMassiveMsg* pMassive)
 {
     WORD wOpcode = pMassive ? pMassive->m_wOpcode : pMsg->GetOpcode();
@@ -209,7 +209,7 @@ void CServerProcessBase::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
         (this->*m_aHandler[wOpcode])(pMsg, dwRelayID, dwContext, NULL);
 }
 
-void CServerProcessBase::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD, CMassiveMsg* pMassive)
+void CServerProcessBase::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     char szDesc[256];
     if (pMsg)
@@ -244,7 +244,7 @@ BOOL CServerProcessBase::PostTimerTick()
     return ((CTask*)m_pOwner)->m_pQueue->Push(pMsg);
 }
 
-void CServerProcessBase::OnTimerTick(CMsg*, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessBase::OnTimerTick(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     ServerProcessTimerMap::iterator it = m_mapTimer.begin();
     while (it != m_mapTimer.end())
@@ -322,7 +322,7 @@ static void SendRelayFailure(DWORD dwSessionID, DWORD dwRelayID, WORD wOpcode)
     g_pBSNet->ReleaseMsg(pReply);
 }
 
-void CServerProcessBase::OnMsg_6008(CMsg* pMsg, DWORD, DWORD, CMassiveMsg* pMassive)
+void CServerProcessBase::OnMsg_6008(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     DWORD dwRelayID;
     WORD wTarget;
@@ -383,7 +383,7 @@ void CServerProcessBase::OnMsg_6008(CMsg* pMsg, DWORD, DWORD, CMassiveMsg* pMass
     SendRelayFailure(pMassive->m_dw36, dwRelayID, wOpcode);
 }
 
-void CServerProcessBase::OnMsg_A008(CMsg* pMsg, DWORD, DWORD, CMassiveMsg* pMassive)
+void CServerProcessBase::OnMsg_A008(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     BYTE bResult;
     DWORD dwRelayID;
@@ -489,7 +489,7 @@ void CServerProcessBase::OnMsg_A008(CMsg* pMsg, DWORD, DWORD, CMassiveMsg* pMass
     pJob->ReturnToPool();
 }
 
-void CServerProcessBase::OnMsg_A009(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessBase::OnMsg_A009(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwID;
     *pMsg >> dwID;
@@ -535,14 +535,14 @@ void CServerProcessBase::SendRelayReplyMassive(DWORD dwSessionID, DWORD dwRelayI
     g_pBSNet->ReleaseMsg(pFail);
 }
 
-LONG CServerProcessBase::SendRelayReply(DWORD dwSessionID, DWORD dwRelayID, CMsg* pReply)
+LONG CServerProcessBase::SendRelayReply(DWORD dwSessionID, DWORD_PTR dwRelayID, CMsg* pReply)
 {
     CMsg* pAck = g_pBSNet->AllocMsg(FALSE);
     pAck->SetOpcode(SERVER_MSG_RELAY_ACK);
     WORD wOpcode = pReply->GetOpcode();
     BYTE bResult = SERVER_RELAY_RESULT_OK;
     pAck->WriteBytes(&bResult, 1);
-    pAck->WriteBytes(&dwRelayID, 4);
+    pAck->WriteDword(dwRelayID);
     pAck->WriteBytes(&wOpcode, 2);
     pAck->WriteBytes(pReply->m_pData + pReply->m_wReadPos, pReply->GetUnreadSize());
     pReply->SkipRemaining();
@@ -551,7 +551,7 @@ LONG CServerProcessBase::SendRelayReply(DWORD dwSessionID, DWORD dwRelayID, CMsg
     return g_pBSNet->ReleaseMsg(pAck);
 }
 
-void CServerProcessBase::OnRelayFailed(WORD, DWORD)
+void CServerProcessBase::OnRelayFailed(WORD, DWORD_PTR)
 {
 }
 
@@ -576,8 +576,7 @@ bool CServerProcessBase::SendOverlapJob(COverlapJob_Local* pJob, CTask* pTask)
     }
     CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
     pMsg->SetOpcode(SERVER_MSG_OVERLAP_JOB_REQ);
-    COverlapJob_Local* pPointer = pJob;
-    pMsg->WriteBytes(&pPointer, 4);
+    pMsg->WritePointer(pJob);
     m_OverlapJobManager.Insert(pJob);
     if (!pTask)
         pTask = m_pOverlapTask;
@@ -594,7 +593,7 @@ bool CServerProcessBase::SendOverlapJob(COverlapJob_Local* pJob, CTask* pTask)
 // Relays
 
 bool RelayMsgToBody_6008(CServerProcessBase* pProcess, CMsg* pMsg, WORD wTargetBody,
-                         WORD wSourceBody, DWORD dwSourceJobID, DWORD dwContext)
+                         WORD wSourceBody, DWORD dwSourceJobID, DWORD_PTR dwContext)
 {
     SERVER_CORD* pCord = ServerBody_Find(wTargetBody);
     if (!pCord || !pCord->dwSessionID)
@@ -633,7 +632,7 @@ bool RelayMsgToBody_6008(CServerProcessBase* pProcess, CMsg* pMsg, WORD wTargetB
 
 bool RelayMassiveMsgToBody_6008(CMassiveMsg* pMassive, CServerProcessBase* pProcess,
                                 WORD wTargetBody, WORD wSourceBody, DWORD dwSourceJobID,
-                                DWORD dwContext)
+                                DWORD_PTR dwContext)
 {
     SERVER_CORD* pCord = ServerBody_Find(wTargetBody);
     if (!pCord || !pCord->dwSessionID)
@@ -717,10 +716,10 @@ static void RunOverlapJob(CServerProcessOverlap* pProcess, COverlapJob_Local* pJ
     }
 }
 
-void CServerProcessOverlap::OnMsg_6009(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessOverlap::OnMsg_6009(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     COverlapJob_Local* pJob;
-    *pMsg >> pJob;
+    pMsg->ReadPointer(pJob);
     if (!pJob)
     {
         LogPrintf(0x2000000, "local overlap job pointer is null !!!");

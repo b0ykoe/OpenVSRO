@@ -54,7 +54,7 @@ HRESULT CArrayList::Add(void* pEntry)
 
 // 0xBAFAF0. eax: memmove's destination (void here). An entry at or past the end is ignored (the
 // original has no range check and wraps the unsigned byte count of the move).
-void CArrayList::Remove(UINT Entry)
+void CArrayList::Remove(UINT_PTR Entry)
 {
     if (Entry >= m_NumEntries)
         return;

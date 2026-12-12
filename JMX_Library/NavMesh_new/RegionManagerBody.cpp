@@ -32,15 +32,15 @@ namespace
 {
 
 // The mesh of the cell of a place (DWORD +0 of the place is the cell, its +4 the mesh).
-inline CRTNavMesh* Place_GetCellMesh(DWORD dwCell)
+inline CRTNavMesh* Place_GetCellMesh(DWORD_PTR dwCell)
 {
     return (CRTNavMesh*)((CRTNavCell*)dwCell)->m_dw04;
 }
 
-// The mesh of the object of a field place (DWORD +4 of the place, its +0xB0).
-inline CRTNavMesh* Place_GetObjectMesh(DWORD dwObject)
+// The region mesh of the object of a field place (dw04 of the place).
+inline CRTNavMesh* Place_GetObjectMesh(DWORD_PTR dwObject)
 {
-    return *(CRTNavMesh**)(dwObject + 0xB0);
+    return ((SNavMeshInst*)dwObject)->m_pTerrain;
 }
 
 inline BYTE RegionX(WORD wRegionID)
@@ -261,7 +261,7 @@ void* CRegionManagerBody::GetRegionNav(WORD wRegionID)
 {
     CRTNavMesh* pMesh = GetRegionMesh(wRegionID);
     if (pMesh)
-        return (BYTE*)pMesh + 0x14;
+        return pMesh + 1;
     return NULL;
 }
 
@@ -281,7 +281,7 @@ IRegionManager::PFN_ZONE_CALLBACK CRegionManagerBody::SetZoneCallback(PFN_ZONE_C
     return pfn;
 }
 
-DWORD CRegionManagerBody::SetMemberCC(DWORD dwValue)
+DWORD_PTR CRegionManagerBody::SetMemberCC(DWORD_PTR dwValue)
 {
     m_dwCC = dwValue;
     return dwValue;
@@ -1215,7 +1215,7 @@ void CRegionManagerBody::RegisterInstanceZone(CRTNavMeshTerrain* pTerrain, SNavM
             pObj->m_pVec28->clear();
             pObj->m_pVec28->resize(pArea->setEdge.size());
             size_t i = 0;
-            for (std::set<DWORD>::iterator it = pArea->setEdge.begin();
+            for (std::set<DWORD_PTR>::iterator it = pArea->setEdge.begin();
                  it != pArea->setEdge.end(); ++it, ++i)
             {
                 pObj->m_pVec28->at(i) = *reinterpret_cast<const SNavBuildRecord3C*>(*it);

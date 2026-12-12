@@ -71,8 +71,8 @@ C_ASSERT(sizeof(RegionPos) == 0x10);
 // the three floats directly, the newer code takes the typed members.
 struct NavPlace
 {
-    DWORD   dw00;           // +00 the navigation cell (0 when none)
-    DWORD   dw04;           // +04 the mesh object of a field place (its +0xB0 the mesh)
+    DWORD_PTR   dw00;           // +00 the navigation cell (0 when none)
+    DWORD_PTR   dw04;           // +04 the mesh object of a field place (its +0xB0 the mesh)
     union
     {
         RegionID    region; // +08

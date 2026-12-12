@@ -55,7 +55,7 @@ BOOL CClientProcessBase<TDerived, TData>::Initialize(void* pOwner, void* pParam)
 }
 
 template <class TDerived, class TData>
-DWORD CClientProcessBase<TDerived, TData>::Run(volatile LONG* pbStop, int)
+DWORD CClientProcessBase<TDerived, TData>::Run(volatile LONG* pbStop, INT_PTR)
 {
     while (!*pbStop)
     {

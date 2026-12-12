@@ -101,7 +101,7 @@ public:
     // timer that posts CLIENT_MSG_TIMER to the task.
     virtual BOOL Initialize(void* pOwner, void* pParam);                       // 2
     // Dispatches the task's messages until the queue fails or the stop flag is set.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
 
     // Calls the handler of the opcode; a message whose opcode has neither 0x1000 nor 0x2000 set
     // is a peer datagram and must carry the pair value of (sender slot, own slot). The message

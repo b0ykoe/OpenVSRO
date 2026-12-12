@@ -7,7 +7,7 @@
 
 // AllocPool.h: CAllocPool, the base of the engine library's object pools
 // (jmx_library\enginecommon\IMemory.h; RTTI .?AVCAllocPool@@, 0x50 bytes). It hands out fixed-size
-// items from blocks it mallocs; an item is a two-DWORD header (next free item, owning pool)
+// items from blocks it mallocs; an item is a header of two pointers (next free item, owning pool)
 // followed by the object. The typed pools on top of it (one RTTI class per instantiation, the
 // template arguments from the mangled names):
 //   CMemPool<tag,T,count,flag>              EngineCommon\MemPool.h
@@ -59,7 +59,7 @@ public:
     // sub_997100 (out in eax, pool in ecx, address in esi; client 0x425830, __thiscall in this
     // order): the object of the item the address falls into (0 when none) and the block holding
     // the address (*ppBlock, NULL when none).
-    BYTE* FindItem(const BYTE* pAddr, DWORD** ppBlock);
+    BYTE* FindItem(const BYTE* pAddr, DWORD_PTR** ppBlock);
     // sub_996FB0 (object in ecx, pool in edi; client 0x4256E0): the item header must name this
     // pool. A cleared header asserts "already freed" (451, client 469); another pool asserts with
     // a dump of the item found near the address (461 / 479) or of the address itself (466 / 484).
@@ -109,11 +109,11 @@ public:
     int     m_nObjSize2;        // +24
     char    m_chTypeName[12];   // +28
     BOOL    m_bDebug;           // +34 guard bytes behind the objects
-    DWORD*  m_pFirstBlock;      // +38 block: next, item count, offset of the first item - 16
-    DWORD*  m_pLastBlock;       // +3C
+    DWORD_PTR* m_pFirstBlock;      // +38 block: next, item count, offset of the first item - 16
+    DWORD_PTR* m_pLastBlock;       // +3C
     int     m_nBlock;           // +40
-    DWORD*  m_pFreeHead;        // +44 item: next, owning pool, object
-    DWORD*  m_pFreeTail;        // +48
+    DWORD_PTR* m_pFreeHead;        // +44 item: next, owning pool, object
+    DWORD_PTR* m_pFreeTail;        // +48
     int     m_nFree;            // +4C
 };
 

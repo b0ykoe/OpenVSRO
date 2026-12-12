@@ -66,7 +66,7 @@ BOOL CProactorIOCP::AssociateHandle(HANDLE hHandle, CEventHandler* pHandler)
     return FALSE;
 }
 
-DWORD CProactorIOCP::Run(volatile LONG* pbStop, int /*nIndex*/)
+DWORD CProactorIOCP::Run(volatile LONG* pbStop, INT_PTR /*nIndex*/)
 {
     if (*pbStop)
         return 0;
@@ -291,7 +291,7 @@ int CProactorEvent::SignalStop()
     return 1;
 }
 
-DWORD CProactorEvent::Run(volatile LONG* pbStop, int /*nIndex*/)
+DWORD CProactorEvent::Run(volatile LONG* pbStop, INT_PTR /*nIndex*/)
 {
     if (*pbStop)
         return 0;

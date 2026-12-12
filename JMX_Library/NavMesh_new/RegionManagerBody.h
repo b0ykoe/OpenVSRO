@@ -228,7 +228,7 @@ public:
     virtual BOOL LoadRegion(WORD wRegionID, bool bVisit) = 0;                   // 5
     virtual BOOL ReleaseRegion(WORD wRegionID, bool bVisit) = 0;                // 6
     virtual PFN_ZONE_CALLBACK SetZoneCallback(PFN_ZONE_CALLBACK pfn) = 0;       // 7
-    virtual DWORD SetMemberCC(DWORD dwValue) = 0;                               // 8
+    virtual DWORD_PTR SetMemberCC(DWORD_PTR dwValue) = 0;                               // 8
     virtual SNavCallBack* CreateZoneObject(DWORD dwZoneID, const std::string* pCodeName,
                                            int nFlag) = 0;                      // 9
     virtual BOOL SetObjectValue(DWORD dwKey, DWORD dwValue) = 0;                // 10
@@ -309,7 +309,7 @@ public:
     // CRegionManagerBody::vf07 (0x98ADB0): the event zone callback +0xC8; returns pfn.
     virtual PFN_ZONE_CALLBACK SetZoneCallback(PFN_ZONE_CALLBACK pfn);           // 7
     // CRegionManagerBody::vf08 (0x98ADC0): DWORD +0xCC; returns it.
-    virtual DWORD SetMemberCC(DWORD dwValue);                                   // 8
+    virtual DWORD_PTR SetMemberCC(DWORD_PTR dwValue);                                   // 8
     // CRegionManagerBody::vf09 (0x98AFF0): the object of the event zone code name (a new one
     // takes the position of the zone definition with that name); flag (1 while +0xD0 is set)
     // and zone ID are stored every time.
@@ -460,11 +460,11 @@ public:
     PFN_ZONE_CALLBACK           m_pfnZoneCallback;  // +0C8
     // +0CC (SetMemberCC): a callback (zone object, flag) of DispatchZoneEvent for the object
     // -1; stored as the DWORD of the interface slot.
-    DWORD                       m_dwCC;             // +0CC
+    DWORD_PTR                   m_dwCC;             // +0CC
     DWORD                       m_dwD0;             // +0D0 nonzero: CreateZoneObject flag 1
     // +0D4 (ActivateMeshes): a callback (zone object) of RegisterInstanceZone; stored as the
     // DWORD of the interface slot.
-    DWORD                       m_dwD4;             // +0D4
+    DWORD_PTR                   m_dwD4;             // +0D4
     DWORD                       m_dwD8;             // +0D8 1
     ZoneDefMap                  m_mapZoneDef;       // +0DC
     // +104: the terrain mesh of the running ResolveCell / ResolveMove (set by

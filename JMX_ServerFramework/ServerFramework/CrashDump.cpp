@@ -14,13 +14,16 @@
 
 BYTE g_bCrashDumpWritten = 0;
 
-// MiniDumpWriteDump of dbghelp.h, which the build does not need otherwise.
+// MiniDumpWriteDump of dbghelp.h, which the build does not need otherwise. Packed as there
+// (pshpack4.h): on x64 the pointer is at +4.
+#pragma pack(push, 4)
 struct CRASHDUMP_EXCEPTION_INFORMATION
 {
     DWORD               ThreadId;
     EXCEPTION_POINTERS* ExceptionPointers;
     BOOL                ClientPointers;
 };
+#pragma pack(pop)
 
 typedef BOOL (WINAPI* PFN_MINIDUMPWRITEDUMP)(HANDLE hProcess, DWORD dwProcessId, HANDLE hFile,
                                              DWORD dwDumpType,
@@ -92,7 +95,7 @@ DWORD WINAPI CrashDump_WriteDump(LPVOID pParam)
         }
     }
     if (bTryDefault)
-        hDbgHelp = LoadLibraryA("DBGHELP.DLL");
+        hDbgHelp = BSLoadDbgHelp();
 
     const char* pszError = NULL;
     SYSTEMTIME st;
@@ -222,7 +225,7 @@ LONG WINAPI CrashDump_TopLevelExceptionFilter(EXCEPTION_POINTERS* pExceptionInfo
         }
     }
     if (bTryDefault)
-        hDbgHelp = LoadLibraryA("DBGHELP.DLL");
+        hDbgHelp = BSLoadDbgHelp();
 
     const char* pszError = NULL;
     SYSTEMTIME st;

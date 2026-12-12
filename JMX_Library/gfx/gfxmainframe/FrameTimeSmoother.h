@@ -18,7 +18,7 @@ struct SFrameTimeSmoother
     SFrameTimeSmoother();
 
     // 0xBA9C50: stores both values, clears the counters and the step list.
-    void Init(DWORD dwWindow, DWORD dwMaxCarry);
+    void Init(DWORD_PTR dwWindow, DWORD_PTR dwMaxCarry);
     // 0xBA9D20: adds the step, drops the oldest steps while their sum is at least 2000 ms, and
     // returns the step to apply: the carried time when it is not above the average, else the
     // average plus 1/20 of the excess (the carry above m_dwMaxCarry is applied at once). All

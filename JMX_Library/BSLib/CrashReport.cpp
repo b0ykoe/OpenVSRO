@@ -6,6 +6,8 @@
 #include <dbghelp.h>
 #include "CrashReport.h"
 
+#include "BSLib/BSDebug.h"
+
 #include <strsafe.h>
 
 // CI passes /DOPENVSRO_RELEASE=\"openvsro@vX.Y.Z\" (targets.py option OPENVSRO_RELEASE).
@@ -515,7 +517,7 @@ bool WriteMiniDump(const char* pszPath, EXCEPTION_POINTERS* pExceptionInfo)
     static PFN_MINIDUMPWRITEDUMP_CR s_pfnWriteDump;
     if (!s_pfnWriteDump)
     {
-        HMODULE hDbgHelp = LoadLibraryA("dbghelp.dll");
+        HMODULE hDbgHelp = BSLoadDbgHelp();
         if (hDbgHelp)
         {
             s_pfnWriteDump =
@@ -669,7 +671,7 @@ void FormatCodeAddress(char* pszOut, size_t cchOut, void* pAddress)
     }
     else
     {
-        StringCchPrintfA(pszOut, cchOut, "0x%08lX", (DWORD)(DWORD_PTR)pAddress);
+        StringCchPrintfA(pszOut, cchOut, "0x%08lX", (DWORD_PTR)pAddress);
     }
 }
 

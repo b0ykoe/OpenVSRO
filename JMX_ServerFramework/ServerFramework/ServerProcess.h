@@ -22,7 +22,8 @@ class __single_inheritance CServerProcessBase;
 // Message handler. Packets come as pMsg (pMassive NULL), reassembled 0x600D messages as
 // pMassive (pMsg NULL). dwRelayID is the relay job ID of a message that arrived relayed (0x6008)
 // or of the relay an answer (0xA008) belongs to; dwContext the context of that relay.
-typedef void (CServerProcessBase::*PFN_MSG_HANDLER)(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+typedef void (CServerProcessBase::*PFN_MSG_HANDLER)(CMsg* pMsg, DWORD dwRelayID,
+                                                    DWORD_PTR dwContext,
                                                     CMassiveMsg* pMassive);
 C_ASSERT(sizeof(PFN_MSG_HANDLER) == 4);
 
@@ -68,7 +69,7 @@ public:
     // MessageLoop (0x4442e0): dispatches the task's messages until the queue stops (or the
     // stop flag is set and m_bRunAfterStop is not 1). A handler that faults closes the
     // message's session.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
     // Shutdown (0x444430): timer entries and overlap jobs are released. Does not stop Run.
     virtual int SignalStop();                                                   // 4
 
@@ -76,27 +77,27 @@ public:
     virtual void InitMsgHandlers();                                             // 6
     virtual void RegisterHandler(WORD wOpcode, PFN_MSG_HANDLER pfnHandler);    // 7
     // Calls the handler of pMassive's (if set) or pMsg's opcode.
-    virtual void Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                           CMassiveMsg* pMassive);                               // 8
     // Logs "unhandled msg received <class> : <message>" and discards the data.
-    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                 CMassiveMsg* pMassive);                         // 9
     // Timer queue callback: posts 0x2007 to the own queue.
     virtual BOOL PostTimerTick();                                               // 10
     // 0x2007: runs the due timers.
-    virtual void OnTimerTick(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnTimerTick(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                              CMassiveMsg* pMassive);                            // 11
     // 0x6008 {DWORD relay ID, WORD target body, WORD opcode, data}: handled here when this
     // server is the target, relayed on otherwise; 0xA008 {2, ID, opcode} when that fails.
-    virtual void OnMsg_6008(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_6008(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 12
     // 0xA008 {BYTE result, DWORD relay ID, WORD opcode, data}: the answer of a relay. Passed to
     // the opcode's handler (or OnRelayFailed) when the relay started here, forwarded to the
     // body it came from otherwise.
-    virtual void OnMsg_A008(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_A008(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 13
     // 0xA009 {DWORD job ID}: answer of a local overlap job.
-    virtual void OnMsg_A009(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_A009(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 14
     // Answer to a relayed massive request: 0xA008 {1, relay ID, opcode, data}, or
     // 0xA008 {2, ...} when the data cannot be copied. Frees pReply.
@@ -104,9 +105,9 @@ public:
                                        CMassiveMsg* pReply);                    // 15
     // Answer to a relayed request: 0xA008 {1, relay ID, opcode of pReply, rest of pReply}.
     // Releases pReply.
-    virtual LONG SendRelayReply(DWORD dwSessionID, DWORD dwRelayID, CMsg* pReply);  // 16
+    virtual LONG SendRelayReply(DWORD dwSessionID, DWORD_PTR dwRelayID, CMsg* pReply);  // 16
     // A relay started here failed (no route, lost session or failure answer). Nothing here.
-    virtual void OnRelayFailed(WORD wOpcode, DWORD dwContext);                  // 17
+    virtual void OnRelayFailed(WORD wOpcode, DWORD_PTR dwContext);                  // 17
     // Sends pMsg to every session of the list and releases it. Returns the failures.
     virtual int BroadcastMsg(CMsg* pMsg, std::list<DWORD>* pSessions);         // 18
     // Registers the local job and sends 0x6009 {job} to pTask (the overlap task when NULL).
@@ -131,7 +132,7 @@ public:
 
     template <typename T>
     void RegisterHandler(WORD wOpcode,
-                         void (T::*pfn)(CMsg*, DWORD, DWORD, CMassiveMsg*))
+                         void (T::*pfn)(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*))
     {
         RegisterHandler(wOpcode, static_cast<PFN_MSG_HANDLER>(pfn));
     }
@@ -144,7 +145,7 @@ public:
         PFN_MSG_HANDLER m_aHandler[0x10000];                // +4C
         struct
         {
-            BYTE        m_abHandlerSpace[0x3FFFC];
+            BYTE        m_abHandlerSpace[0xFFFF * sizeof(PFN_MSG_HANDLER)];
             HANDLE      m_hTimer;                           // +40048
         };
     };
@@ -178,7 +179,7 @@ public:
     virtual void InitMsgHandlers();                                             // 6
     // 0x6009 {job pointer}: Prepare and Execute (state 1, 2, 3) under a structured exception
     // handler that writes a crash dump, then 0xA009 {job ID} to the job's owner.
-    virtual void OnMsg_6009(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnMsg_6009(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                             CMassiveMsg* pMassive);                             // 20
 };
 
@@ -188,13 +189,13 @@ C_ASSERT(sizeof(CServerProcessOverlap) == 0x400B8);
 // on the route to wTargetBody and registers a relay job for the answer. pMsg is released
 // (after skipping its data) in every case. False without route or when the send failed.
 bool RelayMsgToBody_6008(CServerProcessBase* pProcess, CMsg* pMsg, WORD wTargetBody,
-                         WORD wSourceBody, DWORD dwSourceJobID, DWORD dwContext);
+                         WORD wSourceBody, DWORD dwSourceJobID, DWORD_PTR dwContext);
 // RelayMassiveMsgToBody_6008 (0x4450e0): the same for a massive message (whole data); frees
 // pMassive. The other modules always relay with the context 0 (the compiler folded it into the
 // function); GlobalManager (0x48de30) passes it.
 bool RelayMassiveMsgToBody_6008(CMassiveMsg* pMassive, CServerProcessBase* pProcess,
                                 WORD wTargetBody, WORD wSourceBody, DWORD dwSourceJobID,
-                                DWORD dwContext = 0);
+                                DWORD_PTR dwContext = 0);
 
 // CheckMsgFullyConsumed (0x443fa0): logs a message the last holder did not read completely.
 void CheckMsgFullyConsumed(CMsg* pMsg);

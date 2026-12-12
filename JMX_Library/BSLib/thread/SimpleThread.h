@@ -5,6 +5,8 @@
 // ATL-style __stdcall thunk: a 14-byte code stub that replaces the first stack argument's
 // return slot with a fixed object pointer and jumps to a static procedure. The procedure then
 // sees (pThis, original argument) on the stack.
+// The code is 32-bit: x64 builds have no thunk (nothing starts a thread through it any more).
+#ifndef _WIN64
 #pragma pack(push, 1)
 template <class T>
 class CAuxStdThunk
@@ -33,11 +35,15 @@ public:
     DWORD m_relproc;
 };
 #pragma pack(pop)
+#endif
 
 // Thread object whose thread procedure calls the virtual Run (the original: through a per-object
 // thunk; the thunk bytes are kept for the layout).
 // Threads are always created suspended; m_bSuspended mirrors that.
-class CSimpleThread : public CAuxStdThunk<CSimpleThread>
+class CSimpleThread
+#ifndef _WIN64
+    : public CAuxStdThunk<CSimpleThread>
+#endif
 {
 public:
     CSimpleThread();
@@ -62,8 +68,10 @@ public:
     unsigned m_dwThreadID;      // +1C
 };
 
+#ifndef _WIN64
 C_ASSERT(sizeof(CAuxStdThunk<CSimpleThread>) == 14);
 C_ASSERT(FIELD_OFFSET(CSimpleThread, m_mov) == 4);
+#endif
 C_ASSERT(FIELD_OFFSET(CSimpleThread, m_hThread) == 0x14);
 C_ASSERT(FIELD_OFFSET(CSimpleThread, m_dwThreadID) == 0x1C);
 C_ASSERT(sizeof(CSimpleThread) == 0x20);

@@ -17,7 +17,7 @@ public:
     virtual ~CPeerProcessIOCP();                        // 1
 
     virtual BOOL Initialize(void* pOwner, void* pParam);    // 2
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);   // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);   // 3
     // Posts one empty packet per running worker.
     virtual int SignalStop();                           // 4
     virtual BOOL AssociateHandle(HANDLE hHandle, CEventHandler* pHandler);     // 6
@@ -51,7 +51,7 @@ public:
 
     // Also replaces the send queue with a new, started CQueMT9x.
     virtual BOOL Initialize(void* pOwner, void* pParam);    // 2
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);   // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);   // 3
     // Stops the send queue, sets the stop event and returns the queued messages to the
     // engine.
     virtual int SignalStop();                           // 4

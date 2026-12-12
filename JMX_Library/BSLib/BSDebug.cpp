@@ -31,6 +31,13 @@ static bool  g_bDbgHelpLoaded;
 static bool  g_bDbgHelpFailed;
 static HMODULE g_hDbgHelp;
 
+// The functions that take addresses have another name for 64-bit ones; <dbghelp.h> maps the types.
+#ifdef _WIN64
+#define DBGHELP_NAME(name) name "64"
+#else
+#define DBGHELP_NAME(name) name
+#endif
+
 typedef BOOL  (WINAPI* PFN_STACKWALK)(DWORD, HANDLE, HANDLE, LPSTACKFRAME, PVOID,
                                       PREAD_PROCESS_MEMORY_ROUTINE,
                                       PFUNCTION_TABLE_ACCESS_ROUTINE,
@@ -39,9 +46,9 @@ typedef BOOL  (WINAPI* PFN_SYMINITIALIZE)(HANDLE, PCSTR, BOOL);
 typedef DWORD (WINAPI* PFN_SYMSETOPTIONS)(DWORD);
 typedef DWORD (WINAPI* PFN_SYMGETOPTIONS)();
 typedef DWORD (WINAPI* PFN_UNDECORATESYMBOLNAME)(PCSTR, PSTR, DWORD, DWORD);
-typedef BOOL  (WINAPI* PFN_SYMGETLINEFROMADDR)(HANDLE, DWORD, PDWORD, PIMAGEHLP_LINE);
-typedef BOOL  (WINAPI* PFN_SYMGETSYMFROMADDR)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SYMBOL);
-typedef BOOL  (WINAPI* PFN_SYMGETMODULEINFO)(HANDLE, DWORD, PIMAGEHLP_MODULE);
+typedef BOOL  (WINAPI* PFN_SYMGETLINEFROMADDR)(HANDLE, DWORD_PTR, PDWORD, PIMAGEHLP_LINE);
+typedef BOOL  (WINAPI* PFN_SYMGETSYMFROMADDR)(HANDLE, DWORD_PTR, PDWORD_PTR, PIMAGEHLP_SYMBOL);
+typedef BOOL  (WINAPI* PFN_SYMGETMODULEINFO)(HANDLE, DWORD_PTR, PIMAGEHLP_MODULE);
 
 PFN_MINIDUMPWRITEDUMP                 g_pfnMiniDumpWriteDump;
 static PFN_STACKWALK                  g_pfnStackWalk;
@@ -110,6 +117,25 @@ static void BuildSymbolSearchPath(char* pszPath)
     }
 }
 
+HMODULE BSLoadDbgHelp()
+{
+    HMODULE hModule = LoadLibraryA("dbghelp.dll");
+#ifdef _WIN64
+    // Next to the servers is the 32-bit one of the originals, which hides that of Windows.
+    if (!hModule)
+    {
+        char szPath[MAX_PATH + 16];
+        UINT nLength = GetSystemDirectoryA(szPath, MAX_PATH);
+        if (nLength && nLength < MAX_PATH)
+        {
+            StringCchCatA(szPath, sizeof(szPath), "\\dbghelp.dll");
+            hModule = LoadLibraryA(szPath);
+        }
+    }
+#endif
+    return hModule;
+}
+
 bool BSDebugLoadDbgHelp()
 {
     char szSearchPath[260];
@@ -120,7 +146,7 @@ bool BSDebugLoadDbgHelp()
     if (g_bDbgHelpFailed)
         return false;
 
-    g_hDbgHelp = LoadLibraryA("dbghelp.dll");
+    g_hDbgHelp = BSLoadDbgHelp();
     if (!g_hDbgHelp)
     {
         StringCchCopyA(g_szBSDebugError, 4096, "cannot load dbghelp.dll");
@@ -129,16 +155,22 @@ bool BSDebugLoadDbgHelp()
     }
 
     if ((g_pfnMiniDumpWriteDump = (PFN_MINIDUMPWRITEDUMP)GetProcAddress(g_hDbgHelp, "MiniDumpWriteDump")) &&
-        (g_pfnStackWalk = (PFN_STACKWALK)GetProcAddress(g_hDbgHelp, "StackWalk")) &&
-        (g_pfnSymFunctionTableAccess = (PFUNCTION_TABLE_ACCESS_ROUTINE)GetProcAddress(g_hDbgHelp, "SymFunctionTableAccess")) &&
-        (g_pfnSymGetModuleBase = (PGET_MODULE_BASE_ROUTINE)GetProcAddress(g_hDbgHelp, "SymGetModuleBase")) &&
+        (g_pfnStackWalk = (PFN_STACKWALK)GetProcAddress(g_hDbgHelp, DBGHELP_NAME("StackWalk"))) &&
+        (g_pfnSymFunctionTableAccess =
+         (PFUNCTION_TABLE_ACCESS_ROUTINE)GetProcAddress(g_hDbgHelp,
+                                                        DBGHELP_NAME("SymFunctionTableAccess"))) &&
+        (g_pfnSymGetModuleBase =
+         (PGET_MODULE_BASE_ROUTINE)GetProcAddress(g_hDbgHelp, DBGHELP_NAME("SymGetModuleBase"))) &&
         (g_pfnSymInitialize = (PFN_SYMINITIALIZE)GetProcAddress(g_hDbgHelp, "SymInitialize")) &&
         (g_pfnSymSetOptions = (PFN_SYMSETOPTIONS)GetProcAddress(g_hDbgHelp, "SymSetOptions")) &&
         (g_pfnSymGetOptions = (PFN_SYMGETOPTIONS)GetProcAddress(g_hDbgHelp, "SymGetOptions")) &&
         (g_pfnUnDecorateSymbolName = (PFN_UNDECORATESYMBOLNAME)GetProcAddress(g_hDbgHelp, "UnDecorateSymbolName")) &&
-        (g_pfnSymGetLineFromAddr = (PFN_SYMGETLINEFROMADDR)GetProcAddress(g_hDbgHelp, "SymGetLineFromAddr")) &&
-        (g_pfnSymGetSymFromAddr = (PFN_SYMGETSYMFROMADDR)GetProcAddress(g_hDbgHelp, "SymGetSymFromAddr")) &&
-        (g_pfnSymGetModuleInfo = (PFN_SYMGETMODULEINFO)GetProcAddress(g_hDbgHelp, "SymGetModuleInfo")))
+        (g_pfnSymGetLineFromAddr =
+         (PFN_SYMGETLINEFROMADDR)GetProcAddress(g_hDbgHelp, DBGHELP_NAME("SymGetLineFromAddr"))) &&
+        (g_pfnSymGetSymFromAddr =
+         (PFN_SYMGETSYMFROMADDR)GetProcAddress(g_hDbgHelp, DBGHELP_NAME("SymGetSymFromAddr"))) &&
+        (g_pfnSymGetModuleInfo =
+         (PFN_SYMGETMODULEINFO)GetProcAddress(g_hDbgHelp, DBGHELP_NAME("SymGetModuleInfo"))))
     {
         g_pfnSymSetOptions((g_pfnSymGetOptions() & 0xFFFFFBE9) | 0x414);
         BuildSymbolSearchPath(szSearchPath);
@@ -236,13 +268,14 @@ LONG BSDebugWriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo)
 }
 
 // "\tmodule: file.cpp (line)\n\t\tsymbol\n\n". Returns the length written.
-static int FormatStackFrame(char* pszOut, HANDLE hProcess, DWORD dwAddr)
+static int FormatStackFrame(char* pszOut, HANDLE hProcess, DWORD_PTR dwAddr)
 {
     BYTE symBuf[sizeof(IMAGEHLP_SYMBOL) + 520];
     IMAGEHLP_SYMBOL* pSym = (IMAGEHLP_SYMBOL*)symBuf;
     IMAGEHLP_MODULE mod;
     IMAGEHLP_LINE line;
-    DWORD dwDisp;
+    DWORD_PTR dwDisp;
+    DWORD dwLineDisp;
     char szFile[260];
     char szExt[260];
     char szUndecorated[260];
@@ -271,7 +304,7 @@ static int FormatStackFrame(char* pszOut, HANDLE hProcess, DWORD dwAddr)
         line.FileName = NULL;
         line.Address = 0;
         line.SizeOfStruct = sizeof(IMAGEHLP_LINE);
-        if (g_pfnSymGetLineFromAddr(hProcess, dwAddr, &dwDisp, &line))
+        if (g_pfnSymGetLineFromAddr(hProcess, dwAddr, &dwLineDisp, &line))
         {
             _splitpath_s(line.FileName, NULL, 0, NULL, 0, szFile, 260, szExt, 260);
             StringCchPrintfA(pszOut + nLen, 520 - nLen, "%s%s (%d)", szFile, szExt, line.LineNumber);
@@ -301,20 +334,32 @@ static void WalkStack(CONTEXT* pContext)
     if (!BSDebugLoadDbgHelp())
         return;
 
-    typedef std::vector<DWORD, BSAlloc<DWORD>::Type> FrameVector;
+    typedef std::vector<DWORD_PTR, BSAlloc<DWORD_PTR>::Type> FrameVector;
     FrameVector frames;
     STACKFRAME sf;
     memset(&sf, 0, sizeof(sf));
+#ifdef _WIN64
+    // The stack walk unwinds this context as it goes.
+    CONTEXT context = *pContext;
+    const DWORD dwMachine = IMAGE_FILE_MACHINE_AMD64;
+    sf.AddrPC.Offset = context.Rip;
+    sf.AddrFrame.Offset = context.Rbp;
+    sf.AddrStack.Offset = context.Rsp;
+    void* pWalkContext = &context;
+#else
+    const DWORD dwMachine = IMAGE_FILE_MACHINE_I386;
     sf.AddrPC.Offset = pContext->Eip;
-    sf.AddrPC.Mode = AddrModeFlat;
     sf.AddrFrame.Offset = pContext->Ebp;
-    sf.AddrFrame.Mode = AddrModeFlat;
     sf.AddrStack.Offset = pContext->Esp;
+    void* pWalkContext = NULL;
+#endif
+    sf.AddrPC.Mode = AddrModeFlat;
+    sf.AddrFrame.Mode = AddrModeFlat;
     sf.AddrStack.Mode = AddrModeFlat;
 
     for (unsigned i = 0; i < 64; ++i)
     {
-        if (!g_pfnStackWalk(IMAGE_FILE_MACHINE_I386, hProcess, hThread, &sf, NULL, NULL,
+        if (!g_pfnStackWalk(dwMachine, hProcess, hThread, &sf, pWalkContext, NULL,
                             g_pfnSymFunctionTableAccess, g_pfnSymGetModuleBase, NULL))
             break;
         if (i >= 3 && sf.AddrPC.Offset)

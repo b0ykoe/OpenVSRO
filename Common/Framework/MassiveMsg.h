@@ -5,6 +5,7 @@
 
 #include "BSLib/BSAlloc.h"
 #include "BSLib/ChunkAllocator.h"
+#include "BSLib/WireCheck.h"
 #include "BSNet/IBSNet.h"
 #include "BSNet/Msg.h"
 
@@ -40,6 +41,9 @@ public:
     void Write(const void* pSrc, int nLen);
     void WriteString(const char* psz);
     void Read(void* pDst, int nLen);
+#ifdef OPENVSRO_WIRE_CHECK
+    BS_WIRE_RAW_OVERLOADS(void, Write, Read, int)
+#endif
 
     template <typename T> CMassiveMsg& operator<<(const T& v) { Write(&v, sizeof(T)); return *this; }
     template <typename T> CMassiveMsg& operator>>(T& v)       { Read(&v, sizeof(T)); return *this; }

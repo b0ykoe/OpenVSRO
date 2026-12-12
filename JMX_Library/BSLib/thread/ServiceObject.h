@@ -95,7 +95,7 @@ public:
 
     virtual BOOL Initialize(void* pOwner, void* pParam);    // 2
     // Worker loop; returns the thread's exit code. nIndex is the thread key minus one.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex) = 0;   // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex) = 0;   // 3
     // Makes the running loops return.
     virtual int SignalStop() = 0;                       // 4
     virtual void* GetOwner();                           // 5

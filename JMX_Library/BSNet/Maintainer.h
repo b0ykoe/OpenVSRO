@@ -58,7 +58,7 @@ public:
     virtual BOOL Initialize(void* pOwner, void* pParam);    // 2
     // Waits on the stop event with the configured timeout and ticks the timers by the time
     // spent waiting; returns when the event is set or the stop flag is raised.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);   // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);   // 3
     virtual int SignalStop();                           // 4
 
     void ReapSessions();
