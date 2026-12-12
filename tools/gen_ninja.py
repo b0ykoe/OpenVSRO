@@ -200,9 +200,12 @@ def check_toolchain(b):
 
 def drop_old_objects(b, manifest):
     """Objects (/GL) and .pdb files of another compiler do not link (C1047, LNK1207); Ninja does
-    not see the compiler, so they are deleted when the folder was built with another one."""
+    not see the compiler, so they are deleted when the folder was built with another one or when
+    nothing says what it was built with (no build.ninja)."""
     old = stored_key(os.path.join(ROOT, manifest))
-    if old is None or old.get('(toolchain)') == toolchain():
+    if old is not None and old.get('(toolchain)') == toolchain():
+        return
+    if not any(os.path.isdir(os.path.join(ROOT, b.out, sub)) for sub in ('obj', 'lib', 'bin')):
         return
     print('gen_ninja: %s was built with another compiler: building it again' % b.out)
     for sub in ('obj', 'lib'):
