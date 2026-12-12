@@ -45,7 +45,8 @@ OPTIONS = {
     # the originals, x86 only; its output goes to build\vc80.
     'TOOLSET': 'v145',
     # x86 (the originals) or x64: 64-bit servers and GFXFileManager.dll, with v145 only, below
-    # build\x64 (docs\MODERNIZE.md). Client, launcher and service manager stay x86.
+    # build\x64 (docs\MODERNIZE.md). Launcher and service manager stay x86, and so does the client
+    # that is meant for use; its x64 build is a trial.
     'ARCH': 'x86',
     # Not for the originals' code layout: compiles without /GL and links without /LTCG, so the
     # code generation runs in the parallel compile instead of the single-threaded LTCG link
