@@ -35,6 +35,7 @@ target at the place its code has in the original (the end of the list when that 
 a source folder new to a target also needs an entry in that target's compiler. A new target: a
 compiler (or an existing one), the source list, a b.link / b.lib and a b.alias.
 """
+import os
 
 # Every option and its default (None = not set). Undocumented names on the command line are an
 # error (tools\gen_ninja.py).
@@ -522,8 +523,9 @@ def describe(b, o):
            deps=[GFX_SRC + '\\GFXFileManager.def'])
     b.alias('gfxfilemanager', BIN + '\\GFXFileManager.dll')
 
-    # The rest are programs with windows.
-    if noui or x64:
+    # The rest are programs with windows. In an x64 build only the client is tried out
+    # (docs\MODERNIZE.md); the launcher and the service manager stay x86.
+    if noui:
         return
 
     # ------------------------------------------------------------------ the launcher
@@ -725,9 +727,17 @@ def describe(b, o):
     # the client links libjpeg statically for the screenshot writer (sro_client 0xBAA780 /
     # 0xBAABF0). The library files of makefile.vc (LIBOBJECTS) with the jmemnobs memory back end.
     CL_JPEG_INC = ['/IThirdParty\\jpeg-6b']
-    CL_DEFS = ['/wd4503', '/DSRO_CLIENT'] + \
+    # x64: D3DX is in no 64-bit SDK before 2004, so the headers and libraries of the DirectX SDK
+    # DXSDK_LIB belongs to are used (a DLL there, d3dx9_43.dll with the SDK of June 2010).
+    dx = o.DXSDK_LIB or ''
+    DX_INC = 'ThirdParty\\DirectX\\DX90\\Include'
+    if x64 and dx:
+        root = os.path.dirname(os.path.dirname(os.path.normpath(dx)))
+        dx, DX_INC = root + '\\Lib\\x64', root + '\\Include'
+    # (its <dsound.h> takes the interface version from _WIN32_WINNT)
+    CL_DEFS = ['/wd4503', '/DSRO_CLIENT'] + (['/DDIRECTSOUND_VERSION=0x0900'] if x64 else []) + \
               (['/IJMX_Library\\BSLib\\ClientStl'] if vc80 else []) + \
-              ['/IThirdParty\\DirectX\\DX90\\Include']
+              ['/I' + DX_INC]
     if o.CLIENT_UI_LANGUAGE:
         CL_DEFS.append('/DCLIENT_UI_LANGUAGE_OVERRIDE=' + o.CLIENT_UI_LANGUAGE)
     # zlib 1.1.4 headers for Common\Framework\FileTransMgrFM.cpp (uncompress); the library
@@ -755,13 +765,14 @@ def describe(b, o):
                   % (o.CLIENT_RES, cl_res), 'RES')
     else:
         cl_res = 'SilkroadOnline\\Client\\client\\res\\sro_client.res'
-    dx = o.DXSDK_LIB or ''
     CL_DXLIBS = ['"%s\\%s"' % (dx, l) for l in ('d3d9.lib', 'd3dx9.lib', 'dsound.lib',
                                                  'dxguid.lib', 'ddraw.lib')]
     CL_SYSLIBS = ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'shell32.lib',
                   'ole32.lib', 'oleaut32.lib', 'winmm.lib', 'ws2_32.lib', 'wininet.lib',
                   'imm32.lib', 'version.lib', 'comctl32.lib', 'shlwapi.lib', 'iphlpapi.lib']
-    b.link(BIN + '\\sro_client.exe', LDFLAGS,
+    # x64: the original keeps pointers in 32-bit members all over (about 800 places, C4302 / C4311 /
+    # C4312). The exe asks for addresses below 2 GB, where such a pointer loses nothing.
+    b.link(BIN + '\\sro_client.exe', LDFLAGS + (['/LARGEADDRESSAWARE:NO'] if x64 else []),
            CL_OBJS + LN_ZLIB + [cl_res] + CL_DXLIBS + CL_SYSLIBS, manifest=1,
            fail=None if o.DXSDK_LIB is not None else
            'build.cmd client needs DXSDK_LIB=^<DirectX 9 SDK Lib folder^> (see targets.py)')
