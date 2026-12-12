@@ -36,13 +36,13 @@ public:
     virtual void InitMsgHandlers();                                             // 6
 
     // OnMsg_6301_StartServerProcess (0x401470)
-    void OnMsg_6301(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6301(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // OnMsg_6302_StopServerProcess (0x4016e0)
-    void OnMsg_6302(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6302(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // OnMsg_6304_GetPerfStats (0x401800)
-    void OnMsg_6304(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6304(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
 public:
     // BuildModuleExePath (0x401940): <module dir>\<pszName>.exe into pszPath (MAX_PATH). False
@@ -50,7 +50,8 @@ public:
     static bool BuildModuleExePath(char* pszPath, const char* pszName);
     // ServerProcess_CloseOrTerminate (0x401620): stops the running module pszName. Its window
     // (class and title pszName) gets WM_CLOSE; the process is terminated when it has not ended
-    // after ShutdownProcessTimeout ms (15000 by default). False when no such process was found.
+    // after ShutdownProcessTimeout ms (by default 120000, 15000 for a server that cannot be asked
+    // through its stop event). False when no such process was found.
     static bool CloseOrTerminateProcess(const char* pszName);
 };
 

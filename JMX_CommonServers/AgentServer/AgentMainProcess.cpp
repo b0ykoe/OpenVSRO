@@ -202,7 +202,7 @@ BOOL CAgentMainProcess::Initialize(void* pOwner, void* pParam)
 }
 
 // The structured exception handler of the base loop is a catch-all here.
-static void DispatchProtected(CAgentMainProcess* pProcess, CMsg* pMsg, int nIndex)
+static void DispatchProtected(CAgentMainProcess* pProcess, CMsg* pMsg, INT_PTR nIndex)
 {
     try
     {
@@ -214,7 +214,7 @@ static void DispatchProtected(CAgentMainProcess* pProcess, CMsg* pMsg, int nInde
         }
         if (!nIndex)
             BSAssertFail();
-        pMsg->m_pOwner = (void*)(INT_PTR)nIndex;
+        pMsg->m_pOwner = (void*)nIndex;
         pProcess->Dispatch(pMsg, 0, 0, NULL);
         CheckMsgFullyConsumed(pMsg);
         g_pBSNet->ReleaseMsg(pMsg);
@@ -231,7 +231,7 @@ static void DispatchProtected(CAgentMainProcess* pProcess, CMsg* pMsg, int nInde
     }
 }
 
-DWORD CAgentMainProcess::Run(volatile LONG* pbStop, int nIndex)
+DWORD CAgentMainProcess::Run(volatile LONG* pbStop, INT_PTR nIndex)
 {
     if (*pbStop)
         return 0;
@@ -318,7 +318,7 @@ bool CAgentMainProcess::IsClientMsgAllowed(CMsg* pMsg, CMassiveMsg* pMassive)
     return false;
 }
 
-void CAgentMainProcess::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+void CAgentMainProcess::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                  CMassiveMsg* pMassive)
 {
     WORD wOpcode;
@@ -367,7 +367,7 @@ void CAgentMainProcess::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
         (this->*m_aHandler[wOpcode])(pMsg, dwRelayID, dwContext, pMassive);
 }
 
-void CAgentMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+void CAgentMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                        CMassiveMsg* pMassive)
 {
     DWORD dwSessionID;
@@ -412,13 +412,13 @@ void CAgentMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwCont
     }
 }
 
-void CAgentMainProcess::OnRelayFailed(WORD wOpcode, DWORD dwContext)
+void CAgentMainProcess::OnRelayFailed(WORD wOpcode, DWORD_PTR dwContext)
 {
     switch (wOpcode)
     {
     case AGENT_MSG_USER_LOGIN_REQ:
         {
-            sUser* pUser = g_UserManager.Find(dwContext);
+            sUser* pUser = g_UserManager.Find((DWORD)dwContext);
             if (!pUser)
                 return;
             SendLoginFailure(pUser->dwSessionID, 3);
@@ -430,7 +430,7 @@ void CAgentMainProcess::OnRelayFailed(WORD wOpcode, DWORD dwContext)
         return;
     case AGENT_MSG_SHARD_LOGIN_REQ:
         {
-            sUser* pUser = g_UserManager.Find(dwContext);
+            sUser* pUser = g_UserManager.Find((DWORD)dwContext);
             if (!pUser)
                 return;
             SendLoginFailure(pUser->dwSessionID, 3);
@@ -527,7 +527,7 @@ bool CAgentMainProcess::OnTimer(BYTE byTimerID)
 // 0x6203 (relayed from the GatewayServer) {DWORD client address, string ID, string password,
 // DWORD JID, BYTE, BYTE security groups, WORD, DWORD}: answers 0xA203 {1, DWORD token ID,
 // WORD this body} or {2}.
-void CAgentMainProcess::OnMsg_6203(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_6203(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     if (!dwRelayID)
         BSAssertFail();
@@ -556,7 +556,7 @@ void CAgentMainProcess::OnMsg_6203(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveM
 // the session: 3 not in service or unknown token, 1 token check failed, 2 the session is a user
 // already, 3 no route to the GlobalManager. Otherwise the user is registered and the login goes
 // to the GlobalManager (0x6201); its answer (0xA201) continues it.
-void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strID;
     std::string strPassword;
@@ -612,7 +612,8 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         pUser->byLoginResult = 0;
         pUser->wMacHigh = mac.wHigh;
         pUser->ResetTrafficCounter();
-        if (!g_pfnXTrap_S_SessionInit(XTRAP_TIMEOUT, XTRAP_MAP_COUNT, g_abXTrapMap,
+        if (!g_bXTrapLoaded ||
+            !g_pfnXTrap_S_SessionInit(XTRAP_TIMEOUT, XTRAP_MAP_COUNT, g_abXTrapMap,
                                       pUser->abXTrapSession))
         {
             pUser->dwXTrapTick = GetTickCount();
@@ -665,12 +666,12 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // result 2 {BYTE error}: 0xA103 {2, 6 / 5 for error 2 / 3}, the user is dropped. Otherwise
 // {BYTE, WORD}: the login goes to the game server (0x6204); without route 0xA103 {2, 3}, the
 // logout to the GlobalManager and the user is dropped.
-void CAgentMainProcess::OnMsg_A201(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_A201(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     DWORD dwJID;
     BYTE byResult;
     *pMsg >> dwJID >> byResult;
-    sUser* pUser = g_UserManager.Find(dwContext);
+    sUser* pUser = g_UserManager.Find((DWORD)dwContext);
     if (!pUser)
         return;
     if (byResult == 2)
@@ -713,11 +714,11 @@ void CAgentMainProcess::OnMsg_A201(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveM
 // 0xA204 {BYTE result} of the game server to 0x6204 (context = session): 0xA103 {1}, or for
 // result 2 {BYTE error}: 0xA103 {2, 2 / 4 / 3 for error 2 / 3 / other}, the logout to the
 // GlobalManager, the session closed and the user dropped.
-void CAgentMainProcess::OnMsg_A204(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_A204(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     BYTE byResult;
     *pMsg >> byResult;
-    sUser* pUser = g_UserManager.Find(dwContext);
+    sUser* pUser = g_UserManager.Find((DWORD)dwContext);
     if (!pUser)
         return;
     if (byResult != 2)
@@ -744,14 +745,14 @@ void CAgentMainProcess::OnMsg_A204(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveM
 }
 
 // 0xA202 (massive) {WORD}: the GlobalManager's answer to a logout, read and dropped.
-void CAgentMainProcess::OnMsg_A202(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
+void CAgentMainProcess::OnMsg_A202(CMsg*, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     WORD w;
     *pMassive >> w;
 }
 
 // 0xA205 (nullsub_14): the game server's answer to 0x6205, ignored.
-void CAgentMainProcess::OnMsg_A205(CMsg*, DWORD, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_A205(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*)
 {
 }
 
@@ -763,7 +764,7 @@ void CAgentMainProcess::OnMsg_A205(CMsg*, DWORD, DWORD, CMassiveMsg*)
 
 // 0x2206 {WORD n, n * DWORD session}: the sessions are closed; the logout of their JIDs (0 for
 // unknown sessions) goes to the GlobalManager.
-void CAgentMainProcess::OnMsg_2206(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_2206(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wCount;
     *pMsg >> wCount;
@@ -791,7 +792,7 @@ void CAgentMainProcess::OnMsg_2206(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // 0x6207 {DWORD session, DWORD JID, WORD body} (relayed): moves the user's packets to another
 // body after that body agreed (0x6208 {JID, session}, answer 0xA208). 0xA207 {JID, 2, error}:
 // 1 no user, 5 other JID, 3 the body is the current one, 2 no route to the body.
-void CAgentMainProcess::OnMsg_6207(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_6207(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwUserSession;
     DWORD dwJID;
@@ -823,7 +824,7 @@ void CAgentMainProcess::OnMsg_6207(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveM
     pRequest->wBodyID = wBodyID;
     pRequest->dwJID = dwJID;
     pRequest->dwRelayID = dwRelayID;
-    if (RelayMsgToBody_6008(this, pMove, wBodyID, 0, 0, (DWORD)pRequest))
+    if (RelayMsgToBody_6008(this, pMove, wBodyID, 0, 0, (DWORD_PTR)pRequest))
         return;
     SendRelayReply(pMsg->m_dwSessionID, dwRelayID, NewMoveFailure(dwJID, 2));
     delete pRequest;
@@ -831,7 +832,7 @@ void CAgentMainProcess::OnMsg_6207(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveM
 
 // 0xA208 {BYTE result} of the new body (context = AGENT_MOVE_REQUEST): 0xA207 {JID, 1} and the
 // user's packets go to the new body, or {JID, 2, 1} without user / {JID, 2, 4} when refused.
-void CAgentMainProcess::OnMsg_A208(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_A208(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     BYTE byResult;
     *pMsg >> byResult;
@@ -860,7 +861,7 @@ void CAgentMainProcess::OnMsg_A208(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveM
 
 // 0x620D {DWORD JID} (relayed): closes the user's session; 0xA20D {1}, or {2, DWORD JID}
 // without user.
-void CAgentMainProcess::OnMsg_620D(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_620D(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID;
     *pMsg >> dwJID;
@@ -886,7 +887,7 @@ void CAgentMainProcess::OnMsg_620D(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveM
 
 // 0x6902 {DWORD JID, BYTE, BYTE, DWORD} (relayed): passed to the user's client as 0x6902
 // {BYTE, BYTE, DWORD}; 0xA902 {1} in any case.
-void CAgentMainProcess::OnMsg_6902(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_6902(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID;
     BYTE b1;
@@ -911,7 +912,7 @@ void CAgentMainProcess::OnMsg_6902(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveM
 }
 
 // 0x6905 {DWORD JID} (relayed): like 0x620D for the billing; 0xA905 {1} or {2}.
-void CAgentMainProcess::OnMsg_6905(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_6905(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID;
     *pMsg >> dwJID;
@@ -936,7 +937,7 @@ void CAgentMainProcess::OnMsg_6905(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveM
 
 // 0x2209 {DWORD session, WORD opcode, data}: the data goes to the session with the opcode. A
 // short packet is skipped.
-void CAgentMainProcess::OnMsg_2209(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_2209(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwSessionID;
     WORD wRealMsgID;
@@ -966,7 +967,7 @@ void CAgentMainProcess::OnMsg_2209(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // given the opcode, goes to each session (the list is walked from its end).
 // BUG(AS-002): a session ID 0 does not advance the list: every following entry is that 0 again
 // (logged), the remaining sessions get nothing.
-void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wRealMsgID =
         *(WORD*)pMsg->PtrAt((WORD)((*pMsg->m_pSize & MSG_SIZE_MASK) + MSG_HEADER_SIZE) - 2);
@@ -998,7 +999,7 @@ void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x220E {data}: the data goes, with the opcode collected by 0x220F, to the sessions collected
 // for this server session; then the collection is reset.
-void CAgentMainProcess::OnMsg_220E(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_220E(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     AgentBroadcastMap::iterator it = m_mapBroadcast.find(pMsg->m_dwSessionID);
     if (it == m_mapBroadcast.end())
@@ -1028,7 +1029,7 @@ void CAgentMainProcess::OnMsg_220E(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x220F {WORD opcode, WORD n, n * DWORD session}: collects targets for the next 0x220E of this
 // server session; refused (logged) while targets of another opcode are collected.
-void CAgentMainProcess::OnMsg_220F(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_220F(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wRealMsgID;
     *pMsg >> wRealMsgID;
@@ -1069,7 +1070,7 @@ void CAgentMainProcess::OnMsg_220F(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x2113 {BYTE type, ...} from a user: type 2 {BYTE step, 1024 bytes}: step 2 goes to
 // XTrap_CS_Step3. Other types are logged ("wrong packet sent!!").
-void CAgentMainProcess::OnMsg_2113(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CAgentMainProcess::OnMsg_2113(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     sUser* pUser = g_UserManager.Find(pMsg->m_dwSessionID);
     AGENT_XTRAP_PACKET answer;
@@ -1087,6 +1088,6 @@ void CAgentMainProcess::OnMsg_2113(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         return;
     }
     *pMsg >> answer;
-    if (answer.abData[0] == 2)
+    if (answer.abData[0] == 2 && g_bXTrapLoaded)
         g_pfnXTrap_CS_Step3(pUser->abXTrapSession, answer.abData + 1);
 }

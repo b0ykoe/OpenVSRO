@@ -47,7 +47,7 @@ public:
     // _SecurityDescriptionGroupAssign of the default DB into the certification data.
     bool LoadSecurityDescriptions();
     // sub_40CAF0: row trigger of LoadSecurityDescriptions (m_dwParam 0 / 1 / 2 is the table).
-    int OnSecurityDescriptionRow(DWORD dwQuery, DWORD dwUnused);
+    int OnSecurityDescriptionRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 public:
     // sub_40C020: the six graphs of the content users (dwID 0..5); the registration counters are
     // reset by reading them.

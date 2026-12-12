@@ -107,7 +107,7 @@ CPunishmentMgr::~CPunishmentMgr()
     g_pPunishmentManager = NULL;
 }
 
-int CPunishmentMgr::OnPunishmentRow(DWORD dwQuery, DWORD)
+int CPunishmentMgr::OnPunishmentRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)

@@ -30,7 +30,7 @@ static CMsg* NewMsg(WORD wOpcode)
     return pMsg;
 }
 
-static void SendAndRelease(DWORD dwSessionID, CMsg* pMsg)
+static void SendAndRelease(DWORD_PTR dwSessionID, CMsg* pMsg)
 {
     g_pBSNet->SendMsg(dwSessionID, pMsg);
     g_pBSNet->ReleaseMsg(pMsg);
@@ -53,7 +53,7 @@ static CERT_SHARD* FindCertShard(WORD wShardID)
 // ---------------------------------------------------------------------------------------------
 // 0x7005 / 0xA300: ping a body (0x6300); the answer has the round trip time.
 
-void CServiceManagerProcess::OnMsg_7005(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7005(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wBodyID;
     *pMsg >> wBodyID;
@@ -62,7 +62,7 @@ void CServiceManagerProcess::OnMsg_7005(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     pParam->dw8 = GetTickCount();
     pParam->wBodyID = wBodyID;
     CMsg* pRelay = NewMsg(0x6300);
-    if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, wBodyID, 0, 0, (DWORD)pParam))
+    if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, wBodyID, 0, 0, (DWORD_PTR)pParam))
     {
         CMsg* pReply = NewMsg(0xB005);
         WriteByte(pReply, 2);
@@ -72,7 +72,7 @@ void CServiceManagerProcess::OnMsg_7005(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
 }
 
-void CServiceManagerProcess::OnMsg_A300(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A300(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     sSMDefault_RelayMsg_Param* pParam = (sSMDefault_RelayMsg_Param*)dwContext;
     BYTE byResult;
@@ -114,7 +114,7 @@ static void RelayToMachineManager(CServiceManagerProcess* pThis, CMsg* pMsg, WOR
     CMsg* pRelay = NewMsg(wRelayOpcode);
     pRelay->WriteBytes(&pBody->byModuleID, 1);
     if (!RelayMsgToBody_6008(TaskProcess(pThis->m_pTask), pRelay,
-                             pBody->pMachine->wMachineManagerID, 0, 0, (DWORD)pParam))
+                             pBody->pMachine->wMachineManagerID, 0, 0, (DWORD_PTR)pParam))
     {
         CMsg* pReply = NewMsg(wReplyOpcode);
         WriteByte(pReply, 2);
@@ -125,17 +125,17 @@ static void RelayToMachineManager(CServiceManagerProcess* pThis, CMsg* pMsg, WOR
     }
 }
 
-void CServiceManagerProcess::OnMsg_7006(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7006(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     RelayToMachineManager(this, pMsg, 0x6301, 0xB006, "Launch Server REQ : %d");
 }
 
-void CServiceManagerProcess::OnMsg_7007(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7007(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     RelayToMachineManager(this, pMsg, 0x6302, 0xB007, "Shutdown Server REQ : %d");
 }
 
-void CServiceManagerProcess::OnMsg_7308(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7308(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wBodyID;
     *pMsg >> wBodyID;
@@ -154,7 +154,7 @@ void CServiceManagerProcess::OnMsg_7308(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     pParam->wBodyID = wBodyID;
     pParam->dw8 = 0;
     CMsg* pRelay = NewMsg(0x631D);
-    if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, wBodyID, 0, 0, (DWORD)pParam))
+    if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, wBodyID, 0, 0, (DWORD_PTR)pParam))
     {
         CMsg* pReply = NewMsg(0xB308);
         WriteByte(pReply, 2);
@@ -166,7 +166,7 @@ void CServiceManagerProcess::OnMsg_7308(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 }
 
 // The answers 0xA301 / 0xA302 / 0xA31D {BYTE result, BYTE error when 2}.
-static void AnswerBodyCommand(CMsg* pMsg, DWORD dwContext, WORD wReplyOpcode)
+static void AnswerBodyCommand(CMsg* pMsg, DWORD_PTR dwContext, WORD wReplyOpcode)
 {
     sSMDefault_RelayMsg_Param* pParam = (sSMDefault_RelayMsg_Param*)dwContext;
     BYTE byResult;
@@ -189,17 +189,17 @@ static void AnswerBodyCommand(CMsg* pMsg, DWORD dwContext, WORD wReplyOpcode)
     pParam->Release();
 }
 
-void CServiceManagerProcess::OnMsg_A301(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A301(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     AnswerBodyCommand(pMsg, dwContext, 0xB006);
 }
 
-void CServiceManagerProcess::OnMsg_A302(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A302(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     AnswerBodyCommand(pMsg, dwContext, 0xB007);
 }
 
-void CServiceManagerProcess::OnMsg_A31D(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A31D(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     AnswerBodyCommand(pMsg, dwContext, 0xB308);
 }
@@ -207,7 +207,7 @@ void CServiceManagerProcess::OnMsg_A31D(CMsg* pMsg, DWORD, DWORD dwContext, CMas
 // ---------------------------------------------------------------------------------------------
 // 0x7008 / 0xA303: service mode of a body (0x6303).
 
-void CServiceManagerProcess::OnMsg_7008(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7008(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byOperation;
     WORD wBodyID;
@@ -231,7 +231,7 @@ void CServiceManagerProcess::OnMsg_7008(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     pParam->wBodyID = wBodyID;
     CMsg* pRelay = NewMsg(0x6303);
     pRelay->WriteBytes(&byOperation, 1);
-    if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, wBodyID, 0, 0, (DWORD)pParam))
+    if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, wBodyID, 0, 0, (DWORD_PTR)pParam))
     {
         CMsg* pReply = NewMsg(0xB008);
         WriteByte(pReply, 2);
@@ -243,7 +243,7 @@ void CServiceManagerProcess::OnMsg_7008(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
 }
 
-void CServiceManagerProcess::OnMsg_A303(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A303(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     sSMDefault_RelayMsg_Param* pParam = (sSMDefault_RelayMsg_Param*)dwContext;
     BYTE byResult;
@@ -265,7 +265,7 @@ void CServiceManagerProcess::OnMsg_A303(CMsg* pMsg, DWORD, DWORD dwContext, CMas
 // ---------------------------------------------------------------------------------------------
 // 0x7009 / 0xA304: status of a body in service (0x6304).
 
-void CServiceManagerProcess::OnMsg_7009(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7009(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wBodyID;
     *pMsg >> wBodyID;
@@ -283,7 +283,7 @@ void CServiceManagerProcess::OnMsg_7009(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     sSMDefault_RelayMsg_Param* pParam = SMRelayParamPool_Alloc();
     pParam->dwSessionID = pMsg->m_dwSessionID;
     pParam->wBodyID = wBodyID;
-    if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, wBodyID, 0, 0, (DWORD)pParam))
+    if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, wBodyID, 0, 0, (DWORD_PTR)pParam))
     {
         CMsg* pReply = NewMsg(0xB009);
         WriteByte(pReply, 2);
@@ -294,7 +294,7 @@ void CServiceManagerProcess::OnMsg_7009(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
 }
 
-void CServiceManagerProcess::OnMsg_A304(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A304(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     sSMDefault_RelayMsg_Param* pParam = (sSMDefault_RelayMsg_Param*)dwContext;
     BYTE byResult;
@@ -323,7 +323,7 @@ void CServiceManagerProcess::OnMsg_A304(CMsg* pMsg, DWORD, DWORD dwContext, CMas
 // ---------------------------------------------------------------------------------------------
 // 0x7202 / 0xA307: 0x6307 to every GatewayServer.
 
-void CServiceManagerProcess::OnMsg_7202(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7202(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     ServerBodyList* pList = g_pServerBodyList;
     for (ServerBodyList::iterator it = pList->begin(); it != pList->end(); ++it)
@@ -335,7 +335,7 @@ void CServiceManagerProcess::OnMsg_7202(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         sSMDefault_RelayMsg_Param* pParam = SMRelayParamPool_Alloc();
         pParam->dwSessionID = pMsg->m_dwSessionID;
         pParam->wBodyID = pBody->wID;
-        if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, pBody->wID, 0, 0, (DWORD)pParam))
+        if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, pBody->wID, 0, 0, (DWORD_PTR)pParam))
         {
             CMsg* pReply = NewMsg(0xB202);
             pReply->WriteBytes(&pBody->wID, 2);
@@ -346,7 +346,7 @@ void CServiceManagerProcess::OnMsg_7202(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
 }
 
-void CServiceManagerProcess::OnMsg_A307(CMsg*, DWORD, DWORD dwContext, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A307(CMsg*, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     sSMDefault_RelayMsg_Param* pParam = (sSMDefault_RelayMsg_Param*)dwContext;
     CMsg* pReply = NewMsg(0xB202);
@@ -360,7 +360,7 @@ void CServiceManagerProcess::OnMsg_A307(CMsg*, DWORD, DWORD dwContext, CMassiveM
 // 0x7203: a request for a body, {WORD body, WORD opcode, data}; relayed as <opcode> {DWORD
 // account, string account name, data}. The answers go through OnUnhandledAnswer.
 
-void CServiceManagerProcess::OnMsg_7203(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7203(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wBodyID;
     WORD wOpcode;
@@ -378,7 +378,7 @@ void CServiceManagerProcess::OnMsg_7203(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     pParam->dwSessionID = pMsg->m_dwSessionID;
     pParam->dw8 = wOpcode;
     pParam->wBodyID = wBodyID;
-    if (RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, wBodyID, 0, 0, (DWORD)pParam))
+    if (RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, wBodyID, 0, 0, (DWORD_PTR)pParam))
     {
         pMsg->SkipRemaining();
         return;
@@ -396,7 +396,7 @@ void CServiceManagerProcess::OnMsg_7203(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // 0x7010 / 0xA310: shard name (type 0) or user limit; 0x6310 to the GlobalManager's parent,
 // whose answer is passed to the bodies certified here (0x2311) and to every SMC.
 
-void CServiceManagerProcess::OnMsg_7010(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7010(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wShardID;
     BYTE byType;
@@ -497,7 +497,7 @@ static CMsg* BuildShardSetting(void* pParam)
     return pMsg;
 }
 
-void CServiceManagerProcess::OnMsg_A310(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A310(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     // The context of 0x6310 is the SMC session.
     BYTE byResult;
@@ -553,14 +553,14 @@ void CServiceManagerProcess::OnMsg_A310(CMsg* pMsg, DWORD, DWORD dwContext, CMas
     BroadcastToUsers(pReply);
 }
 
-void CServiceManagerProcess::OnMsg_A312(CMsg*, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A312(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*)
 {
 }
 
 // ---------------------------------------------------------------------------------------------
 // 0x7011 / 0x7012: shard service types (_ShardService of the division DB).
 
-void CServiceManagerProcess::OnMsg_7011(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7011(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wShardID;
     BYTE byType;
@@ -596,7 +596,7 @@ void CServiceManagerProcess::OnMsg_7011(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     BroadcastToUsers(pReply);
 }
 
-void CServiceManagerProcess::OnMsg_7012(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7012(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     CMsg* pReply = NewMsg(0xB012);
     WriteByte(pReply, 1);
@@ -610,7 +610,7 @@ void CServiceManagerProcess::OnMsg_7012(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     query.m_pBuffer = abRow;
     query.m_nBufferSize = 3;
     query.m_nRowSize = 3;
-    query.m_dwParam = (DWORD)pReply;
+    query.m_dwParam = (DWORD_PTR)pReply;
     query.m_pTrigger = &trigger;
     if (query.ExecuteFormat("select * from _ShardService") >= 0)
     {
@@ -626,7 +626,7 @@ void CServiceManagerProcess::OnMsg_7012(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 }
 
 // Each row {WORD shard, BYTE type} as BYTE 1 and the row.
-int CServiceManagerProcess::OnShardServiceRow(DWORD dwQuery, DWORD)
+int CServiceManagerProcess::OnShardServiceRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)

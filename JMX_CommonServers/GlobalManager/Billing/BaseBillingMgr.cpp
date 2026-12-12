@@ -51,7 +51,7 @@ void BillingMgr_Log(DWORD dwLevel, const char* pszFormat, ...)
 BOOL BillingMgr_LoadComDll(const char* pszDll, const GUID& clsid, const GUID& iid,
                            void** ppObject)
 {
-    HMODULE hModule = LoadLibraryA(pszDll);
+    HMODULE hModule = LoadServerDll(pszDll);
     if (!hModule)
         return FALSE;
     PFN_DLLGETCLASSOBJECT pfnGetClassObject =
@@ -148,7 +148,7 @@ void CBaseBillingMgr::DoWork(ULONG_PTR dwKey, DWORD, LPOVERLAPPED)
     case BILLING_KEY_NET:
         {
             DWORD dwUnit = (dwKey >> 5) & 0x1F;
-            DWORD dwSession = dwKey >> 16;
+            DWORD dwSession = (DWORD)(dwKey >> 16);
             DWORD dwEvent = (dwKey >> 10) & 0x3F;
             switch (dwEvent)
             {
@@ -276,7 +276,7 @@ void CBaseBillingMgr::DeleteEventNotifier()
     }
 }
 
-BOOL CBaseBillingMgr::InitNetwork(WORD wPoolSize)
+INT_PTR CBaseBillingMgr::InitNetwork(WORD wPoolSize)
 {
     if (!BillingMgr_LoadComDll("AlphegaNet.dll", CLSID_AlphegaNet, IID_IAlphegaNet,
                                (void**)&m_pINet))

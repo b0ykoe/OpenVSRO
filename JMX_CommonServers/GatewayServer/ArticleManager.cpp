@@ -58,7 +58,7 @@ void CArticleManager::WriteArticles(CMassiveMsg* pMsg, BYTE byType)
     }
 }
 
-int CArticleManager::OnArticleRow(DWORD dwQuery, DWORD)
+int CArticleManager::OnArticleRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)

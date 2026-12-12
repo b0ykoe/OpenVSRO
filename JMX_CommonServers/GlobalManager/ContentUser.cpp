@@ -565,7 +565,7 @@ void CContentUserManager::RemoveAll()
     m_setTotalJID.clear();
 }
 
-int CContentUserManager::OnFranchiseIPRow(DWORD dwQuery, DWORD)
+int CContentUserManager::OnFranchiseIPRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     FRANCHISE_IP_ROW* pRow = (FRANCHISE_IP_ROW*)pQuery->m_pBuffer;

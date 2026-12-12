@@ -102,20 +102,20 @@ public:
     virtual BOOL Initialize(void* pOwner, void* pParam);                       // 2
     // vf03 (0x404310): the base loop plus the XTrap challenge pass once a second; a handler
     // that throws closes the message's session.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
     // vf04 (0x4017f0): deletes the pending multi-session relays, then the base.
     virtual int SignalStop();                                                   // 4
     // vf06 (0x401970): the base handlers and the agent opcodes.
     virtual void InitMsgHandlers();                                             // 6
     // vf08 (0x401ac0): while in service, a client session may send only the login packets and
     // packets with bit 0x1000 and without 0x8800 in the opcode; anything else closes it.
-    virtual void Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                           ServerFramework::CMassiveMsg* pMassive);               // 8
     // vf09 (0x401d00): a packet of a user goes to the game server (traffic filter first).
-    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                 ServerFramework::CMassiveMsg* pMassive);         // 9
     // vf17 (0x403060): a relay of 0x6201 / 0x6204 / 0x6208 failed.
-    virtual void OnRelayFailed(WORD wOpcode, DWORD dwContext);                  // 17
+    virtual void OnRelayFailed(WORD wOpcode, DWORD_PTR dwContext);                  // 17
     // vf42 (0x403e80): the cord to a body is gone: its users are dropped and state 4 is set.
     virtual void OnCordClosed(SERVER_CORD* pCord, SERVER_BODY* pPeer);         // 42
     // vf44 (0x402db0): a client session was lost: logout at the GlobalManager and the game
@@ -126,39 +126,39 @@ public:
     bool OnTimer(BYTE byTimerID);
 
     // The handlers (registered by InitMsgHandlers).
-    void OnMsg_6203(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6203(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_6103(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6103(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_A201(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A201(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_A204(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A204(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_A202(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A202(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_A205(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A205(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_2206(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_2206(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_6207(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6207(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_A208(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A208(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_2209(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_2209(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_220A(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_220A(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_220E(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_220E(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_220F(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_220F(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_620D(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_620D(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_6902(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6902(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_6905(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6905(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
-    void OnMsg_2113(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_2113(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
 
     // sub_401C20: the opcodes a client may send before it is a user (0x2001, 0x2002, 0x2110,

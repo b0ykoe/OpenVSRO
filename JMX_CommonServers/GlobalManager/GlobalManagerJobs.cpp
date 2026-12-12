@@ -218,7 +218,7 @@ bool COverlapJob_RefreshCommercialUser_Cash::Prepare()
     return true;
 }
 
-int COverlapJob_RefreshCommercialUser_Cash::OnCashRow(DWORD dwQuery, DWORD)
+int COverlapJob_RefreshCommercialUser_Cash::OnCashRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (pQuery->m_dwParam == 1)

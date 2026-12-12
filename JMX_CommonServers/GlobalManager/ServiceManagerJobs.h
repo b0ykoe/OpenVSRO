@@ -36,8 +36,8 @@ public:
     // vf08 (0x412f10): the reply is freed. True.
     virtual bool OnFail();                                      // 8
 
-    int OnModuleRow(DWORD dwQuery, DWORD dwUnused);             // sub_412F20
-    int OnFileRow(DWORD dwQuery, DWORD dwUnused);               // sub_412F90
+    int OnModuleRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);             // sub_412F20
+    int OnFileRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);               // sub_412F90
 
 public:
     DWORD               m_dwSessionID;  // +20
@@ -66,7 +66,7 @@ public:
     // vf08 (0x424f60): a new reply {2}.
     virtual bool OnFail();                                      // 8
 
-    int OnModuleRow(DWORD dwQuery, DWORD dwUnused);             // sub_424FB0
+    int OnModuleRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);             // sub_424FB0
 
 public:
     CMassiveMsg*        m_pReply;       // +20
@@ -91,7 +91,7 @@ public:
     virtual bool OnComplete();                                  // 7  (0x4251b0)
     virtual bool OnFail();                                      // 8  (0x4251d0) {2}
 
-    int OnFileRow(DWORD dwQuery, DWORD dwUnused);               // sub_425220
+    int OnFileRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);               // sub_425220
 
 public:
     CMassiveMsg*        m_pReply;       // +20
@@ -151,7 +151,7 @@ public:
 
     // sub_425C70: the record type is the query's m_dwParam (0 setting, 1 group, 2 group
     // address), the list its m_pUserData.
-    int OnSecurityRow(DWORD dwQuery, DWORD dwUnused);
+    int OnSecurityRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     DWORD   m_dwSessionID;      // +20
@@ -174,7 +174,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x426010) {2, 1}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_426070
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_426070
 public:
     DWORD           m_dwSessionID;  // +20
     std::string     m_strUserID;    // +24
@@ -222,7 +222,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x426510) {2}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_426550
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_426550
 public:
     DWORD           m_dwSessionID;  // +20
     std::string     m_strUserID;    // +24
@@ -251,7 +251,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x426810) {2}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_426850
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_426850
 public:
     DWORD           m_dwSessionID;  // +20
     BYTE            m_byType;       // +24
@@ -277,7 +277,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x426c40) {2}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_426C80
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_426C80
 public:
     DWORD           m_dwSessionID;  // +20
     std::string     m_strUserID;    // +24
@@ -359,12 +359,12 @@ public:
     std::string     m_str2;         // +40
     std::string     m_str3;         // +5C
     std::string     m_str4;         // +78
-    DWORD           m_dwParam;      // +94
+    DWORD_PTR       m_dwParam;      // +94
 public:
     // Alloc / Setup: UserCertifier_AllocJob_427620 / sub_427690.
     static COverlapJob_AutomatedPunishmentJob* Alloc();
     void Setup(CTask* pTask, std::string* pstrUserID, std::string* pstr2, std::string* pstr3,
-               std::string* pstr4, DWORD dwParam);
+               std::string* pstr4, DWORD_PTR dwParam);
 };
 
 C_ASSERT(FIELD_OFFSET(COverlapJob_AutomatedPunishmentJob, m_str4) == 0x78);
@@ -382,7 +382,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x427b60) {2}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_427AC0
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_427AC0
 public:
     DWORD           m_dwSessionID;  // +20
     std::string     m_strName;      // +24
@@ -405,7 +405,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x427e00) {2}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_427E40
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_427E40
 public:
     DWORD           m_dwSessionID;  // +20
     std::string     m_strUserID;    // +24
@@ -431,7 +431,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x428210)
 
     // sub_428270: m_pUserData 0 module version, 1 file; m_dwParam is the row buffer.
-    int OnPatchRow(DWORD dwQuery, DWORD dwUnused);
+    int OnPatchRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     DWORD           m_dwSessionID;  // +20
@@ -458,7 +458,7 @@ public:
     virtual bool OnComplete();                                  // 7  (0x428640)
     virtual bool OnFail();                                      // 8  (0x428700)
 
-    int OnArticleRow(DWORD dwQuery, DWORD dwUnused);            // sub_4287E0
+    int OnArticleRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);            // sub_4287E0
 
     // The answer of types 1..3 (shared code of vf07 / vf08).
     void Answer(BYTE byResult);
@@ -495,7 +495,7 @@ public:
     // vf08 (0x428b40): BYTE 0 and the reply as it is.
     virtual bool OnFail();                                      // 8
 
-    int OnLogRow(DWORD dwQuery, DWORD dwUnused);                // sub_428B70
+    int OnLogRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                // sub_428B70
 
 public:
     DWORD           m_dwSessionID;  // +20

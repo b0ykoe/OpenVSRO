@@ -59,9 +59,9 @@ public:
     // DB row triggers of OnLocalDataInitialized, provided by the certification part:
     // _ModuleVersion / _ModuleVersionFile rows (0x404da0), _PrivilegedIP rows (0x404eb0) and
     // the second address set (0x404ef0, not used by the queries).
-    int OnModuleVersionRow(DWORD dwQuery, DWORD dwUnused);
-    int OnPrivilegedIPRow(DWORD dwQuery, DWORD dwUnused);
-    int OnPrivilegedIPRow2(DWORD dwQuery, DWORD dwUnused);
+    int OnModuleVersionRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
+    int OnPrivilegedIPRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
+    int OnPrivilegedIPRow2(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     // Server.cfg "LastFullVersion_<module>": the oldest client version that may still be

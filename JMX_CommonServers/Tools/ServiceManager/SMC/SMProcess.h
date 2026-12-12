@@ -58,7 +58,7 @@ public:
     virtual BOOL Initialize(void* pOwner, void* pParam);                       // 2
     // 0x4235F0: pops the task's messages and calls their handlers; releases each message
     // unless OnUnhandledMsg took it.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
     // 0x423670: stops the timer. 1.
     virtual int SignalStop();                                                   // 4
 

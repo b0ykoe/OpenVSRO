@@ -43,7 +43,7 @@ static void SendLoginAck(DWORD dwSessionID, BOOL bEncrypted, BYTE byResult, BYTE
 // process (no answer here) or refused with 0xA102: {2, 7} unknown shard or content, or no client
 // address; {2, 6} address blocked for failed captchas or the job could not be started;
 // {2, 2, 2} the shard is not in service and the client is not privileged.
-void CGatewayMainProcess::OnMsg_6102(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CGatewayMainProcess::OnMsg_6102(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     if (CGatewayMainProcess::IsClientRequestBlocked())
     {
@@ -114,7 +114,7 @@ void CGatewayMainProcess::OnMsg_6102(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // Answer of the login hand-over (context: the record). {BYTE 1, DWORD token, WORD AgentServer
 // body}: 0xA102 {1, token, address of the AgentServer (the private one for clients in
 // 192.168.0.x), WORD port}; otherwise 0xA102 {2, 6} and the session is closed.
-void CGatewayMainProcess::OnMsg_A203(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CGatewayMainProcess::OnMsg_A203(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     BYTE byResult;
     *pMsg >> byResult;
@@ -164,13 +164,36 @@ void CGatewayMainProcess::OnMsg_A203(CMsg* pMsg, DWORD, DWORD dwContext, CMassiv
 // ---------------------------------------------------------------------------------------------
 // Captcha
 
-void RequestIBUVImage(sCertifyParam* pParam)
+BOOL g_bIBUVEnabled = TRUE;
+
+// 0x6112 {ID} to the GlobalManager, which answers with 0xA112.
+static void RelayValidationOk(CServerProcessBase* pProcess, sCertifyParam* pParam)
+{
+    CMsg* pRelay = g_pBSNet->AllocMsg(FALSE);
+    pRelay->SetOpcode(GATEWAY_MSG_VALIDATION_OK_REQ);
+    *pRelay << pParam->strID.c_str();
+    if (!RelayMsgToBody_6008(pProcess, pRelay, g_pSelfBody->pDivision->wGlobalManagerID, 0, 0,
+                             (DWORD_PTR)pParam))
+    {
+        LogPrintf(0x2000000, "[OnFRAMEWORKMSG_IMAGE_BASED_USER_VALIDATE_REQ] RelayMsg Failed");
+        SendLoginAck(pParam->dwSessionID, FALSE, 2, 6);
+        g_pBSNet->DisconnectSession(pParam->dwSessionID, 1);
+        pParam->Release();
+    }
+}
+
+void RequestIBUVImage(CServerProcessBase* pSender, sCertifyParam* pParam)
 {
     if (!pParam)
         BSAssertFail();
+    if (!g_bIBUVEnabled)
+    {
+        RelayValidationOk(pSender, pParam);
+        return;
+    }
     CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
     pMsg->SetOpcode(IBUV_MSG_IMAGE_REQ);
-    pMsg->WriteBytes(&pParam, 4);
+    pMsg->WritePointer(pParam);
     CIBUVProcess* pProcess = CSingletonT<CIBUVProcess>::GetInstance();
     if (!pProcess)
         BSAssertFail();
@@ -181,13 +204,12 @@ void RequestIBUVImage(sCertifyParam* pParam)
 // Image of the IBUV process {DWORD record, BYTE result, (1:) BYTE, wstring code, WORD size,
 // image}: the code waits for the answer and the client gets 0x2322 {BYTE, WORD size, image}.
 // Otherwise 0xA102 {2, 6}, the session is closed and the record released.
-void CGatewayMainProcess::OnMsg_A321(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CGatewayMainProcess::OnMsg_A321(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
-    DWORD dwParam;
+    sCertifyParam* pParam;
     BYTE byResult;
-    *pMsg >> dwParam;
+    pMsg->ReadPointer(pParam);
     *pMsg >> byResult;
-    sCertifyParam* pParam = (sCertifyParam*)dwParam;
     if (!pParam)
     {
         LogPrintf(0x2000001, "Invalid CertParam Pointer in OnFRAMEWORKMSG_IBUV_GENERATE_ACK");
@@ -237,7 +259,7 @@ void CGatewayMainProcess::OnMsg_A321(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // wrong, one more failure for the address and 0x6111 {ID, 1}. The GlobalManager answers with
 // 0xA112 / 0xA111. A failed relay gives 0xA102 {2, 6}.
 // A failed relay of a wrong answer releases the record (the session stays open, as before).
-void CGatewayMainProcess::OnMsg_6323(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CGatewayMainProcess::OnMsg_6323(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strAnswer;
     *pMsg >> strAnswer;
@@ -276,17 +298,7 @@ void CGatewayMainProcess::OnMsg_6323(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         g_pBSNet->SendMsg(pMsg->m_dwSessionID, pAck);
         g_pBSNet->ReleaseMsg(pAck);
 
-        CMsg* pRelay = g_pBSNet->AllocMsg(FALSE);
-        pRelay->SetOpcode(GATEWAY_MSG_VALIDATION_OK_REQ);
-        *pRelay << pParam->strID.c_str();
-        if (!RelayMsgToBody_6008(this, pRelay, g_pSelfBody->pDivision->wGlobalManagerID, 0, 0,
-                                 (DWORD)pParam))
-        {
-            LogPrintf(0x2000000, "[OnFRAMEWORKMSG_IMAGE_BASED_USER_VALIDATE_REQ] RelayMsg Failed");
-            SendLoginAck(pParam->dwSessionID, FALSE, 2, 6);
-            g_pBSNet->DisconnectSession(pParam->dwSessionID, 1);
-            pParam->Release();
-        }
+        RelayValidationOk(this, pParam);
     }
     else
     {
@@ -299,7 +311,7 @@ void CGatewayMainProcess::OnMsg_6323(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         *pRelay << pParam->strID.c_str();
         WriteByte(pRelay, 1);
         if (!RelayMsgToBody_6008(this, pRelay, g_pSelfBody->pDivision->wGlobalManagerID, 0, 0,
-                                 (DWORD)pParam))
+                                 (DWORD_PTR)pParam))
         {
             LogPrintf(0x2000000, "[OnFRAMEWORKMSG_IMAGE_BASED_USER_VALIDATE_REQ] RelayMsg Failed");
             SendLoginAck(pParam->dwSessionID, FALSE, 2, 6);
@@ -313,7 +325,7 @@ void CGatewayMainProcess::OnMsg_6323(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // _ModuleVersion (m_dwParam 0) / _ModuleVersionFile (1) rows: a zeroed row of the record size
 // before each row, the row into the list of m_pUserData after it.
-int CGatewayServer::OnModuleVersionRow(DWORD dwQuery, DWORD)
+int CGatewayServer::OnModuleVersionRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)
@@ -346,7 +358,7 @@ int CGatewayServer::OnModuleVersionRow(DWORD dwQuery, DWORD)
 }
 
 // _PrivilegedIP rows {DWORD first, DWORD last}: the range into g_PrivilegedIPManager.
-int CGatewayServer::OnPrivilegedIPRow(DWORD dwQuery, DWORD)
+int CGatewayServer::OnPrivilegedIPRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)
@@ -361,7 +373,7 @@ int CGatewayServer::OnPrivilegedIPRow(DWORD dwQuery, DWORD)
 }
 
 // The same for g_PrivilegedIPManager2.
-int CGatewayServer::OnPrivilegedIPRow2(DWORD dwQuery, DWORD)
+int CGatewayServer::OnPrivilegedIPRow2(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)

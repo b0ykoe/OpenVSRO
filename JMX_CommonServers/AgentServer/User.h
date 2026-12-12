@@ -102,7 +102,7 @@ public:
     // one already.
     bool Register(sUser* pUser);
     // sub_40BD40: removes and releases the user of the session; false if there is none.
-    bool Unregister(DWORD dwSessionID);
+    bool Unregister(DWORD_PTR dwSessionID);
     // ShardMap_Find (0x40bdc0; the carried name is the GatewayServer function of the same
     // bytes): NULL for unknown sessions.
     sUser* Find(DWORD dwSessionID);

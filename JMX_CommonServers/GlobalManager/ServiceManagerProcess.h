@@ -119,7 +119,7 @@ typedef std::map<DWORD, SM_PATCH_TARGET>        SMPatchTargetMap;
 // Handler of an SMC request or of the answer to a relayed request. Requests come as pMsg (or
 // pMassive for massive messages); answers carry their sSMDefault_RelayMsg_Param as dwContext.
 typedef void (CServiceManagerProcess::*PFN_SM_HANDLER)(CMsg* pMsg, DWORD dwRelayID,
-                                                        DWORD dwContext, CMassiveMsg* pMassive);
+                                                        DWORD_PTR dwContext, CMassiveMsg* pMassive);
 C_ASSERT(sizeof(PFN_SM_HANDLER) == 4);
 
 class CServiceManagerProcess
@@ -136,7 +136,7 @@ public:
     // sub_4434A0 (CGlobalManagerMainProcess::vf09): calls the handler of the opcode of pMsg
     // (or of pMassive when pMsg is NULL); true when one is registered, else the result of
     // OnUnhandledAnswer.
-    bool Dispatch(CMsg* pMsg, CMassiveMsg* pMassive, DWORD dwRelayID, DWORD dwContext);
+    bool Dispatch(CMsg* pMsg, CMassiveMsg* pMassive, DWORD dwRelayID, DWORD_PTR dwContext);
     // sub_446930: an answer without handler to a request relayed for an SMC (0x7203): 0xB203
     // {1, WORD opcode, data after the leading string} to the SMC; logged when the answer's
     // result byte is not 2. False for requests (opcode 0x2xxx or 0x3xxx) and without message.
@@ -177,71 +177,71 @@ public:
                                      std::string* pstr3, std::string* pstr4, DWORD dwParam);
 
     // Requests of the SMC (registered by the constructor).
-    void OnMsg_7001(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x443540 login
-    void OnMsg_7002(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x443A40 architecture
-    void OnMsg_7003(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x443E70 module versions
-    void OnMsg_7004(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x443EB0 module version files
-    void OnMsg_7005(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x443F50 ping a body
-    void OnMsg_7006(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x444830 launch a server
-    void OnMsg_7007(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x444A20 shut a server down
-    void OnMsg_7008(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x445140 service mode
-    void OnMsg_7009(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x445470 body status
-    void OnMsg_7010(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x4490D0 shard name / limit
-    void OnMsg_7011(CMsg*, DWORD, DWORD, CMassiveMsg*);     // DB_Update_ShardService
-    void OnMsg_7012(CMsg*, DWORD, DWORD, CMassiveMsg*);     // DB_Select_ShardService
-    void OnMsg_7100(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x445820 patch upload
-    void OnMsg_7104(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x448BF0 prepare patch
-    void OnMsg_7200(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x446250 online user query
-    void OnMsg_7201(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x446370 online user ban
-    void OnMsg_7202(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x4465C0 to every gateway
-    void OnMsg_7203(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x446770 relay to a body
-    void OnMsg_7204(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x446C20 user counts
-    void OnMsg_7205(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x449020 franchise addresses
-    void OnMsg_7206(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x449A20 article query
-    void OnMsg_7207(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x449A90 add article
-    void OnMsg_7208(CMsg*, DWORD, DWORD, CMassiveMsg*);     // DB_Delete_Article
-    void OnMsg_7209(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x449CA0 edit article
-    void OnMsg_7300(CMsg*, DWORD, DWORD, CMassiveMsg*);     // DB_Insert_SecurityDescription
-    void OnMsg_7301(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x446FC0
-    void OnMsg_7302(CMsg*, DWORD, DWORD, CMassiveMsg*);     // DB_Insert_SecurityDescriptionGroup
-    void OnMsg_7303(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x447360
-    void OnMsg_7304(CMsg*, DWORD, DWORD, CMassiveMsg*);     // ..GroupAssign insert
-    void OnMsg_7305(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x447650
-    void OnMsg_7307(CMsg*, DWORD, DWORD, CMassiveMsg*);     // DB_Update_SecurityDescription
-    void OnMsg_7308(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x444F70 0x631D to a body
-    void OnMsg_7400(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x447A10 query user
-    void OnMsg_7401(CMsg*, DWORD, DWORD, CMassiveMsg*);     // DB_AddUser
-    void OnMsg_7402(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x447D10 delete user
-    void OnMsg_7403(CMsg*, DWORD, DWORD, CMassiveMsg*);     // DB_EditUser
-    void OnMsg_7404(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x448020 query SM log
-    void OnMsg_7405(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x448240 content accounts
-    void OnMsg_7407(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x4483A0 query punishment
-    void OnMsg_7408(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x4484C0 punishment job
-    void OnMsg_7409(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x4489D0 characters of user
-    void OnMsg_7410(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x448AE0 user by user ID
-    void OnMsg_7411(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x44A380 JID of an account
-    void OnMsg_7412(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x44A7F0 concurrent user log
-    void OnMsg_4023(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x44A9D0 (massive) to a body
+    void OnMsg_7001(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x443540 login
+    void OnMsg_7002(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x443A40 architecture
+    void OnMsg_7003(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x443E70 module versions
+    void OnMsg_7004(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x443EB0 module version files
+    void OnMsg_7005(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x443F50 ping a body
+    void OnMsg_7006(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x444830 launch a server
+    void OnMsg_7007(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x444A20 shut a server down
+    void OnMsg_7008(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x445140 service mode
+    void OnMsg_7009(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x445470 body status
+    void OnMsg_7010(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x4490D0 shard name / limit
+    void OnMsg_7011(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // DB_Update_ShardService
+    void OnMsg_7012(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // DB_Select_ShardService
+    void OnMsg_7100(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x445820 patch upload
+    void OnMsg_7104(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x448BF0 prepare patch
+    void OnMsg_7200(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x446250 online user query
+    void OnMsg_7201(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x446370 online user ban
+    void OnMsg_7202(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x4465C0 to every gateway
+    void OnMsg_7203(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x446770 relay to a body
+    void OnMsg_7204(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x446C20 user counts
+    void OnMsg_7205(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x449020 franchise addresses
+    void OnMsg_7206(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x449A20 article query
+    void OnMsg_7207(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x449A90 add article
+    void OnMsg_7208(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // DB_Delete_Article
+    void OnMsg_7209(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x449CA0 edit article
+    void OnMsg_7300(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // DB_Insert_SecurityDescription
+    void OnMsg_7301(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x446FC0
+    void OnMsg_7302(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);  // DB_Insert_SecurityDescriptionGroup
+    void OnMsg_7303(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x447360
+    void OnMsg_7304(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // ..GroupAssign insert
+    void OnMsg_7305(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x447650
+    void OnMsg_7307(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // DB_Update_SecurityDescription
+    void OnMsg_7308(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x444F70 0x631D to a body
+    void OnMsg_7400(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x447A10 query user
+    void OnMsg_7401(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // DB_AddUser
+    void OnMsg_7402(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x447D10 delete user
+    void OnMsg_7403(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // DB_EditUser
+    void OnMsg_7404(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x448020 query SM log
+    void OnMsg_7405(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x448240 content accounts
+    void OnMsg_7407(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x4483A0 query punishment
+    void OnMsg_7408(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x4484C0 punishment job
+    void OnMsg_7409(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x4489D0 characters of user
+    void OnMsg_7410(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x448AE0 user by user ID
+    void OnMsg_7411(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x44A380 JID of an account
+    void OnMsg_7412(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x44A7F0 concurrent user log
+    void OnMsg_4023(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x44A9D0 (massive) to a body
 
     // Answers of relayed requests.
-    void OnMsg_A300(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x444410
-    void OnMsg_A301(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x444C10
-    void OnMsg_A302(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x444D30
-    void OnMsg_A303(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x445360
-    void OnMsg_A304(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x445620
-    void OnMsg_A305(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x445A90
-    void OnMsg_A307(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x446700
-    void OnMsg_A308(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x448E70
-    void OnMsg_A20D(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x446CE0
-    void OnMsg_A310(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x449520
-    void OnMsg_A312(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x44A0F0 empty
-    void OnMsg_A31D(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x444E50
-    void OnMsg_6313(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x44A6B0 (from an AgentServer)
-    void OnMsg_8023(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x44AB40
+    void OnMsg_A300(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x444410
+    void OnMsg_A301(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x444C10
+    void OnMsg_A302(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x444D30
+    void OnMsg_A303(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x445360
+    void OnMsg_A304(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x445620
+    void OnMsg_A305(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x445A90
+    void OnMsg_A307(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x446700
+    void OnMsg_A308(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x448E70
+    void OnMsg_A20D(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x446CE0
+    void OnMsg_A310(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x449520
+    void OnMsg_A312(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x44A0F0 empty
+    void OnMsg_A31D(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x444E50
+    void OnMsg_6313(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x44A6B0 (from an AgentServer)
+    void OnMsg_8023(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);     // 0x44AB40
 
     // Row triggers of the queries (CClassTrigger targets).
-    int OnShardServiceRow(DWORD dwQuery, DWORD dwUnused);   // 0x44A320
-    int OnUserJIDRow(DWORD dwQuery, DWORD dwUnused);        // 0x44A660
+    int OnShardServiceRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);   // 0x44A320
+    int OnUserJIDRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);        // 0x44A660
 
     // The SMC log (ServiceManagerLog.cpp): every line is an SMLog job.
     void WriteLog(DWORD dwSessionID, BYTE byType, const char* pszFormat, ...);     // 0x450CA0

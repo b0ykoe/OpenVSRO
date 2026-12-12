@@ -51,7 +51,7 @@ BOOL CSMProcess::Initialize(void* pOwner, void* pParam)
 }
 
 // 0x4235F0
-DWORD CSMProcess::Run(volatile LONG* pbStop, int)
+DWORD CSMProcess::Run(volatile LONG* pbStop, INT_PTR)
 {
     while (!*pbStop)
     {

@@ -84,7 +84,7 @@ struct IAlphegaNet : public IUnknown
     // The unit index, -1 on failure.
     virtual DWORD __stdcall CreateUnit(ALPHEGA_NET_UNIT* pUnit) = 0;                   // 4
     virtual void __stdcall Shutdown(DWORD dwTimeout) = 0;                              // 5
-    virtual BOOL __stdcall Start() = 0;                                                // 6
+    virtual INT_PTR __stdcall Start() = 0;                                                // 6
     virtual void __stdcall Cleanup() = 0;                                              // 7
     // Connects a session of the unit; the session ID, -1 on failure. The result comes as a
     // completion (connected / closed).
@@ -266,7 +266,7 @@ public:
     // sub_451580
     void DeleteEventNotifier();
     // sub_4517E0: AlphegaNet.dll, its initialisation, the unit and the start.
-    BOOL InitNetwork(WORD wPoolSize);
+    INT_PTR InitNetwork(WORD wPoolSize);
     // sub_451930
     void CleanupNetwork();
     // sub_4515E0: AlphegaTimer.dll, its initialisation and start.

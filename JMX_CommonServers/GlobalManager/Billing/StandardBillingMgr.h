@@ -70,7 +70,7 @@ public:
     // CStandardBillingMgr::vf01 (0x4520d0)
     virtual void Cleanup();
     // CStandardBillingMgr::vf02 (0x4520e0): worker and connection.
-    virtual BOOL Start();
+    virtual INT_PTR Start();
     // CStandardBillingMgr::vf03 (0x452140): timers stop, session closed, worker suspended.
     virtual void Stop();
     // CStandardBillingMgr::vf04 (0x4521a0)

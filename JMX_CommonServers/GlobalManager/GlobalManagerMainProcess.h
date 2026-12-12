@@ -83,10 +83,10 @@ public:
     // the timers.
     virtual void InitMsgHandlers();                                             // 6
     // vf09 (0x40d920): the service manager's opcodes, then the base.
-    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                 ServerFramework::CMassiveMsg* pMassive);         // 9
     // vf17 (0x40d960): relay failures of the service manager's requests.
-    virtual void OnRelayFailed(WORD wOpcode, DWORD dwContext);                  // 17
+    virtual void OnRelayFailed(WORD wOpcode, DWORD_PTR dwContext);                  // 17
     // vf41 (0x40d9d0): state 5 when every cord of this server is up (else 4); a FarmManager
     // cord starts the daily play time reset when the last one was not today.
     virtual void OnCordEstablished(SERVER_CORD* pCord, SERVER_BODY* pPeer);    // 41
@@ -102,34 +102,34 @@ public:
     virtual void OnFileFailed(DWORD dwSessionID);                              // 48
 
     // The handlers (slots 49..72; 72 is not registered).
-    virtual void OnMsg_2320(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 49
-    virtual void OnMsg_6201(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 50
-    virtual void OnMsg_6200(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 51
-    virtual void OnMsg_6202(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 52
-    virtual void OnMsg_620B(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 53
-    virtual void OnMsg_6306(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 54
-    virtual void OnMsg_620C(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 55
-    virtual void OnMsg_AA00(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 56 empty
-    virtual void OnMsg_620E(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 57
-    virtual void OnMsg_620F(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 58
-    virtual void OnMsg_6210(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 59
-    virtual void OnMsg_6111(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 60
-    virtual void OnMsg_6112(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 61
-    virtual void OnMsg_6900(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 62
-    virtual void OnMsg_6901(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 63 empty
-    virtual void OnMsg_6904(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 64
-    virtual void OnMsg_A903(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 65 skip
-    virtual void OnMsg_A902(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 66 skip
-    virtual void OnMsg_A905(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 67
-    virtual void OnMsg_6318(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 68
-    virtual void OnMsg_A317(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 69 skip
-    virtual void OnMsg_631A(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 70
-    virtual void OnMsg_A31C(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 71
-    virtual void OnMsg_SkipByte(CMsg*, DWORD, DWORD, ServerFramework::CMassiveMsg*);   // 72
+    virtual void OnMsg_2320(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 49
+    virtual void OnMsg_6201(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 50
+    virtual void OnMsg_6200(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 51
+    virtual void OnMsg_6202(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 52
+    virtual void OnMsg_620B(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 53
+    virtual void OnMsg_6306(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 54
+    virtual void OnMsg_620C(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 55
+    virtual void OnMsg_AA00(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 56 empty
+    virtual void OnMsg_620E(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 57
+    virtual void OnMsg_620F(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 58
+    virtual void OnMsg_6210(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 59
+    virtual void OnMsg_6111(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 60
+    virtual void OnMsg_6112(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 61
+    virtual void OnMsg_6900(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 62
+    virtual void OnMsg_6901(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 63 empty
+    virtual void OnMsg_6904(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 64
+    virtual void OnMsg_A903(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 65 skip
+    virtual void OnMsg_A902(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 66 skip
+    virtual void OnMsg_A905(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 67
+    virtual void OnMsg_6318(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 68
+    virtual void OnMsg_A317(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 69 skip
+    virtual void OnMsg_631A(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 70
+    virtual void OnMsg_A31C(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 71
+    virtual void OnMsg_SkipByte(CMsg*, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*);   // 72
 
     // sub_40D7B0 (0x2327, not virtual): the rest of the message with the opcode of its first
     // WORD to the manager of every shard.
-    void OnMsg_2327(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_2327(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // ManageShardCharacterData requests (shared code of vf57..vf59).
     void ManageShardCharacter(CMsg* pMsg, DWORD dwRelayID, BYTE byType, WORD wAckOpcode);

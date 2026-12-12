@@ -109,7 +109,7 @@ void CStandardBillingMgr::Cleanup()
     CBaseBillingMgr::Cleanup();
 }
 
-BOOL CStandardBillingMgr::Start()
+INT_PTR CStandardBillingMgr::Start()
 {
     if (!m_pEventNotifier)
         BSAssertFail();

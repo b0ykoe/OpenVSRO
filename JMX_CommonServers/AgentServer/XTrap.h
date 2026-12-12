@@ -49,6 +49,10 @@ extern FARPROC                      g_pfnXTrap_CS_Loading;
 extern FARPROC                      g_pfnXTrap_S_SendGamePacket;
 extern FARPROC                      g_pfnXTrap_S_RecvGamePacket;
 extern HMODULE                      g_hXTrapModule;
+// XTrap4Server.Dll is loaded with all its functions. Without it (missing, or a 32-bit DLL in the
+// x64 server) the server runs without XTrap; the original called the NULL pointers at the first
+// login.
+extern BOOL                         g_bXTrapLoaded;
 
 // 0x4E34C0: the contents of map1.cs3 and map2.cs3, one block.
 extern BYTE g_abXTrapMap[XTRAP_MAP_COUNT][XTRAP_MAP_SIZE];

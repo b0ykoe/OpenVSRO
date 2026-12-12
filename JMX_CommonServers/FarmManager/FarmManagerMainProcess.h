@@ -25,7 +25,7 @@ public:
     virtual BOOL Initialize(void* pOwner, void* pParam);                       // 2
     // vf03 (0x401450): starts the UDP ping service and logs the result, then runs the base
     // message loop.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
     // 0x4014a0: stops the UDP ping service, then the base.
     virtual int SignalStop();                                                   // 4
     // vf06 (0x4014c0): the base handlers only.

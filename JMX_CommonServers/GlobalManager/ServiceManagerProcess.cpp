@@ -150,7 +150,7 @@ void CServiceManagerProcess::Init(CTask* pTask)
 }
 
 bool CServiceManagerProcess::Dispatch(CMsg* pMsg, CMassiveMsg* pMassive, DWORD dwRelayID,
-                                      DWORD dwContext)
+                                      DWORD_PTR dwContext)
 {
     if (pMsg)
     {
@@ -245,7 +245,7 @@ bool CServiceManagerProcess::OnUnhandledAnswer(CMsg* pMsg, CMassiveMsg* pMassive
 }
 
 // Sends the reply to the SMC of the relay and releases it.
-static void SendAndRelease(DWORD dwSessionID, CMsg* pReply)
+static void SendAndRelease(DWORD_PTR dwSessionID, CMsg* pReply)
 {
     g_pBSNet->SendMsg(dwSessionID, pReply);
     g_pBSNet->ReleaseMsg(pReply);
@@ -317,7 +317,7 @@ void CServiceManagerProcess::OnRelayFailed(WORD wOpcode, sSMDefault_RelayMsg_Par
         pReply = g_pBSNet->AllocMsg(FALSE);
         pReply->SetOpcode(0xB010);
         pReply->WriteBytes(&byFail, 1);
-        SendAndRelease((DWORD)pParam, pReply);
+        SendAndRelease((DWORD_PTR)pParam, pReply);
         return;
     }
     default:

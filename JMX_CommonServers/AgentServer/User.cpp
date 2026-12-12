@@ -55,9 +55,9 @@ bool CUserManager::Register(sUser* pUser)
     return true;
 }
 
-bool CUserManager::Unregister(DWORD dwSessionID)
+bool CUserManager::Unregister(DWORD_PTR dwSessionID)
 {
-    AgentUserMap::iterator it = m_mapUser.find(dwSessionID);
+    AgentUserMap::iterator it = m_mapUser.find((DWORD)dwSessionID);
     if (it == m_mapUser.end())
         return false;
     sUser* pUser = it->second;
@@ -68,7 +68,7 @@ bool CUserManager::Unregister(DWORD dwSessionID)
 
 sUser* CUserManager::Find(DWORD dwSessionID)
 {
-    AgentUserMap::iterator it = m_mapUser.find(dwSessionID);
+    AgentUserMap::iterator it = m_mapUser.find((DWORD)dwSessionID);
     if (it == m_mapUser.end())
         return NULL;
     return it->second;

@@ -107,15 +107,15 @@ public:
     // vf03 (0x45C6F0): dispatches the messages waiting in the queue (Sleep(1) when there are
     // none) and polls the silk history while enabled, until the stop flag is set or the queue
     // is stopped.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
     // vf06 (0x45C6D0): 0x6319 only (not the framework handlers).
     virtual void InitMsgHandlers();                                             // 6
     // vf09 (0x45C6A0): logs the opcode (the data stays unread).
-    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                 ServerFramework::CMassiveMsg* pMassive);        // 9
 
     // sub_45C820
-    void OnMsg_6319(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6319(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // sub_45D050: operation 0.
     void OnDetailJob(CMsg* pMsg);
@@ -125,13 +125,13 @@ public:
     // DB_IPStatistics (0x45D3B0): detail 16 {string, string, DWORD request}.
     void IPStatistics(CMsg* pMsg);
     // sub_45D850: row trigger of IPStatistics.
-    int OnIPStatisticsRow(DWORD dwQuery, DWORD dwUnused);
+    int OnIPStatisticsRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
     // sub_45DA90: frees the IP statistics and empties the map.
     void ClearIPStatistics();
     // DB_GetSilkHistory (0x45CB40): operation 1.
     void GetSilkHistory(CMsg* pMsg);
     // sub_45CFA0: row trigger of GetSilkHistory.
-    int OnSilkHistoryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnSilkHistoryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
     // sub_45CEA0: operation 2.
     void SetSilkHistoryParam(CMsg* pMsg);
     // sub_45C8C0: the silk poll (every 300000 ms on the silk DB).

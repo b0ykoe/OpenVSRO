@@ -22,6 +22,7 @@ FARPROC                     g_pfnXTrap_CS_Loading;
 FARPROC                     g_pfnXTrap_S_SendGamePacket;
 FARPROC                     g_pfnXTrap_S_RecvGamePacket;
 HMODULE                     g_hXTrapModule;
+BOOL                        g_bXTrapLoaded;
 
 BYTE g_abXTrapMap[XTRAP_MAP_COUNT][XTRAP_MAP_SIZE];
 
@@ -32,7 +33,7 @@ DWORD XTrap_LoadDll()
 {
     char szDll[17];
     memcpy(szDll, "XTrap4Server.Dll", sizeof(szDll));
-    g_hXTrapModule = LoadLibraryA(szDll);
+    g_hXTrapModule = LoadServerDll(szDll);
     if (!g_hXTrapModule)
         return GetLastError() | XTRAP_LOAD_FAILED;
 
@@ -58,6 +59,7 @@ DWORD XTrap_LoadDll()
         && g_pfnXTrap_S_SendGamePacket && g_pfnXTrap_S_RecvGamePacket
         && g_pfnXTrap_S_SetActiveCode)
     {
+        g_bXTrapLoaded = TRUE;
         return 0;
     }
     return XTRAP_LOAD_MISSING_PROC;
@@ -113,6 +115,8 @@ BOOL sUser::IsXTrapStepDue()
 // e.g. the traffic filter, 0x620D, 0x6905).
 void XTrap_BroadcastStep1()
 {
+    if (!g_bXTrapLoaded)
+        return;
     BYTE abChallenge[1 + XTRAP_PACKET_SIZE];
     abChallenge[0] = 0;
     memset(abChallenge + 1, 0, XTRAP_PACKET_SIZE);

@@ -90,7 +90,7 @@ public:
     // DB and marks the ones whose begin has passed. False (logged) when the query fails.
     bool Load(CTask* pTask);
     // sub_458FE0: row trigger of Load.
-    int OnPunishmentRow(DWORD dwQuery, DWORD dwUnused);
+    int OnPunishmentRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
     // sub_459400: a punishment of the account replaces the one of the
     // same type; types 1 and 2 are refused (false). 0x6317 is sent for the replaced punishment
     // and for the new one when its begin has passed. True.

@@ -19,8 +19,8 @@
 
 enum
 {
-    IBUV_MSG_IMAGE_REQ      = 0x6321,   // {DWORD context}
-    IBUV_MSG_IMAGE_ACK      = 0xA321,   // {DWORD context, BYTE result, (1:) image}
+    IBUV_MSG_IMAGE_REQ      = 0x6321,   // {context pointer}
+    IBUV_MSG_IMAGE_ACK      = 0xA321,   // {context pointer, BYTE result, (1:) image}
     IBUV_MSG_IMAGE_TO_USER  = 0x2322,   // {BYTE, WORD size, image}
 
     IBUV_IMAGE_SIZE         = 0x800,
@@ -90,11 +90,11 @@ public:
     virtual ~CIBUVProcess();                                                    // 1
 
     // MessageLoop (0x419920): messages of the queue, otherwise new images every 100 ms.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
     // 0x4198c0: base handlers and 0x6321.
     virtual void InitMsgHandlers();                                             // 6
     // 0x4198e0
-    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                 ServerFramework::CMassiveMsg* pMassive);        // 9
 
     // Initialize (0x4196b0): loads ImageTrans.dll, seeds rand() and takes the character set
@@ -102,7 +102,7 @@ public:
     bool Initialize(const char* pszCharSet, CTask* pOwnerTask, DWORD dwQueueReserveCount,
                     float fQueuePrepareRatio, int nStringSize);
     // OnMsg_6321_IBUVImageReq (0x419c20)
-    void OnMsg_6321(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6321(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
 
     // IBUV_GenerateAndQueueImage (0x419a30): one new image at the end of the queue (only while
@@ -128,7 +128,7 @@ public:
     DWORD                       m_dwQueueReserveCount;  // +400E4
     float                       m_fQueuePrepareRatio;   // +400E8
     DWORD                       m_dwCodePage;           // +400EC
-    DWORD                       m_nStringSize;          // +400F0
+    DWORD                   m_nStringSize;          // +400F0
     WCHAR                       m_szCharSet[256];       // +400F4
 };
 
@@ -192,6 +192,3 @@ C_ASSERT(sizeof(CIBUVTemporalCertParamMgr) == 0x10);
 // 0x53B398 and 0x53B3F0
 extern CIBUVIPBlockMgr g_IBUVIPBlockMgr;
 extern CIBUVTemporalCertParamMgr g_IBUVTemporalCertParamMgr;
-
-// RequestIBUVImage (0x407300): 0x6321 {pParam} to the queue of the IBUV process.
-void RequestIBUVImage(sCertifyParam* pParam);

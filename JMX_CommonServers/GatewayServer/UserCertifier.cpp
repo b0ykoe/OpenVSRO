@@ -171,7 +171,7 @@ bool CUserCertifier_OverlapJob::OnComplete()
             pLogin->WriteBytes(pbyContent, 1);
             CServerProcessBase* pProcess = (CServerProcessBase*)m_pOwner->GetJob();
             if (!RelayMsgToBody_6008(pProcess, pLogin, GlobalManagerBodyID(), 0, 0,
-                                     (DWORD)m_pCertParam))
+                                     (DWORD_PTR)m_pCertParam))
             {
                 LogPrintf(0x2000000, "[MultiprocessUserCertifier] RelayMsg Failed");
                 SendLoginAck(m_pCertParam->dwSessionID, 2, 6);
@@ -259,7 +259,7 @@ bool CUserCertifier_OverlapJob::OnFail()
         pMsg->WriteBytes(&byKind, 1);
         CServerProcessBase* pProcess = (CServerProcessBase*)m_pOwner->GetJob();
         if (!RelayMsgToBody_6008(pProcess, pMsg, GlobalManagerBodyID(), 0, 0,
-                                 (DWORD)m_pCertParam))
+                                 (DWORD_PTR)m_pCertParam))
         {
             LogPrintf(0x2000000, "[MultiprocessUserCertifier] RelayMsg Failed");
             SendLoginAck(m_pCertParam->dwSessionID, 2, 6);

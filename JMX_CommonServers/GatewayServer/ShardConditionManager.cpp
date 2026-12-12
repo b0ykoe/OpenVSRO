@@ -33,7 +33,7 @@ CShardConditionManager::~CShardConditionManager()
         BSAssertFail();
 }
 
-int CShardConditionManager::OnServiceTypeRow(DWORD dwQuery, DWORD)
+int CShardConditionManager::OnServiceTypeRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     BYTE* pRow = (BYTE*)pQuery->m_pBuffer;

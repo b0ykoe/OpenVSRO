@@ -33,7 +33,7 @@ static CMsg* NewMsg(WORD wOpcode)
     return pMsg;
 }
 
-static void SendAndRelease(DWORD dwSessionID, CMsg* pMsg)
+static void SendAndRelease(DWORD_PTR dwSessionID, CMsg* pMsg)
 {
     g_pBSNet->SendMsg(dwSessionID, pMsg);
     g_pBSNet->ReleaseMsg(pMsg);
@@ -103,7 +103,7 @@ struct SM_CERTIFY_ROW
 
 C_ASSERT(sizeof(SM_CERTIFY_ROW) == 8);
 
-void CServiceManagerProcess::OnMsg_7001(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7001(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strID;
     std::string strPassword;
@@ -205,7 +205,7 @@ static void WriteRecordList(CMassiveMsg* pReply, TList* pList, int nSize)
     WriteByte(pReply, 0);
 }
 
-void CServiceManagerProcess::OnMsg_7002(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7002(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     CMassiveMsg* pReply = CMassiveMsg::Alloc(MASSIVE_MODE_WRITE);
     pReply->SetOpcode(0xB002);
@@ -224,14 +224,14 @@ void CServiceManagerProcess::OnMsg_7002(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // ---------------------------------------------------------------------------------------------
 // 0x7003 / 0x7004: module versions and their files (jobs).
 
-void CServiceManagerProcess::OnMsg_7003(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7003(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     COverlapJob_SM_ModuleVersion* pJob = COverlapJob_SM_ModuleVersion::Alloc();
     pJob->Setup(m_pTask, pMsg->m_dwSessionID);
     PostJob(pJob);
 }
 
-void CServiceManagerProcess::OnMsg_7004(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7004(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byModuleID;
     BYTE byParam;
@@ -246,7 +246,7 @@ void CServiceManagerProcess::OnMsg_7004(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // ---------------------------------------------------------------------------------------------
 // 0x7200..0x7205, 0xA20D: content users.
 
-void CServiceManagerProcess::OnMsg_7200(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7200(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strPattern;
     *pMsg >> strPattern;
@@ -259,7 +259,7 @@ void CServiceManagerProcess::OnMsg_7200(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 }
 
 // Ban: 0x620D {JID} to the user's AgentServer.
-void CServiceManagerProcess::OnMsg_7201(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7201(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strID;
     *pMsg >> strID;
@@ -281,7 +281,7 @@ void CServiceManagerProcess::OnMsg_7201(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     pParam->dw8 = pUser->dwJID;
     pParam->wBodyID = pUser->wAgentBodyID;
     if (!RelayMsgToBody_6008(TaskProcess(m_pTask), pRelay, pUser->wAgentBodyID, 0, 0,
-                             (DWORD)pParam))
+                             (DWORD_PTR)pParam))
     {
         CMsg* pReply = NewMsg(0xB201);
         WriteByte(pReply, 2);
@@ -292,7 +292,7 @@ void CServiceManagerProcess::OnMsg_7201(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 }
 
 // The AgentServer's answer {BYTE result}: 2 means the user was logged out (unregistered here).
-void CServiceManagerProcess::OnMsg_A20D(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A20D(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     sSMDefault_RelayMsg_Param* pParam = (sSMDefault_RelayMsg_Param*)dwContext;
     CMsg* pReply = NewMsg(0xB201);
@@ -306,7 +306,7 @@ void CServiceManagerProcess::OnMsg_A20D(CMsg* pMsg, DWORD, DWORD dwContext, CMas
 }
 
 // 0xB204 {division, users, daily visitors, all visitors, users per shard}.
-void CServiceManagerProcess::OnMsg_7204(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7204(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     CMsg* pReply = NewMsg(0xB204);
     DWORD dwTotal = g_ContentUserManager.m_nTotalVisited;
@@ -321,7 +321,7 @@ void CServiceManagerProcess::OnMsg_7204(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 }
 
 // Reloads the franchise addresses: 0xB205 {1, DWORD count} or {2}.
-void CServiceManagerProcess::OnMsg_7205(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7205(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WriteLog(pMsg->m_dwSessionID, 13, "Launch Server REQ");
     int nCount = ContentUser_LoadFranchiseIPs();
@@ -340,7 +340,7 @@ void CServiceManagerProcess::OnMsg_7205(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x6313 {DWORD JID, string} (relayed from an AgentServer): logged with the user's account;
 // answered 0xA313 {1}.
-void CServiceManagerProcess::OnMsg_6313(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_6313(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID;
     std::string strText;
@@ -357,7 +357,7 @@ void CServiceManagerProcess::OnMsg_6313(CMsg* pMsg, DWORD dwRelayID, DWORD, CMas
 // ---------------------------------------------------------------------------------------------
 // 0x7206..0x7209: articles (jobs).
 
-void CServiceManagerProcess::OnMsg_7206(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7206(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byParam;
     *pMsg >> byParam;
@@ -366,7 +366,7 @@ void CServiceManagerProcess::OnMsg_7206(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     PostJob(pJob);
 }
 
-void CServiceManagerProcess::OnMsg_7207(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7207(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byParam;
     std::string strTitle;
@@ -380,7 +380,7 @@ void CServiceManagerProcess::OnMsg_7207(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     PostJob(pJob);
 }
 
-void CServiceManagerProcess::OnMsg_7208(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7208(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwArticleID;
     *pMsg >> dwArticleID;
@@ -391,7 +391,7 @@ void CServiceManagerProcess::OnMsg_7208(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     PostJob(pJob);
 }
 
-void CServiceManagerProcess::OnMsg_7209(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7209(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwArticleID;
     std::string strTitle;
@@ -425,7 +425,7 @@ static void AnswerSecurityQuery(CServiceManagerProcess* pThis, CMsg* pMsg, CMsg*
     SendAndRelease(pMsg->m_dwSessionID, pReply);
 }
 
-void CServiceManagerProcess::OnMsg_7300(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7300(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strName;
     std::string strDesc;
@@ -440,7 +440,7 @@ void CServiceManagerProcess::OnMsg_7300(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     AnswerSecurityQuery(this, pMsg, pReply, nResult);
 }
 
-void CServiceManagerProcess::OnMsg_7301(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7301(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwID;
     *pMsg >> dwID;
@@ -457,7 +457,7 @@ void CServiceManagerProcess::OnMsg_7301(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     AnswerSecurityQuery(this, pMsg, pReply, nResult);
 }
 
-void CServiceManagerProcess::OnMsg_7302(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7302(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strName;
     std::string strDesc;
@@ -473,7 +473,7 @@ void CServiceManagerProcess::OnMsg_7302(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     AnswerSecurityQuery(this, pMsg, pReply, nResult);
 }
 
-void CServiceManagerProcess::OnMsg_7303(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7303(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byID;
     *pMsg >> byID;
@@ -491,7 +491,7 @@ void CServiceManagerProcess::OnMsg_7303(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     AnswerSecurityQuery(this, pMsg, pReply, nResult);
 }
 
-void CServiceManagerProcess::OnMsg_7304(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7304(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byGroupID;
     DWORD dwDescID;
@@ -508,7 +508,7 @@ void CServiceManagerProcess::OnMsg_7304(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     AnswerSecurityQuery(this, pMsg, pReply, nResult);
 }
 
-void CServiceManagerProcess::OnMsg_7305(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7305(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byGroupID;
     DWORD dwDescID;
@@ -526,7 +526,7 @@ void CServiceManagerProcess::OnMsg_7305(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     AnswerSecurityQuery(this, pMsg, pReply, nResult);
 }
 
-void CServiceManagerProcess::OnMsg_7307(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7307(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwID;
     std::string strDesc;
@@ -546,7 +546,7 @@ void CServiceManagerProcess::OnMsg_7307(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // ---------------------------------------------------------------------------------------------
 // 0x7400..0x7412: SMC accounts and queries.
 
-void CServiceManagerProcess::OnMsg_7400(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7400(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strID;
     *pMsg >> strID;
@@ -583,7 +583,7 @@ static void AnswerUserQuery(CMsg* pMsg, CMsg* pReply, int nResult)
     SendAndRelease(pMsg->m_dwSessionID, pReply);
 }
 
-void CServiceManagerProcess::OnMsg_7401(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7401(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     SM_USER_RECORD rec;
     *pMsg >> rec;
@@ -602,7 +602,7 @@ void CServiceManagerProcess::OnMsg_7401(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     AnswerUserQuery(pMsg, pReply, nResult);
 }
 
-void CServiceManagerProcess::OnMsg_7402(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7402(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwID;
     *pMsg >> dwID;
@@ -614,7 +614,7 @@ void CServiceManagerProcess::OnMsg_7402(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     AnswerUserQuery(pMsg, pReply, nResult);
 }
 
-void CServiceManagerProcess::OnMsg_7403(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7403(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     SM_USER_RECORD rec;
     *pMsg >> rec;
@@ -636,7 +636,7 @@ void CServiceManagerProcess::OnMsg_7403(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 }
 
 // {string account ("-": all), BYTE type, string begin, string end}
-void CServiceManagerProcess::OnMsg_7404(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7404(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strID;
     std::string strBegin;
@@ -656,7 +656,7 @@ void CServiceManagerProcess::OnMsg_7404(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 }
 
 // {BYTE type, string query when type 1}
-void CServiceManagerProcess::OnMsg_7405(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7405(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strQuery;
     BYTE byType;
@@ -678,7 +678,7 @@ void CServiceManagerProcess::OnMsg_7405(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     PostJob(pJob);
 }
 
-void CServiceManagerProcess::OnMsg_7407(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7407(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strID;
     *pMsg >> strID;
@@ -690,7 +690,7 @@ void CServiceManagerProcess::OnMsg_7407(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // (massive) {BYTE job, DWORD serial, DWORD JID, BYTE type, string, WORD shard, 5 strings,
 // 4 SYSTEMTIME}
-void CServiceManagerProcess::OnMsg_7408(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
+void CServiceManagerProcess::OnMsg_7408(CMsg*, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     BYTE byJob;
     DWORD dwSerial;
@@ -731,7 +731,7 @@ void CServiceManagerProcess::OnMsg_7408(CMsg*, DWORD, DWORD, CMassiveMsg* pMassi
     PostJob(pJob);
 }
 
-void CServiceManagerProcess::OnMsg_7409(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7409(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strID;
     *pMsg >> strID;
@@ -741,7 +741,7 @@ void CServiceManagerProcess::OnMsg_7409(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     PostJob(pJob);
 }
 
-void CServiceManagerProcess::OnMsg_7410(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7410(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strID;
     *pMsg >> strID;
@@ -753,7 +753,7 @@ void CServiceManagerProcess::OnMsg_7410(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // The JID of a game account (account DB; the table depends on the division): 0xB411 {1, DWORD},
 // {2, 1} without row, {2, 0} when the query failed.
-void CServiceManagerProcess::OnMsg_7411(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7411(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strID;
     *pMsg >> strID;
@@ -768,7 +768,7 @@ void CServiceManagerProcess::OnMsg_7411(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     query.m_nBufferSize = 4;
     query.m_nRowSize = 4;
     query.m_nSession = 1;
-    query.m_dwParam = (DWORD)pReply;
+    query.m_dwParam = (DWORD_PTR)pReply;
     query.m_pTrigger = &trigger;
     // The account name goes into the SQL text with its quotes doubled.
     std::string strSqlID;
@@ -784,7 +784,7 @@ void CServiceManagerProcess::OnMsg_7411(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     case 1:
     case 2:
         // The result of the search is not used.
-        strID.find("#$", 0, 2);
+        (void)strID.find("#$", 0, 2);
         StringCchPrintfA(szQuery, 0xC00,
                          "select sr_code from sr_member1 with (nolock) where sr_id = '%s'",
                          strSqlID.c_str());
@@ -819,7 +819,7 @@ void CServiceManagerProcess::OnMsg_7411(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     SendAndRelease(pMsg->m_dwSessionID, pReply);
 }
 
-int CServiceManagerProcess::OnUserJIDRow(DWORD dwQuery, DWORD)
+int CServiceManagerProcess::OnUserJIDRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (pQuery->m_bRowFetched)
@@ -832,7 +832,7 @@ int CServiceManagerProcess::OnUserJIDRow(DWORD dwQuery, DWORD)
 }
 
 // {WORD shard, BYTE type, string begin, string end}
-void CServiceManagerProcess::OnMsg_7412(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_7412(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wShardID;
     BYTE byType;
@@ -851,7 +851,7 @@ void CServiceManagerProcess::OnMsg_7412(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // 0x4023 (massive) {WORD body, (BYTE 1, 2443-byte record)..., BYTE 0}: relayed to the body;
 // the answer 0x8023 goes back to the SMC.
 
-void CServiceManagerProcess::OnMsg_4023(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
+void CServiceManagerProcess::OnMsg_4023(CMsg*, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     WORD wBodyID;
     pMassive->Read(&wBodyID, 2);
@@ -873,7 +873,7 @@ void CServiceManagerProcess::OnMsg_4023(CMsg*, DWORD, DWORD, CMassiveMsg* pMassi
     pParam->dwSessionID = pMassive->m_dw36;
     pParam->dw8 = 0x4023;
     pParam->wBodyID = wBodyID;
-    if (!RelayMassiveMsgToBody_6008(pRelay, TaskProcess(m_pTask), wBodyID, 0, 0, (DWORD)pParam))
+    if (!RelayMassiveMsgToBody_6008(pRelay, TaskProcess(m_pTask), wBodyID, 0, 0, (DWORD_PTR)pParam))
     {
         CMsg* pReply = NewMsg(0x8023);
         WriteByte(pReply, 0);
@@ -882,7 +882,7 @@ void CServiceManagerProcess::OnMsg_4023(CMsg*, DWORD, DWORD, CMassiveMsg* pMassi
     }
 }
 
-void CServiceManagerProcess::OnMsg_8023(CMsg*, DWORD, DWORD dwContext, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_8023(CMsg*, DWORD, DWORD_PTR dwContext, CMassiveMsg*)
 {
     sSMDefault_RelayMsg_Param* pParam = (sSMDefault_RelayMsg_Param*)dwContext;
     // Without context the original called through a NULL object; there is no SMC to answer.

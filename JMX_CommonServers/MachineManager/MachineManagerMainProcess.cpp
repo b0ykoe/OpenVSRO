@@ -117,7 +117,7 @@ static void WriteResult(CMsg* pReply, BYTE byResult, BYTE byError)
 
 // {BYTE module ID}: (re)starts <module dir>\<module name>.exe with the module directory as
 // current directory. A running instance is stopped first.
-void CMachineManagerMainProcess::OnMsg_6301(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CMachineManagerMainProcess::OnMsg_6301(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byModuleID;
     *pMsg >> byModuleID;
@@ -170,7 +170,7 @@ void CMachineManagerMainProcess::OnMsg_6301(CMsg* pMsg, DWORD dwRelayID, DWORD, 
 }
 
 // {BYTE module ID}: stops the running module.
-void CMachineManagerMainProcess::OnMsg_6302(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CMachineManagerMainProcess::OnMsg_6302(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byModuleID;
     *pMsg >> byModuleID;
@@ -203,7 +203,7 @@ void CMachineManagerMainProcess::OnMsg_6302(CMsg* pMsg, DWORD dwRelayID, DWORD, 
 
 // Collects the counters and answers {1, processor (value, min, max, mean), memory (...)};
 // a counter PDH did not accept is sent as zeros.
-void CMachineManagerMainProcess::OnMsg_6304(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CMachineManagerMainProcess::OnMsg_6304(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     PerfCounter_CollectAll();
     CMsg* pReply = g_pBSNet->AllocMsg(FALSE);

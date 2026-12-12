@@ -142,7 +142,7 @@ CGlobalManagerSlave::~CGlobalManagerSlave()
 // ---------------------------------------------------------------------------------------------
 // Process
 
-DWORD CGlobalManagerSlave::Run(volatile LONG* pbStop, int nIndex)
+DWORD CGlobalManagerSlave::Run(volatile LONG* pbStop, INT_PTR nIndex)
 {
     if (*pbStop)
         return 0;
@@ -168,7 +168,7 @@ DWORD CGlobalManagerSlave::Run(volatile LONG* pbStop, int nIndex)
                 {
                     if (!nIndex)
                         BSAssertFail();
-                    pMsg->m_pOwner = (void*)(INT_PTR)nIndex;
+                    pMsg->m_pOwner = (void*)nIndex;
                     Dispatch(pMsg, 0, 0, NULL);
                     CheckMsgFullyConsumed(pMsg);
                     g_pBSNet->ReleaseMsg(pMsg);
@@ -192,12 +192,12 @@ void CGlobalManagerSlave::InitMsgHandlers()
     RegisterHandler(0x6319, &CGlobalManagerSlave::OnMsg_6319);
 }
 
-void CGlobalManagerSlave::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CGlobalManagerSlave::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     LogPrintf(0x1000000, "CGlobalManagerSlave::Unhandled Msg: 0x%x", *pMsg->m_pOpcode);
 }
 
-void CGlobalManagerSlave::OnMsg_6319(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CGlobalManagerSlave::OnMsg_6319(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byOperation = 0;
     *pMsg >> byOperation;
@@ -294,7 +294,7 @@ void CGlobalManagerSlave::ClearIPStatistics()
     m_mapIPStatistics.clear();
 }
 
-int CGlobalManagerSlave::OnIPStatisticsRow(DWORD dwQuery, DWORD)
+int CGlobalManagerSlave::OnIPStatisticsRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)
@@ -358,7 +358,7 @@ void CGlobalManagerSlave::IPStatistics(CMsg* pMsg)
     CDBQuery query;
     DWORD adwRow[2];
     query.m_pSession = g_pDefaultDBSession;
-    query.m_dwParam = (DWORD)adwRow;
+    query.m_dwParam = (DWORD_PTR)adwRow;
     adwRow[0] = 0;
     adwRow[1] = 0;
     query.m_pTrigger = &trigger;
@@ -400,7 +400,7 @@ void CGlobalManagerSlave::IPStatistics(CMsg* pMsg)
 // ---------------------------------------------------------------------------------------------
 // Silk history
 
-int CGlobalManagerSlave::OnSilkHistoryRow(DWORD dwQuery, DWORD)
+int CGlobalManagerSlave::OnSilkHistoryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)
@@ -444,7 +444,7 @@ void CGlobalManagerSlave::GetSilkHistory(CMsg* pMsg)
     memset(&query, 0, sizeof(query));
     query.m_pTrigger = &trigger;
     query.m_pSession = g_pSilkDBSession;
-    query.m_dwParam = (DWORD)&row;
+    query.m_dwParam = (DWORD_PTR)&row;
     query.m_pUserData = &vecEntry;
     query.m_nSession = 2;
     if (query.ExecuteFormat("exec _GetSilkHistory %d, %d, %d", req.dw4, req.byC, req.byD) < 0)

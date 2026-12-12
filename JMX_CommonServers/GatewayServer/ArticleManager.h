@@ -34,7 +34,7 @@ public:
     void WriteArticles(ServerFramework::CMassiveMsg* pMsg, BYTE byType);
     // CArticleManager_PushOrAllocBuffer (0x4012d0): DB row trigger; a zeroed row buffer before
     // each row, the filled row is kept. 1.
-    int OnArticleRow(DWORD dwQuery, DWORD dwUnused);
+    int OnArticleRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     std::list<ARTICLE*> m_listArticle;  // +4

@@ -99,6 +99,13 @@ WCHAR* CIBUVProcess::GetCharSet()
     return m_szCharSet;
 }
 
+// int fnImageTransToMemW(BYTE*, long, long, long, wchar_t*, long x 7), as the compiler writes it.
+#ifdef _WIN64
+#define IMAGETRANS_TO_MEM_W_NAME "?fnImageTransToMemW@@YAHPEAEJJJPEA_WJJJJJJJ@Z"
+#else
+#define IMAGETRANS_TO_MEM_W_NAME "?fnImageTransToMemW@@YAHPAEJJJPA_WJJJJJJJ@Z"
+#endif
+
 CIBUVProcess::CIBUVProcess()
 {
     m_bEnabled = FALSE;
@@ -140,10 +147,11 @@ bool CIBUVProcess::Initialize(const char* pszCharSet, CTask* pOwnerTask,
     }
     m_nStringSize = nStringSize;
     m_dwCodePage = 1258;
-    m_hImageTrans = LoadLibraryA("ImageTrans.dll");
+    m_hImageTrans = LoadServerDll("ImageTrans.dll");
     if (!m_hImageTrans)
     {
-        pszError = "IBUV: Failed To Load ImageTrans.dll";
+        pszError =
+            "IBUV: Failed To Load ImageTrans.dll (IBUVEnabled \"0\" in Server.cfg: no image code)";
         goto fail;
     }
     {
@@ -157,7 +165,7 @@ bool CIBUVProcess::Initialize(const char* pszCharSet, CTask* pOwnerTask,
         pfnSetCodePage(m_dwCodePage);
     }
     m_pfnImageTransToMemW = (PFN_IMAGETRANS_TO_MEM_W)GetProcAddress(
-        m_hImageTrans, "?fnImageTransToMemW@@YAHPAEJJJPA_WJJJJJJJ@Z");
+        m_hImageTrans, IMAGETRANS_TO_MEM_W_NAME);
     if (!m_pfnImageTransToMemW)
     {
         pszError = "IBUV: Failed To Get ImageTransToMemW() Pointer from ImageTrans.dll";
@@ -207,14 +215,14 @@ void CIBUVProcess::InitMsgHandlers()
     RegisterHandler(IBUV_MSG_IMAGE_REQ, &CIBUVProcess::OnMsg_6321);
 }
 
-void CIBUVProcess::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CIBUVProcess::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD* pOpcode = pMsg->m_pOpcode;
     pMsg->SkipRemaining();
     LogPrintf(0x1000000, "CIBUVProcess::Unhandled Msg: 0x%x", *pOpcode);
 }
 
-DWORD CIBUVProcess::Run(volatile LONG* pbStop, int nIndex)
+DWORD CIBUVProcess::Run(volatile LONG* pbStop, INT_PTR nIndex)
 {
     if (*pbStop)
         return 0;
@@ -239,7 +247,7 @@ DWORD CIBUVProcess::Run(volatile LONG* pbStop, int nIndex)
                 {
                     if (!nIndex)
                         BSAssertFail();
-                    pMsg->m_pOwner = (void*)(INT_PTR)nIndex;
+                    pMsg->m_pOwner = (void*)nIndex;
                     Dispatch(pMsg, 0, 0, NULL);
                     CheckMsgFullyConsumed(pMsg);
                     g_pBSNet->ReleaseMsg(pMsg);
@@ -320,10 +328,10 @@ void CIBUVProcess::TickCreateImages()
     } while (--dwCount);
 }
 
-void CIBUVProcess::OnMsg_6321(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CIBUVProcess::OnMsg_6321(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
-    DWORD dwContext;
-    *pMsg >> dwContext;
+    void* pContext;             // the sCertifyParam of the main process
+    pMsg->ReadPointer(pContext);
     if (!m_deqImage.size())
     {
         if (!GenerateAndQueueImage())
@@ -332,7 +340,7 @@ void CIBUVProcess::OnMsg_6321(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             CMsg* pAck = g_pBSNet->AllocMsg(FALSE);
             pAck->SetOpcode(IBUV_MSG_IMAGE_ACK);
             BYTE byResult = 2;
-            pAck->WriteBytes(&dwContext, 4);
+            pAck->WritePointer(pContext);
             pAck->WriteBytes(&byResult, 1);
             m_pOwnerTask->m_pQueue->Push(pAck);
             return;
@@ -344,7 +352,7 @@ void CIBUVProcess::OnMsg_6321(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     CMsg* pAck = g_pBSNet->AllocMsg(FALSE);
     pAck->SetOpcode(IBUV_MSG_IMAGE_ACK);
     BYTE byResult = 1;
-    pAck->WriteBytes(&dwContext, 4);
+    pAck->WritePointer(pContext);
     pAck->WriteBytes(&byResult, 1);
     pData->WriteToMsg(pAck);
     m_pOwnerTask->m_pQueue->Push(pAck);

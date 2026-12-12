@@ -14,6 +14,11 @@
 class CTask;
 struct CRuntimeClass;
 
+namespace ServerFramework
+{
+class CServerProcessBase;
+}
+
 // One login being certified: sCertifyParam (CertifyParam.h, the certification part), with the
 // member names the main process uses.
 #include "CertifyParam.h"
@@ -22,7 +27,11 @@ struct CRuntimeClass;
 BOOL IsPrivilegedIP(DWORD dwIP);
 // CertParam_Release (0x414410): sCertifyParam::Release, CertifyParam.h.
 // RequestIBUVImage (0x407300): asks the IBUV process for a captcha image for the login (0x6321).
-void RequestIBUVImage(CERTIFY_PARAM* pParam);
+// With g_bIBUVEnabled off the login goes on as after the right code (not in the original).
+void RequestIBUVImage(ServerFramework::CServerProcessBase* pSender, CERTIFY_PARAM* pParam);
+// FALSE with IBUVEnabled "0" in Server.cfg: no image code at the login, ImageTrans.dll is not
+// loaded.
+extern BOOL g_bIBUVEnabled;
 // UserCertifier_InitProcessOverlapPool (0x40de10): the 30 certifier processes
 // (GATEWAY_TASK_CERTIFIER_FIRST ...) and the cursor of g_CertifierProcessPool.
 bool UserCertifier_InitProcessOverlapPool();

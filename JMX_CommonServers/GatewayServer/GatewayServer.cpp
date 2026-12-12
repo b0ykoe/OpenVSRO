@@ -394,9 +394,20 @@ bool CGatewayServer::OnLocalDataInitialized()
     MonitorGraph_AddCounterLocked(GATEWAY_COUNTER_CERTIFY_TIME, "Certify Elapsed Time Avg",
                                   NewStatCounter(2));
 
+    // IBUVEnabled "0": a login without the image code (not in the original), above all for the x64
+    // build, as ImageTrans.dll is a 32-bit DLL.
+    const char* pszValue = ServerConfig_FindExtraValue("IBUVEnabled");
+    if (pszValue && !atol(pszValue))
+    {
+        g_bIBUVEnabled = FALSE;
+        LogPrintf(0x2000000, "IBUV: off (IBUVEnabled \"0\"), the login asks for no image code");
+        SetServerState(4);
+        return true;
+    }
+
     LogPrintf(0, "IBUV Initialization Start Now!");
     DWORD dwReserveCount;
-    const char* pszValue = ServerConfig_FindExtraValue("IBUVQueueReserveCount");
+    pszValue = ServerConfig_FindExtraValue("IBUVQueueReserveCount");
     if (pszValue)
         dwReserveCount = atol(pszValue);
     else

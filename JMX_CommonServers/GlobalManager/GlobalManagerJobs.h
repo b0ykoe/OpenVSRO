@@ -128,7 +128,7 @@ public:
     virtual bool OnFail();                                      // 8
 
     // sub_413460: row trigger.
-    int OnCashRow(DWORD dwQuery, DWORD dwUnused);
+    int OnCashRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
     // sub_413270: releases the rows and empties the list.
     void ReleaseRows();
 

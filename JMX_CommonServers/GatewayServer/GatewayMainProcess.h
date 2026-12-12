@@ -61,63 +61,63 @@ public:
     // InitMsgHandlers (0x405030): the base handlers and the gateway opcodes.
     virtual void InitMsgHandlers();                                             // 6
     // OnRelayMsgError (0x406000): a relay of a login failed: 0xA102 {2, 6} to the client.
-    virtual void OnRelayFailed(WORD wOpcode, DWORD dwContext);                  // 17
+    virtual void OnRelayFailed(WORD wOpcode, DWORD_PTR dwContext);                  // 17
     // OnMsg_1001_SessionCreated (0x406500): counted for the monitor graph.
-    virtual void OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                   ServerFramework::CMassiveMsg* pMassive);       // 30
     // OnMsg_1002_SessionLost (0x406530): counted; the session's pending captcha is dropped.
-    virtual void OnSessionLost(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnSessionLost(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                ServerFramework::CMassiveMsg* pMassive);          // 31
     // vf43 (0x406140): a shard body changed its state: the ready flags of the shards.
     virtual void OnServerBodyStateChanged(SERVER_BODY* pBody, int nOldState);  // 43
 
     // 0x6100 (0x4051a0)
-    void OnMsg_6100(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6100(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0x6101 (0x405800)
-    void OnMsg_6101(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6101(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0x6102 (0x405910, the certification part)
-    void OnMsg_6102(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6102(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0xA200 (0x405cc0): context = CERTIFY_PARAM
-    void OnMsg_A200(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A200(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0xA203 (0x405e50, the certification part)
-    void OnMsg_A203(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A203(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0xA306 (0x406160)
-    void OnMsg_A306(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A306(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0x6307 (0x406340)
-    void OnMsg_6307(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6307(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0x6104 (0x406380)
-    void OnMsg_6104(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6104(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0x6105 (0x406400)
-    void OnMsg_6105(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6105(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0x6308 (0x406580)
-    void OnMsg_6308(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6308(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0x6312 (0x406610)
-    void OnMsg_6312(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6312(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0x6106 (0x405740)
-    void OnMsg_6106(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6106(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0xA321 (0x406680, the certification part)
-    void OnMsg_A321(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A321(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0x6323 (0x406910, the certification part)
-    void OnMsg_6323(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6323(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0xA111 (0x4070a0): context = CERTIFY_PARAM
-    void OnMsg_A111(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A111(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0xA112 (0x406e30): context = CERTIFY_PARAM
-    void OnMsg_A112(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_A112(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
 
 public:

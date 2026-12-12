@@ -39,11 +39,12 @@ with the same defines.
 ## XTrap
 
 The server uses the XTrap anti-cheat server module `XTrap4Server.Dll`, loaded at run time from the
-working directory (`LoadLibraryA` + `GetProcAddress` of 13 exports, never freed). At start
+working directory (`LoadServerDll` + `GetProcAddress` of 13 exports, never freed). At start
 (`OnLocalDataInitialized`) `map1.cs3` and `map2.cs3` (0x32C8 bytes each) are read into one block,
 `XTrap_S_Start(600, 2, maps, NULL)` and `XTrap_S_SetActiveCode(0x0FFFFFC3)` are called; any
-failure logs "###   XTrap Initialized Deactivated   ###" and the server runs on (calls into a
-missing DLL are not guarded, so a deactivated XTrap crashes on the first login). Every login runs
+failure logs "###   XTrap Initialized Deactivated   ###" and the server runs on, without XTrap when
+the DLL could not be loaded (`g_bXTrapLoaded`; the original crashed on the first login then). The
+known DLL is a 32-bit one: the x64 server logs that and runs without it. Every login runs
 `XTrap_S_SessionInit` on the user's 320-byte session buffer. Once a second the main process sends
 every user whose last challenge is more than three minutes old a new one (0x2113 {1, 1,
 `XTrap_CS_Step1` data}); the client's answer 0x2113 {2, 2, data} goes to `XTrap_CS_Step3`.
