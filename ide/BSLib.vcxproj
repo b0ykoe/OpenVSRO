@@ -46,6 +46,7 @@
     <ClCompile Include="..\JMX_Library\BSLib\BSDebug.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\CrashReport.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\PoolSpinLock.cpp" />
+    <ClCompile Include="..\JMX_Library\BSLib\WirePtr.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\DB\Database.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\DB\DBQuery.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\file\FileLegacy.cpp" />
@@ -86,6 +87,8 @@
     <ClInclude Include="..\JMX_Library\BSLib\SingletonT.h" />
     <ClInclude Include="..\JMX_Library\BSLib\StdextHash.h" />
     <ClInclude Include="..\JMX_Library\BSLib\Toolset.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\WireCheck.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\WirePtr.h" />
     <ClInclude Include="..\JMX_Library\BSLib\DB\CustomAllocator.h" />
     <ClInclude Include="..\JMX_Library\BSLib\DB\Database.h" />
     <ClInclude Include="..\JMX_Library\BSLib\DB\DBQuery.h" />
