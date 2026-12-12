@@ -1,4 +1,5 @@
 #include "CPFileManager.h"
+#include "FMMessageBox.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -78,7 +79,7 @@ BOOL CPFileManager::CreateContainer(const char* pszName, const char* pszKey)
         // "The pack file cannot be created."
         const char* pszText = "\xc6\xd1 \xc6\xc4\xc0\xcf\xc0\xbb \xb8\xb8\xb5\xe9\xbc\xf6 \xbe\xf8\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, "", 0);
+            FMMessageBox(m_hWnd, pszText, "", 0);
         return FALSE;
     }
     WriteNewHeader(pszKey);
@@ -103,7 +104,7 @@ BOOL CPFileManager::OpenContainer(const char* pszName, const char* pszKey, BYTE 
         // "The pack file cannot be opened." (the box caption is the container name)
         const char* pszText = "\xc6\xd1 \xc6\xc4\xc0\xcf\xc0\xbb \xbf\xad\xbc\xf6 \xbe\xf8\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, pszName, 0);
+            FMMessageBox(m_hWnd, pszText, pszName, 0);
         return FALSE;
     }
     m_pInfo = RegisterFMInfo(pszName);
@@ -176,7 +177,7 @@ BOOL CPFileManager::CreateDirectory(const char* pszName)
         // "Opened in read mode: CreateDirectory is not possible."
         const char* pszText = "\xc0\xd0\xb1\xe2 \xb8\xf0\xb5\xe5\xb7\xce \xbf\xc0\xc7\xc2 \xc7\xcf\xb8\xe9 CreateDirectory \xc7\xd2\xbc\xf6 \xbe\xf8\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, "", 0);
+            FMMessageBox(m_hWnd, pszText, "", 0);
         return FALSE;
     }
     if (strlen(pszName) >= PACK_NAME_MAX)
@@ -186,7 +187,7 @@ BOOL CPFileManager::CreateDirectory(const char* pszName)
         // ". characters cannot make a folder."
         const char* pszText = ". \xb9\xae\xc0\xda\xb4\xc2 \xc6\xfa\xb4\xf5 \xb8\xb8\xb5\xe9\xbc\xf6 \xbe\xf8\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, "", 0);
+            FMMessageBox(m_hWnd, pszText, "", 0);
         return FALSE;
     }
 
@@ -199,7 +200,7 @@ BOOL CPFileManager::CreateDirectory(const char* pszName)
         // "A folder of the same name already exists."
         const char* pszText = "\xb0\xb0\xc0\xba \xc0\xcc\xb8\xa7\xc0\xc7 \xc6\xfa\xb4\xf5\xb0\xa1 \xc0\xcc\xb9\xcc \xc1\xb8\xc0\xe7 \xc7\xd1\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, "", 0);
+            FMMessageBox(m_hWnd, pszText, "", 0);
         return FALSE;
     }
 
@@ -244,7 +245,7 @@ BOOL CPFileManager::RemoveDirectory(const char* pszName)
         // "Opened in read mode, RemoveDirectory is not possible." (the original says "write mode")
         const char* pszText = "\xc0\xd0\xb1\xe2 \xb8\xf0\xb5\xe5\xb7\xce \xbf\xc0\xc7\xc2 \xc7\xcf\xb8\xe9 RemoveDirectory \xc7\xd2\xbc\xf6 \xbe\xf8\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, "", 0);
+            FMMessageBox(m_hWnd, pszText, "", 0);
         return FALSE;
     }
     if (pszName[0] == '.')
@@ -263,7 +264,7 @@ BOOL CPFileManager::RemoveDirectory(const char* pszName)
         // "Tried to remove a folder that does not exist."
         const char* pszText = "\xc1\xb8\xc0\xe7 \xc7\xcf\xc1\xf6 \xbe\xca\xb4\xc2 \xc6\xfa\xb4\xf5\xb8\xa6 \xc1\xf6\xbf\xef\xb7\xc1\xb0\xed \xbd\xc3\xb5\xb5 \xc7\xdf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, "", 0);
+            FMMessageBox(m_hWnd, pszText, "", 0);
         return FALSE;
     }
     if (!SetCurrentDirectory(pszName))
@@ -271,7 +272,7 @@ BOOL CPFileManager::RemoveDirectory(const char* pszName)
         // "Moving into the sub folder failed."
         const char* pszText = "\xc7\xcf\xc0\xa7 \xc6\xfa\xb4\xf5\xb7\xce \xc0\xcc\xb5\xbf \xbd\xc7\xc6\xd0.";
         if (m_pfnCallback == NULL || !m_pfnCallback(0, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, "false", 0);
+            FMMessageBox(m_hWnd, pszText, "false", 0);
         return FALSE;
     }
 
@@ -307,7 +308,7 @@ BOOL CPFileManager::SetCurrentDirectory(const char* pszName)
         // "Folder LOCK is set but SetCurrentDirectory was tried." (the original says "is not set")
         const char* pszText = "\xc6\xfa\xb4\xf5 LOCK \xc0\xcc \xb0\xc9\xb7\xc1 \xc0\xd6\xb4\xc2\xb5\xa5 SetCurrentDirectory \xbd\xc3\xb5\xb5 \xc7\xdf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, "", 0);
+            FMMessageBox(m_hWnd, pszText, "", 0);
         return FALSE;
     }
 
@@ -340,7 +341,7 @@ BOOL CPFileManager::SetCurrentDirectory(const char* pszName)
     // "Changing the folder failed."
     const char* pszText = "\xc6\xfa\xb4\xf5 \xba\xaf\xb0\xe6 \xbd\xc7\xc6\xd0 \xc7\xdf\xb4\xd9.";
     if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-        MessageBoxA(m_hWnd, pszText, "", 0);
+        FMMessageBox(m_hWnd, pszText, "", 0);
     return FALSE;
 }
 
@@ -510,7 +511,7 @@ BOOL CPFileManager::MakeDirectoryPath(const char* pszPath)
     }
 
     if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-        MessageBoxA(m_hWnd, pszText, "", 0);
+        FMMessageBox(m_hWnd, pszText, "", 0);
     return FALSE;
 }
 
@@ -567,7 +568,7 @@ BOOL CPFileManager::FindNextFile(FM_FIND_HANDLE* pHandle, FM_FIND_DATA* pData)
         // "Tried again a search that has already ended."
         const char* pszText = "\xc0\xcc\xb9\xcc \xb3\xa1\xc0\xcc\xb3\xad \xb0\xcb\xbb\xf6\xc0\xbb \xb4\xd9\xbd\xc3 \xbd\xc3\xb5\xb5 \xc7\xdf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, "", 0);
+            FMMessageBox(m_hWnd, pszText, "", 0);
         return FALSE;
     }
     pHandle->bFound = 0;
@@ -816,7 +817,7 @@ BOOL CPFileManager::ReadHeader(const char* pszKey)
     if (pszText)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
-            MessageBoxA(m_hWnd, pszText, "", 0);
+            FMMessageBox(m_hWnd, pszText, "", 0);
         return FALSE;
     }
 
@@ -839,7 +840,7 @@ void CPFileManager::ReadObjPlain(SPackObj* pObj)
         // "Could not read a pack object's size."
         const char* pszText = "\xc6\xd1 \xbf\xc0\xba\xea\xc1\xa7\xc6\xae \xc5\xa9\xb1\xe2 \xb8\xb8\xc5\xad \xc0\xd0\xc1\xf6 \xb8\xf8\xc7\xdf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(0, pszText, "dwRead == sizeof(SPackObj)"))
-            MessageBoxA(m_hWnd, pszText, "dwRead == sizeof(SPackObj)", 0);
+            FMMessageBox(m_hWnd, pszText, "dwRead == sizeof(SPackObj)", 0);
     }
 }
 
@@ -853,7 +854,7 @@ void CPFileManager::WriteObjPlain(const SPackObj* pObj)
         // "Could not write a pack object's size."
         const char* pszText = "\xc6\xd1 \xbf\xc0\xba\xea\xc1\xa7\xc6\xae \xc5\xa9\xb1\xe2 \xb8\xb8\xc5\xad \xbe\xb2\xc1\xf6 \xb8\xf8\xc7\xdf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(0, pszText, "dwWrite == sizeof(SPackObj)"))
-            MessageBoxA(m_hWnd, pszText, "dwWrite == sizeof(SPackObj)", 0);
+            FMMessageBox(m_hWnd, pszText, "dwWrite == sizeof(SPackObj)", 0);
     }
 }
 
@@ -870,7 +871,7 @@ void CPFileManager::ReadObjEncrypted(SPackObj* pObj)
         // "Could not read a pack object's size."
         const char* pszText = "\xc6\xd1 \xbf\xc0\xba\xea\xc1\xa7\xc6\xae \xc5\xa9\xb1\xe2 \xb8\xb8\xc5\xad \xc0\xd0\xc1\xf6 \xb8\xf8\xc7\xdf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(0, pszText, "dwRead == sizeof(SPackObj)"))
-            MessageBoxA(m_hWnd, pszText, "dwRead == sizeof(SPackObj)", 0);
+            FMMessageBox(m_hWnd, pszText, "dwRead == sizeof(SPackObj)", 0);
     }
 }
 
@@ -887,7 +888,7 @@ void CPFileManager::WriteObjEncrypted(const SPackObj* pObj)
         // "Could not write a pack object's size."
         const char* pszText = "\xc6\xd1 \xbf\xc0\xba\xea\xc1\xa7\xc6\xae \xc5\xa9\xb1\xe2 \xb8\xb8\xc5\xad \xbe\xb2\xc1\xf6 \xb8\xf8\xc7\xdf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(0, pszText, "dwWrite == sizeof(SPackObj)"))
-            MessageBoxA(m_hWnd, pszText, "dwWrite == sizeof(SPackObj)", 0);
+            FMMessageBox(m_hWnd, pszText, "dwWrite == sizeof(SPackObj)", 0);
     }
 }
 
@@ -906,7 +907,7 @@ void CPFileManager::WriteCachePage(SCachePage* pPage)
         // "Could not save to the file."
         const char* pszText = "\xc6\xc4\xc0\xcf\xbf\xa1 \xc0\xfa\xc0\xe5 \xc7\xcf\xc1\xf6 \xb8\xf8\xc7\xdf\xbd\xc0\xb4\xcf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(0, pszText, "PAGE_SIZE == NumberOfBytesWritten"))
-            MessageBoxA(m_hWnd, pszText, "PAGE_SIZE == NumberOfBytesWritten", 0);
+            FMMessageBox(m_hWnd, pszText, "PAGE_SIZE == NumberOfBytesWritten", 0);
     }
 }
 
@@ -938,7 +939,7 @@ BOOL CPFileManager::ReadRaw(void* pBuffer, DWORD cb, DWORD* pcbRead)
                 // "Part of the pack file cannot be read."
                 const char* pszText = "\xc6\xd1\xc6\xc4\xc0\xcf \xc0\xcf\xba\xce\xb8\xa6 \xc0\xd0\xc0\xbb\xbc\xf6 \xbe\xf8\xb4\xd9.";
                 if (m_pfnCallback == NULL || !m_pfnCallback(0, pszText, "false"))
-                    MessageBoxA(m_hWnd, pszText, "false", 0);
+                    FMMessageBox(m_hWnd, pszText, "false", 0);
                 return FALSE;
             }
         }
@@ -1061,7 +1062,7 @@ void CPFileManager::EnumerateUsedSpace(CAlloc* pAlloc)
                         // "Could not move to the parent folder."
                         const char* pszText = "\xbb\xf3\xc0\xa7 \xc6\xfa\xb4\xf5\xb8\xa6 \xc0\xcc\xb5\xbf \xc7\xcf\xc1\xf6 \xb8\xf8\xc7\xdf\xb4\xd9.";
                         if (m_pfnCallback == NULL || !m_pfnCallback(0, pszText, "false"))
-                            MessageBoxA(m_hWnd, pszText, "false", 0);
+                            FMMessageBox(m_hWnd, pszText, "false", 0);
                     }
                 }
                 else
@@ -1069,7 +1070,7 @@ void CPFileManager::EnumerateUsedSpace(CAlloc* pAlloc)
                     // "Could not move to the sub folder."
                     const char* pszText = "\xc7\xcf\xc0\xa7 \xc6\xfa\xb4\xf5\xb8\xa6 \xc0\xcc\xb5\xbf \xc7\xcf\xc1\xf6 \xb8\xf8\xc7\xdf\xb4\xd9.";
                     if (m_pfnCallback == NULL || !m_pfnCallback(0, pszText, "false"))
-                        MessageBoxA(m_hWnd, pszText, "false", 0);
+                        FMMessageBox(m_hWnd, pszText, "false", 0);
                 }
             }
         }
@@ -1330,7 +1331,7 @@ HANDLE CPFileManager::OpenFindData(FM_FIND_DATA* pData)
     if (pData->byType != PACK_OBJ_FILE)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesNotAFile, "false"))
-            MessageBoxA(m_hWnd, s_szFilesNotAFile, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesNotAFile, s_szFilesNoCaption, 0);
         return INVALID_HANDLE_VALUE;
     }
 
@@ -1390,7 +1391,7 @@ HANDLE CPFileManager::CreateWriteFile(const char* pszName, DWORD dwSize)
     if (!m_bWritable)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesCreateReadOnly, "false"))
-            MessageBoxA(m_hWnd, s_szFilesCreateReadOnly, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesCreateReadOnly, s_szFilesNoCaption, 0);
         return NULL;
     }
 
@@ -1414,13 +1415,13 @@ HANDLE CPFileManager::CreateWriteFile(const char* pszName, DWORD dwSize)
         if (findData.byType == PACK_OBJ_DIRECTORY)
         {
             if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesFolderToFile, "false"))
-                MessageBoxA(m_hWnd, s_szFilesFolderToFile, s_szFilesNoCaption, 0);
+                FMMessageBox(m_hWnd, s_szFilesFolderToFile, s_szFilesNoCaption, 0);
             return INVALID_HANDLE_VALUE;
         }
         if (findData.byType == PACK_OBJ_FILE && !DeleteFile(szFile))
         {
             if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesReplaceFailed, "false"))
-                MessageBoxA(m_hWnd, s_szFilesReplaceFailed, s_szFilesNoCaption, 0);
+                FMMessageBox(m_hWnd, s_szFilesReplaceFailed, s_szFilesNoCaption, 0);
             return INVALID_HANDLE_VALUE;
         }
     }
@@ -1433,7 +1434,7 @@ BOOL CPFileManager::DeleteFile(const char* pszName)
     if (!m_bWritable)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesDeleteReadOnly, "false"))
-            MessageBoxA(m_hWnd, s_szFilesDeleteReadOnly, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesDeleteReadOnly, s_szFilesNoCaption, 0);
         return FALSE;
     }
 
@@ -1472,7 +1473,7 @@ BOOL CPFileManager::DeleteFile(const char* pszName)
         wsprintfA(szText, s_szFilesDeleteMissing, pszName);
     }
     if (m_pfnCallback == NULL || !m_pfnCallback(1, szText, "false"))
-        MessageBoxA(m_hWnd, szText, s_szFilesNoCaption, 0);
+        FMMessageBox(m_hWnd, szText, s_szFilesNoCaption, 0);
     return FALSE;
 }
 
@@ -1483,7 +1484,7 @@ BOOL CPFileManager::Close(HANDLE hFile)
     if (it == m_openFiles.end())
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesCloseUnknown, "false"))
-            MessageBoxA(m_hWnd, s_szFilesCloseUnknown, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesCloseUnknown, s_szFilesNoCaption, 0);
         return FALSE;
     }
 
@@ -1513,7 +1514,7 @@ BOOL CPFileManager::Read(HANDLE hFile, void* pBuffer, DWORD dwSize, DWORD* pdwRe
     if (it == m_openFiles.end())
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesBadHandle, "false"))
-            MessageBoxA(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
+            FMMessageBox(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
         return FALSE;
     }
 
@@ -1534,7 +1535,7 @@ BOOL CPFileManager::Read(HANDLE hFile, void* pBuffer, DWORD dwSize, DWORD* pdwRe
     }
     ResetIoPos();
     if (m_pfnCallback == NULL || !m_pfnCallback(0, s_szFilesReadFailed, "false"))
-        MessageBoxA(m_hWnd, s_szFilesReadFailed, "false", 0);
+        FMMessageBox(m_hWnd, s_szFilesReadFailed, "false", 0);
     return FALSE;
 }
 
@@ -1545,7 +1546,7 @@ BOOL CPFileManager::Write(HANDLE hFile, const void* pBuffer, DWORD dwSize, DWORD
     if (it == m_openFiles.end())
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesBadHandle, "false"))
-            MessageBoxA(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
+            FMMessageBox(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
         return FALSE;
     }
 
@@ -1554,7 +1555,7 @@ BOOL CPFileManager::Write(HANDLE hFile, const void* pBuffer, DWORD dwSize, DWORD
     {
         *pdwWritten = 0;
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesWriteReadHandle, "false"))
-            MessageBoxA(m_hWnd, s_szFilesWriteReadHandle, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesWriteReadHandle, s_szFilesNoCaption, 0);
         return FALSE;
     }
 
@@ -1572,7 +1573,7 @@ BOOL CPFileManager::Write(HANDLE hFile, const void* pBuffer, DWORD dwSize, DWORD
     {
         ResetIoPos();
         if (m_pfnCallback == NULL || !m_pfnCallback(0, s_szFilesWriteFailed, "false"))
-            MessageBoxA(m_hWnd, s_szFilesWriteFailed, "false", 0);
+            FMMessageBox(m_hWnd, s_szFilesWriteFailed, "false", 0);
         return FALSE;
     }
     file.qwCursor += *pdwWritten;
@@ -1589,7 +1590,7 @@ BOOL CPFileManager::GetFileName(HANDLE hFile, char* pszOut, DWORD cchOut)
     if (it == m_openFiles.end())
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesBadHandle, "false"))
-            MessageBoxA(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
+            FMMessageBox(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
         return FALSE;
     }
 
@@ -1622,7 +1623,7 @@ DWORD CPFileManager::GetFileSize(HANDLE hFile, DWORD* pdwSizeHigh)
     if (it == m_openFiles.end())
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesBadHandle, "false"))
-            MessageBoxA(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
+            FMMessageBox(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
         return 0;
     }
     if (pdwSizeHigh != NULL)
@@ -1637,7 +1638,7 @@ BOOL CPFileManager::GetFileTime(HANDLE hFile, FILETIME* pftCreation, FILETIME* p
     if (it == m_openFiles.end())
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesBadHandle, "false"))
-            MessageBoxA(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
+            FMMessageBox(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
         return FALSE;
     }
 
@@ -1659,7 +1660,7 @@ BOOL CPFileManager::SetFileTime(HANDLE hFile, FILETIME* pftCreation, FILETIME* p
     if (it == m_openFiles.end())
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesBadHandle, "false"))
-            MessageBoxA(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
+            FMMessageBox(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
         return FALSE;
     }
 
@@ -1684,7 +1685,7 @@ DWORD CPFileManager::Seek(HANDLE hFile, LONG lDistance, DWORD dwMoveMethod)
     if (it == m_openFiles.end())
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesBadHandle, "false"))
-            MessageBoxA(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
+            FMMessageBox(m_hWnd, s_szFilesBadHandle, g_szLastName, 0);
         return 0;
     }
 
@@ -1703,21 +1704,21 @@ DWORD CPFileManager::Seek(HANDLE hFile, LONG lDistance, DWORD dwMoveMethod)
         break;
     default:
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesSeekBadMethod, "false"))
-            MessageBoxA(m_hWnd, s_szFilesSeekBadMethod, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesSeekBadMethod, s_szFilesNoCaption, 0);
         return (DWORD)-1;
     }
 
     if (nPos < 0)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesSeekBeforeStart, "false"))
-            MessageBoxA(m_hWnd, s_szFilesSeekBeforeStart, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesSeekBeforeStart, s_szFilesNoCaption, 0);
         return (DWORD)-1;
     }
     // Original: dwSize compared as a signed int.
     if (nPos > (int)file.dwSize)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesSeekPastEnd, "false"))
-            MessageBoxA(m_hWnd, s_szFilesSeekPastEnd, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesSeekPastEnd, s_szFilesNoCaption, 0);
         return (DWORD)-1;
     }
     file.qwCursor = file.qwDataPos + nPos;
@@ -1767,7 +1768,7 @@ HANDLE CPFileManager::OpenFile(const std::string& strName, DWORD dwAccess, DWORD
     if (!SetCurrentDirectory(szDir))
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesNoFolder, "false"))
-            MessageBoxA(m_hWnd, s_szFilesNoFolder, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesNoFolder, s_szFilesNoCaption, 0);
         return INVALID_HANDLE_VALUE;
     }
 
@@ -1799,31 +1800,31 @@ HANDLE CPFileManager::OpenFile(const std::string& strName, DWORD dwAccess, DWORD
     if (dwAccess != GENERIC_WRITE)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesBadAccess, "false"))
-            MessageBoxA(m_hWnd, s_szFilesBadAccess, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesBadAccess, s_szFilesNoCaption, 0);
         return INVALID_HANDLE_VALUE;
     }
     if (!m_bWritable)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesPackReadOnly, "false"))
-            MessageBoxA(m_hWnd, s_szFilesPackReadOnly, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesPackReadOnly, s_szFilesNoCaption, 0);
         return INVALID_HANDLE_VALUE;
     }
     if (m_bWriteFileOpen == 1)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesOneWriteFile, "false"))
-            MessageBoxA(m_hWnd, s_szFilesOneWriteFile, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesOneWriteFile, s_szFilesNoCaption, 0);
         return INVALID_HANDLE_VALUE;
     }
     if (findHandle.bFound)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesNameExists, "false"))
-            MessageBoxA(m_hWnd, s_szFilesNameExists, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesNameExists, s_szFilesNoCaption, 0);
         return INVALID_HANDLE_VALUE;
     }
     if (strlen(szFile) >= (size_t)PACK_NAME_MAX)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesNameTooLong, "false"))
-            MessageBoxA(m_hWnd, s_szFilesNameTooLong, s_szFilesNoCaption, 0);
+            FMMessageBox(m_hWnd, s_szFilesNameTooLong, s_szFilesNoCaption, 0);
         return INVALID_HANDLE_VALUE;
     }
 
@@ -2215,7 +2216,7 @@ BOOL CPFileManager::UnlockDirectory()
     if (!m_bLocked)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(TRANSFER_CB_ERROR, s_szLockNotSet, "false"))
-            MessageBoxA(m_hWnd, s_szLockNotSet, "", 0);
+            FMMessageBox(m_hWnd, s_szLockNotSet, "", 0);
         return FALSE;
     }
 
@@ -2297,13 +2298,13 @@ BOOL CPFileManager::LockDirectory(DWORD dwParam)
     if (m_bLocked)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(TRANSFER_CB_ERROR, s_szLockAlreadySet, "false"))
-            MessageBoxA(m_hWnd, s_szLockAlreadySet, "", 0);
+            FMMessageBox(m_hWnd, s_szLockAlreadySet, "", 0);
         return FALSE;
     }
     if (m_bWritable)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(TRANSFER_CB_ERROR, s_szLockWritable, "false"))
-            MessageBoxA(m_hWnd, s_szLockWritable, "", 0);
+            FMMessageBox(m_hWnd, s_szLockWritable, "", 0);
         return FALSE;
     }
 

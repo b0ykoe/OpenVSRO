@@ -3,6 +3,7 @@
 // files are the DLL's own ids (NewFileId) mapped to CreateFileA handles in m_openFiles.
 
 #include "CWFileManager.h"
+#include "FMMessageBox.h"
 
 #include <io.h>
 #include <stdlib.h>
@@ -36,7 +37,7 @@ static void ReportError(PFN_FM_CALLBACK pfnCallback, HWND hWnd, const char* pszT
                         const char* pszCallbackCaption, const char* pszBoxCaption)
 {
     if (pfnCallback == NULL || !pfnCallback(1, pszText, pszCallbackCaption))
-        MessageBoxA(hWnd, pszText, pszBoxCaption, 0);
+        FMMessageBox(hWnd, pszText, pszBoxCaption, 0);
 }
 
 // m_szCwd after GetCurrentDirectoryA: a trailing backslash added when missing.

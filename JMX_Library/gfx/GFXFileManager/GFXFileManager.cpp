@@ -1,4 +1,5 @@
 #include "CPFileManager.h"
+#include "FMMessageBox.h"
 
 #include <string.h>
 
@@ -18,7 +19,7 @@ extern "C" int __stdcall GFXDllCreateObject(DWORD dwType, IFileManager** ppObjec
         char szText[256];
         wsprintfA(szText, "Dll Version(%x)\nNecessary Version(%x)", GFXDLL_INTERFACE_VERSION,
                   dwVersion);
-        MessageBoxA(NULL, szText, "Invalid Version(GFXFileManager.dll)", 0);
+        FMMessageBox(NULL, szText, "Invalid Version(GFXFileManager.dll)", 0);
         return 0;
     }
 

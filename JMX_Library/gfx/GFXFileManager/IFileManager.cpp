@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "GFXFileManager/GFXFileManager.h"
+#include "FMMessageBox.h"
 #include "CFMFile.h"
 #include "FM_FILE_DIALOG.h"
 #include "FM_FIND_DATA.h"
@@ -65,6 +66,10 @@ static void TraverseSubDirs(IFileManager* pManager, PFN_FM_TRAVERSE pfnTraverse,
 // 0x100016FC
 BOOL IFileManager::ShowFileDialog(FM_FILE_DIALOG* pDialog)
 {
+#ifdef OPENVSRO_NO_UI
+    (void)pDialog;
+    return FALSE;
+#else
     if (!IsOpen())
         return FALSE;
 
@@ -97,6 +102,7 @@ BOOL IFileManager::ShowFileDialog(FM_FILE_DIALOG* pDialog)
     if (pDialog->bRestoreDir || !bChosen)
         SetCurrentDirectoryPos(savedPos);
     return bChosen;
+#endif
 }
 
 // 0x10001950
@@ -126,6 +132,6 @@ BOOL IFileManager::CheckVersion(DWORD dwVersion)
     char szText[256];
     wsprintfA(szText, "Dll Version(%x)\nNecessary Version(%x)", GFXDLL_INTERFACE_VERSION,
               dwVersion);
-    MessageBoxA(NULL, szText, "Invalid Version(GFXFileManager.dll(Check Version))", 0);
+    FMMessageBox(NULL, szText, "Invalid Version(GFXFileManager.dll(Check Version))", 0);
     return FALSE;
 }
