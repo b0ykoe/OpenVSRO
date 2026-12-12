@@ -1,0 +1,185 @@
+# The build configurations of docs/MODERNIZE.md, with the tests that need no database: on every
+# push to the branch modernize and on demand. Nothing is published (build.yml does that, for
+# master).
+#
+#   vc80-x86       VC++ 2005 SP1, the compiler of the original binaries
+#   v145-x86       Visual Studio 2026, the default
+#   v145-x64       64-bit servers and GFXFileManager.dll
+#   v145-*-noui    the servers without any window code
+#   packets        the packet types of an x86 and an x64 build have the same sizes
+#   math           the game math of the three compilers against each other (tests/GameMath.cpp)
+#
+# Starting the servers needs databases and the game data, which are not in the repository:
+# tests/run_servers.py does that on a machine that has them (docs/MODERNIZE.md).
+name: Modernize
+
+on:
+  push:
+    branches: [modernize]
+  workflow_dispatch:
+
+concurrency:
+  group: modernize-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DXSDK_URL: https://archive.org/download/dx9sdk/dx9sdk.exe
+  DXSDK_SHA256: 3825dec89efddf2501a66d50ccddc92030b5f9c9b207f9ade4c15ae16292a20a
+  DXSDK_CACHE: dx9sdk-dec2002-libs-v1
+
+jobs:
+  # What the build jobs take from the caches: Ninja, the VC++ 2005 SP1 toolchain, the DirectX libraries.
+  toolchain:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - id: ninja
+        uses: actions/cache@v4
+        with:
+          path: toolchain/ninja
+          key: ninja-${{ hashFiles('toolchain/fetch_ninja.ps1') }}
+      - name: Fetch Ninja (pinned)
+        if: steps.ninja.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File toolchain/fetch_ninja.ps1
+      - id: msvc8
+        uses: actions/cache@v4
+        with:
+          path: toolchain/msvc8sp1
+          key: msvc8sp1-${{ hashFiles('toolchain/fetch_msvc8.ps1') }}
+      - name: Fetch Visual C++ 2005 SP1 (pinned)
+        if: steps.msvc8.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File toolchain/fetch_msvc8.ps1
+      - id: dxsdk
+        uses: actions/cache@v4
+        with:
+          path: dxsdk
+          key: ${{ env.DXSDK_CACHE }}
+      # as in build.yml
+      - name: Fetch the DirectX 9.0 SDK libraries (pinned)
+        if: steps.dxsdk.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & "$env:SystemRoot\System32\curl.exe" -sSL --retry 3 -o dx9sdk.exe $env:DXSDK_URL
+          if ($LASTEXITCODE) { throw "download failed: $env:DXSDK_URL" }
+          $hash = (Get-FileHash dx9sdk.exe -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:DXSDK_SHA256) { throw "SHA-256 mismatch for dx9sdk.exe: $hash" }
+          & "C:\Program Files\7-Zip\7z.exe" e dx9sdk.exe -odxsdk -y `
+              'Lib\d3d9.lib' 'Lib\d3dx9.lib' 'Lib\dsound.lib' 'Lib\ddraw.lib' 'Lib\dxguid.lib'
+          if ($LASTEXITCODE) { throw '7-Zip could not extract the libraries' }
+          if ((Get-ChildItem dxsdk -Filter *.lib).Count -ne 5) { throw 'not all five libraries found' }
+
+  build:
+    needs: toolchain
+    runs-on: windows-2025
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - config: vc80-x86
+            options: TOOLSET=vc80
+            out: build/vc80
+            targets: servers gameserver gfxfilemanager client launcher
+            tests: tests gamemath
+          - config: v145-x86
+            options: TOOLSET=v145
+            out: build
+            targets: servers gameserver gfxfilemanager client launcher
+            tests: tests gamemath
+          - config: v145-x64
+            options: ARCH=x64
+            out: build/x64
+            targets: servers gameserver gfxfilemanager
+            tests: tests gamemath
+          - config: v145-x86-noui
+            options: NO_UI=1
+            out: build/noui
+            targets: servers gameserver gfxfilemanager
+          - config: v145-x64-noui
+            options: ARCH=x64 NO_UI=1
+            out: build/x64/noui
+            targets: servers gameserver gfxfilemanager
+    name: ${{ matrix.config }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: toolchain/ninja
+          key: ninja-${{ hashFiles('toolchain/fetch_ninja.ps1') }}
+          fail-on-cache-miss: true
+      - if: matrix.config == 'vc80-x86'
+        uses: actions/cache/restore@v4
+        with:
+          path: toolchain/msvc8sp1
+          key: msvc8sp1-${{ hashFiles('toolchain/fetch_msvc8.ps1') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: dxsdk
+          key: ${{ env.DXSDK_CACHE }}
+          fail-on-cache-miss: true
+      - name: Build
+        shell: cmd
+        run: |
+          set "DXSDK_LIB=%GITHUB_WORKSPACE%\dxsdk"
+          build.cmd ${{ matrix.options }} ${{ matrix.targets }}
+      - name: Tests
+        if: matrix.tests
+        shell: cmd
+        run: build.cmd ${{ matrix.options }} ${{ matrix.tests }}
+      - name: No window code
+        if: contains(matrix.options, 'NO_UI')
+        shell: cmd
+        run: python -I tools\check_imports.py ${{ matrix.out }}/bin
+      - if: matrix.tests
+        uses: actions/upload-artifact@v4
+        with:
+          name: math-${{ matrix.config }}
+          path: ${{ matrix.out }}/tests/GameMath.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.config }}
+          path: |
+            ${{ matrix.out }}/bin/*.exe
+            ${{ matrix.out }}/bin/*.dll
+          if-no-files-found: error
+
+  math:
+    needs: build
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: math-*
+          path: math
+      - name: VC++ 2005 against VS2026 (equal), x86 against x64 (integers at most 1 apart)
+        shell: cmd
+        run: |
+          python -I tools\compare_math.py math\math-vc80-x86\GameMath.txt math\math-v145-x86\GameMath.txt || exit /b 1
+          python -I tools\compare_math.py --step 1 math\math-v145-x86\GameMath.txt math\math-v145-x64\GameMath.txt
+
+  packets:
+    needs: toolchain
+    runs-on: windows-2025
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: toolchain/ninja
+          key: ninja-${{ hashFiles('toolchain/fetch_ninja.ps1') }}
+          fail-on-cache-miss: true
+      - name: Packet types of x86 and x64
+        shell: cmd
+        run: |
+          call build.cmd WIRE_CHECK=1 servers gameserver || exit /b 1
+          call build.cmd WIRE_CHECK=1 ARCH=x64 servers gameserver || exit /b 1
+          python -I tools\check_packets.py
