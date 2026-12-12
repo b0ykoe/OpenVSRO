@@ -52,7 +52,7 @@ The current fork uses 100 samples for each monitor. Ghidra read the original ini
 
 ### Lua shutdown ownership
 
-A shutdown `0xC0000005` occurred in `lua_close()` below `CNormalEvent::~CNormalEvent()`. The older fix cleared aliases to a closing Lua state, made repeated `Close()` calls safe, and closed a distinct main state during destruction. This avoided closing the same Lua state twice. `JMX_Library/BSLib/thread/ScriptState.cpp` and `ScriptState.h` changed in `acf3ed03`. The current fork retains direct `lua_close()` calls in these routines. The historical ownership fix remains on the older branch.
+A shutdown `0xC0000005` occurred in `lua_close()` below `CNormalEvent::~CNormalEvent()`. The older fix cleared aliases to a closing Lua state, made repeated `Close()` calls safe, and closed a distinct main state during destruction. This avoided closing the same Lua state twice. `JMX_Library/BSLib/thread/ScriptState.cpp` and `ScriptState.h` changed in `acf3ed03`. The current tree had the direct `lua_close()` calls again; `CScriptState::Close()` now closes the state once and forgets it.
 
 ### Client session handoff
 

@@ -41,7 +41,14 @@ CScriptState::~CScriptState()
 // 0x976640
 void CScriptState::Close()
 {
+    // Every event closes the one shared state at the exit of the process. The original closed it
+    // again and again (a crash when the game server ends before its start is complete).
+    if (!m_pState)
+        return;
     lua_close(m_pState);
+    if (m_pMainState == m_pState)
+        m_pMainState = NULL;
+    m_pState = NULL;
 }
 
 // sub_9765D0
