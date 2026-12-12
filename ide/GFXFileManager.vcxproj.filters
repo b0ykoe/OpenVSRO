@@ -46,6 +46,7 @@
     <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\FM_FIND_HANDLE.h"><Filter>DLL</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\FMExePath.h"><Filter>DLL</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\FMInfo.h"><Filter>DLL</Filter></ClInclude>
+    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\FMMessageBox.h"><Filter>DLL</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\ILinkedList.h"><Filter>DLL</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\ILinkedNode.h"><Filter>DLL</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\PackPath.h"><Filter>DLL</Filter></ClInclude>

@@ -22,6 +22,7 @@
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerArchitectureView.cpp"><Filter>ServerFramework</Filter></ClCompile>
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerBody.cpp"><Filter>ServerFramework</Filter></ClCompile>
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerConfig.cpp"><Filter>ServerFramework</Filter></ClCompile>
+    <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerConsole.cpp"><Filter>ServerFramework</Filter></ClCompile>
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerFrameWindow.cpp"><Filter>ServerFramework</Filter></ClCompile>
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerFramework.cpp"><Filter>ServerFramework</Filter></ClCompile>
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerMoniterView.cpp"><Filter>ServerFramework</Filter></ClCompile>
@@ -50,6 +51,7 @@
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerBody.h"><Filter>ServerFramework</Filter></ClInclude>
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerChildWindowBase.h"><Filter>ServerFramework</Filter></ClInclude>
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerConfig.h"><Filter>ServerFramework</Filter></ClInclude>
+    <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerConsole.h"><Filter>ServerFramework</Filter></ClInclude>
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerDataExtern.h"><Filter>ServerFramework</Filter></ClInclude>
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerFrameWindow.h"><Filter>ServerFramework</Filter></ClInclude>
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerFramework.h"><Filter>ServerFramework</Filter></ClInclude>

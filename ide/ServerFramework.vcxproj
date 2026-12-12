@@ -63,6 +63,7 @@
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerArchitectureView.cpp" />
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerBody.cpp" />
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerConfig.cpp" />
+    <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerConsole.cpp" />
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerFrameWindow.cpp" />
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerFramework.cpp" />
     <ClCompile Include="..\JMX_ServerFramework\ServerFramework\ServerMoniterView.cpp" />
@@ -91,6 +92,7 @@
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerBody.h" />
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerChildWindowBase.h" />
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerConfig.h" />
+    <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerConsole.h" />
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerDataExtern.h" />
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerFrameWindow.h" />
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerFramework.h" />
