@@ -5,7 +5,7 @@
 
 #include <string>
 #include <deque>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <vector>

@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/BSDebug.h"
 #include "BSLib/ChunkAllocator.h"

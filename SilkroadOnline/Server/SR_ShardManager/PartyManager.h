@@ -3,7 +3,7 @@
 #include <map>
 #include <string>
 #include <vector>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/ChunkAllocator.h"
 #include "SR_ShardManager/SocialExtern.h"

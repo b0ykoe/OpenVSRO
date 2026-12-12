@@ -159,9 +159,9 @@ public:
     ServerFramework::CServerProcessBase* m_pMainProcess;   // +400E0 set by CGlobalManager vf11
 };
 
-C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_bRIRLoaded) == 0x400BC);
-C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_mapIPStatistics) == 0x400C0);
-C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_bSilkHistoryEnabled) == 0x400CC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_bRIRLoaded) == 0x400BC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_mapIPStatistics) == 0x400C0);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_bSilkHistoryEnabled) == 0x400CC);
 C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_qwLastSilkPoll) == 0x400D0);
 C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_qwLastBuyNo) == 0x400D8);
 C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_pMainProcess) == 0x400E0);

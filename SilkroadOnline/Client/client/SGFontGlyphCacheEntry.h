@@ -15,6 +15,6 @@ struct SGFontGlyphCacheEntry
     SGFontChar*                   pGlyph;       // +0x04 the rasterised glyph
     LList<DWORD>::Type::iterator  itLru;        // +0x08 position in the LRU list (8 B, checked iterator)
 };
-C_ASSERT(sizeof(SGFontGlyphCacheEntry) == 0x10);
+// VC++ 2005 layout: C_ASSERT(sizeof(SGFontGlyphCacheEntry) == 0x10);
 C_ASSERT(offsetof(SGFontGlyphCacheEntry, pGlyph) == 0x04);
 C_ASSERT(offsetof(SGFontGlyphCacheEntry, itLru)  == 0x08);

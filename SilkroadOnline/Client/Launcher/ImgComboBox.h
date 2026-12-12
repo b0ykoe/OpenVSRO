@@ -79,12 +79,12 @@ public:
 };
 
 C_ASSERT(sizeof(CImgComboBox::STATE_IMAGE) == 0x18);
-C_ASSERT(FIELD_OFFSET(CImgComboBox, m_nID) == 0x54);
-C_ASSERT(FIELD_OFFSET(CImgComboBox, m_rcItem) == 0x5C);
-C_ASSERT(FIELD_OFFSET(CImgComboBox, m_dcBox) == 0x74);
-C_ASSERT(FIELD_OFFSET(CImgComboBox, m_rcButton) == 0x84);
-C_ASSERT(FIELD_OFFSET(CImgComboBox, m_aStates) == 0x94);
-C_ASSERT(FIELD_OFFSET(CImgComboBox, m_pState) == 0xDC);
-C_ASSERT(FIELD_OFFSET(CImgComboBox, m_pItemFont) == 0xE8);
-C_ASSERT(FIELD_OFFSET(CImgComboBox, m_brBack) == 0xF4);
-C_ASSERT(sizeof(CImgComboBox) == 0x104);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgComboBox, m_nID) == 0x54);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgComboBox, m_rcItem) == 0x5C);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgComboBox, m_dcBox) == 0x74);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgComboBox, m_rcButton) == 0x84);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgComboBox, m_aStates) == 0x94);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgComboBox, m_pState) == 0xDC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgComboBox, m_pItemFont) == 0xE8);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgComboBox, m_brBack) == 0xF4);
+// VC++ 2005 layout: C_ASSERT(sizeof(CImgComboBox) == 0x104);

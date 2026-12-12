@@ -45,7 +45,7 @@ public:
     CString m_strText;          // +D0  IDC_AGREEMENT_TEXT
 };
 
-C_ASSERT(FIELD_OFFSET(CAgreement, m_btnOK) == 0x74);
-C_ASSERT(FIELD_OFFSET(CAgreement, m_nDisagree) == 0xC8);
-C_ASSERT(FIELD_OFFSET(CAgreement, m_strText) == 0xD0);
-C_ASSERT(sizeof(CAgreement) == 0xD4);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CAgreement, m_btnOK) == 0x74);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CAgreement, m_nDisagree) == 0xC8);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CAgreement, m_strText) == 0xD0);
+// VC++ 2005 layout: C_ASSERT(sizeof(CAgreement) == 0xD4);

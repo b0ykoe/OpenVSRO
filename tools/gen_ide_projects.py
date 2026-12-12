@@ -71,14 +71,20 @@ RUST = 'rs', 'toml', 'xml', 'md'
 # What every compile of targets.py defines (CFLAGS), without the code generation switches; the
 # defines and include folders of a project beyond these come from its compiles in targets.py.
 DEFINES = ('WIN32;NDEBUG;_WINDOWS;_WIN32_WINNT=0x0500;WIN32_LEAN_AND_MEAN;'
-           '_SECURE_SCL_THROWS=1;_CRT_SECURE_NO_DEPRECATE')
+           '_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;'
+           '_CRT_SECURE_NO_DEPRECATE;_ITERATOR_DEBUG_LEVEL=1')
+# The C++ library, MFC and Windows SDK headers come from the projects' v145 toolset (its
+# default include path), the same headers toolchain\env.cmd gives the build.
 INCLUDES = [
     '$(RepoRoot)', '$(RepoRoot)JMX_Library', '$(RepoRoot)JMX_ServerFramework',
     '$(RepoRoot)JMX_CommonServers',
-    '$(RepoRoot)toolchain\\msvc8sp1\\VC\\include',
-    '$(RepoRoot)toolchain\\msvc8sp1\\VC\\atlmfc\\include',
-    '$(RepoRoot)toolchain\\msvc8sp1\\VC\\PlatformSDK\\Include',
 ]
+# Visual Studio 2026: the MSVC v145 toolset, the newest installed Windows 10/11 SDK; the
+# solution header of the IDE version that writes it.
+PLATFORM_TOOLSET = 'v145'
+VC_PROJECT_VERSION = '18.0'
+SLN_VS_MAJOR = '18'
+SLN_VS_VERSION = '18.12.12412.261'
 
 LIB, FW, COMMON, CONTENTS, TOOLS, CLIENT = ('10-Library', '20-Framework', '30-Common Servers',
                                            '40-ContentsServers', '50-Tools', '60-Client')
@@ -271,7 +277,7 @@ def write(path, text):
 def project_header(out, name, comment):
     out.append('<?xml version="1.0" encoding="utf-8"?>')
     out.extend(comment)
-    out.append('<Project DefaultTargets="Build" ToolsVersion="15.0" '
+    out.append('<Project DefaultTargets="Build" '
                'xmlns="http://schemas.microsoft.com/developer/msbuild/2003">')
     out.append('  <ItemGroup Label="ProjectConfigurations">')
     for cfg in CONFIGS:
@@ -281,14 +287,16 @@ def project_header(out, name, comment):
         out.append('    </ProjectConfiguration>')
     out.append('  </ItemGroup>')
     out.append('  <PropertyGroup Label="Globals">')
+    out.append('    <VCProjectVersion>%s</VCProjectVersion>' % VC_PROJECT_VERSION)
     out.append('    <ProjectGuid>%s</ProjectGuid>' % guid(name))
     out.append('    <ProjectName>%s</ProjectName>' % name)
     out.append('    <Keyword>MakeFileProj</Keyword>')
+    out.append('    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>')
     out.append('  </PropertyGroup>')
     out.append('  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />')
     out.append('  <PropertyGroup Label="Configuration">')
     out.append('    <ConfigurationType>Makefile</ConfigurationType>')
-    out.append('    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>')
+    out.append('    <PlatformToolset>%s</PlatformToolset>' % PLATFORM_TOOLSET)
     out.append('  </PropertyGroup>')
     out.append('  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.props" />')
     out.append('  <ImportGroup Label="PropertySheets">')
@@ -319,7 +327,7 @@ def vcxproj(b, folder, name, target, roots, exclude, flags_from):
         comment = ['<!-- %s (%s): "build.cmd %s" of the repository (targets.py), driven from the IDE.'
                    % (name, folder, target),
                    '     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs',
-                   '     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.']
+                   '     build.cmd, which puts the Visual Studio 2026 (v145) toolchain on PATH first.']
     else:
         comment = ['<!-- %s (%s): for navigation and IntelliSense only. Its code has no build target of'
                    % (name, folder),
@@ -442,8 +450,8 @@ def solution():
     out = []
     out.append('')
     out.append('Microsoft Visual Studio Solution File, Format Version 12.00')
-    out.append('# Visual Studio Version 17')
-    out.append('VisualStudioVersion = 17.0.31903.59')
+    out.append('# Visual Studio Version %s' % SLN_VS_MAJOR)
+    out.append('VisualStudioVersion = %s' % SLN_VS_VERSION)
     out.append('MinimumVisualStudioVersion = 10.0.40219.1')
     for folder in SOLUTION_FOLDERS + [sub for sub, _ in SUBFOLDERS]:
         out.append('Project("%s") = "%s", "%s", "%s"' % (FOLDER_TYPE, folder, folder, guid(folder)))

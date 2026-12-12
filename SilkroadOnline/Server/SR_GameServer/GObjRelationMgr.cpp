@@ -25,7 +25,7 @@
 #include "SR_GameServer/BuyBackItem.h"
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <map>
 #include <string>
 #include <vector>

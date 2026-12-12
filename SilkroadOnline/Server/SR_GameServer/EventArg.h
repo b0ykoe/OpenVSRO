@@ -17,7 +17,7 @@
 #include "SR_GameServer/TriggeredActor.h"      // CTriggeredActorMgr
 #include "SR_GameServer/GameWorld.h"           // CGameWorld_Chins
 #include "SR_GameServer/GameWorldLayer.h"
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <string>
 #include "BSLib/SingletonT.h"
 

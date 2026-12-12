@@ -293,15 +293,15 @@ public:
     DWORD SendSuspectedUserCommand(std::vector<DWORD>* pvecJID, DWORD dwCommand);
 };
 
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_pMainTask) == 0x400CC);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_StringCheck) == 0x400D0);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_ClientManager) == 0x421B8);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_ClimateManager) == 0x422F8);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_pOverlapProcessTask) == 0x42308);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_ShardInfo) == 0x42310);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_dwLoopTick) == 0x423BC);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_Timers) == 0x423C4);
-C_ASSERT(sizeof(CMainProcess) == 0x423E4);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_pMainTask) == 0x400CC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_StringCheck) == 0x400D0);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_ClientManager) == 0x421B8);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_ClimateManager) == 0x422F8);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_pOverlapProcessTask) == 0x42308);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_ShardInfo) == 0x42310);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_dwLoopTick) == 0x423BC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_Timers) == 0x423C4);
+// VC++ 2005 layout: C_ASSERT(sizeof(CMainProcess) == 0x423E4);
 
 // 0x8A88F8
 #define g_pMainProcess (CSingletonT<CMainProcess>::ms_pInstance)

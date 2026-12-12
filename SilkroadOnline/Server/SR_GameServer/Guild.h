@@ -1,7 +1,7 @@
 #pragma once
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <string>
 #include <utility>
 #include <vector>
@@ -703,7 +703,7 @@ public:
     static void OnSiegeAuthorityUpdated(trs_sm_guildjob* pJob);         // 0x5C9A80
 };
 
-C_ASSERT(FIELD_OFFSET(CGuildManager, m_hashGuildByName) == 0x2C);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGuildManager, m_hashGuildByName) == 0x2C);
 
 // 0xCF6F68: the static object (dynamic initializer sub_5C5B90).
 extern CGuildManager g_GuildManager;

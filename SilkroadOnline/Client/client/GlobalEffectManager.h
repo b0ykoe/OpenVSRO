@@ -17,8 +17,7 @@
 #include <d3dx9math.h>              // D3DXVECTOR3
 
 #include <functional>
-#include <hash_map>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 #include <set>
 
 #include "BSLib/PoolStl.h"          // LWString, std::allocator_nonthread

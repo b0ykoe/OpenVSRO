@@ -4,8 +4,7 @@
 #include <windows.h>
 
 #include <string>
-#include <hash_map>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 
 #include "GFXFileManager/FileManager.h"
 #include "FM_FIND_DATA.h"

@@ -2,7 +2,7 @@
 
 #include <string>
 #include <vector>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 
 #include "ServerCommon/ReferenceData.h"
 

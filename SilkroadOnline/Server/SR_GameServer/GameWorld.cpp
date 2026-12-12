@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <map>
 
 #include "BSLib/BSDebug.h"

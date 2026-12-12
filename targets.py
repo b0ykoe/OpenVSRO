@@ -89,19 +89,26 @@ def describe(b, o):
     fast = o.FAST is not None
 
     # ------------------------------------------------------------------ code generation
+    # Visual Studio 2026, MSVC v145 (toolchain\env.cmd), x86, the default C++14 language mode.
     # Each object is compiled by its own cl (the build runs them in parallel). /Z7 (debug info
-    # in each .obj, no shared PDB). _SECURE_SCL_THROWS=1: the originals' checked iterators throw
-    # out_of_range / invalid_argument ("invalid vector<T> subscript") instead of calling
-    # _invalid_parameter.
-    # Code generation as in the originals (work\BINCLOSE_build.txt): /GL with link /LTCG (the
-    # Rich headers list every own object as Utc1400_LTCG_CPP; register arguments between
-    # functions), /EHa (the number of functions with an EH frame and the SafeSEH handler count
-    # of the originals come out only with /EHa: GatewayServer 1267 handlers, /EHa 1249, /EHsc
-    # 719), /O2 /GS /MT.
+    # in each .obj, no shared PDB).
+    # Code generation follows the originals (work\BINCLOSE_build.txt), which were built with
+    # VC++ 2005 SP1: /GL with link /LTCG, /EHa (structured exceptions are caught by catch(...)
+    # as in the originals), /O2 /GS /MT (static CRT). The _CRT_* / _WINSOCK_* defines silence the
+    # deprecation warnings of the CRT and Winsock functions the 2005 code calls.
+    # _ITERATOR_DEBUG_LEVEL=1 is what VC++ 2005's default _SECURE_SCL=1 became: checked iterators
+    # and subscripts in the release build, as in the originals. It keeps the originals' container
+    # sizes (std::string 28, vector 16, list / map / set 12 bytes), and a bad iterator, subscript
+    # or index throw std::out_of_range again, as the originals' _SECURE_SCL_THROWS=1 did (the
+    # forced include BSLib\StlChecks.h; the ported code relies on those throws in places,
+    # docs/original-bugs). Every object and library must use the same level (the linker checks
+    # it, LNK2038).
     CFLAGS = ['/nologo', '/c', '/O2', '/bigobj' if fast else '/GL', '/MT', '/EHa', '/GS', '/W3',
               '/Z7', '/DWIN32', '/DNDEBUG', '/D_WINDOWS', '/D_WIN32_WINNT=0x0500',
-              '/DWIN32_LEAN_AND_MEAN', '/D_SECURE_SCL_THROWS=1', '/IJMX_Library',
-              '/IJMX_ServerFramework', '/IJMX_CommonServers', '/I.']
+              '/DWIN32_LEAN_AND_MEAN', '/D_CRT_SECURE_NO_WARNINGS', '/D_CRT_NONSTDC_NO_WARNINGS',
+              '/D_WINSOCK_DEPRECATED_NO_WARNINGS', '/D_ITERATOR_DEBUG_LEVEL=1',
+              '/FIBSLib\\StlChecks.h', '/IJMX_Library', '/IJMX_ServerFramework',
+              '/IJMX_CommonServers', '/I.']
     if o.SECURITY_CONSTANTS is not None:
         CFLAGS.append('/DBSNET_SECURITY_CONSTANTS')
     if o.DB_FETCH_SINGLE_ROW is not None:
@@ -115,7 +122,7 @@ def describe(b, o):
     if o.CRASH_REPORT_URL:
         import re
         # Only URL characters that need no quoting for cl (a direct process, no cmd) or Ninja
-        # ("$" is not allowed); no "??" (a trigraph in a VC++ 2005 string literal).
+        # ("$" is not allowed); no "??" (a trigraph in older compilers' string literals).
         if (not re.match(r'^[A-Za-z0-9:/?=&.\-_%]{1,512}$', o.CRASH_REPORT_URL)
                 or '??' in o.CRASH_REPORT_URL):
             raise SystemExit('CRASH_REPORT_URL: only A-Z a-z 0-9 : / ? = & . - _ % '
@@ -123,24 +130,30 @@ def describe(b, o):
         # cl rejects a % in a /D value (D8038): it goes in as the octal escape \045.
         CFLAGS.append(r'/DCRASH_REPORT_URL=\"%s\"' % o.CRASH_REPORT_URL.replace('%', r'\045'))
 
-    # Link as the originals: LTCG, not incremental (no .idata section, the imports in .rdata), a
-    # PDB next to the exe (debug directory with a PDB path; the originals name
-    # D:\WORK2005\BinOut\<Module>.pdb or <project>\<Module>___Win32_Release_SR_VIETNAM\
-    # <Module>.pdb), /RELEASE (header checksum), subsystem WINDOWS 4.0, base 0x400000, no
-    # relocations (the exe default), 1 MB stack and heap reserve (the default). The 2007-project
+    # Link as the originals: LTCG, not incremental, a PDB next to the exe, /RELEASE (header
+    # checksum), subsystem WINDOWS, 1 MB stack and heap reserve (the default). The 2007-project
     # servers (GatewayServer DownloadServer MachineManager FarmManager AgentServer GlobalManager)
-    # keep unreferenced functions and do not fold identical ones (/OPT:NOREF /OPT:NOICF: hundreds
-    # of duplicate "ret" / "retn 4" bodies in the originals); SR_ShardManager and SR_GameServer
-    # fold them (LDFLAGS_ICF: every such body exists once).
-    # /MANIFEST writes <exe>.manifest (the empty assembly of a /MT exe) and the manifest step
-    # puts it into the exe as RT_MANIFEST 1 after the link (b.link manifest=1), the way the
-    # originals got their only resource (no Cvtres800 entry in their Rich headers; their header
-    # checksum predates the resource).
+    # keep unreferenced functions and do not fold identical ones (/OPT:NOREF /OPT:NOICF, as the
+    # originals); SR_ShardManager and SR_GameServer fold them (LDFLAGS_ICF).
+    # /NXCOMPAT:NO /DYNAMICBASE:NO: the originals' PE headers (the VC++ 2005 linker set neither
+    # flag); the current linker turns both on by default. DEP must stay off for these processes:
+    # every CSimpleThread starts its thread through a code thunk in its heap object
+    # (docs/original-bugs/THREAD-001.md), which faults at once under DEP.
+    # /SUBSYSTEM:WINDOWS,5.01: the originals are subsystem version 4.00, 5.01 is the lowest the
+    # current linker writes (its default is 6.00). From 6.00 on Windows ends the process on the
+    # first invalid HeapFree (0xC0000374, no crash report); below it the call fails and the
+    # process goes on, which the originals' bad frees depend on.
+    # /MANIFEST writes <exe>.manifest and the manifest step puts it into the exe as RT_MANIFEST 1
+    # after the link (b.link manifest=1). /MANIFESTUAC:NO: no UAC trustInfo, like the originals'
+    # manifest, so Windows treats the programs as before (file / registry virtualization for a
+    # client installed below Program Files).
     ltcg = [] if fast else ['/LTCG']
     LDFLAGS = ['/nologo', '/DEBUG', '/INCREMENTAL:NO', '/RELEASE'] + ltcg + \
-              ['/MANIFEST', '/SUBSYSTEM:WINDOWS', '/OPT:NOREF', '/OPT:NOICF']
+              ['/NXCOMPAT:NO', '/DYNAMICBASE:NO', '/MANIFEST', '/MANIFESTUAC:NO',
+               '/SUBSYSTEM:WINDOWS,5.01', '/OPT:NOREF', '/OPT:NOICF']
     LDFLAGS_ICF = ['/nologo', '/DEBUG', '/INCREMENTAL:NO', '/RELEASE'] + ltcg + \
-                  ['/MANIFEST', '/SUBSYSTEM:WINDOWS', '/OPT:REF', '/OPT:ICF']
+                  ['/NXCOMPAT:NO', '/DYNAMICBASE:NO', '/MANIFEST', '/MANIFESTUAC:NO',
+                   '/SUBSYSTEM:WINDOWS,5.01', '/OPT:REF', '/OPT:ICF']
     # The /OPT:NOREF servers keep library objects nothing of theirs calls, the way the originals
     # have them: the NT service code (with its 12 ADVAPI32 service imports), the dialog, property
     # dialog and popup menu classes of the framework, CDateTime / CTimeSpan and the date/time
@@ -372,7 +385,12 @@ def describe(b, o):
                r'/DBS_CONTAINER_ALLOCATOR_HEADER=\"BSLib/PoolAllocator.h\"',
                '/D_CRT_SECURE_NO_DEPRECATE', '/ISilkroadOnline\\Client', '/ISilkroadOnline',
                '/IThirdParty\\zlib-1.1.4']
-    lnlib = b.compiler(CFLAGS + LN_DEFS, LN_OBJ, {
+    # MFC of Visual Studio 2026 needs WINVER 0x0501 (Windows XP) or later (afxv_w32.h): the
+    # launcher's compiles define _WIN32_WINNT=0x0501 instead of the other targets' 0x0500.
+    LN_CFLAGS = [f.replace('/D_WIN32_WINNT=0x0500', '/D_WIN32_WINNT=0x0501') for f in CFLAGS]
+    if LN_CFLAGS == CFLAGS:
+        raise SystemExit('targets.py: the launcher expects /D_WIN32_WINNT=0x0500 in CFLAGS')
+    lnlib = b.compiler(LN_CFLAGS + LN_DEFS, LN_OBJ, {
         'JMX_Library\\BSLib': 'BSLib', 'JMX_Library\\BSLib\\thread': 'BSLib',
         'JMX_Library\\BSLib\\file': 'BSLib', 'JMX_Library\\BSLib\\Util': 'BSLib',
         'JMX_Library\\BSLib\\NewSchedule': 'BSLib', 'JMX_Library\\BSLib\\DB': 'BSLib',
@@ -380,7 +398,7 @@ def describe(b, o):
     LN_LIBS = [LN_LIBDIR + '\\BSNet.lib', LN_LIBDIR + '\\BSLib.lib']
     b.lib(LN_LIBS[1], lnlib(BSLIB + ['JMX_Library\\BSLib\\PoolSpinLock.cpp']))
     b.lib(LN_LIBS[0], lnlib(BSNET))
-    ln = b.compiler(CFLAGS + LN_DEFS, LN_OBJ)
+    ln = b.compiler(LN_CFLAGS + LN_DEFS, LN_OBJ)
     # zlib 1.1.4 (the official library sources in ThirdParty; the launcher's "inflate 1.1.4"
     # string): the file transfer manager uncompresses the received patch files with
     # uncompress(). The client links the same objects.
@@ -402,16 +420,16 @@ def describe(b, o):
     # JMX_Library\gfx\GFXFileManager, Joymax build 1.0.0.7 of 2006-07-11: the pack file / plain
     # file system managers the client, the launcher and the tools load (IFileManager,
     # GFXFileManager\FileManager.h). A /MT DLL with the default std::allocator containers, so not
-    # the pooled BSLib types. Code generation as the other targets, but without
-    # _SECURE_SCL_THROWS=1: the original's checked iterators call _invalid_parameter (the define
-    # keeps its place under an unused name). The exports come from the .def (ordinals 1-3);
+    # the pooled BSLib types. Code generation as the other targets, but a failed check of the
+    # checked iterators goes to _invalid_parameter like the original's (built without
+    # _SECURE_SCL_THROWS: OPENVSRO_STL_CHECKS_INVALID_PARAMETER, BSLib\StlChecks.h). The
+    # exports come from the .def (ordinals 1-3);
     # .shared is the cross-process container registry (FMInfo.cpp, read / write / shared like
     # the original's 0xD0000040 section); the manifest goes in as RT_MANIFEST 2 like the
     # original's. Imports: KERNEL32, USER32 and GDI32 only (no comctl32: the dialog's list view
     # is registered by the host process).
     GFX_SRC, GFX_OBJ = 'JMX_Library\\gfx\\GFXFileManager', OBJ + '\\gfx'
-    GFX_CFLAGS = [f.replace('/D_SECURE_SCL_THROWS', '/D_GFX_UNUSED_SECURE_SCL_THROWS')
-                  for f in CFLAGS] + ['/D_CRT_SECURE_NO_DEPRECATE']
+    GFX_CFLAGS = CFLAGS + ['/D_CRT_SECURE_NO_DEPRECATE', '/DOPENVSRO_STL_CHECKS_INVALID_PARAMETER']
     cc = b.compiler(GFX_CFLAGS, GFX_OBJ, {GFX_SRC: ''})
     res = GFX_OBJ + '\\GFXFileManager.res'
     b.command(res, [GFX_SRC + '\\GFXFileManager.rc', GFX_SRC + '\\resource.h'],
@@ -548,13 +566,14 @@ def describe(b, o):
     b.alias('smc_all', smc_all)
 
     # ------------------------------------------------------------------ sro_client
-    # sro_client (the 2011-07-28 vSRO game client, VC++ 2005 SP1). SRO_CLIENT selects the client
+    # sro_client (the 2011-07-28 vSRO game client, originally VC++ 2005 SP1). SRO_CLIENT selects the client
     # build of the shared code (JMX_Library\..., Common\...); CL_APP_INC makes the original client
     # folders includable as "client/...", "Landscape/MapEngine/..." and "TOOLS & PLUGINS/...".
     # Objects mirror the source folders under obj\cl.
-    # The client's std::allocator is the pooled, locked node allocator (BSLib/ClientStl/xmemory
-    # takes the place of the library's <xmemory>, BSLib/allocator.h); its own containers use the
-    # unlocked std::allocator_nonthread (BSLib/PoolStl.h). Both pools: BSLib/PoolAlloc.h.
+    # The client's own containers use the unlocked pool through std::allocator_nonthread
+    # (BSLib/PoolStl.h, BSLib/PoolAlloc.h). Its plain std containers use the standard
+    # std::allocator: the original's pooled std::allocator (a replaced VC++ 2005 <xmemory>)
+    # cannot take the place of the current library's allocator.
     # DirectX: the DirectX 9.0 SDK (December 2002) headers (ThirdParty\DirectX\DX90\README.txt).
     # BSNet and its BSLib thread / file layer in the client build: JMX_FRAMEWORK_2011 stays
     # undefined, so CNetEngine has the 2008 layout (0x3D4) the client was built with.
@@ -571,8 +590,7 @@ def describe(b, o):
     # the client links libjpeg statically for the screenshot writer (sro_client 0xBAA780 /
     # 0xBAABF0). The library files of makefile.vc (LIBOBJECTS) with the jmemnobs memory back end.
     CL_JPEG_INC = ['/IThirdParty\\jpeg-6b']
-    CL_DEFS = ['/wd4503', '/DSRO_CLIENT', '/IJMX_Library\\BSLib\\ClientStl',
-               '/IThirdParty\\DirectX\\DX90\\Include']
+    CL_DEFS = ['/wd4503', '/DSRO_CLIENT', '/IThirdParty\\DirectX\\DX90\\Include']
     if o.CLIENT_UI_LANGUAGE:
         CL_DEFS.append('/DCLIENT_UI_LANGUAGE_OVERRIDE=' + o.CLIENT_UI_LANGUAGE)
     # zlib 1.1.4 headers for Common\Framework\FileTransMgrFM.cpp (uncompress); the library

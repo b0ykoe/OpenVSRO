@@ -96,7 +96,7 @@ struct SNGGlyphCacheValue            // map mapped_type, 0x10 (pair = 0x14, map 
     SNGFontChar* pChar;                          // +0x04
     LList<DWORD>::Type::iterator lruPos;         // +0x08  position in lru (8 B, checked iterator)
 };
-C_ASSERT(sizeof(SNGGlyphCacheValue) == 0x10);
+// VC++ 2005 layout: C_ASSERT(sizeof(SNGGlyphCacheValue) == 0x10);
 
 struct SNGGlyphCache
 {

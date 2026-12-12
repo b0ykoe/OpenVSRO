@@ -3,7 +3,7 @@
      its own: the exes that use it compile it, so the project is not part of the
      solution build.
      Written by tools\gen_ide_projects.py; run it again after adding or removing files. -->
-<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Release|Win32">
       <Configuration>Release</Configuration>
@@ -15,14 +15,16 @@
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
     <ProjectGuid>{3B59C171-415C-5D36-9601-C44F1B4B8E2A}</ProjectGuid>
     <ProjectName>ClientNet</ProjectName>
     <Keyword>MakeFileProj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="PropertySheets">
@@ -32,13 +34,13 @@
     <OutDir>$(RepoRoot)build\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);SRO_CLIENT;CLIENT_UI_LANGUAGE_OVERRIDE=4;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)JMX_Library\BSLib\ClientStl;$(RepoRoot)ThirdParty\DirectX\DX90\Include;$(RepoRoot)ThirdParty\libogg-1.1.3\include;$(RepoRoot)ThirdParty\libvorbis-1.2.0\include;$(RepoRoot)ThirdParty\jpeg-6b;$(RepoRoot)ThirdParty\zlib-1.1.4;$(RepoRoot)SilkroadOnline\Client;$(RepoRoot)SilkroadOnline</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)ThirdParty\DirectX\DX90\Include;$(RepoRoot)ThirdParty\libogg-1.1.3\include;$(RepoRoot)ThirdParty\libvorbis-1.2.0\include;$(RepoRoot)ThirdParty\jpeg-6b;$(RepoRoot)ThirdParty\zlib-1.1.4;$(RepoRoot)SilkroadOnline\Client;$(RepoRoot)SilkroadOnline</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);SRO_CLIENT;CLIENT_UI_LANGUAGE_OVERRIDE=4;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)JMX_Library\BSLib\ClientStl;$(RepoRoot)ThirdParty\DirectX\DX90\Include;$(RepoRoot)ThirdParty\libogg-1.1.3\include;$(RepoRoot)ThirdParty\libvorbis-1.2.0\include;$(RepoRoot)ThirdParty\jpeg-6b;$(RepoRoot)ThirdParty\zlib-1.1.4;$(RepoRoot)SilkroadOnline\Client;$(RepoRoot)SilkroadOnline</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)ThirdParty\DirectX\DX90\Include;$(RepoRoot)ThirdParty\libogg-1.1.3\include;$(RepoRoot)ThirdParty\libvorbis-1.2.0\include;$(RepoRoot)ThirdParty\jpeg-6b;$(RepoRoot)ThirdParty\zlib-1.1.4;$(RepoRoot)SilkroadOnline\Client;$(RepoRoot)SilkroadOnline</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="..\Common\Framework\ClientNetBase.cpp" />

@@ -2,8 +2,7 @@
 
 #include <deque>
 #include <functional>
-#include <hash_map>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <memory>

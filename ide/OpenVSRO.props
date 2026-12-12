@@ -7,7 +7,7 @@
     <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</RepoRoot>
     <OpenVsroBuild>"$(RepoRoot)build.cmd"</OpenVsroBuild>
     <!-- CFLAGS of targets.py, without the code generation switches. -->
-    <OpenVsroDefines>WIN32;NDEBUG;_WINDOWS;_WIN32_WINNT=0x0500;WIN32_LEAN_AND_MEAN;_SECURE_SCL_THROWS=1;_CRT_SECURE_NO_DEPRECATE</OpenVsroDefines>
-    <OpenVsroIncludes>$(RepoRoot);$(RepoRoot)JMX_Library;$(RepoRoot)JMX_ServerFramework;$(RepoRoot)JMX_CommonServers;$(RepoRoot)toolchain\msvc8sp1\VC\include;$(RepoRoot)toolchain\msvc8sp1\VC\atlmfc\include;$(RepoRoot)toolchain\msvc8sp1\VC\PlatformSDK\Include</OpenVsroIncludes>
+    <OpenVsroDefines>WIN32;NDEBUG;_WINDOWS;_WIN32_WINNT=0x0500;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_ITERATOR_DEBUG_LEVEL=1</OpenVsroDefines>
+    <OpenVsroIncludes>$(RepoRoot);$(RepoRoot)JMX_Library;$(RepoRoot)JMX_ServerFramework;$(RepoRoot)JMX_CommonServers</OpenVsroIncludes>
   </PropertyGroup>
 </Project>

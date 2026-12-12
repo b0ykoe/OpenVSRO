@@ -65,10 +65,10 @@ public:
     CheckButtonGroup    m_vecGroup;         // +D8  the other buttons of the group
 };
 
-C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_bLoaded) == 0x54);
-C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_dcMem) == 0x68);
-C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_dcImage) == 0x84);
-C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_bm) == 0xA8);
-C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_nHalfWidth) == 0xC8);
-C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_pszImage) == 0xD4);
-C_ASSERT(sizeof(CBitmapCheckButton) == 0xE8);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_bLoaded) == 0x54);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_dcMem) == 0x68);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_dcImage) == 0x84);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_bm) == 0xA8);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_nHalfWidth) == 0xC8);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBitmapCheckButton, m_pszImage) == 0xD4);
+// VC++ 2005 layout: C_ASSERT(sizeof(CBitmapCheckButton) == 0xE8);

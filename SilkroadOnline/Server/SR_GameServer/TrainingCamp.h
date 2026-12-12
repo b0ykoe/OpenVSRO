@@ -460,11 +460,11 @@ public:
     CTrainingCampCommon* FindCampByCharID(DWORD dwCharID);  // rewrite helper
 };
 
-C_ASSERT(FIELD_OFFSET(CTrainingCampManager, m_mapCampByID) == 0x14);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CTrainingCampManager, m_mapCampByID) == 0x14);
 
-C_ASSERT(FIELD_OFFSET(CTrainingCampManager, m_mapCampByChar) == 0x20);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CTrainingCampManager, m_mapCampByChar) == 0x20);
 
-C_ASSERT(FIELD_OFFSET(CTrainingCampManager, m_pBoardMsg) == 0x2C);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CTrainingCampManager, m_pBoardMsg) == 0x2C);
 
 // 0xD01154: the static object (dynamic initializer sub_5DE900).
 extern CTrainingCampManager g_TrainingCampManager;

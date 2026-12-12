@@ -49,9 +49,9 @@ public:
     HGDIOBJ     m_hOldFont;             // +A8
 };
 
-C_ASSERT(FIELD_OFFSET(CToolBarButton, m_byIndex) == 0x54);
-C_ASSERT(FIELD_OFFSET(CToolBarButton, m_bHover) == 0x6C);
-C_ASSERT(FIELD_OFFSET(CToolBarButton, m_dcBack) == 0x78);
-C_ASSERT(FIELD_OFFSET(CToolBarButton, m_dcBg) == 0x8C);
-C_ASSERT(FIELD_OFFSET(CToolBarButton, m_hFont) == 0xA0);
-C_ASSERT(sizeof(CToolBarButton) == 0xAC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CToolBarButton, m_byIndex) == 0x54);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CToolBarButton, m_bHover) == 0x6C);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CToolBarButton, m_dcBack) == 0x78);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CToolBarButton, m_dcBg) == 0x8C);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CToolBarButton, m_hFont) == 0xA0);
+// VC++ 2005 layout: C_ASSERT(sizeof(CToolBarButton) == 0xAC);

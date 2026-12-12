@@ -1,5 +1,5 @@
 # Downloads the Ninja build tool into toolchain\ninja (one exe, nothing is installed).
-# The release archive is pinned by SHA-256, like the compiler of fetch_msvc8.ps1.
+# The release archive is pinned by SHA-256.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # the PS 5.1 progress bar makes downloads ~100x slower
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

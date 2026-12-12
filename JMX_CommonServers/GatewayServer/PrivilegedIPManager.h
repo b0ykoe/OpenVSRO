@@ -1,7 +1,7 @@
 #pragma once
 
 #include <windows.h>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 
 // Address sets loaded from address ranges (rows of _PrivilegedIP). Privileged clients see hidden
 // shards, may log in to shards in examination and as GM accounts.

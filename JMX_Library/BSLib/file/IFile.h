@@ -2,7 +2,7 @@
 
 #include <windows.h>
 #include <string>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/BSAlloc.h"
 #include "BSLib/thread/SynchObject.h"

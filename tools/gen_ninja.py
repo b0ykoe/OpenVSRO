@@ -31,6 +31,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGETS = 'targets.py'
 NINJA = os.path.join('toolchain', 'ninja', 'ninja.exe')
 RSP_OVER = 7000   # command lines longer than this get a response file (cmd.exe takes 8191)
+# The compiler the build files are written for; part of the key of a build file, so a build file
+# written for another toolchain is written again instead of being used.
+TOOLCHAIN = 'msvc-v145'
 
 
 def fail(msg):
@@ -175,7 +178,8 @@ def ninja_value(s):
 
 
 def config_key(changed):
-    return json.loads(json.dumps(changed, sort_keys=True))
+    # "(toolchain)" cannot be the name of an option of targets.py (those are upper case words).
+    return json.loads(json.dumps(dict(changed, **{'(toolchain)': TOOLCHAIN}), sort_keys=True))
 
 
 def generate(macros):

@@ -4,8 +4,7 @@
 #include <set>
 #include <string>
 #include <vector>
-#include <hash_map>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/DB/Database.h"
 #include "EngineCommon/EngineMath.h"             // Vector3

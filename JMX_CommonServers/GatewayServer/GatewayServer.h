@@ -103,10 +103,10 @@ struct CERTIFIER_PROCESS_POOL
     CCriticalSectionBS          csStat;         // +1C
 };
 
-C_ASSERT(FIELD_OFFSET(CERTIFIER_PROCESS_POOL, mapTask) == 0x8);
-C_ASSERT(FIELD_OFFSET(CERTIFIER_PROCESS_POOL, dwElapsedSum) == 0x14);
-C_ASSERT(FIELD_OFFSET(CERTIFIER_PROCESS_POOL, csStat) == 0x1C);
-C_ASSERT(sizeof(CERTIFIER_PROCESS_POOL) == 0x58);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CERTIFIER_PROCESS_POOL, mapTask) == 0x8);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CERTIFIER_PROCESS_POOL, dwElapsedSum) == 0x14);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CERTIFIER_PROCESS_POOL, csStat) == 0x1C);
+// VC++ 2005 layout: C_ASSERT(sizeof(CERTIFIER_PROCESS_POOL) == 0x58);
 
 extern CERTIFIER_PROCESS_POOL g_CertifierProcessPool;
 
@@ -121,7 +121,7 @@ struct DOWNLOAD_SERVER_LIST
     ServerBodyList::iterator    itNext;         // +C
 };
 
-C_ASSERT(sizeof(DOWNLOAD_SERVER_LIST) == 0x14);
+// VC++ 2005 layout: C_ASSERT(sizeof(DOWNLOAD_SERVER_LIST) == 0x14);
 
 extern DOWNLOAD_SERVER_LIST g_DownloadServerList;
 

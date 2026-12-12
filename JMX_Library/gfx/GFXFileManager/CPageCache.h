@@ -3,7 +3,7 @@
 #include <windows.h>
 
 #include <list>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "SCachePage.h"
 

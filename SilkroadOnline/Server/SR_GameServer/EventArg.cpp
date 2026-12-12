@@ -1,7 +1,7 @@
 #include "SR_GameServer/Game.h"
 #include "SR_GameServer/GameEventArg.h"
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <map>
 
 #include "BSLib/BSDebug.h"

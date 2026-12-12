@@ -197,9 +197,9 @@ public:
 
 C_ASSERT(sizeof(WorldMapMap) == 0xC);
 
-C_ASSERT(sizeof(RegionMap::iterator) == 8);
+// VC++ 2005 layout: C_ASSERT(sizeof(RegionMap::iterator) == 8);
 
-C_ASSERT(sizeof(CMap) == 0x28);
+// VC++ 2005 layout: C_ASSERT(sizeof(CMap) == 0x28);
 
 // ---------------------------------------------------------------------------------------------
 // The data 0xCD7DF0 (dynamic initializer sub_5301F0, exit sub_530020): entries by region ID,

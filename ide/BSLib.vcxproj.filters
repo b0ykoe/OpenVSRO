@@ -48,7 +48,6 @@
     <ClCompile Include="..\JMX_Library\BSLib\Util\TimeSpan.cpp"><Filter>Util</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\JMX_Library\BSLib\allocator.h" />
     <ClInclude Include="..\JMX_Library\BSLib\allocator_nonthread.h" />
     <ClInclude Include="..\JMX_Library\BSLib\BSAlloc.h" />
     <ClInclude Include="..\JMX_Library\BSLib\BSDebug.h" />

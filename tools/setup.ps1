@@ -3,10 +3,14 @@
     One-time setup of a build environment for this repository.
 
 .DESCRIPTION
-    Puts everything the build needs inside the repository folder, so no machine-wide
-    installation and no hard-coded path is involved:
+    Checks the compiler and puts everything else the build needs inside the repository
+    folder, so no hard-coded path is involved:
 
-      1. toolchain\msvc8sp1   the portable VC++ 2005 SP1 compiler (toolchain\fetch_msvc8.ps1)
+      1. Visual Studio 2026   the C++ compiler: any edition with the "MSVC v145 - VS 2026 C++
+                              x64/x86 build tools" component, and "C++ MFC for latest v145
+                              build tools (x86 & x64)" for the launcher. Installed with the
+                              Visual Studio Installer (this script only checks it, see
+                              docs\INSTALL.md); toolchain\env.cmd finds it with vswhere.
          toolchain\ninja      the Ninja build tool build.cmd runs (toolchain\fetch_ninja.ps1)
       2. toolchain\dxsdk      a directory junction to your DirectX SDK install (the client link
                               needs d3d9.lib / d3dx9.lib / dsound.lib / ddraw.lib / dxguid.lib;
@@ -30,8 +34,7 @@
     file is optional; whatever is found is used.
 
 .PARAMETER SkipToolchain
-    Do not download the compiler or Ninja, even when toolchain\msvc8sp1 / toolchain\ninja is
-    missing.
+    Do not download Ninja, even when toolchain\ninja is missing.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools\setup.ps1
@@ -67,17 +70,32 @@ function Find-Original($folders, $name) {
 $summary = New-Object System.Collections.ArrayList
 
 # ---------------------------------------------------------------- 1. the compiler
-Write-Head 'Visual C++ 2005 SP1 toolchain'
-$cl = Join-Path $toolchain 'msvc8sp1\VC\bin\cl.exe'
-if (Test-Path $cl) {
-    Write-Good 'toolchain\msvc8sp1 is present'
-} elseif ($SkipToolchain) {
-    Write-Skip 'toolchain\msvc8sp1 is missing (-SkipToolchain)'
+Write-Head 'Visual Studio 2026 C++ toolchain (MSVC v145, x86)'
+$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+$vs = $null
+if (Test-Path $vswhere) {
+    $vs = & $vswhere -latest -products * -version '[18.0,19.0)' `
+        -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+}
+if ($vs) {
+    Write-Good "Visual Studio 2026 C++ build tools: $vs"
+    $mfc = & $vswhere -latest -products * -version '[18.0,19.0)' `
+        -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+        Microsoft.VisualStudio.Component.VC.ATLMFC -property installationPath
+    if ($mfc) {
+        Write-Good 'C++ MFC for the v145 build tools (the launcher)'
+    } else {
+        Write-Fail 'C++ MFC for the v145 build tools is missing: the launcher cannot be built'
+        Write-Host '           Visual Studio Installer > Modify > Individual components >'
+        Write-Host '           "C++ MFC for latest v145 build tools (x86 & x64)" (docs\INSTALL.md).'
+        [void]$summary.Add('build.cmd launcher needs the MFC component of Visual Studio 2026')
+    }
 } else {
-    Write-Host '    downloading (~300 MB, pinned by SHA-256) ...'
-    & (Join-Path $toolchain 'fetch_msvc8.ps1')
-    if (-not (Test-Path $cl)) { throw 'the toolchain download did not produce VC\bin\cl.exe' }
-    Write-Good 'toolchain\msvc8sp1 fetched'
+    Write-Fail 'no Visual Studio 2026 with the "MSVC v145 - VS 2026 C++ x64/x86 build tools" found'
+    Write-Host '           Install Visual Studio 2026 or the Build Tools for Visual Studio 2026 with'
+    Write-Host '           the "Desktop development with C++" workload and the MFC component, then'
+    Write-Host '           run this script again (docs\INSTALL.md).'
+    [void]$summary.Add('nothing can be built until Visual Studio 2026 with the C++ tools is installed')
 }
 
 Write-Head 'Ninja build tool (build.cmd)'
@@ -157,9 +175,10 @@ Write-Good "written ($($lines.Count - 3) variable(s))"
 
 # ---------------------------------------------------------------- 5. check
 Write-Head 'Check'
-if (Test-Path $cl) {
-    $banner = (& cmd /c "`"$cl`" 2>&1" | Select-Object -First 1)
-    Write-Good $banner.Trim()
+if ($vs) {
+    $env_cmd = Join-Path $toolchain 'env.cmd'
+    $banner = (& cmd /c "call `"$env_cmd`" >nul && cl 2>&1" | Select-Object -First 1)
+    if ($banner) { Write-Good $banner.Trim() } else { Write-Fail 'toolchain\env.cmd did not set up cl' }
 }
 Write-Host ''
 Write-Host 'Build from the command line:' -ForegroundColor Cyan
@@ -168,5 +187,5 @@ Write-Host '    build.cmd servers         every server exe'
 Write-Host '    build.cmd gameserver      SR_GameServer.exe'
 Write-Host '    build.cmd gfxfilemanager launcher client'
 Write-Host ''
-Write-Host 'Or open OpenVSRO.sln in Visual Studio 2022 or Rider.' -ForegroundColor Cyan
+Write-Host 'Or open OpenVSRO.sln in Visual Studio 2026 or Rider.' -ForegroundColor Cyan
 foreach ($s in $summary) { Write-Host "Note: $s" -ForegroundColor Yellow }

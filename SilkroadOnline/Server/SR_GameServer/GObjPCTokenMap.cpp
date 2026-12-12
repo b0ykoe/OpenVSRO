@@ -8,7 +8,7 @@
 #include "SR_GameServer/GObjPC.h"
 #include "SR_ShardManager/PackedDateTime.h"      // PackedDateTime_GetLocal (copy below)
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <string>
 #include <vector>
 #include "BSNet/Msg.h"

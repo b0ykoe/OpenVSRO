@@ -2,7 +2,7 @@
 
 #include <windows.h>
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <string>
 

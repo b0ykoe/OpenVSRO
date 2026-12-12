@@ -31,7 +31,7 @@
 #include "SR_GameServer/GObjSiegeStruct.h"
 #include "SR_GameServer/GStorage.h"
 #include "SR_GameServer/Transaction.h"
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <strsafe.h>
 #include "SR_GameServer/AsyncQuery.h"
 #include "SR_GameServer/GObjRelationMgr.h"

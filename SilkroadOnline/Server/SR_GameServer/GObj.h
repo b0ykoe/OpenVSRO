@@ -10,7 +10,7 @@
 
 #include "BSLib/thread/ServiceObject.h"
 #include "ServerCommon/GameWorldCommon.h"
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 #include "EngineCommon/EngineMath.h"             // Vector3, ObjAngle
 #include "NavMesh_new/RegionID.h"                // NavPlace (GOBJ_PLACE)
 #include "SR_GameServer/GameSingleton.h"

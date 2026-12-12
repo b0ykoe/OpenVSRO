@@ -3,7 +3,7 @@
 #include <winsock2.h>
 #include <windows.h>
 #include <map>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <vector>
 #include "BSLib/DB/Database.h"             // CDBRecordList

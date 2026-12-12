@@ -4,7 +4,7 @@
 #include <map>
 #include <utility>
 #include <vector>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 #include "SR_GameServer/ServiceCondition.h"
 #include "ServerCommon/ShopApp.h"               // CShopAppGroup, CShopApp
 #include "BSLib/SingletonT.h"
@@ -84,7 +84,7 @@ public:
     virtual CShopAppGroup* CreateShopAppGroup();                            // 1
 };
 
-C_ASSERT(sizeof(CGShopFactory) == 0x14);   // the CSingletonT base at +11
+// VC++ 2005 layout: C_ASSERT(sizeof(CGShopFactory) == 0x14);   // the CSingletonT base at +11
 
 // SCNothing (vftable 0xB02A50): no condition.
 struct SCNothing : public SCGShopFiber

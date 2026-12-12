@@ -4,7 +4,7 @@
 #include <windows.h>
 
 #include <string.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <set>

@@ -182,7 +182,7 @@ public:
     static void __stdcall PostMsg(CMsg* pMsg);              // 0x413E90
 };
 
-C_ASSERT(FIELD_OFFSET(COneByOneProcessor, m_bBusy) == 0x400BC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(COneByOneProcessor, m_bBusy) == 0x400BC);
 C_ASSERT(FIELD_OFFSET(COneByOneProcessor, m_aStart) == 0x400C0);
 C_ASSERT(FIELD_OFFSET(COneByOneProcessor, m_aComplete) == 0x400D0);
 C_ASSERT(FIELD_OFFSET(COneByOneProcessor, m_mapJob) == 0x400E0);

@@ -55,8 +55,8 @@ public:
     CProgress*  m_pFileProgress;    // +B0  ID 146, with the file path
 };
 
-C_ASSERT(FIELD_OFFSET(CDownloadWindow, m_rcClient) == 0x74);
-C_ASSERT(FIELD_OFFSET(CDownloadWindow, m_dcBack) == 0x84);
-C_ASSERT(FIELD_OFFSET(CDownloadWindow, m_dcBg) == 0x98);
-C_ASSERT(FIELD_OFFSET(CDownloadWindow, m_pTotalProgress) == 0xAC);
-C_ASSERT(sizeof(CDownloadWindow) == 0xB4);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDownloadWindow, m_rcClient) == 0x74);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDownloadWindow, m_dcBack) == 0x84);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDownloadWindow, m_dcBg) == 0x98);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDownloadWindow, m_pTotalProgress) == 0xAC);
+// VC++ 2005 layout: C_ASSERT(sizeof(CDownloadWindow) == 0xB4);

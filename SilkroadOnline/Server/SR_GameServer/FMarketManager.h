@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <string>
 #include <vector>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include "SR_GameServer/GameExtern.h"
 #include "SR_GameServer/FleaMarket.h"
 #include "BSLib/SingletonT.h"

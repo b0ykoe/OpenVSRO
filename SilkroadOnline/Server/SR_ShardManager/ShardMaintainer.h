@@ -123,12 +123,12 @@ public:
                                                    const CDateTime& dtDeleted);
 };
 
-C_ASSERT(FIELD_OFFSET(CShardMaintainer, m_EntryPool) == 0x400BC);
-C_ASSERT(FIELD_OFFSET(CShardMaintainer, m_dtNow) == 0x40118);
-C_ASSERT(FIELD_OFFSET(CShardMaintainer, m_aBucket) == 0x40140);
-C_ASSERT(FIELD_OFFSET(CShardMaintainer, m_listDelete) == 0x40164);
-C_ASSERT(FIELD_OFFSET(CShardMaintainer, m_Schedule) == 0x40170);
-C_ASSERT(sizeof(CShardMaintainer) == 0x40184);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CShardMaintainer, m_EntryPool) == 0x400BC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CShardMaintainer, m_dtNow) == 0x40118);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CShardMaintainer, m_aBucket) == 0x40140);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CShardMaintainer, m_listDelete) == 0x40164);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CShardMaintainer, m_Schedule) == 0x40170);
+// VC++ 2005 layout: C_ASSERT(sizeof(CShardMaintainer) == 0x40184);
 
 // 0x8A8914
 #define g_pShardMaintainer (CSingletonT<CShardMaintainer>::ms_pInstance)

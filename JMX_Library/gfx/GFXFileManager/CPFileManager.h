@@ -6,7 +6,7 @@
 #include <string>
 #include <list>
 #include <map>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "GFXFileManager/FileManager.h"
 #include "CBlowFish.h"

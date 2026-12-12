@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <map>
 #include <vector>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include "SR_GameServer/AITactics.h"
 
 // 0xC82620 (AITactics.h)

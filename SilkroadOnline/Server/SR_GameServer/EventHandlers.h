@@ -6,7 +6,7 @@
 #include <set>
 #include <string>
 #include <vector>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "ServerCommon/RefDataDrop.h"     // the drop helpers, g_nRandLow / g_nRandHigh
 

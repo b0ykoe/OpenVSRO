@@ -88,7 +88,7 @@
 #include "ServerCommon/ShardDB.h"
 #include "ServerCommon/TableKeeper.h"
 #include "SR_GameServer/InstanceCOS.h"
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include "SR_GameServer/AsyncQuery_Storage.h"
 #include "SR_GameServer/InstanceItem.h"
 #include <list>

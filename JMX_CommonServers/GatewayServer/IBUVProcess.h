@@ -132,13 +132,13 @@ public:
     WCHAR                       m_szCharSet[256];       // +400F4
 };
 
-C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_bEnabled) == 0x400BC);
-C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_pOwnerTask) == 0x400CC);
-C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_deqImage) == 0x400D0);
-C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_dwQueueReserveCount) == 0x400E4);
-C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_dwCodePage) == 0x400EC);
-C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_szCharSet) == 0x400F4);
-C_ASSERT(sizeof(CIBUVProcess) == 0x402F4);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_bEnabled) == 0x400BC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_pOwnerTask) == 0x400CC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_deqImage) == 0x400D0);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_dwQueueReserveCount) == 0x400E4);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_dwCodePage) == 0x400EC);
+// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_szCharSet) == 0x400F4);
+// VC++ 2005 layout: C_ASSERT(sizeof(CIBUVProcess) == 0x402F4);
 
 // Failed captchas per client address (0x53B398). Without a tolerance nothing is counted.
 class CIBUVIPBlockMgr : public CSingletonT<CIBUVIPBlockMgr>
