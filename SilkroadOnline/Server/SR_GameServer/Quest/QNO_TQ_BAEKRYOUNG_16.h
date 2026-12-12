@@ -18,7 +18,7 @@ extern CQNO_CH_HWAN_1_2 g_QNO_CH_HWAN_1_2;
 // NPC takes 100 _11_03 (kind 4).
 BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_BAEKRYOUNG_12)
     // 24 (vf24 0x8E4FC0; player, event, kind, the monster): the kill missions.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
 
     // sub_8E4E70 (player in esi, the quest pushed): the item exchange of a counted kill
     // (CQNO_RM_FLYSHIP2_2::ExchangeKillItem's code, diffed).
@@ -35,17 +35,17 @@ extern CQNO_TQ_BAEKRYOUNG_12 g_QNO_TQ_BAEKRYOUNG_12;
 // 2). Own slots 103 .. 106.
 BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_BAEKRYOUNG_13)
     // 22 (sub_8E6440, folded; this .obj): QuestScript::TwoNPCTalk (slots 103 / 104).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 28 (vf28 0x8E6C40, group Q087; __stdcall, this is not read): "_09" to the object.
     virtual int OnEvent07(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);   // 28
     // 29 (sub_8FA980, folded; QNO_EU_HWAN_1_1.cpp): QuestScript::ResetDialogQuest without an item.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8E64C0): the talk of NPC_CH_GENARAL_SP (accept, enter the instance).
-    virtual int OnFirstNPCTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 103
+    virtual INT_PTR OnFirstNPCTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 103
     // 104 (vf104 0x8E6900): the talk of NPC_CH_QT_FLAMEMASTER (the reward and the pay).
-    virtual int OnSecondNPCTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 104
+    virtual INT_PTR OnSecondNPCTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 104
     // 105 (vf105 0x8E6AD0, group Q044): QuestScript::CreateInstanceUnchecked, one minute.
     virtual BOOL CreateInstance(IGObj* pPlayer);                            // 105
     // 106 (vf106 0x8E6BB0, group Q086): QuestScript::RaiseInstance (slot 105).
@@ -62,21 +62,21 @@ extern CQNO_TQ_BAEKRYOUNG_13 g_QNO_TQ_BAEKRYOUNG_13;
 // slots 22 / 23 / 29 / 103 are one copy per quest of the QuestScript helpers).
 BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_BAEKRYOUNG_14)
     // 22 (vf22 0x8E8890): QuestScript::InstanceRewardTalk.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (vf23 0x8E8C80): QuestScript::RestartThenEvent05 (not started again after the base).
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 28 (vf28 0x8E8C60, group Q087; __stdcall, this is not read): "_09" to the object.
     virtual int OnEvent07(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);   // 28
     // 29 (vf29 0x8E8B80): QuestScript::ResetInstancePair with QNO_TQ_BAEKRYOUNG_13.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 32 (sub_8EC2B0, folded with BAEKRYOUNG_16): QuestScript::InstanceCatchTick.
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 39 (sub_8EC3E0, folded with BAEKRYOUNG_16): QuestScript::InstanceCatchLost.
     virtual int OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 39
     // 42 (sub_8EC4C0, folded with BAEKRYOUNG_16): QuestScript::InstanceCatchRespawn.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8E87B0, group Q044): QuestScript::CreateInstanceUnchecked, 32 minutes.
     virtual BOOL CreateInstance(IGObj* pPlayer);                            // 103
     // 104 (sub_8EBDB0, folded with BAEKRYOUNG_16): QuestScript::RaiseInstance without the
@@ -92,12 +92,12 @@ extern CQNO_TQ_BAEKRYOUNG_14 g_QNO_TQ_BAEKRYOUNG_14;
 // (kind 6) at NPC_CH_SINMU; the event 17 handler OnSetupQuest.
 BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_BAEKRYOUNG_15)
     // 22 (vf22 0x8E9F20; from the asm): the talk of NPC_CH_GENARAL_SP.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 29 (sub_8FA980, folded; QNO_EU_HWAN_1_1.cpp): QuestScript::ResetDialogQuest without an
     // item.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8EA390, group Q044): QuestScript::CreateInstanceUnchecked, 5 minutes.
     virtual BOOL CreateInstance(IGObj* pPlayer);                            // 103
     // 104 (sub_902360, folded): QuestScript::RaiseInstance.
@@ -114,21 +114,21 @@ extern CQNO_TQ_BAEKRYOUNG_15 g_QNO_TQ_BAEKRYOUNG_15;
 // identical code folding; the shared bodies are QuestScript helpers). Own slot 103.
 BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_BAEKRYOUNG_16)
     // 22 (vf22 0x8EBE30): QuestScript::InstanceRewardTalk.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (vf23 0x8EC220): QuestScript::RestartThenEvent05 (started again after the base).
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 28 (vf28 0x8EC200, group Q087; __stdcall, this is not read): "_09" to the object.
     virtual int OnEvent07(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);   // 28
     // 29 (vf29 0x8EC120): QuestScript::ResetInstancePair with QNO_TQ_BAEKRYOUNG_15.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 32 (sub_8EC2B0, folded with BAEKRYOUNG_14): QuestScript::InstanceCatchTick.
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 39 (sub_8EC3E0, folded with BAEKRYOUNG_14): QuestScript::InstanceCatchLost.
     virtual int OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 39
     // 42 (sub_8EC4C0, folded with BAEKRYOUNG_14): QuestScript::InstanceCatchRespawn.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8EBCD0, group Q044): QuestScript::CreateInstanceUnchecked, 35 minutes.
     virtual BOOL CreateInstance(IGObj* pPlayer);                            // 103
     // 104 (sub_8EBDB0, folded with BAEKRYOUNG_14): QuestScript::RaiseInstance without the
@@ -146,17 +146,17 @@ extern CQNO_TQ_BAEKRYOUNG_16 g_QNO_TQ_BAEKRYOUNG_16;
 // and a ring with two magic options (slot 105).
 BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_BAEKRYOUNG_17)
     // 22 (vf22 0x8EFE00): the talk of NPC_CH_MOONSHADOW.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8B5F90, folded; QNO_EU_EASTEU_21.cpp): QuestScript::StampDayThenEvent05.
     // C131 class fix (the slot was missing).
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 24 (vf24 0x8EFBD0): the kill mission; _01 turns into _02.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 29 (vf29 0x8F0AF0): the quest dropped (m_bStarted 1, as the binary).
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 43 (sub_8E3FB0, folded; QNO_TQ_BAEKRYOUNG_10.cpp): QuestScript::KeepEvent26Value.
     // C131 class fix (the slot was missing).
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8F0680): QuestScript::CreatePartyInstance with world 0 of the table.
     virtual BOOL CreateInstance(IGObj* pLeader);                            // 103
     // 104 (vf104 0x8F0970, group Q081): QuestScript::LeaderRaiseInstance.
@@ -177,15 +177,15 @@ extern CQNO_TQ_BAEKRYOUNG_17 g_QNO_TQ_BAEKRYOUNG_17;
 // kill of MOB_QT_CH_SOLDIER_01_1 (kind 2).
 BASIC_QUEST_CLASS_BEGIN(CQNO_CH_HWAN_1_1)
     // 22 (vf22 0x8F27E0, group Q088): QuestScript::HwanItemTalk without an item.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 29 (sub_8FA980, folded): QuestScript::ResetDialogQuest without an item.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 32 (sub_90B300, folded): QuestScript::CountDownInWorld.
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 42 (sub_908350, folded): QuestScript::ResendInstanceTime.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8F2BA0, group Q026): QuestScript::CreateJobInstance (12 minutes).
     virtual BOOL CreateInstance(IGObj* pPlayer);                            // 103
     // 104 (sub_902360, folded): QuestScript::RaiseInstance.

@@ -13,7 +13,7 @@
 // its event 5; a paid quest shows the next step's "_01" page (page 3). eax: the last call's
 // result (0 where the binary ends on a test).
 template <class TQuest>
-int CQTutorial2Step4<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQTutorial2Step4<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
@@ -26,8 +26,8 @@ int CQTutorial2Step4<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGOb
                            pszName, lstrlenA(pszName)) == CSTR_EQUAL)
             break;
     }
-    DWORD dwHandler = m_adwNPCHandler01[nNPC];
-    sQuestMenuContext* pMenu = (sQuestMenuContext*)(DWORD_PTR)pPlayer->GetMenuContext();
+    DWORD_PTR dwHandler = m_adwNPCHandler01[nNPC];
+    sQuestMenuContext* pMenu = (sQuestMenuContext*)pPlayer->GetMenuContext();
     sBasicQuestData* pData = TutorialQuestData(pPlayer, m_dwID);
     if (!OnMissionTalk(pNPC, nEvent, nKind, pPlayer))
         return 0;
@@ -48,7 +48,7 @@ int CQTutorial2Step4<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGOb
                                             dwHandler);
                 // the binary keeps the slot count and both item results in one stack slot
                 DWORD dwResult = 0;
-                if (pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) < 2)
+                if (pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult) < 2)
                     return ShowTutorialMenu(pPlayer, m_dwID, Text().apszTalk[8], &m_apszAnswer[0], 1,
                                             dwHandler);
                 pPlayer->AddItem_EXT(0, "ITEM_ETC_HP_POTION_01", 20, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
@@ -64,7 +64,7 @@ int CQTutorial2Step4<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGOb
             {
                 DWORD dwNext = g_pEventGameServer->GetQuestIDByCodeName(Text().pszNextQuest);
                 if (pPlayer->PrepareQuestData(dwNext, 0, 0) == 1)
-                    pPlayer->RaiseEvent(dwNext, 5, 0, (DWORD)(DWORD_PTR)pPlayer);
+                    pPlayer->RaiseEvent(dwNext, 5, 0, (DWORD_PTR)pPlayer);
                 pMenu->m_dwPage = 4;
                 return ShowTutorialMenu(pPlayer, m_dwID, Text().apszNextTalk[2], &m_apszAnswer[0], 1,
                                         dwHandler);
@@ -92,7 +92,7 @@ int CQTutorial2Step4<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGOb
                     ShowTutorialMenu(pPlayer, m_dwID, Text().apszNextTalk[1], &m_apszAnswer[1], 1,
                                      dwHandler);
                     if (m_dw48C)
-                        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+                        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
                     return UpdateSpots(pPlayer, pNPC);
                 }
                 g_pEventGameServer->Log(0x2000000, "fail pay quest : %s[%d] -> %s",
@@ -109,7 +109,7 @@ int CQTutorial2Step4<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGOb
         }
         case 2:
             if (m_pszChatDeliver)
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0);
             // fall through
         case 0:
             pPlayer->TerminateMenu();
@@ -191,16 +191,16 @@ int CQTutorial2Step4<TQuest>::SetupConfig()
     m_vecNPC2.push_back(std::string(Text().pszNPC2));
     m_dw484 = 1;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)Text().pszContents;
+    pKill->m_dw0D = (DWORD_PTR)Text().pszContents;
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)Text().pszMonster;
+    pKill->m_adwMonster[0] = (DWORD_PTR)Text().pszMonster;
     pKill->m_dw149 = 20;
     m_vecMission.push_back(pKill);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)Text().pszTitle;
+    m_dwTalkMenuTitle = (DWORD_PTR)Text().pszTitle;
     m_pszTalkProgress = Text().apszTalk[1];
     m_pszTalkAccept = Text().apszTalk[2];
     m_pszTalkNoReward = Text().apszTalk[3];
@@ -213,10 +213,10 @@ int CQTutorial2Step4<TQuest>::SetupConfig()
     sQuestReward* pReward = new sQuestReward;
     pReward->m_nExp = 800;
     pReward->m_adw3B3[0] = 1;
-    pReward->m_aadwSlotItem[0][0] = (DWORD)(DWORD_PTR)"ITEM_ETC_HP_POTION_02";
+    pReward->m_aadwSlotItem[0][0] = (DWORD_PTR)"ITEM_ETC_HP_POTION_02";
     pReward->m_adw38B[0] = 20;
     pReward->m_adw3B3[1] = 1;
-    pReward->m_aadwSlotItem[1][0] = (DWORD)(DWORD_PTR)"ITEM_ETC_MP_POTION_02";
+    pReward->m_aadwSlotItem[1][0] = (DWORD_PTR)"ITEM_ETC_MP_POTION_02";
     pReward->m_adw38B[1] = 20;
     SetRewardKey(pReward);
     m_mapReward.insert(RewardMap::value_type(m_byRewardKey, pReward));

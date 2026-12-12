@@ -48,10 +48,10 @@ public:
 
     // 22 (sub_87E0E0): the talk; CBasicQuest::OnEvent01's pages without the script function
     // (as CQTUTORIAL2_CH_3's), the accept gives 1000 gold.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 50 (vf50 0x87E000): event 39, the HP potion used: the dialog mission is marked done and
     // the contents updated; the spots of NPC_CH_ACCESSORY.
-    virtual int OnEvent39(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem); // 50
+    virtual INT_PTR OnEvent39(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem); // 50
     // 55 (vf55 0x87DCA0): the configuration (after QTUTORIAL2_CH_1; level 1; the NPCs
     // NPC_CH_SOLDIER_SO1 / NPC_CH_ACCESSORY; one dialog mission; the talk texts), then the
     // reward (slot 95).
@@ -65,9 +65,9 @@ public:
     virtual int CloseQuest(IGObj* pPlayer);                                 // 62
     // 63 (sub_87DEF0): a ready quest unregisters the event 39 handler, then
     // CBasicQuest::DropQuest.
-    virtual int DropQuest(IGObj* pPlayer, int nArg);                        // 63
+    virtual INT_PTR DropQuest(IGObj* pPlayer, int nArg);                        // 63
     // 70 (sub_87F5D0): CBasicQuest::UpdateTutorialSpots.
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC)                   // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC)                   // 70
     {
         return UpdateTutorialSpots(pPlayer, pNPC);
     }
@@ -89,7 +89,7 @@ protected:
     // The bodies of the slots 55, 58, 50 and 85 with the texts of the quest (C134).
     int SetupConfigText(const sQTutorial2Step2Text& T);
     int ResumeQuestText(IGObj* pPlayer, const sQTutorial2Step2Text& T);
-    int OnEvent39Text(IGObj* pPlayer, IGObj* pItem, const sQTutorial2Step2Text& T);
+    INT_PTR OnEvent39Text(IGObj* pPlayer, IGObj* pItem, const sQTutorial2Step2Text& T);
     int OnMissionTalkText(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer,
                           const sQTutorial2Step2Text& T);
 };

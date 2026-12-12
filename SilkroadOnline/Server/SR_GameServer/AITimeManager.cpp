@@ -83,7 +83,7 @@ AI_TIMER* CAITimeManager::GetTimer(int nID)
     return &m_vecTimer2[nID - m_nCount];
 }
 
-int CAITimeManager::SetTimer(UINT nInterval, int nID, UINT dwRandom, DWORD dwNow, BYTE bCurrent)
+int CAITimeManager::SetTimer(UINT nInterval, INT_PTR nID, UINT dwRandom, DWORD dwNow, BYTE bCurrent)
 {
     int nResult;
     AI_TIMER* pTimer;

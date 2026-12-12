@@ -34,16 +34,16 @@ public:
     }
 
     // 1 (CH vf01 0x8F41D0 / EU 0x8FBFA0, group Q094; player, item): the bell rung at the tomb.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (CH 0x8F3C60 / EU 0x8FBA30, group Q093): the talk of the priest and the second NPC.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 24 (CH 0x8F4640 / EU 0x8FC370, group Q095): the tombstone killed.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 55 (CH 0x8F39A0 / EU 0x8FB770, group Q092): the configuration.
     virtual int SetupConfig();                                              // 55
     // 70 (sub_8F4770, one body for CQNO_CH_HWAN_1_3 and both 1_3_1 quests; C135: the forwarder to
     // CBasicQuest::UpdateHwanSpots in QHwan131.inl): the spots.
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
 
 protected:
     static const sQHwan131Text& Text()

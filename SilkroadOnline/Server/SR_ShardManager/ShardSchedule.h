@@ -100,8 +100,8 @@ public:
     static void BroadcastSchedule(const NewSchedule::sScheduleInfo& info);     // 0x664030
 
     // CDBQuery row callbacks (a buffer of m_pUserData bytes at m_dwParam before each row).
-    int OnScheduleDefineRow(DWORD dwQuery, DWORD dwUnused);                     // 0x663f20
-    int OnScheduleRow(DWORD dwQuery, DWORD dwUnused);                           // 0x663f70
+    int OnScheduleDefineRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                     // 0x663f20
+    int OnScheduleRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                           // 0x663f70
 };
 
 C_ASSERT(sizeof(CShard_ScheduleManager) == 0x24);

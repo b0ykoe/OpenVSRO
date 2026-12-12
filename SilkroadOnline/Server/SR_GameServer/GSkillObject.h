@@ -86,7 +86,7 @@ public:
     virtual void Update(float fElapsed);                                    // 211
     // CGSkillObject::vf212 (0x48CCC0): dwArg5 is the SKILLOBJ_SPAWN.
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);                    // 212
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);                    // 212
     // CGSkillObject::vf213 (0x48C990): back to g_SkillObjectPool when taken (+0x140), else
     // logged.
     virtual void FreeToPool(CGObj** ppObj);                                 // 213

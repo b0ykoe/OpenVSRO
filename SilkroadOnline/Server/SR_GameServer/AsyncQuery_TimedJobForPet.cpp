@@ -59,7 +59,7 @@ bool AQ_TimedJobForPet::Answer(BOOL bSucceeded)
         CGObjPC* pCOS = ((CGObjPC*)pPC->vf375(m_dwCOSID));
         if (!pCOS)
             return false;
-        pCOS->OnAsyncQueryResult((DWORD)this, bSucceeded);
+        pCOS->OnAsyncQueryResult((DWORD_PTR)this, bSucceeded);
     }
     return true;
 }

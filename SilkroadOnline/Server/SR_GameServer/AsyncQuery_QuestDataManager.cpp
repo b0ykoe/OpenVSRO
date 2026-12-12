@@ -14,12 +14,12 @@
 
 AQ_JOB_POOL(AQ_QuestDataManager);
 
-void AQ_QuestDataManager::Init(BYTE byOp, DWORD dwOwnerID, DWORD dwCharID, DWORD dwQuestID)
+void AQ_QuestDataManager::Init(BYTE byOp, DWORD dwOwnerID, DWORD dwCharID, DWORD_PTR dwQuestID)
 {
     InitOwner();
     m_dwOwnerID = dwOwnerID;
     m_dwCharID = dwCharID;
-    m_dwQuestID = dwQuestID;
+    m_dwQuestID = (DWORD)dwQuestID;
     m_byOp = byOp;
     if (byOp > QUEST_MANAGE_OP_2)
     {
@@ -49,7 +49,7 @@ bool AQ_QuestDataManager::OnComplete()
 {
     CGObjChar* pChar = CGame::FindObjectByID(m_dwOwnerID);
     if (pChar && GObj_Cast(pChar)->IsPC())
-        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD)this, TRUE);
+        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -57,6 +57,6 @@ bool AQ_QuestDataManager::OnFail()
 {
     CGObjChar* pChar = CGame::FindObjectByID(m_dwOwnerID);
     if (pChar && GObj_Cast(pChar)->IsPC())
-        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD)this, FALSE);
+        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }

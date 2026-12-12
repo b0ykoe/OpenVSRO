@@ -34,19 +34,19 @@ int CQSP_KT_EXINVENTORY_3::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_KT_ACCESSORY"));
     m_dw484 = 1;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 10.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_KT_ACCESSORY";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QSP_KT_EXINVENTORY_3";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_KT_ACCESSORY";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QSP_KT_EXINVENTORY_3";
     pGather->m_nMonsterCount = 1;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_KK_GWHITESPIDER";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_KK_GWHITESPIDER";
     pGather->m_nItemNeed = 30;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QSP_KT_EXINVENTORY_3_01";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QSP_KT_EXINVENTORY_3_01";
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_KT_ACCESSORY_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_KT_ACCESSORY_QS";
     m_pszTalkProgress = "SN_TALK_QSP_KT_EXINVENTORY_3_01";
     m_pszTalkAccept = "SN_TALK_QSP_KT_EXINVENTORY_3_02";
     m_pszTalkNoReward = "SN_TALK_QSP_KT_EXINVENTORY_3_03";
@@ -64,7 +64,7 @@ int CQSP_KT_EXINVENTORY_3::SetupConfig()
 // the menu and update the spots twice (the case body, then the common tail). The quest data
 // read at the start is not NULL-checked (as in the binary). The binary returns void: eax is the
 // last call's result here (0 where it ends on a test).
-int CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
@@ -72,7 +72,7 @@ int CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* 
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     if (!OnMissionTalk(pNPC, nEvent, nKind, pPlayer))
         return 0;
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind == 2)
@@ -90,11 +90,11 @@ int CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* 
                 BYTE byDeliver = byKinds & 1;
                 if ((byKinds & 1) || (byKinds & 0xA))
                 {
-                    BYTE byResult = GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, byKinds);
+                    BYTE byResult = GiveMissionItems(pPlayer, (IGObj*)dwHandler, byKinds);
                     if (byResult == 1)
                     {
                         if (byDeliver && m_pszChatDeliver)
-                            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+                            pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0);
                     }
                     else if (byResult == 2)
                     {
@@ -150,7 +150,7 @@ int CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* 
         }
         pPlayer->TerminateMenu();
         if (bPaid && m_dw48C)
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 0)
@@ -199,7 +199,7 @@ int CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* 
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
                                          dwHandler);
         }
-        int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward,
+        int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
                                                 dwHandler);
         pMenu->m_dwPage = 3;
         return nResult;
@@ -207,5 +207,5 @@ int CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* 
     if (pPlayer->GetQuestStatus(m_dwID) != 2)
         return 0;
     pMenu->m_dwPage = 3;
-    return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+    return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
 }

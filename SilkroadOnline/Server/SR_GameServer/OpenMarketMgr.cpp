@@ -699,8 +699,9 @@ WORD COpenMarketMgr::CheckPutonItemList(GoodsList* pGoods, CGObjPC* pPC)
             BYTE* pSlot303 = (BYTE*)pItem->GetCharData();
             if (pSlot303)
             {
-                const BYTE* pBlock = *(const BYTE**)(pSlot303 + 4);
-                if (pBlock && (pBlock[0x38] & 2))
+                const CInstanceCOS* pCOS =
+                    (const CInstanceCOS*)((const CharData*)pSlot303)->m_pRecord;
+                if (pCOS && (pCOS->State & 2))
                     return 0x7022;
             }
         }

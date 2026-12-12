@@ -77,7 +77,7 @@ bool CMainProcess::PostJobToTask(COverlapJob_Local* pJob, CTask* pTask)
 // ---------------------------------------------------------------------------------------------
 // Message loop
 
-DWORD CMainProcess::Run(volatile LONG* pbStop, int nIndex)
+DWORD CMainProcess::Run(volatile LONG* pbStop, INT_PTR nIndex)
 {
     srand(1);
     srand((unsigned)time(NULL));
@@ -106,7 +106,7 @@ DWORD CMainProcess::Run(volatile LONG* pbStop, int nIndex)
                 {
                     if (!nIndex)
                         BSAssertFail();
-                    pMsg->m_pOwner = (void*)(INT_PTR)nIndex;
+                    pMsg->m_pOwner = (void*)nIndex;
                     Dispatch(pMsg, 0, 0, NULL);
                     if (pMsg->m_lRefCount == 1)
                         CheckMsgFullyConsumed(pMsg);
@@ -171,7 +171,7 @@ void CMainProcess::InitMsgHandlers()
     }
 }
 
-void CMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     GetSingleton_CGame()->OnUnhandledMsg(pMsg);
 }
@@ -227,7 +227,7 @@ DWORD CMainProcess::GetBodySession(WORD wBodyID)
 
 // 0x6208 (agent): the client moved to another agent session; 1 when the lobby entry is in the
 // prepared state with that session, otherwise 2 and the entry is removed.
-void CMainProcess::OnSwitchSessionReq(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CMainProcess::OnSwitchSessionReq(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID;
     DWORD dwSession;
@@ -276,7 +276,7 @@ static CMsg* MainProcess_NewLoginError(WORD wOpcode, DWORD dwJID, WORD wError)
 }
 
 // 0x7802 (shard manager): a player is prepared in the lobby; only errors are answered here.
-void CMainProcess::OnPrepareUserReq(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CMainProcess::OnPrepareUserReq(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = 0;
     BYTE byMode = pMsg->ReadForwardOnly<BYTE>();
@@ -290,7 +290,7 @@ void CMainProcess::OnPrepareUserReq(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassive
 }
 
 // 0x34B6 (client): the reset of the client was acknowledged.
-void CMainProcess::OnResetClientAck(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnResetClientAck(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = pMsg->ReadForwardOnly<DWORD>();
     if (m_Lobby.Find(dwJID))
@@ -301,7 +301,7 @@ void CMainProcess::OnResetClientAck(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x7803 (shard manager): the character data goes to the client. Mode 3 is answered at once,
 // the others keep the relay for the 0x3012 answer.
-void CMainProcess::OnEnterGameReq(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CMainProcess::OnEnterGameReq(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = pMsg->ReadForwardOnly<DWORD>();
     LobbyEntry* pEntry = m_Lobby.Find(dwJID);
@@ -490,7 +490,7 @@ WORD CMainProcess::EnterGame(CMsg* pMsg, LobbyEntry* pEntry)
 
 // 0x3012 (client): the client is ready; the player enters the game world and the 0x7803 relay
 // of the shard manager gets its answer (or 0xB003 goes unrelayed without one).
-void CMainProcess::OnReadyToPlay(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnReadyToPlay(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = pMsg->ReadForwardOnly<DWORD>();
     DWORD dwRelayID = 0;
@@ -557,7 +557,7 @@ void CMainProcess::OnReadyToPlay(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x7804 (shard manager): logout. A player still in the lobby is dropped (0x7005 {JID, 4}), one
 // in the world is logged out (0xB004 {JID, 1}).
-void CMainProcess::OnLogoutReq(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CMainProcess::OnLogoutReq(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = pMsg->ReadForwardOnly<DWORD>();
     LobbyEntry* pEntry = m_Lobby.Detach(dwJID);
@@ -585,7 +585,7 @@ void CMainProcess::OnLogoutReq(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
 }
 
 // 0x6903 (shard manager): a DWORD of the player (+0x2300).
-void CMainProcess::OnBillingExtra(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnBillingExtra(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID;
     DWORD dwValue;
@@ -628,7 +628,7 @@ void sShardInfo::Read(CMsg* pMsg)
 
 // 0x3C06 (shard manager): the shard information. The billing URL goes to the multi-farm CGI
 // caller; the meter rate hours are taken when 0 < first < second < 24.
-void CMainProcess::OnShardInfo(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnShardInfo(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     m_ShardInfo.Read(pMsg);
     if (!g_pCgiCallForMuiltiFarmMgr)
@@ -645,7 +645,7 @@ void CMainProcess::OnShardInfo(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 }
 
 // 0x3D02 (shard manager): a packet for the player's client, {DWORD JID, WORD opcode, payload}.
-void CMainProcess::OnRelayMsgToClient(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnRelayMsgToClient(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID;
     WORD wOpcode;
@@ -663,7 +663,7 @@ void CMainProcess::OnRelayMsgToClient(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 }
 
 // 0x3510 (shard manager): the open market request of the player.
-void CMainProcess::OnOpenMarketSoldItemNotice(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnOpenMarketSoldItemNotice(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = 0;
     pMsg->Read(dwJID);

@@ -494,7 +494,7 @@ public:
     // sub_66C6F0 (SetID in esi, owner in edi): the options of the set leave the owner (the
     // set items' option level 0, the parameter keeper entries and the resistances of the
     // SetID).
-    static void RemoveSetOptions(CGObjPC* pOwner, DWORD dwSetID);           // 0x66C6F0
+    static void RemoveSetOptions(CGObjPC* pOwner, DWORD_PTR dwSetID);           // 0x66C6F0
 
 public:
     SetStatusMap    m_mapStatus;    // +08 by SetID

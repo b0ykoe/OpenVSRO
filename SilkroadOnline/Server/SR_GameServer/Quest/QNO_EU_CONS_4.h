@@ -10,7 +10,7 @@ class IGObj;
 // reward window right after the accept talk when the party condition holds).
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_CONS_4)
     // 22 (vf22 0x8A8DB0): the talk of NPC_EU_SPECIAL.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD3C130; dynamic initializer sub_8A8B10).

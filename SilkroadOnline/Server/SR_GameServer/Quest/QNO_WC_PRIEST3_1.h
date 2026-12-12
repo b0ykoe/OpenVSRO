@@ -45,10 +45,10 @@ public:
     // quest is dropped; 9: an item picked up: the countdown starts; 10: slot 20; 11: the talk
     // menu item shown or not; 14: the second timer; 15: an item used; 20: the block operation of
     // the item; 21: the contents; 60: the reward item chosen (the objects per event: the body).
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual INT_PTR RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x899480): in progress: the player handlers registered again, the priest's ID sent
     // when the item is held (status 8), the time limit and the contents. eax: see the body.
-    virtual int OnAccepted(CGObjPC* pPC);
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);
     // 4 (vf04 0x8989F0, chunk 120): both vectors emptied, the reward block freed.
     virtual int Slot04();
     // 17 (vf17 0x8983F0): the quest ID, the priest, its handlers and talk menu, the registration
@@ -56,7 +56,7 @@ public:
     virtual int Slot17();
     // 20 (vf20 0x899A80): the spot of the priest for the player (dwNPC is not read). The binary
     // returns nothing (eax is the last call's or garbage on the early exit: 0 here).
-    virtual int UpdateSpots(IGObj* pObj, IGObj* pNPC);                      // 20
+    virtual INT_PTR UpdateSpots(IGObj* pObj, IGObj* pNPC);                      // 20
 
     // sub_8985E0 (__stdcall, the quest pushed): the quest ID into g_mapRefObjEventIDs at both
     // monsters (once per monster). TRUE; FALSE (asserted) without a reference object.
@@ -78,7 +78,7 @@ public:
     int DropQuest(IGObj* pPlayer);
     // sub_8999F0 (quest in edi, player in esi): the count of the quest item as the contents;
     // bReset with status 8: back to status 1 first.
-    int UpdateContents(IGObj* pPlayer, DWORD dwArg, DWORD bReset);
+    int UpdateContents(IGObj* pPlayer, DWORD dwArg, DWORD_PTR bReset);
     // sub_899BA0 (quest in edi, player in esi): TRUE when the priest offers the quest (not
     // dropped, level 59, never finished).
     BOOL CanOffer(IGObj* pPlayer);
@@ -100,7 +100,7 @@ public:
     CGObjChar*                  m_pPriest;          // +034
     // +038: the handlers of the events 1, 10 and 11 of the priest, then free DWORDs (slot 17
     // zeroes all 0x80 bytes).
-    DWORD                       m_adwHandler[32];
+    DWORD_PTR                   m_adwHandler[32];
     DWORD                       m_bReady;           // +0B8 1 after slot 17 succeeded
     std::vector<std::string>    m_vecNPCName2;      // +0BC only emptied (slot 4)
     std::vector<std::string>    m_vecNPCName;       // +0CC the NPCs of SendNpcIDs

@@ -53,15 +53,16 @@ public:
         return 1;
     }
     // 1 (xor eax, eax / ret 8): TRUE when the object takes the raise (item use: player, item).
-    virtual int CheckRaise(DWORD dwArg1, DWORD dwArg2)
+    virtual int CheckRaise(DWORD_PTR dwArg1, DWORD_PTR dwArg2)
     {
         return 0;
     }
     // 2: the event raise: the first object of the event, the event ID, the kind and the player
     // (the quest manager pushes them; CNormalEvent::RaiseEvent dispatches on the event ID).
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer) = 0; // 2
+    virtual INT_PTR RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer) =
+        0;  // 2
     // 3: the object was accepted by the player.
-    virtual int OnAccepted(CGObjPC* pPC) = 0;                               // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC) = 0;                               // 3
     // 4: the object is taken down (CNormalEvent::Uninitialize).
     virtual int Slot04() = 0;                                               // 4
     // 5 (0x871B80): the code name.

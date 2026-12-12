@@ -231,12 +231,12 @@ float CBattleArenaInfo::GetRate(BYTE byIndex)
 }
 
 // sub_662320
-DWORD CBattleArenaInfo::GetGameWorldID()
+DWORD_PTR CBattleArenaInfo::GetGameWorldID()
 {
     CGameWorldMgr* pMgr = GetSingleton_CGameWorldMgr();
     CGameWorld* pWorld = pMgr->FindWorld(m_w2C);
     if (pWorld)
-        return (DWORD)pWorld->GetRef();
+        return (DWORD_PTR)pWorld->GetRef();
     LogPrintf(0x2000000, "Failed to find GameWorld in Battle Arena %d!!", m_w2C);
     return 0;
 }
@@ -249,7 +249,7 @@ int CBattleArenaInfo::DropTicket(CGObj* pVictim, CGObj* pKiller)
     if (!nResult)
         return nResult;
     DWORD dwOwnerID = pKiller->GetGameID();
-    return pVictim->ForceDropItem((DWORD)(DWORD_PTR)"ITEM_ETC_BATTLE_ARENA_TICKET", 1, dwOwnerID,
+    return pVictim->ForceDropItem((DWORD_PTR)"ITEM_ETC_BATTLE_ARENA_TICKET", 1, dwOwnerID,
                                   0, 0, 0, 0, 0);
 }
 

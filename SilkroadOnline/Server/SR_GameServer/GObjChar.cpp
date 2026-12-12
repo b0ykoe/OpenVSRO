@@ -73,6 +73,7 @@
 #include "SR_GameServer/BattleArenaInfoFlag.h"    // IBindingOptionOP
 #include "BSLib/DB/Database.h"
 #include "SR_GameServer/GObjNPCNPC.h"             // CGObjNPCNPC::m_vecTalkMenu
+#include "SR_GameServer/SkillData.h"
 
 // GObjCharMsg.cpp: the message slots of CGObjChar (376 .. 385; 0x4B0D70 .. 0x4B22A2, with the
 // chat text reader sub_4B16A0), the scheduler callbacks the constructor registers (0x4AC6B0 ..
@@ -151,7 +152,7 @@ void CGObjChar::Reset()
 }
 
 BOOL CGObjChar::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                           DWORD dwArg4, DWORD dwArg5)
+                           DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     if (!CGObjMobile::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5))
         return FALSE;
@@ -235,11 +236,11 @@ void CGObjChar::Update(float fElapsed)
         }
 
         // A moving character stops while its cast (+0x18 -> +8, BYTE +0x65) is of kind 2.
-        BYTE* pCasting = (BYTE*)m_SkillBlock.m_pCasting;
-        if (IsMoving() && pCasting && *(BYTE**)(pCasting + 0x18))
+        Skill::sSkillActor* pCasting = m_SkillBlock.m_pCasting;
+        if (IsMoving() && pCasting && pCasting->pData)
         {
-            BYTE* pSkill = *(BYTE**)(*(BYTE**)(pCasting + 0x18) + 8);
-            if (pSkill && pSkill[0x65] == 2)
+            const RefSkill* pSkill = pCasting->pData->pSkill;
+            if (pSkill && pSkill->Basic_Activity == 2)
                 StopMove(GetMoveAngle(), 1);
         }
         if (IsPC() && m_pLifeState[4] != 1)
@@ -336,8 +337,8 @@ WORD CGObjChar::GetBCRadius()
     return pRecord->m_pRefObj->BCRadius;
 }
 
-BOOL CGObjChar::OffsetExpPoint(int nArg1, DWORD dwValue, int nArg3, int nArg4, int nArg5,
-                               int nArg6)
+BOOL CGObjChar::OffsetExpPoint(int nArg1, DWORD_PTR dwValue, int nArg3, int nArg4, int nArg5,
+                               INT_PTR nArg6)
 {
     // Returns what the assert leaves in eax.
     BSAssertFail();
@@ -520,8 +521,8 @@ BYTE CGObjChar::SendVitalChange()
     BYTE byMode = 0;
     if (IsMonsterType5())
     {
-        // +0x1CAC / +0x1CCC of the derived object.
-        if ((*((BYTE*)this + 0x1CAC) & 4) && *((BYTE*)this + 0x1CCC) == 1)
+        const CGObjNPC* pNPC = static_cast<const CGObjNPC*>(this);
+        if ((pNPC->m_byNPCFlags & 4) && pNPC->m_bySpecialKind == 1)
             byMode = 1;
     }
     else
@@ -655,7 +656,7 @@ void CGObjChar::OnRelationNotify(CGObjChar* pChar, DWORD dwFlags)
     }
 }
 
-int CGObjChar::TakeDamage(int nArg1, int nArg2, int nArg3, int nArg4, int nArg5)
+INT_PTR CGObjChar::TakeDamage(INT_PTR nArg1, int nArg2, int nArg3, int nArg4, INT_PTR nArg5)
 {
     void* pController = m_WorldContext.m_pController;
     if (!pController)
@@ -678,7 +679,7 @@ void CGObjChar::Despawn()
     static_cast<CWorldContextController*>(pController)->Die(this);
 }
 
-int CGObjChar::CheckAttackable(int nArg1, int nArg2, int nArg3)
+int CGObjChar::CheckAttackable(INT_PTR nArg1, int nArg2, INT_PTR nArg3)
 {
     void* pController = m_WorldContext.m_pController;
     if (!pController)
@@ -689,7 +690,7 @@ int CGObjChar::CheckAttackable(int nArg1, int nArg2, int nArg3)
     return static_cast<CWorldContextController*>(pController)->CheckAttackable(this, nArg1, nArg2, nArg3);
 }
 
-int CGObjChar::CallController3(int nArg)
+int CGObjChar::CallController3(INT_PTR nArg)
 {
     void* pController = m_WorldContext.m_pController;
     if (!pController)
@@ -700,7 +701,7 @@ int CGObjChar::CallController3(int nArg)
     return static_cast<CWorldContextController*>(pController)->IsEnemy(this, nArg);
 }
 
-int CGObjChar::IsEnemy(int nArg, BYTE byValue)
+int CGObjChar::IsEnemy(INT_PTR nArg, BYTE byValue)
 {
     m_byAllowFilter = byValue;
     int nResult = CallController3(nArg);
@@ -708,7 +709,7 @@ int CGObjChar::IsEnemy(int nArg, BYTE byValue)
     return nResult;
 }
 
-void CGObjChar::BackupDB(int nArg1, int nArg2, DWORD dwGameID)
+void CGObjChar::BackupDB(INT_PTR nArg1, int nArg2, DWORD dwGameID)
 {
     // nArg1: the list of the statements (std::list<std::string>*).
     std::list<std::string>* pList = (std::list<std::string>*)nArg1;
@@ -778,7 +779,7 @@ int CGObjChar::OffsetItemDurability(DWORD dwArg1, DWORD dwArg2)
     return 0;
 }
 
-void CGObjChar::StorageOperation(DWORD dwArg1)
+void CGObjChar::StorageOperation(DWORD_PTR dwArg1)
 {
     BSAssertFail();
 }
@@ -1189,7 +1190,7 @@ BOOL CGObjChar::SetBodyMode(BYTE byArg1, BYTE byArg2, float fArg3, DWORD dwArg4)
     if (IsPC() && !m_EventHandlers.IsEventBlocked(1, 27))
     {
         CGameEventArg arg;
-        arg.WriteDWORD((DWORD)this);
+        arg.WritePtr(this);
         m_EventHandlers.Fire(1, 27, &arg);
     }
     if (byNext != 0xFF && fArg3 > 0.0f)
@@ -1360,8 +1361,8 @@ void CGObjChar::RecalcModifiers()
     DWORD dwMax = 0;
     for (std::vector<void*>::iterator it = m_vecModifier.begin(); it != m_vecModifier.end(); ++it)
     {
-        // +0x304 of the object: { mask, level }.
-        const DWORD* pModifier = *(const DWORD* const*)((const BYTE*)*it + 0x304);
+        // The parameter +0x304 of the skill: { mask, level }.
+        const DWORD* pModifier = ((const RefSkill*)*it)->ParamValueAt(0x304);
         if (pModifier)
         {
             dwMask |= pModifier[0];
@@ -1481,7 +1482,7 @@ BOOL CGObjChar::IsSelfOrOwnCOS(CGObjChar* pObj)
 // ---------------------------------------------------------------------------------------------
 // The interactions, the item drop, the teleport check and the share of a kill
 
-void CGObjChar::WriteAvailableInteractions(DWORD dwArg1, CMsg* pMsg)
+void CGObjChar::WriteAvailableInteractions(DWORD_PTR dwArg1, CMsg* pMsg)
 {
     CGObjChar* pPC = (CGObjChar*)dwArg1;
     // The interactions of the object for this player: CGObj's set copied.
@@ -1534,8 +1535,8 @@ void CGObjChar::WriteAvailableInteractions(DWORD dwArg1, CMsg* pMsg)
     }
 }
 
-int CGObjChar::ForceDropItem(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
-                             DWORD dwArg5, DWORD dwArg6, DWORD dwArg7, DWORD dwArg8)
+int CGObjChar::ForceDropItem(DWORD_PTR dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD_PTR dwArg4,
+                             DWORD dwArg5, DWORD dwArg6, DWORD dwArg7, DWORD_PTR dwArg8)
 {
     const char* pszCodeName = (const char*)dwArg1;
     int nCount = (int)dwArg2;
@@ -1640,8 +1641,8 @@ int CGObjChar::UseTeleport(const DWORD* pTarget, int nFlag)
     if (m_EventHandlers.IsEventBlocked(1, 25) != 1)
     {
         CGameEventArg arg;
-        arg.WriteDWORD((DWORD)this);
-        arg.WriteDWORD((DWORD)pTarget);
+        arg.WritePtr(this);
+        arg.WritePtr(pTarget);
         arg.WriteDWORD((DWORD)nFlag);
         if (m_EventHandlers.Fire(1, 25, &arg) == 3)
             return 1;
@@ -1689,7 +1690,7 @@ int CGObjChar::UseTeleport(const DWORD* pTarget, int nFlag)
 void CGObjChar::RaisePartyEvent(CGObjChar* pTarget, BYTE byKind)
 {
     GOBJ_PARTY_INFO* pInfo = new GOBJ_PARTY_INFO;
-    if (pTarget->GetPartyInfo((DWORD)pInfo) && (pInfo->byFlags & 1) && (pInfo->byFlags & 2))
+    if (pTarget->GetPartyInfo((DWORD_PTR)pInfo) && (pInfo->byFlags & 1) && (pInfo->byFlags & 2))
     {
         // A shared party: the share of slot 325.
         SharePartyEvent(pTarget, byKind);
@@ -1770,7 +1771,7 @@ void CGObjChar::DistributePartyEvent(GOBJ_PARTY_SHARE* pShare, CGObjChar* pTarge
     {
         // Every member of the party of the target in range.
         GOBJ_PARTY_INFO info;                                   // sub_4A7630
-        if (!pTarget->GetPartyInfo((DWORD)&info))
+        if (!pTarget->GetPartyInfo((DWORD_PTR)&info))
             BSAssertFail();
         std::vector<DWORD>::iterator itEnd = info.vecMemberJID.end();
         for (std::vector<DWORD>::iterator it = info.vecMemberJID.begin(); it != itEnd; ++it)
@@ -1886,11 +1887,11 @@ void CGObjChar::RollStorageState(const int* pnArgs)
         bySlot = 7;
     else
         return;
-    BYTE* pItem = (BYTE*)m_Inventory.GetItem(bySlot);
+    CGItem* pItem = m_Inventory.GetItem(bySlot);
     if (!pItem)
         return;
     // The durability (Data) of the item's record.
-    const CInstanceItem* pRecord = *(const CInstanceItem* const*)(pItem + 0x34);
+    const CInstanceItem* pRecord = (const CInstanceItem*)GObj_Cast(pItem)->m_pRecord;
     if (pRecord->Data <= 0 || bySlot == 0xFF)
         return;
     if (m_SkillBlock.Roll(pnArgs[1], 0x4A000000))
@@ -2254,16 +2255,16 @@ DWORD CGObjChar::GetRefID()
 // +0xA0C of a character: set to the refresh flag when the states change.
 BYTE& CGObjChar::SendAbnormalFlag()
 {
-    return *((BYTE*)this + 0xA0C);
+    return this->m_bySendAbnormal;
 }
 
 // (moved from GItemEquip.h: the class is incomplete there)
 // sub_4AB370 (character in edx, value in eax, argument in ecx; GS25's CGObjChar part):
 // CGStorage::ApplySetItemOptLevel2ThisGroup (sub_4B90D0, operation slot 42) of the inventory
 // (+0x1C10) with (pArg, nValue): ecx is pushed last, so it is the first argument.
-void CGObjChar::ApplySetItemOptLevel2ThisGroup(int nValue, void* pArg)
+void CGObjChar::ApplySetItemOptLevel2ThisGroup(INT_PTR nValue, void* pArg)
 {
-    (&m_Inventory)->ApplySetItemOptLevel2ThisGroup((DWORD)pArg,
+    (&m_Inventory)->ApplySetItemOptLevel2ThisGroup((DWORD_PTR)pArg,
                                             (DWORD)nValue);
 }
 
@@ -2295,14 +2296,14 @@ BYTE CGObjChar::GetMobRarity()
 // +0x88: the position of the object (GOBJ_PLACE + 0x0C, GS4).
 const Vector3* CGObjChar::GetPlacePos()
 {
-    return (const Vector3*)((const BYTE*)this + 0x88);
+    return (const Vector3*)&GObj_Cast(this)->m_WorldContext.m_Place.x;
 }
 
 // (moved from GSkillObject.h: the class is incomplete there)
 // The skill block of a character (+0xA30, the active skills and buffs).
 BYTE* CGObjChar::GetSkillBlock()
 {
-    return (BYTE*)this + 0xA30;
+    return (BYTE*)&m_SkillBlock;
 }
 
 // (moved from GameServerExtern.h: the class is incomplete there)
@@ -2325,7 +2326,7 @@ DWORD CGObjChar::GetObjectID()
 // The block +0xA30 of a character (the active skills / buffs).
 BYTE* CGObjChar::GetBlockA30()
 {
-    return (BYTE*)this + 0xA30;
+    return (BYTE*)&m_SkillBlock;
 }
 
 // (moved from Transaction.h: the class is incomplete there)

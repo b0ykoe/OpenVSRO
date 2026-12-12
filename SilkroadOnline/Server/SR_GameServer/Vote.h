@@ -37,7 +37,7 @@ public:
     // vector deleting dtor 0x5EA280
     virtual ~CVote() {}                                                     // 1
     // CVote::vf02 (0x5E7850): ID, kind, +0x10, +0x14; eax: the third argument.
-    virtual DWORD Init(DWORD dwID, BYTE byKind, DWORD dw10, DWORD dw14);    // 2
+    virtual DWORD Init(DWORD dwID, BYTE byKind, DWORD dw10, DWORD_PTR dw14);    // 2
     virtual void Slot03() {}                                                // 3 (nullsub_1)
     // CVote::vf04 (0x5E7870; CVoteManager::RemoveVote): every ballot back to its pool
     // (CVoteResult::FreePtr), then the map is emptied.

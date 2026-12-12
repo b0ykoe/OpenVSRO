@@ -28,6 +28,7 @@
 #include "SR_GameServer/Game.h"
 #include "SR_GameServer/MainProcess.h"
 #include "SR_GameServer/Party.h"
+#include "SR_GameServer/SkillData.h"
 #include "SR_GameServer/WhisperManager.h"
 
 // GObjCharMsg.cpp: the message slots of CGObjChar (376 .. 385; 0x4B0D70 .. 0x4B22A2, with the
@@ -182,7 +183,7 @@ int CGObjChar::OnMoveRequest(CMsg* pMsg)
         return 0;
     if (IsCasting())
         return 0;
-    DWORD dwAbnormal = *(const DWORD*)((const BYTE*)this + 0xD34);
+    DWORD dwAbnormal = this->m_AbnormalStatus.m_dwMask;
     if ((dwAbnormal & 0xC1) || (dwAbnormal & 0x4000))
         return 0;
     if (!StartMove(&move))
@@ -254,7 +255,7 @@ int CGObjChar::OnMoveToPlaceRequest(CMsg* pMsg)
     place.x = 0.0f;
     place.y = 0.0f;
     place.z = 0.0f;
-    pMsg->Read(place);
+    pMsg->ReadBytes((void*)&place, sizeof(place));
     MoveToPlace(place, 7);
     return 0;
 }
@@ -315,13 +316,9 @@ void CGObjChar::ChangeMotion(BYTE byMotion)
     if (IsCasting())
         return;
     // The object +0x1F0 of the skill block (+0xC20): its +0x18 -> +8 -> +0x4A4 data 1 blocks.
-    BYTE* pObj = (BYTE*)m_SkillBlock.m_pTransformBuff;
-    if (pObj)
-    {
-        BYTE* pData = *(BYTE**)(pObj + 0x18);
-        if (pData && **(DWORD**)(*(BYTE**)(pData + 8) + 0x4A4) == 1)
-            return;
-    }
+    Skill::sSkillActor* pObj = m_SkillBlock.m_pTransformBuff;
+    if (pObj && pObj->pData && *pObj->pData->pSkill->ParamValueAt(0x4A4) == 1)
+        return;
     BYTE byCur = GetMotionState();
     if (byCur == 0x12)
         return;

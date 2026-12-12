@@ -887,7 +887,7 @@ CDBRecStream* CRefInstanceGenerator::FindRowInTableByID(unsigned int nSlot, int 
         {
         case 3:
         case 0x11:
-            if (*(const int*)((const BYTE*)pRow + 0x30) == nID)
+            if (*(const int*)(pRow + 1) == nID)
                 return pRow;
             break;
         case 0xC:

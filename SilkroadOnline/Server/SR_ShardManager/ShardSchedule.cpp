@@ -136,15 +136,15 @@ BOOL CShard_ScheduleManager::IsServerBodyReady()
 
 // The query of LoadFromDB: rows come one at a time into a buffer the callback sets up.
 static void PrepareScheduleQuery(CDBQuery& query, ServerFramework::CTrigger* pTrigger,
-                                 void* pRow, int nRowSize)
+                                 void* pRow, INT_PTR nRowSize)
 {
     memset(&query, 0, sizeof(query));
     BS_ASSERT(g_pShardDB);
     query.m_pSession = g_pShardDB->GetSession();
     query.m_pTrigger = pTrigger;
     query.m_nSession = 6;
-    query.m_dwParam = (DWORD)pRow;
-    query.m_pUserData = (void*)(DWORD_PTR)nRowSize;
+    query.m_dwParam = (DWORD_PTR)pRow;
+    query.m_pUserData = (void*)nRowSize;
 }
 
 BOOL CShard_ScheduleManager::LoadFromDB()
@@ -171,14 +171,14 @@ BOOL CShard_ScheduleManager::LoadFromDB()
 // Before a row: the buffer of the query.
 static void ResetRowBuffer(CDBQuery* pQuery)
 {
-    int nSize = (int)(DWORD_PTR)pQuery->m_pUserData;
+    INT_PTR nSize = (INT_PTR)pQuery->m_pUserData;
     pQuery->m_pBuffer = (BYTE*)pQuery->m_dwParam;
-    pQuery->m_nRowSize = nSize;
-    pQuery->m_nBufferSize = nSize;
+    pQuery->m_nRowSize = (int)nSize;
+    pQuery->m_nBufferSize = (int)nSize;
     memset(pQuery->m_pBuffer, 0, nSize);
 }
 
-int CShard_ScheduleManager::OnScheduleDefineRow(DWORD dwQuery, DWORD /*dwUnused*/)
+int CShard_ScheduleManager::OnScheduleDefineRow(DWORD_PTR dwQuery, DWORD_PTR /*dwUnused*/)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (pQuery->m_bRowFetched)
@@ -188,7 +188,7 @@ int CShard_ScheduleManager::OnScheduleDefineRow(DWORD dwQuery, DWORD /*dwUnused*
     return 1;
 }
 
-int CShard_ScheduleManager::OnScheduleRow(DWORD dwQuery, DWORD /*dwUnused*/)
+int CShard_ScheduleManager::OnScheduleRow(DWORD_PTR dwQuery, DWORD_PTR /*dwUnused*/)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (pQuery->m_bRowFetched)

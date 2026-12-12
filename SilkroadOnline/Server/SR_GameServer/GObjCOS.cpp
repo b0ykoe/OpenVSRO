@@ -1,4 +1,5 @@
 #include "SR_GameServer/GObjCOS.h"
+#include "SR_GameServer/AITactics.h"
 
 #include <string.h>
 
@@ -188,7 +189,7 @@ int CGObjCOS::CalcInventorySize(BYTE byOwnerLevel)
     return nSize;
 }
 
-int CGObjCOS::CreateInventory(DWORD dwArg1)
+int CGObjCOS::CreateInventory(DWORD_PTR dwArg1)
 {
     CharData* pData = (CharData*)dwArg1;
     const RefObjChar* pRef = (const RefObjChar*)m_pRecord->m_pRefObj;
@@ -212,7 +213,7 @@ int CGObjCOS::CreateInventory(DWORD dwArg1)
 // sub_4DDCC0 (the body of CGObjPC::GetID64, GObjPC.cpp, in the vftables of every COS)
 __int64 CGObjCOS::GetID64()
 {
-    return (__int64)*(DWORD*)((BYTE*)m_pRecord + 0x20);
+    return (__int64)(DWORD)((CInstanceCOS*)m_pRecord)->ID;
 }
 
 const char* CGObjCOS::GetOwnerName()
@@ -308,7 +309,7 @@ int CGObjCOS::DropItems(CGObjChar* pKiller)
     return CGObjNPC::DropItems(pKiller);
 }
 
-void CGObjCOS::BackupDB(int nArg1, int nArg2, DWORD dwGameID)
+void CGObjCOS::BackupDB(INT_PTR nArg1, int nArg2, DWORD dwGameID)
 {
     if (nArg2 & 8)
         CGObjChar::BackupDB(nArg1, nArg2, dwGameID);
@@ -323,7 +324,7 @@ int CGObjCOS::FollowOwner()
         COS_FOLLOW_ARG arg;
         arg.dwKind = 1;
         arg.dwOwnerID = m_pOwner->m_dwGameID;
-        return m_pCmdSource->OnEvent(11, (DWORD)&arg, 0);
+        return m_pCmdSource->OnEvent(11, (DWORD_PTR)&arg, 0);
     }
     BSAssertFail();
     return SetLifeState(3, 0xFF, 0.0f);
@@ -394,7 +395,7 @@ WORD CGObjCOS::OnOwnerCommand(CMsg* pMsg)
             pMsg->SkipRemaining();
             return 0x4407;
         }
-        if (IsAttackableCOS() && *(DWORD*)((BYTE*)m_pCmdSource + 0xBC))
+        if (IsAttackableCOS() && static_cast<AI::CTactics*>(m_pCmdSource)->m_aTarget[0].dwID)
             m_pCmdSource->OnEvent(0x13, 0, 0);
         GOBJ_MOVE_INFO move;
         memset(&move, 0, sizeof(move));
@@ -425,7 +426,7 @@ WORD CGObjCOS::OnOwnerCommand(CMsg* pMsg)
             if (pTarget->IsCOS() == 1)
                 pTarget = ((CGObjCOS*)pTarget)->m_pOwner;
             DWORD dwError = 0x3009;
-            if (!CheckAttackable((int)pTarget, 0, (int)&dwError))
+            if (!CheckAttackable((INT_PTR)pTarget, 0, (INT_PTR)&dwError))
             {
                 SendCommandError(this, 2, (WORD)dwError);
                 return 3;
@@ -474,7 +475,7 @@ WORD CGObjCOS::OnOwnerCommand(CMsg* pMsg)
         pMsg->Read(*(COS_CMD_POS*)&place.x);
         if (!RegionID::IsNear(&GetPlace().wRegionID, &place.wRegionID))
             return 4;
-        m_pCmdSource->OnEvent(0x1B, (DWORD)&place, 0);
+        m_pCmdSource->OnEvent(0x1B, (DWORD_PTR)&place, 0);
         return 1;
     }
 
@@ -552,7 +553,7 @@ int CGObjCOS::IsThiefSideJob()
     return m_pOwner->IsThiefSideJob();
 }
 
-int CGObjCOS::IsJobEnemy(DWORD dwArg1)
+int CGObjCOS::IsJobEnemy(DWORD_PTR dwArg1)
 {
     if (!m_pOwner)
         BSAssertFail();
@@ -628,7 +629,7 @@ int CGObjCOS::MoveBy(const Vector3* pStep)
         place.x = cur.x;
         place.y = cur.y;
         place.z = cur.z;
-        if (m_pOwner->vf392((DWORD)pStep) == 1)
+        if (m_pOwner->vf392((DWORD_PTR)pStep) == 1)
             nResult = m_pOwner->MoveToPlace(place, 0);
     }
     return nResult;
@@ -640,7 +641,7 @@ void CGObjCOS::SetSpeedMode(BYTE byMode)
     SendStateChange(1, (BYTE)((byMode != 0) + 2));
 }
 
-int CGObjCOS::CanChangeRegion(DWORD dwFrom, DWORD dwTo)
+int CGObjCOS::CanChangeRegion(DWORD_PTR dwFrom, DWORD_PTR dwTo)
 {
     if (!dwTo)
         return 0;
@@ -658,7 +659,7 @@ int CGObjCOS::CanChangeRegion(DWORD dwFrom, DWORD dwTo)
     return 0;
 }
 
-void CGObjCOS::OnDeath(DWORD dwArg1)
+void CGObjCOS::OnDeath(DWORD_PTR dwArg1)
 {
     if (m_pOwner && IsVehicle() == 1)
     {
@@ -745,11 +746,11 @@ CTimedJobManager* CGObjCOS_Pet::vf374()
 
 DWORD CParty::RotateMembers(BYTE* pParty)
 {
-    std::list<DWORD*>& listMember = *(std::list<DWORD*>*)(pParty + 0x20);
+    std::list<void*>& listMember = ((CParty*)pParty)->m_list20;
     if (listMember.empty())
         return 0;
-    DWORD* pMember = listMember.front();
+    void* pMember = listMember.front();
     listMember.erase(listMember.begin());
     listMember.push_back(pMember);
-    return pMember[1];
+    return ((sPartyMember*)pMember)->m_Info.m_dwID;
 }

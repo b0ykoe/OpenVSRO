@@ -1,4 +1,5 @@
 #include "SR_GameServer/GameWorldLayer.h"
+#include "NavMesh_new/RegionManagerBody.h"
 
 #include "SR_GameServer/GameEventArg.h"
 #include "SR_GameServer/GameExtern.h"          // g_wGameServerIndex
@@ -19,9 +20,9 @@ namespace
 
 // The place data of an event zone (the _RefEventZone row's +0xDC): +0xC the region, +0x10 /
 // +0x14 / +0x18 the position, +0x1C the angle.
-const BYTE* EventZone_GetPlaceData(const RefTeleportLinkedEvent* pZone)
+const SNavCallBack* EventZone_GetPlaceData(const RefTeleportLinkedEvent* pZone)
 {
-    return (const BYTE*)pZone->dwDC;
+    return (const SNavCallBack*)pZone->dwDC;
 }
 
 }  // namespace
@@ -60,7 +61,7 @@ CGObjChar* CGameWorldLayer::CreateEventZoneObject(const RefTeleportLinkedEvent* 
     }
     if (!pRefObj)
         return NULL;
-    WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+    WORD wTypeID = ((const RefObjCommon*)pRefObj)->TypeID;
     if (!TypeID_Is4_2(&wTypeID))
         return NULL;
 
@@ -68,9 +69,9 @@ CGObjChar* CGameWorldLayer::CreateEventZoneObject(const RefTeleportLinkedEvent* 
     CDBTable* pTable = GetSingleton_CShardDB()->GetTable(0x1B);
     if (!pTable)
         return NULL;
-    DWORD dwRefObjID = *(const DWORD*)(pRefObj + 0x08);
+    DWORD dwRefObjID = (DWORD)((const RefObjCommon*)pRefObj)->ID;
     CDBRecord* pRecord = ((CDBTable*)pTable)->CreateRecord();
-    *(DWORD*)((BYTE*)pRecord + 0x20) = dwRefObjID;          // CInstanceStruct::m_nRefObjID
+    static_cast<CInstanceStruct*>(pRecord)->m_nRefObjID = (int)dwRefObjID;
     if (!dwRefObjID)
         BSAssertFail();
     CGObjChar* pObj = CGObjFactory::CreateNPC(dwWorldLayer, pRecord, NULL, (void*)pZone, 1);
@@ -80,16 +81,16 @@ CGObjChar* CGameWorldLayer::CreateEventZoneObject(const RefTeleportLinkedEvent* 
         return NULL;
     }
 
-    const BYTE* pData = EventZone_GetPlaceData(pZone);
+    const SNavCallBack* pData = EventZone_GetPlaceData(pZone);
     GOBJ_PLACE place;
     place.dw00 = 0;
     place.dw04 = 0;
-    place.wRegionID = *(const WORD*)(pData + 0x0C);
+    place.wRegionID = pData->m_wRegionID;
     place.w0A = 0;          // the original leaves the stack's high WORD here
-    place.x = *(const float*)(pData + 0x10);
-    place.y = *(const float*)(pData + 0x14);
-    place.z = *(const float*)(pData + 0x18);
-    float fAngle = *(const float*)(pData + 0x1C);
+    place.x = pData->m_fX;
+    place.y = pData->m_fY;
+    place.z = pData->m_fZ;
+    float fAngle = pData->m_fRadius;
     if (!GObj_Cast((CGObj*)pObj)->EnterWorld(dwWorldLayer, place, place, fAngle, 1))
     {
         GetSingleton_CGame()->RemoveObject((CGObj*)pObj);
@@ -231,7 +232,7 @@ BYTE CGameWorldLayer::Slot06()
         && !m_EventHandlers.IsEventBlocked(0, 19))
     {
         CGameEventArg arg;
-        arg.WriteDWORD((DWORD)(DWORD_PTR)m_mapUser.begin()->second);
+        arg.WritePtr(m_mapUser.begin()->second);
         m_EventHandlers.Fire(0, 19, &arg);
     }
     m_ActorMgr.Update();
@@ -245,7 +246,7 @@ BYTE CGameWorldLayer::Slot06()
             if (byResult != 1)
             {
                 CGameEventArg arg;
-                arg.WriteDWORD((DWORD)(DWORD_PTR)m_mapUser.begin()->second);
+                arg.WritePtr(m_mapUser.begin()->second);
                 return (BYTE)m_EventHandlers.Fire(2, 19, &arg);
             }
         }
@@ -351,7 +352,7 @@ void CGameWorldLayer::GiveExpToMembers(BOOL bAlliance, DWORD dwID, __int64 nMult
             BSAssertFail();
             return;
         }
-        __int64 nExp = (__int64)*(const DWORD*)(pLevel + 0x1C) * nMultiplier;
+        __int64 nExp = (__int64)(DWORD)((const RefLevelData*)pLevel)->GUST_Mob_Exp * nMultiplier;
         // The sixth argument is a stale stack DWORD in the binary (slot 92 takes 0x18 bytes, five
         // are pushed); 0 here.
         GObj_Cast(pPC)->OffsetExpPoint(0, 0, 0, (int)(DWORD)nExp, (int)(DWORD)(nExp >> 32), 0);

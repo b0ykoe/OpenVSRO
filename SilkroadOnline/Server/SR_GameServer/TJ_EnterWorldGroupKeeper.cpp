@@ -65,7 +65,7 @@ void CTJ_EnterWorldGroupKeeper::ReturnToPool()
 }
 
 // CTJ_EnterWorldGroupKeeper::vf12: the seconds are taken before the message, the job ID after.
-BOOL CTJ_EnterWorldGroupKeeper::Start()
+INT_PTR CTJ_EnterWorldGroupKeeper::Start()
 {
     CDateTime now = CDateTime::GetCurrent();
     CDateTime end((__time32_t)GetRecord()->GetTimeToKeep());

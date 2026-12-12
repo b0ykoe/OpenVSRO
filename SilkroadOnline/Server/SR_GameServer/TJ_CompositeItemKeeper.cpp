@@ -64,7 +64,7 @@ int CTJ_CompositeItemKeeper::Initialize(CTimedJobManager* pMgr, CGObjChar* pOwne
 }
 
 // CTJ_CompositeItemKeeper::vf12
-BOOL CTJ_CompositeItemKeeper::Start()
+INT_PTR CTJ_CompositeItemKeeper::Start()
 {
     if (!m_pWork)
         BSAssertFail();

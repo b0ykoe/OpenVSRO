@@ -62,15 +62,15 @@ public:
     // 30 (sub_914A60, folded in the four boxes; QEV_CHINS_HERO_BOX.cpp): the talk of the box.
     // Kind 0: without the key m_psz854; with the key and a free slot slot 25 opens the box and
     // the menu closes; with the key and no free slot m_psz858. Kind 2 closes the menu.
-    virtual int OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 30
+    virtual INT_PTR OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 30
     // 36 (sub_877A00, folded; QEV_CH_EVENT_KISAENG_070919.h): the event 1 to slot 30.
-    virtual int OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)   // 36
+    virtual INT_PTR OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)   // 36
     {
         return OnEvent30(pObj, nEvent, nKind, pPlayer);
     }
     // 38 (sub_914420, folded; QEV_CHINS_HERO_BOX.cpp): a monster of the tomb killed by the
     // player drops the key by the drop ratio (8 times the ratio for a party monster).
-    virtual int OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 38
+    virtual INT_PTR OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 38
 
     // sub_9140F0 (player in esi; QEV_CHINS_TRIAL_BOX.cpp): the percent of the maximum HP taken
     // from a PC (at least 1 HP left) with the text _02. 1; IsPC's 0 for another object.

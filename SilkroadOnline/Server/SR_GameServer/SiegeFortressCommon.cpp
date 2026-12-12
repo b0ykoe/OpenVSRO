@@ -1,4 +1,5 @@
 #include "SR_GameServer/SiegeFortressCommon.h"
+#include "NavMesh_new/RegionManagerBody.h"
 
 #include "ServerFramework/ServerBody.h"           // g_pSelfBody
 #include "ServerCommon/ByteStream.h"
@@ -727,14 +728,14 @@ static DWORD SiegeFortress_WorldLayer(WORD wWorldID)
 }
 
 // sub_61D140
-BOOL CSiegeFortress::CallWorldSlot33(DWORD dwArg1, DWORD dwArg2)
+BOOL CSiegeFortress::CallWorldSlot33(DWORD dwArg1, DWORD_PTR dwArg2)
 {
     DWORD dwKey = SiegeFortress_WorldLayer(m_w10);
     return GetSingleton_CGameWorldMgr()->Sub5F8700(dwKey, dwArg1, dwArg2);
 }
 
 // sub_61D190
-BOOL CSiegeFortress::CallWorldSlot34(DWORD dwArg1, DWORD dwArg2)
+BOOL CSiegeFortress::CallWorldSlot34(DWORD dwArg1, DWORD_PTR dwArg2)
 {
     DWORD dwKey = SiegeFortress_WorldLayer(m_w10);
     return GetSingleton_CGameWorldMgr()->Sub5F8740(dwKey, dwArg1, dwArg2);
@@ -759,7 +760,7 @@ int CSiegeFortress::CallWorldSlot40()
 }
 
 // sub_61F230
-int CSiegeFortress::CallWorldSlot10Kind4()
+INT_PTR CSiegeFortress::CallWorldSlot10Kind4()
 {
     DWORD dwWorldID = m_w10;
     return GetSingleton_CGameWorldMgr()->Sub5F7400(dwWorldID, 4, 0);
@@ -1356,9 +1357,9 @@ void CSiegeFortress::GiveRewards(CGuild* pGuild)
     BYTE byKind = 0x13;
     pMsg->WriteBytes(&byKind, 1);
     if (pAlliance && bAllianceExp)
-        CallWorldSlot33(GetOwnerAllianceID(), (DWORD)(DWORD_PTR)pMsg);
+        CallWorldSlot33(GetOwnerAllianceID(), (DWORD_PTR)pMsg);
     else
-        CallWorldSlot34((DWORD)AssertedRecord(m_pRecord)->GuildID, (DWORD)(DWORD_PTR)pMsg);
+        CallWorldSlot34((DWORD)AssertedRecord(m_pRecord)->GuildID, (DWORD_PTR)pMsg);
 }
 
 // sub_627CD0. The fortress of the record is not checked for NULL.
@@ -2524,8 +2525,8 @@ int CSiegeFortressCommon::SpawnObjects()
             CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
             float fExcept = (float)(DWORD)pRef->Except[0].Value;
             CGObjSiegeObject* pObj = (CGObjSiegeObject*)pWorldMgr->SpawnMonster(
-                &place, dwWorldLayer, 0, (const BYTE*)pRef, 0, (int)pAI, pRecord->Direction,
-                0.0f, 0, (int)&data, 0, fExcept, 1);
+                &place, dwWorldLayer, 0, (const BYTE*)pRef, 0, (INT_PTR)pAI, pRecord->Direction,
+                0.0f, 0, (INT_PTR)&data, 0, fExcept, 1);
             if (!pObj)
             {
                 BSAssertFail();
@@ -2554,16 +2555,18 @@ int CSiegeFortressCommon::SpawnObjects()
                 BSAssertFail();
                 return 0;
             }
-            const BYTE* pZone = *(const BYTE* const*)(pSpot + 0xDC);
+            const SNavCallBack* pZone =
+        (const SNavCallBack*)((const RefTeleportLinkedEvent*)pSpot)->dwDC;
             place.dw00 = 0;
-            place.wRegionID = *(const WORD*)(pZone + 0x0C);
-            place.pos = *(const Vector3*)(pZone + 0x10);
+            place.wRegionID = pZone->m_wRegionID;
+            place.pos = *(const Vector3*)&pZone->m_fX;
             if (!g_pRegionManager->ResolveCell(&place, NULL))
             {
                 LogPrintf(0x2000000,
                           "invalid Register Siege Struct gen position is designated! [%s] : "
                           "[%d, %f, %f, %f]",
-                          ((const std::string*)(pSpot + 0x08))->c_str(), place.wRegionID,
+                          ((const RefTeleportLinkedEvent*)pSpot)->CodeName128.c_str(),
+                              place.wRegionID,
                           (double)place.pos.x, (double)place.pos.y, (double)place.pos.z);
                 m_list54.erase(m_list54.begin());
                 continue;
@@ -2579,8 +2582,8 @@ int CSiegeFortressCommon::SpawnObjects()
             CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
             float fExcept = (float)(DWORD)pRef->Except[0].Value;
             CGObjSiegeStruct* pStruct = (CGObjSiegeStruct*)pWorldMgr->SpawnMonster(
-                &place, dwWorldLayer, 0, (const BYTE*)pRef, 0, (int)pAI,
-                *(const float*)(pZone + 0x1C), 0.0f, 0, (int)&data, 0, fExcept, 1);
+                &place, dwWorldLayer, 0, (const BYTE*)pRef, 0, (INT_PTR)pAI,
+                pZone->m_fRadius, 0.0f, 0, (INT_PTR)&data, 0, fExcept, 1);
             if (!pStruct)
             {
                 BSAssertFail();
@@ -2740,15 +2743,12 @@ int CSiegeFortress::SetRecord(CInstanceSiegeFortress* pRecord)
     const BYTE* pWorldRef = GetSingleton_CGameReferenceData()->FindWorldRef((DWORD)pDungeon->WorldID);
     int nRegion = 0;
     Vector3 vGate;
-    if (!pWorldRef
-        || !GetSingleton_CGameReferenceData()->GetParamInt("ENTER_GATE_TARGAET_REGION",
-                                                           pWorldRef + 0x34, &nRegion)
-        || !GetSingleton_CGameReferenceData()->GetParamFloat("ENTER_GATE_TARGAET_X",
-                                                             pWorldRef + 0x34, &vGate.x)
-        || !GetSingleton_CGameReferenceData()->GetParamFloat("ENTER_GATE_TARGAET_Y",
-                                                             pWorldRef + 0x34, &vGate.y)
-        || !GetSingleton_CGameReferenceData()->GetParamFloat("ENTER_GATE_TARGAET_Z",
-                                                             pWorldRef + 0x34, &vGate.z))
+    const BYTE* pConfig = (const BYTE*)&((const RefGameWorld*)pWorldRef)->ConfigGroupCodeName128;
+    CReferenceData* pParams = GetSingleton_CGameReferenceData();
+    if (!pWorldRef || !pParams->GetParamInt("ENTER_GATE_TARGAET_REGION", pConfig, &nRegion) ||
+        !pParams->GetParamFloat("ENTER_GATE_TARGAET_X", pConfig, &vGate.x) ||
+        !pParams->GetParamFloat("ENTER_GATE_TARGAET_Y", pConfig, &vGate.y) ||
+        !pParams->GetParamFloat("ENTER_GATE_TARGAET_Z", pConfig, &vGate.z))
     {
         BSAssertFail();
         return 0;
@@ -2756,12 +2756,12 @@ int CSiegeFortress::SetRecord(CInstanceSiegeFortress* pRecord)
 
     sGameWorldCreateParam param;
     param.m_dw0 = 0;
-    param.m_b4 = pWorldRef[0x26];
+    param.m_b4 = ((const RefGameWorld*)pWorldRef)->WorldEntryType;
     param.m_dw8 = GetFortressID();
-    param.m_b12 = pWorldRef[0x27];
-    param.m_b13 = pWorldRef[0x28];
-    param.m_dwDuration = *(const DWORD*)(pWorldRef + 0x2C);
-    param.m_dwEmptyRemainTime = *(const DWORD*)(pWorldRef + 0x30);
+    param.m_b12 = ((const RefGameWorld*)pWorldRef)->WorldEntranceType;
+    param.m_b13 = ((const RefGameWorld*)pWorldRef)->WorldLeaveType;
+    param.m_dwDuration = (DWORD)((const RefGameWorld*)pWorldRef)->WorldDurationTime;
+    param.m_dwEmptyRemainTime = (DWORD)((const RefGameWorld*)pWorldRef)->WorldEmptyRemainTime;
     param.m_b24 = 0;
     m_Dungeon.m_w00 = (WORD)nRegion;
     m_Dungeon.m_vPos = vGate;
@@ -2778,7 +2778,7 @@ int CSiegeFortress::SetRecord(CInstanceSiegeFortress* pRecord)
     }
     // The teleports of the reference data (map +0xB8), walked with a counter against the size.
     DwordPtrMap* pTeleports =
-        (DwordPtrMap*)((BYTE*)GetSingleton_CGameReferenceData() + 0xB8);
+        (DwordPtrMap*)&GetSingleton_CGameReferenceData()->m_mapTeleport;
     size_t nCount = pTeleports->size();
     if (nCount)
     {
@@ -2786,9 +2786,9 @@ int CSiegeFortress::SetRecord(CInstanceSiegeFortress* pRecord)
         for (DwordPtrMap::iterator it = pTeleports->begin();;)
         {
             const AJ_POINT_RECORD* pPoint = (const AJ_POINT_RECORD*)it->second;
-            if (!_stricmp(pPoint->strCodeName.c_str(), pRef->LinkedTeleportCodeName.c_str()))
+            if (!_stricmp(pPoint->CodeName128.c_str(), pRef->LinkedTeleportCodeName.c_str()))
             {
-                m_dw78 = pPoint->dwID;
+                m_dw78 = pPoint->ID;
                 return 1;
             }
             ++nIndex;
@@ -3598,9 +3598,9 @@ int CSiegeFortress::AddBattleKill(CGObjPC* pPC)
         *pMsg << strName.c_str();
         pMsg->WriteBytes(&byNextRank, 1);
         if (pPC->GetAllianceID())                                           // sub_4EA630
-            CallWorldSlot33(pPC->GetAllianceID(), (DWORD)(DWORD_PTR)pMsg);
+            CallWorldSlot33(pPC->GetAllianceID(), (DWORD_PTR)pMsg);
         else
-            CallWorldSlot34(pPC->GetGuildID(), (DWORD)(DWORD_PTR)pMsg);
+            CallWorldSlot34(pPC->GetGuildID(), (DWORD_PTR)pMsg);
     }
     else
     {
@@ -4030,7 +4030,7 @@ void* SiegeQuery_Spawn(GOBJ_PLACE* pPlace, DWORD dwWorldLayer, const RefObjChar*
     float fExcept = (float)(DWORD)pRef->Except[0].Value;
     return GetSingleton_CGameWorldMgr()->SpawnMonster(pPlace, dwWorldLayer, 0,
                                                        (const BYTE*)pRef, 0, 0, fAngle, 0.0f, 0,
-                                                       (int)pData, 0, fExcept, 1);
+                                                       (INT_PTR)pData, 0, fExcept, 1);
 }
 
 // The structure record of STRUCT_ADD / STRUCT_UPGRADE (table 0x2A): FortressID (group 2),
@@ -4072,13 +4072,14 @@ CGObjSiegeStruct* CSiegeFortress::SpawnQueryStruct(SiegeFortressStruct*& pBlock,
     }
     // The event zone of the spot entry (+0xDC; region WORD +0x0C, position +0x10, angle +0x1C),
     // read by offset like CSiegeFortressCommon::SpawnObjects.
-    const BYTE* pZone = *(const BYTE* const*)(pSpot + 0xDC);
+    const SNavCallBack* pZone =
+        (const SNavCallBack*)((const RefTeleportLinkedEvent*)pSpot)->dwDC;
     GOBJ_PLACE place;
     place.dw00 = 0;
     place.dw04 = 0;
     place.w0A = 0;
-    place.wRegionID = *(const WORD*)(pZone + 0x0C);
-    place.pos = *(const Vector3*)(pZone + 0x10);
+    place.wRegionID = pZone->m_wRegionID;
+    place.pos = *(const Vector3*)&pZone->m_fX;
     if (!g_pRegionManager->ResolveCell(&place, NULL))
     {
         LogPrintf(0x2000000, pszPosLog, place.wRegionID, (double)place.pos.x,
@@ -4097,7 +4098,7 @@ CGObjSiegeStruct* CSiegeFortress::SpawnQueryStruct(SiegeFortressStruct*& pBlock,
     SiegeQuery_FillStructRecord(pRecord, GetFortressID(), pBlock);
     pData->m_pRecord = pRecord;
     CGObjSiegeStruct* pStruct = (CGObjSiegeStruct*)SiegeQuery_Spawn(
-        &place, dwWorldLayer, pRef, *(const float*)(pZone + 0x1C), pData);
+        &place, dwWorldLayer, pRef, pZone->m_fRadius, pData);
     if (!pStruct)
     {
         BSAssertFail();
@@ -4195,7 +4196,7 @@ void CSiegeFortress::OnQuerySucceeded(AQ_Siege* pJob)
             pNotify->WriteBytes(&byNotify, 1);
             pNotify->WriteBytes(&dwFortressID, 4);
             pNotify->WriteBytes(&byNPCHired, 1);
-            CallWorldSlot34(pPC->GetGuildID(), (DWORD)(DWORD_PTR)pNotify);  // sub_61D190
+            CallWorldSlot34(pPC->GetGuildID(), (DWORD_PTR)pNotify);  // sub_61D190
         }
         GetSingleton_CLogBuilder()->LogCharByID(NULL, dwCharID, 0xE9, (DWORD)(byOld ^ byHired), 0);
         return;

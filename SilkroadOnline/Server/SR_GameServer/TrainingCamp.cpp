@@ -435,7 +435,7 @@ WORD CTrainingCampManager::RequestNotice(CGObjPC* pPC, std::string* pText, std::
     size_t nText = pText->size();
     if (!nText || nText > 0x800)
         return CAMP_ERROR_BAD_NOTICE;
-    return SendJobReq(7, pPC, NULL, (DWORD)pTitle->c_str(), (DWORD)pText->c_str(), 0) != 0
+    return SendJobReq(7, pPC, NULL, (DWORD_PTR)pTitle->c_str(), (DWORD_PTR)pText->c_str(), 0) != 0
                ? 1 : 2;
 }
 
@@ -547,7 +547,7 @@ int CTrainingCampManager::SendBoardJob(CMsg* pMsg, CGObjPC* pPC, BYTE byQueryTyp
         pJob->m_RegInfo.m_dw04 = pPC->GetTrainingCampID();
         break;
     case 18:
-        pMsg->Read(pJob->m_dwSubjectID);
+        pMsg->ReadDword(pJob->m_dwSubjectID);
         break;
     case 19:
         // The answer byte is read into the query type parameter, as in the binary.
@@ -584,7 +584,7 @@ static const char* const CAMP_JOB_NO_MEMBER =
 
 // sub_5DF5C0: the binary would write through the NULL result of a failed operator new.
 int CTrainingCampManager::SendJobReq(BYTE byQueryType, CGObjPC* pPC, void* pArg,
-                                     DWORD dwValue1, DWORD dwValue2, DWORD dwValue3)
+                                     DWORD_PTR dwValue1, DWORD_PTR dwValue2, DWORD dwValue3)
 {
     trs_sm_trainingcampjob* pJob = new trs_sm_trainingcampjob(pPC->m_dwGameID);
     pJob->m_byQueryType = byQueryType;
@@ -1603,7 +1603,7 @@ void CTrainingCampManager::OnCampCreated(trs_sm_trainingcampjob* pJob)
         BSAssertFail();
     GetSingleton_CLogBuilder()->LogChar(szText, pPC, 104, 1, 0);
     CMsg* pMsg = CampJob_NewAnswer(pPC, 0xB470);
-    CTrainingCamp* pCamp = FindCampByID(pJob->m_dwParam2);
+    CTrainingCamp* pCamp = FindCampByID((DWORD)pJob->m_dwParam2);
     if (pCamp)
     {
         pCamp->AttachPC(pPC);
@@ -1630,8 +1630,8 @@ void CTrainingCampManager::OnJoinRequested(trs_sm_trainingcampjob* pJob)
 // sub_5DFE10
 void CTrainingCampManager::OnMemberJoined(trs_sm_trainingcampjob* pJob)
 {
-    DWORD dwCampID = pJob->m_dwSubjectID;
-    CTrainingCamp* pCamp = FindCampByID(dwCampID);
+    DWORD_PTR dwCampID = pJob->m_dwSubjectID;
+    CTrainingCamp* pCamp = FindCampByID((DWORD)dwCampID);
     if (!pCamp)
         return;
     CGObjPC* pTarget = CGame::FindPCByJID(pJob->m_dwTarget);
@@ -1708,9 +1708,9 @@ void CTrainingCampManager::OnGraduated(trs_sm_trainingcampjob* pJob)
 // sub_5DFF00
 void CTrainingCampManager::OnCampLeft(trs_sm_trainingcampjob* pJob)
 {
-    DWORD dwCampID = pJob->m_dwSubjectID;
+    DWORD_PTR dwCampID = pJob->m_dwSubjectID;
     CGObjPC* pPC = CGame::FindPCByJID(pJob->m_dwRequester);
-    if (!pPC || !FindCampByID(dwCampID))
+    if (!pPC || !FindCampByID((DWORD)dwCampID))
     {
         BSAssertFail();
         return;
@@ -1725,7 +1725,7 @@ void CTrainingCampManager::OnBoardRegistered(trs_sm_trainingcampjob* pJob)
     if (!pPC)
     {
         CMsg* pMsg = NewCampNotify18();
-        pMsg->WriteBytes(&pJob->m_dwSubjectID, 4);
+        pMsg->WriteDword(pJob->m_dwSubjectID);
         CMainProcess::SendToShardManager(pMsg);
         return;
     }
@@ -1746,7 +1746,7 @@ void CTrainingCampManager::OnBoardChanged(trs_sm_trainingcampjob* pJob)
     if (!pPC)
     {
         CMsg* pMsg = NewCampNotify18();
-        pMsg->WriteBytes(&pJob->m_dwSubjectID, 4);
+        pMsg->WriteDword(pJob->m_dwSubjectID);
         CMainProcess::SendToShardManager(pMsg);
         return;
     }
@@ -1762,7 +1762,7 @@ void CTrainingCampManager::OnBoardRemoved(trs_sm_trainingcampjob* pJob)
     if (!pPC)
         return;
     CMsg* pMsg = CampJob_NewAnswer(pPC, 0xB47C);
-    pMsg->WriteBytes(&pJob->m_dwSubjectID, 4);
+    pMsg->WriteDword(pJob->m_dwSubjectID);
     pPC->SendMsgToPeer(pMsg);
 }
 

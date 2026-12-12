@@ -21,36 +21,36 @@
 // the menu closed and the spots; a failed reward is logged. The binary returns void: eax is
 // the last call's result here (0 where it ends on a test).
 template <class TQuest>
-int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;   // eax not set
-    sQuestMenuContext* pMenu = (sQuestMenuContext*)(DWORD_PTR)pPlayer->GetMenuContext();
+    sQuestMenuContext* pMenu = (sQuestMenuContext*)pPlayer->GetMenuContext();
     pPlayer->GetQuestData(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
         {
             pMenu->m_dwPage = 1;
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkProgress,
-                                     (DWORD)(DWORD_PTR)&m_apszAnswer[1], 2, dwHandler, 0, 0);
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkProgress,
+                                     (DWORD_PTR)&m_apszAnswer[1], 2, dwHandler, 0, 0);
         }
         if (pPlayer->GetQuestStatus(m_dwID) == 1 || pPlayer->GetQuestStatus(m_dwID) == 7 ||
             pPlayer->GetQuestStatus(m_dwID) == 8)
         {
-            if ((unsigned int)pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)TQuest::s_pszItem, 2, 0, 1) <
+            if ((unsigned int)pPlayer->InquireSameItem(0, (DWORD_PTR)TQuest::s_pszItem, 2, 0, 1) <
                 (unsigned int)TQuest::s_nItemCount)
             {
                 pMenu->m_dwPage = 2;
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkCannot,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkCannot,
+                                         (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
             if (!CanPayQuest(pPlayer))
             {
                 pMenu->m_dwPage = 2;
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkFail,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkFail,
+                                         (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
         }
         else if (pPlayer->GetQuestStatus(m_dwID) != 2)
@@ -58,7 +58,7 @@ int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
             return 0;
         }
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
     {
@@ -79,14 +79,14 @@ int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
         DWORD dwResponse = pMenu->m_dwResponse;
         pMenu->m_dwPage = 2;
         if (dwResponse != 5)
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkNoReward,
-                                     (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
-        int nResult = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkNoReward,
+                                     (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+        INT_PTR nResult = pPlayer->PrepareQuestData(m_dwID, 0, 0);
         if (nResult != 1)
             return nResult;
         StartQuest(pPlayer);
-        pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkAccept,
-                          (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+        pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkAccept,
+                          (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
         nResult = pPlayer->GetQuestData(m_dwID);
         if (!nResult)
             return nResult;
@@ -99,7 +99,7 @@ int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
     }
     if (pMenu->m_dwPage != 3)
         return 0;
-    sBasicQuestData* pPayData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(m_dwID);
+    sBasicQuestData* pPayData = (sBasicQuestData*)pPlayer->GetQuestData(m_dwID);
     if (!pPayData)
     {
         g_pEventGameServer->Log(0x2000000,
@@ -108,16 +108,16 @@ int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
         return 0;   // the binary returns Log's eax (void)
     }
     DWORD dwResult = 0;
-    if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+    if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult))
     {
         pMenu->m_dwPage = 2;
-        return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkFail,
-                                 (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+        return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkFail,
+                                 (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
     }
     for (int i = 0; i < TQuest::s_nItemCount; ++i)
     {
-        int nSlot = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)TQuest::s_pszItem, 0, 0, 1);
-        pPlayer->DelItem_EXT(0, (DWORD)nSlot, 1, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+        int nSlot = pPlayer->InquireSameItem(0, (DWORD_PTR)TQuest::s_pszItem, 0, 0, 1);
+        pPlayer->DelItem_EXT(0, (DWORD)nSlot, 1, (DWORD_PTR)&dwResult, 0, 0);
         if ((WORD)dwResult != 1)
             return 0;   // eax: the compare's leftover (not the result)
     }
@@ -141,7 +141,7 @@ int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
 
 // sub_9108B0 (slot 63, folded): CBasicQuest::DropGatherQuest (QNO_RM_ARCHEMY_8.cpp).
 template <class TQuest>
-int CQMeetrocEct<TQuest>::DropQuest(IGObj* pPlayer, int nArg)
+INT_PTR CQMeetrocEct<TQuest>::DropQuest(IGObj* pPlayer, int nArg)
 {
     return DropGatherQuest(pPlayer, nArg);
 }

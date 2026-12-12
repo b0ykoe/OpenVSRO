@@ -23,7 +23,7 @@ CAISTATE_CUSTOM_SPAWN_SUMMON_SHYTAN::CAISTATE_CUSTOM_SPAWN_SUMMON_SHYTAN()
     m_wStateID = AI_STATE_CUSTOM_SPAWN_SUMMON_SHYTAN;
 }
 
-int CAISTATE_CUSTOM_SPAWN_SUMMON_SHYTAN::OnCSNM15(DWORD dwParam1, DWORD dwParam2)
+int CAISTATE_CUSTOM_SPAWN_SUMMON_SHYTAN::OnCSNM15(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->ChangeState(AI_STATE_IDLE, 0, 0);
     return 1;
@@ -32,7 +32,7 @@ int CAISTATE_CUSTOM_SPAWN_SUMMON_SHYTAN::OnCSNM15(DWORD dwParam1, DWORD dwParam2
 // ---------------------------------------------------------------------------------------------
 // HOLDON / FOLLOW / WATCHOUT / PATROL
 
-int CAIState_HOLDON::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_HOLDON::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     return 0;
@@ -41,7 +41,7 @@ int CAIState_HOLDON::Enter(DWORD dwParam1, DWORD dwParam2)
 // ---------------------------------------------------------------------------------------------
 // AUTOCOMMAND / PENDING / DEAD
 
-int CAIState_AUTOCOMMAND::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_AUTOCOMMAND::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     m_dwDuration = 0;
@@ -55,7 +55,7 @@ int CAIState_AUTOCOMMAND::Update()
     return 0;
 }
 
-int CAIState_PENDING::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_PENDING::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     m_pTactics->LeaveSquad();
@@ -79,7 +79,7 @@ int CAIState_PENDING::Update()
     return 0;
 }
 
-int CAIState_DEAD::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_DEAD::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     m_pTactics->SetTarget(0, 0);

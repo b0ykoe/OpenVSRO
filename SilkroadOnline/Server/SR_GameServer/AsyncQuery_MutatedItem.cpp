@@ -36,7 +36,7 @@ void AQ_MutatedItem::ReleaseId()
 }
 
 BOOL AQ_MutatedItem::Init(BYTE byFlags, DWORD dwJID, BYTE bySlot, CInstanceItem* pItem,
-                          DWORD dw28, WORD w50, DWORD dw54)
+                          DWORD dw28, WORD w50, DWORD_PTR dw54)
 {
     InitOwner();
     if (!BuildQuery(byFlags, pItem))
@@ -101,7 +101,7 @@ bool AQ_MutatedItem::OnComplete()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, TRUE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -109,7 +109,7 @@ bool AQ_MutatedItem::OnFail()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, FALSE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }
 

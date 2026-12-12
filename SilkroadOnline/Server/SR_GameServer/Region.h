@@ -44,7 +44,7 @@ public:
     // The message to the players of the layer (0xFFFF: the layers from 1) in the blocks.
     virtual int SendToLayer(WORD wLayerID, CMsg* pMsg) = 0;                     // 7
     // 0x92F270 (an empty function): no blocks.
-    virtual DWORD CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
+    virtual DWORD_PTR CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
                                 float fRadius, MsgBlockVector* pOut);           // 8
     // CRegion::vf09 (0x538020): the time of the region (+0x28) to the players of its layers
     // from 1 (0x3809); the result of the release.
@@ -59,7 +59,7 @@ public:
     // Links the region next to this one.
     virtual int LinkRegion(CRegion* pRegion) = 0;                               // 14
     // Links the regions next to the blocks.
-    virtual DWORD LinkNeighbours(const WORD* pwWorldLayer) = 0;                 // 15
+    virtual DWORD_PTR LinkNeighbours(const WORD* pwWorldLayer) = 0;                 // 15
     // Links the blocks to each other and to the terrain.
     virtual void BuildBlocks() = 0;                                             // 16
     // The difference lists of the blocks.

@@ -46,76 +46,76 @@ static T* Asserted(T* p)
 // ---------------------------------------------------------------------------------------------
 // Forwarders to the shard managers
 
-void CMainProcess::OnMsg_7866(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7866(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pPartyManager)->OnPartyRequest(pMsg);
 }
 
-void CMainProcess::OnMsg_3864(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_3864(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pPartyManager)->OnPartyNotify(pMsg);
 }
 
 // 0x3833 / 0x7832: one byte is read and dropped (CMsg_ReadByte_4352F0).
-void CMainProcess::OnMsg_3833(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_3833(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pCallUserMgr);
     BYTE b;
     pMsg->Read(b);
 }
 
-void CMainProcess::OnMsg_78F7(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_78F7(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pGuildManager)->OnGuildRequest(pMsg);
 }
 
-void CMainProcess::OnMsg_78FE(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_78FE(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pGuildManager)->OnGuildNotify(pMsg);
 }
 
-void CMainProcess::OnMsg_7C80(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7C80(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pTrainingCampManager)->OnRequest7C80(pMsg);
 }
 
-void CMainProcess::OnMsg_7C81(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7C81(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pTrainingCampManager)->OnRequest7C81(pMsg);
 }
 
-void CMainProcess::OnMsg_7B06(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7B06(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pMessengerMgr)->OnMessengerRequest(pMsg);
 }
 
-void CMainProcess::OnMsg_7908(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7908(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pVoteManager)->OnBallot(pMsg);
 }
 
-void CMainProcess::OnMsg_7C10(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7C10(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pGameWorldMgr)->OnWorldListRequest(pMsg);
 }
 
-void CMainProcess::OnMsg_7C14(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7C14(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pGameWorldMgr)->OnMsg_7C14(pMsg);
 }
 
-void CMainProcess::OnMsg_7C16(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7C16(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pGameWorldMgr)->OnMsg_7C16(pMsg);
 }
 
-void CMainProcess::OnMsg_BC00(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_BC00(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJobID = pMsg->ReadForwardOnly<DWORD>();
     Asserted(g_pOverlappedJobMgr)->OnAuthorizeAck_BC00(dwJobID, pMsg);
 }
 
-void CMainProcess::OnMsg_3167(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_3167(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwSession = pMsg->m_dwSessionID;
     CMsg* pCopy = g_pBSNet->AllocMsg(FALSE);
@@ -126,7 +126,7 @@ void CMainProcess::OnMsg_3167(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x7C00 {DWORD JID, WORD opcode, ...}: a request that needs the answer of another user; the
 // manager of the opcode starts the transaction. Any result but 1 is answered with 0x3C01.
-void CMainProcess::OnMsg_7C00(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7C00(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = 0;
     WORD wOpcode = 0;
@@ -177,7 +177,7 @@ void CMainProcess::OnMsg_7C00(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x7C84 {string mentor, string apprentice, DWORD exp}: the mentor gets 20 %, the apprentice
 // 80 % of the experience as buff (0x7C85 to the game server of the other one).
-void CMainProcess::OnMsg_7C84(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7C84(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strFirst;
     std::string strSecond;
@@ -234,7 +234,7 @@ void CMainProcess::OnMsg_7C84(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // ---------------------------------------------------------------------------------------------
 // 0x7808: messages of a game server for the other game servers or a user
 
-void CMainProcess::OnMsg_7808(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7808(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wOpcode = pMsg->ReadForwardOnly<WORD>();
     if (wOpcode > 0x7010)
@@ -498,7 +498,7 @@ void CMainProcess::RelayChat(CMsg* pMsg)
 
 // 0xB80B {DWORD session, DWORD, WORD command, ...}: the answer of a GM command, sent as 0xB808
 // {0xB010, ...} to the session that asked.
-void CMainProcess::OnMsg_B80B(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_B80B(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwTarget = pMsg->ReadForwardOnly<DWORD>();
     DWORD dwGM = pMsg->ReadForwardOnly<DWORD>();
@@ -551,7 +551,7 @@ void CMainProcess::StartAdminQueryJob(AQ_Base* pJob, WORD wOpcode, CMsg* pMsg, D
 }
 
 #define SHARD_AQ_HANDLER(op, cls)                                                           \
-    void CMainProcess::OnMsg_##op(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)          \
+    void CMainProcess::OnMsg_##op(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)          \
     {                                                                                       \
         StartAdminQueryJob(cls::Alloc(), 0x##op, pMsg, dwRelayID);                          \
     }

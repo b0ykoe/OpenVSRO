@@ -55,8 +55,8 @@ const sHorse1Gather s_aHorse1Gather[3] =
 // text with the answer SN_TALK_COMMON_REWARD (+514) and the NPC's handler; kind 2: m_byPayStep
 // 1 and saved, then the pay (slot 65 with 1): the menu closed and the spots, else the log. eax:
 // the call results, the quest data for another kind.
-inline int Horse1PayTalk(CBasicQuest* pQuest, IGObj* pNPC, IGObj* pPlayer, int nKind,
-                         const char* pszText, DWORD dwHandler)
+inline INT_PTR Horse1PayTalk(CBasicQuest* pQuest, IGObj* pNPC, IGObj* pPlayer, int nKind,
+                         const char* pszText, DWORD_PTR dwHandler)
 {
     pPlayer->GetMenuContext();
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, pQuest->m_dwID);
@@ -64,7 +64,7 @@ inline int Horse1PayTalk(CBasicQuest* pQuest, IGObj* pNPC, IGObj* pPlayer, int n
         return QuestScript::ShowMenu(pPlayer, pQuest->m_dwID, pszText, &pQuest->m_apszAnswer[5], 1,
                                      dwHandler);
     if (nKind != 2)
-        return (int)(DWORD_PTR)pData;
+        return (INT_PTR)pData;
     pData->m_byPayStep = 1;
     pPlayer->SaveQuestNow(pQuest->m_dwID);
     if (!pQuest->PayQuest(pPlayer, pNPC, 1))
@@ -97,14 +97,14 @@ int CQNO_KT_HORSE_1::SetupConfig()
     for (int i = 0; i < (int)m_dw484; ++i)
     {
         sQuestMission1* pGather = new sQuestMission1;
-        pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+        pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
         pGather->m_dw04 = m_dwID;
         pGather->m_by08 = (BYTE)i;
         pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-        pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_KT_HORSE_1";
+        pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_KT_HORSE_1";
         pGather->m_nMonsterCount = 2;
-        pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_TK_BONEGENERAL_CLON";
-        pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_TK_BONEGENERAL";
+        pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_TK_BONEGENERAL_CLON";
+        pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_TK_BONEGENERAL";
         if (i > 2)
         {
             BSAssertFail();
@@ -112,23 +112,23 @@ int CQNO_KT_HORSE_1::SetupConfig()
         else
         {
             const sHorse1Gather& gather = s_aHorse1Gather[i];
-            pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)gather.pszNPC;
+            pGather->m_dwNPCCodeName = (DWORD_PTR)gather.pszNPC;
             pGather->m_nItemNeed = gather.nItemNeed;
             if (i != 0)
             {
                 pGather->m_bTakeAll = 0;
                 pGather->m_nGoldPerItem = gather.nGoldPerItem;
             }
-            pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)gather.pszItem;
+            pGather->m_dwItemCodeName = (DWORD_PTR)gather.pszItem;
             pGather->m_afDropRatio[0] = gather.fDropRatio;
             pGather->m_afDropRatio[1] = gather.fDropRatio;
         }
         m_vecMission.push_back(pGather);
     }
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_KT_HORSE_QS";
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_KT_HORSE_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_WC_HORSE_QS";
-    m_adwTalkMenuTitle[2] = (DWORD)(DWORD_PTR)"SN_NPC_CH_HORSE_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_KT_HORSE_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_KT_HORSE_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_WC_HORSE_QS";
+    m_adwTalkMenuTitle[2] = (DWORD_PTR)"SN_NPC_CH_HORSE_QS";
     m_pszTalkProgress = "SN_TALK_QNO_KT_HORSE_1_01";
     m_pszTalkAccept = "SN_TALK_QNO_KT_HORSE_1_02";
     m_pszTalkNoReward = "SN_TALK_QNO_KT_HORSE_1_03";
@@ -157,7 +157,7 @@ int CQNO_KT_HORSE_1::OnEvent11(IGObj* pNPC, int /*nEvent*/, int /*nKind*/, IGObj
             continue;
         sQuestMission1* pMission = (sQuestMission1*)pHead;
         if (g_pEventGameServer->CompareText(pszCode,
-                                            (const char*)(DWORD_PTR)pMission->m_dwNPCCodeName))
+                                            (const char*)pMission->m_dwNPCCodeName))
             continue;
         if (g_pEventGameServer->CompareText(pszCode, m_pNPCList->m_apszNPC[0]))
         {
@@ -168,7 +168,7 @@ int CQNO_KT_HORSE_1::OnEvent11(IGObj* pNPC, int /*nEvent*/, int /*nKind*/, IGObj
         BOOL bAble;
         {
             std::string strNPC(m_pNPCList->m_apszNPC[0]);
-            bAble = pPlayer->IsInteractionAble((DWORD)(DWORD_PTR)&strNPC) == 1;
+            bAble = pPlayer->IsInteractionAble((DWORD_PTR)&strNPC) == 1;
         }
         if (!bAble)
             continue;
@@ -177,7 +177,7 @@ int CQNO_KT_HORSE_1::OnEvent11(IGObj* pNPC, int /*nEvent*/, int /*nKind*/, IGObj
         else if (QuestScript::IsInProgress(pPlayer, m_dwID))
             bEnable = 1;
     }
-    return pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
+    return pPlayer->EnableTalkMenuItem((DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
                                        (DWORD)bEnable);
 }
 
@@ -188,7 +188,7 @@ int CQNO_KT_HORSE_1::OnEvent11(IGObj* pNPC, int /*nEvent*/, int /*nKind*/, IGObj
 // Running: the NPC's spot (3 with a reward, else 2; the NPC is not checked). Status 6 (dropped):
 // status 4 saved, then as the base slot the first NPC's spot or none. eax: the last call's
 // result (the status for another one; 0 not ready).
-int CQNO_KT_HORSE_1::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
+INT_PTR CQNO_KT_HORSE_1::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
 {
     if (!m_bReady)
         return 0;
@@ -197,7 +197,7 @@ int CQNO_KT_HORSE_1::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
         const char* pszCode = pNPC->GetCodeName();
         int nGrade = g_pEventGameServer->GetLevelGrade(pPlayer->GetLevel(),
                                                        (BYTE)m_pCondition->m_dwPartyLevel);
-        int nResult;
+        INT_PTR nResult;
         if (CanStart(pPlayer, pNPC, 1) && nGrade != 4 &&
             !g_pEventGameServer->CompareText(pszCode, m_pNPCList->m_apszNPC[0]))
         {
@@ -206,14 +206,14 @@ int CQNO_KT_HORSE_1::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
         }
         else if (!g_pEventGameServer->CompareText(pszCode, m_pNPCList->m_apszNPC[1]))
         {
-            nResult = (BYTE)pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)"ITEM_QNO_KT_HORSE_1_02",
+            nResult = (BYTE)pPlayer->InquireSameItem(0, (DWORD_PTR)"ITEM_QNO_KT_HORSE_1_02",
                                                      0, (DWORD)-1, 1) != 0xFF;
             if (nResult)
                 return pPlayer->RegisterSpot_Object(m_dwID, pNPC->GetGameID(), 1, 3, 1);
         }
         else if (!g_pEventGameServer->CompareText(pszCode, m_pNPCList->m_apszNPC[2]))
         {
-            nResult = (BYTE)pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)"ITEM_QNO_KT_HORSE_1_03",
+            nResult = (BYTE)pPlayer->InquireSameItem(0, (DWORD_PTR)"ITEM_QNO_KT_HORSE_1_03",
                                                      0, (DWORD)-1, 1) != 0xFF;
             if (nResult)
                 return pPlayer->RegisterSpot_Object(m_dwID, pNPC->GetGameID(), 1, 3, 1);
@@ -247,7 +247,7 @@ int CQNO_KT_HORSE_1::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
 // vf22 (0x8A6D90; pNPC, event, the answer kind, player): the talk of the NPC whose code name
 // matches (CompareText against the three NPC names in turn); not ready: 0. eax: the talk's
 // result, else the last compare's.
-int CQNO_KT_HORSE_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_KT_HORSE_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     const char* pszCode = pNPC->GetCodeName();
     int nResult = g_pEventGameServer->CompareText(pszCode, m_pNPCList->m_apszNPC[0]);
@@ -268,11 +268,11 @@ int CQNO_KT_HORSE_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
 // 2: status 4 page 1 accepts (the answer 5; no mission items, no game day), page 2 closes;
 // else page 3 pays (slot 65 with 1) and every page closes the menu. eax: the call results;
 // kind - 2 for another kind, page - 2 for another status-4 page, the status otherwise.
-int CQNO_KT_HORSE_1::OnTalkKT(IGObj* pPlayer, IGObj* pNPC, int nKind)
+INT_PTR CQNO_KT_HORSE_1::OnTalkKT(IGObj* pPlayer, IGObj* pNPC, int nKind)
 {
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -303,7 +303,7 @@ int CQNO_KT_HORSE_1::OnTalkKT(IGObj* pPlayer, IGObj* pNPC, int nKind)
                 return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
                                              dwHandler);
             }
-            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward,
+            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
                                                     dwHandler);
             pMenu->m_dwPage = 3;
             return nResult;
@@ -312,7 +312,7 @@ int CQNO_KT_HORSE_1::OnTalkKT(IGObj* pPlayer, IGObj* pNPC, int nKind)
         if (byStatus != 2)
             return byStatus;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
@@ -362,19 +362,19 @@ int CQNO_KT_HORSE_1::OnTalkKT(IGObj* pPlayer, IGObj* pNPC, int nKind)
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }
 
 // sub_8A7240 (group Q071).
-int CQNO_KT_HORSE_1::OnTalkWC(IGObj* pNPC, IGObj* pPlayer, int nKind)
+INT_PTR CQNO_KT_HORSE_1::OnTalkWC(IGObj* pNPC, IGObj* pPlayer, int nKind)
 {
     return Horse1PayTalk(this, pNPC, pPlayer, nKind, "SN_TALK_QNO_KT_HORSE_1_07",
                          m_adwNPCHandler01[1]);
 }
 
 // sub_8A7330 (group Q071).
-int CQNO_KT_HORSE_1::OnTalkCH(IGObj* pNPC, IGObj* pPlayer, int nKind)
+INT_PTR CQNO_KT_HORSE_1::OnTalkCH(IGObj* pNPC, IGObj* pPlayer, int nKind)
 {
     return Horse1PayTalk(this, pNPC, pPlayer, nKind, "SN_TALK_QNO_KT_HORSE_1_08",
                          m_adwNPCHandler01[2]);
@@ -422,21 +422,21 @@ int CQNO_KT_SMITH_2::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_KT_SMITH"));
     m_dw484 = 1;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 20.0f;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
     pGather->m_afDropRatio[1] = 20.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_KT_SMITH";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_KT_SMITH_2";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_KT_SMITH";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_KT_SMITH_2";
     pGather->m_nMonsterCount = 2;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_TK_DEVILEYE";
-    pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_TK_DEVILEYE_CLON";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_TK_DEVILEYE";
+    pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_TK_DEVILEYE_CLON";
     pGather->m_nItemNeed = 100;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_KT_SMITH_2_01";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_KT_SMITH_2_01";
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_KT_SMITH_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_KT_SMITH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_KT_SMITH_2_03";
     m_pszTalkAccept = "SN_TALK_QNO_KT_SMITH_2_06";
     m_pszTalkNoReward = "SN_TALK_QNO_KT_SMITH_2_07";
@@ -458,21 +458,21 @@ int CQNO_KT_SMITH_2::SetupConfig()
 // / _3 (deny: the no-reward text); page 3 closes. Kind 2 otherwise: page 4 pays (slot 65 with
 // 1), every page closes the menu (the end chat after a pay) and refreshes the spots. eax: the
 // last call's result (0 where the binary ends on a test or an assert).
-int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
-    sQuestMenuContext* pMenu = (sQuestMenuContext*)(DWORD_PTR)pPlayer->GetMenuContext();
-    sBasicQuestData* pData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    sQuestMenuContext* pMenu = (sQuestMenuContext*)pPlayer->GetMenuContext();
+    sBasicQuestData* pData = (sBasicQuestData*)pPlayer->GetQuestData(m_dwID);
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     int nResult = 0;
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
         {
             pMenu->m_dwPage = 1;
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_KT_SMITH_2_01",
-                                     (DWORD)(DWORD_PTR)&m_apszAnswer[3], 2, dwHandler, 0, 0);
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_KT_SMITH_2_01",
+                                     (DWORD_PTR)&m_apszAnswer[3], 2, dwHandler, 0, 0);
         }
         if (pPlayer->GetQuestStatus(m_dwID) == 1 || pPlayer->GetQuestStatus(m_dwID) == 7 ||
             pPlayer->GetQuestStatus(m_dwID) == 8)
@@ -486,18 +486,18 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
             if (!HasReward(pPlayer))
             {
                 pMenu->m_dwPage = 0;
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkCannot,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkCannot,
+                                         (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
             pData->m_byPayStep = 1;
             pPlayer->SaveQuestNow(m_dwID);
             if (!CanPayQuest(pPlayer))
             {
                 pMenu->m_dwPage = 0;
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkFail,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkFail,
+                                         (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
-            nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward,
+            nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
                                                 dwHandler);
             pMenu->m_dwPage = 4;
             return nResult;
@@ -505,7 +505,7 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 4;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
@@ -520,10 +520,10 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
             DWORD dwResponse = pMenu->m_dwResponse;
             pMenu->m_dwPage = 2;
             if (dwResponse == 5)
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkProgress,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[1], 2, dwHandler, 0, 0);
-            pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_KT_SMITH_2_05",
-                              (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkProgress,
+                                         (DWORD_PTR)&m_apszAnswer[1], 2, dwHandler, 0, 0);
+            pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_KT_SMITH_2_05",
+                              (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             pMenu->m_dwPage = 3;
             if (!Smith2Reopen(pPlayer, m_dwID, m_dwID, &nResult))
                 return nResult;
@@ -537,13 +537,13 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
             DWORD dwResponse = pMenu->m_dwResponse;
             pMenu->m_dwPage = 3;
             if (dwResponse != 5)
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkNoReward,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkNoReward,
+                                         (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             if (pPlayer->PrepareQuestData(m_dwID, 0, 0) == 1)
             {
                 StartQuest(pPlayer);
-                pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkAccept,
-                                  (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkAccept,
+                                  (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
             DWORD dwAccessory2 = g_pEventGameServer->GetQuestIDByCodeName("QNO_KT_ACCESSORY_2");
             if (!Smith2Reopen(pPlayer, dwAccessory2, dwAccessory2, &nResult))
@@ -562,7 +562,7 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
     BOOL bPaid = FALSE;
     if (pMenu->m_dwPage == 4)
     {
-        sBasicQuestData* pPayData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(m_dwID);
+        sBasicQuestData* pPayData = (sBasicQuestData*)pPlayer->GetQuestData(m_dwID);
         if (pPayData)
         {
             pPayData->m_byPayStep = 1;
@@ -582,7 +582,7 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }
 
@@ -592,13 +592,13 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
 // the slot) and kill (kind 2: event 4) missions; another kind asserts and the loop goes on.
 // Then the achievement (m_byCountAchievement), status 6 (flag 1), QNO_KT_ACCESSORY_2 / _3 back
 // to status 4, saved, logged 202. eax: LogChar's (void; 0 here); 0 after the assert.
-int CQNO_KT_SMITH_2::DropQuest(IGObj* pPlayer, int /*nArg*/)
+INT_PTR CQNO_KT_SMITH_2::DropQuest(IGObj* pPlayer, int /*nArg*/)
 {
     pPlayer->GetQuestData(m_dwID);
     if (m_bReady)
     {
         sBasicQuestHandlers* pHandlers =
-            (sBasicQuestHandlers*)(DWORD_PTR)pPlayer->GetVolatileQuestData(m_dwID);
+            (sBasicQuestHandlers*)pPlayer->GetVolatileQuestData(m_dwID);
         for (std::vector<sQuestMissionHead*>::iterator it = m_vecMission.begin();
              it != m_vecMission.end(); ++it)
         {
@@ -612,7 +612,7 @@ int CQNO_KT_SMITH_2::DropQuest(IGObj* pPlayer, int /*nArg*/)
                 pPlayer->UnregisterEventHandler(pHandlers->m_dwEvent32);
                 pPlayer->UnregisterEventHandler(pHandlers->m_dwEvent33);
                 pPlayer->UnregisterEventHandler(pHandlers->m_dwEvent59);
-                DWORD dwItem = ((sQuestMission1*)pHead)->m_dwItemCodeName;
+                DWORD_PTR dwItem = ((sQuestMission1*)pHead)->m_dwItemCodeName;
                 int nTotal = pPlayer->InquireSameItem(0, dwItem, 2, (DWORD)-1, 1);
                 DWORD dwResult = 0;
                 while (nTotal > 0)
@@ -621,7 +621,7 @@ int CQNO_KT_SMITH_2::DropQuest(IGObj* pPlayer, int /*nArg*/)
                     if (!nCount)
                         break;
                     int nSlot = pPlayer->InquireSameItem(0, dwItem, 0, (DWORD)-1, 1);
-                    pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, (DWORD)(DWORD_PTR)&dwResult,
+                    pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, (DWORD_PTR)&dwResult,
                                          0, 0);
                     if ((WORD)dwResult != 1)
                     {
@@ -670,21 +670,21 @@ int CQNO_KT_ACCESSORY_3::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_KT_ACCESSORY"));
     m_dw484 = 1;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 20.0f;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
     pGather->m_afDropRatio[1] = 20.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_KT_ACCESSORY";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_KT_ACCESSORY_3";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_KT_ACCESSORY";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_KT_ACCESSORY_3";
     pGather->m_nMonsterCount = 2;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_TK_BONESOLDIER_CLON";
-    pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_TK_BONESOLDIER";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_TK_BONESOLDIER_CLON";
+    pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_TK_BONESOLDIER";
     pGather->m_nItemNeed = 100;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_KT_ACCESSORY_3_01";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_KT_ACCESSORY_3_01";
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_KT_ACCESSORY_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_KT_ACCESSORY_QS";
     m_pszTalkProgress = "SN_TALK_QNO_KT_ACCESSORY_3_01";
     m_pszTalkAccept = "SN_TALK_QNO_KT_ACCESSORY_3_02";
     m_pszTalkNoReward = "SN_TALK_QNO_KT_ACCESSORY_3_03";
@@ -709,21 +709,21 @@ int CQNO_KT_SMITH_3::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_KT_SMITH"));
     m_dw484 = 1;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 20.0f;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
     pGather->m_afDropRatio[1] = 20.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_KT_SMITH";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_KT_SMITH_3";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_KT_SMITH";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_KT_SMITH_3";
     pGather->m_nMonsterCount = 2;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_TK_BONESOLDIER_CLON";
-    pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_TK_BONESOLDIER";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_TK_BONESOLDIER_CLON";
+    pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_TK_BONESOLDIER";
     pGather->m_nItemNeed = 100;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_KT_SMITH_3_01";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_KT_SMITH_3_01";
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_KT_SMITH_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_KT_SMITH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_KT_SMITH_3_01";
     m_pszTalkAccept = "SN_TALK_QNO_KT_SMITH_3_02";
     m_pszTalkNoReward = "SN_TALK_QNO_KT_SMITH_3_03";

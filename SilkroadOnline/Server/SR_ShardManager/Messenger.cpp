@@ -25,7 +25,7 @@ CMsg* AllocMsg(WORD wOpcode)
     return pMsg;
 }
 
-void SendAndRelease(DWORD dwSessionID, CMsg* pMsg)
+void SendAndRelease(DWORD_PTR dwSessionID, CMsg* pMsg)
 {
     g_pNetEngine->SendMsg(dwSessionID, pMsg);
     g_pNetEngine->ReleaseMsg(pMsg);
@@ -357,10 +357,10 @@ WORD CMessenger::SendMemo(__int64* pllMemoID, const char* pszText, const char* p
     }
 
     DBParamList listParams;
-    SQLINTEGER cbTo = (SQLINTEGER)strnlen(pszTo, 0x40);
+    SQLLEN cbTo = (SQLLEN)strnlen(pszTo, 0x40);
     const char* pszFrom = m_pOwner->GetCharName();
-    SQLINTEGER cbFrom = (SQLINTEGER)strnlen(pszFrom, 0x40);
-    SQLINTEGER cbText = (SQLINTEGER)strnlen(pszText, 0x3E8);
+    SQLLEN cbFrom = (SQLLEN)strnlen(pszFrom, 0x40);
+    SQLLEN cbText = (SQLLEN)strnlen(pszText, 0x3E8);
 
     DB_PARAM param;
     param.llValue = 0;

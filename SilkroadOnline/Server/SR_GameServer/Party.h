@@ -49,7 +49,7 @@ struct sPartyMember
     // the cleared ID 0 keeps his party.
     void Clear();
 
-    DWORD               m_dw00;     // +00 the party (CParty*)
+    DWORD_PTR           m_dw00;     // +00 the party (CParty*)
     sPartyMemberInfo    m_Info;     // +04
 };
 
@@ -100,7 +100,7 @@ public:
     // emptied, the levels 0 (the shares stay).
     void ResetForPool();
     // sub_5BB340 (party in eax, ID in ecx, type in dl, master pushed): the three values; 1.
-    int Init(DWORD dwID, BYTE byType, DWORD dwMasterJID);
+    int Init(DWORD_PTR dwID, BYTE byType, DWORD dwMasterJID);
     // sub_5BB360 (__fastcall packet, party; ID pushed; CPartyManager::OnPartyCreated): the ID,
     // then master JID, type and the members (count BYTE, each a new member with its info,
     // AddMember). A refused member asserts, is deleted and gives 0; else 1.

@@ -39,11 +39,19 @@ struct sSpot
     DWORD       m_dwObjID;          // +20 the object of an object spot
     DWORD       m_dwQuestID;        // +24 (UnregisterSpotByQuest)
     BYTE        m_by28;             // +28
+#ifdef _WIN64
+    DWORD       m_dwID;             // see GetID
+#endif
 
-    // The ID of the spot the client gets: the address of the pooled spot.
+    // The ID of the spot the client gets: the address of the pooled spot. An address of an x64
+    // server does not fit into the packet's DWORD: there New numbers the spots.
     DWORD GetID() const
     {
+#ifdef _WIN64
+        return m_dwID;
+#else
         return (DWORD)(DWORD_PTR)this;
+#endif
     }
 
     // sub_57A7C0: ID, kind, +28, region, the position as three ints, the object ID when bit 1 of

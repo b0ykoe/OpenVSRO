@@ -172,7 +172,7 @@ void __stdcall CTJ_SkillKeeper::ReturnToPool()
 // (0xB070 kind 1, 0xB071 kind 1) and gets a second parameter block (the first goes back to its
 // pool) whose action ID (+0x0C, as the pool left it) goes out with 0x3206 {8 and the COS game ID
 // / 0, action ID, duration}; then the overlaps are set and the skill is engaged.
-BOOL CTJ_SkillKeeper::Start()
+INT_PTR CTJ_SkillKeeper::Start()
 {
     ITimedJobCommonData* pRecord = RecordOf(this);
     m_fTick = 0.0f;
@@ -278,7 +278,7 @@ BOOL CTJ_SkillKeeper::Start()
 }
 
 // sub_651480
-int CTJ_SkillKeeper::OnTrigger(DWORD dwKind, DWORD dwArg)
+int CTJ_SkillKeeper::OnTrigger(DWORD_PTR dwKind, DWORD_PTR dwArg)
 {
     if (dwKind == 1)
     {

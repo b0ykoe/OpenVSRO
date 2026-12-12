@@ -59,7 +59,7 @@ void CGItemMonsterCapsule::WriteToStream(CByteStream* pStream, int nMode)
 
 // CGItemMonsterCapsule::vf306 (0x493B90): as CGItemCOSSummoner's slot for TypeID3 2; on success
 // *pnCount is 0.
-WORD CGItemMonsterCapsule::DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3)
+WORD CGItemMonsterCapsule::DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR nArg3)
 {
     if (*pnCount != 1)
         *pnCount = 1;
@@ -79,7 +79,7 @@ WORD CGItemMonsterCapsule::DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3)
 // CGItemMonsterCapsule::vf307 (0x493C30): 2 for an owner in body mode 4, without a skill code
 // name (first parameter of the reference item) or item Data, or an unknown skill; the skill on
 // the owner (with the item serial and Data), 5 when that fails, otherwise 1.
-void CGItemMonsterCapsule::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD nArg3)
+void CGItemMonsterCapsule::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR nArg3)
 {
     if (GObj_Cast(m_pOwner)->GetBodyMode() == 4)
     {

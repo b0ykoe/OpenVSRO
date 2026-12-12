@@ -280,12 +280,12 @@ void CVoteResult::FreePtr(CVoteResult*& pResult)
 }
 
 // CVote::vf02 (0x5E7850)
-DWORD CVote::Init(DWORD dwID, BYTE byKind, DWORD dw10, DWORD dw14)
+DWORD CVote::Init(DWORD dwID, BYTE byKind, DWORD dw10, DWORD_PTR dw14)
 {
     m_dwID = dwID;
     m_byKind = byKind;
     m_dw10 = dw10;
-    m_dw14 = dw14;
+    m_dw14 = (DWORD)dw14;
     return dw10;
 }
 

@@ -91,7 +91,7 @@ int CTJ_CharParamKeeper::Slot11()
 
 // CTJ_CharParamKeeper::vf12: the record values are read in the order Data1, Data2, TimeToKeep,
 // job ID; the entry's defaults are slot -1, parameter 0, kind 0. FALSE for an unknown parameter.
-BOOL CTJ_CharParamKeeper::Start()
+INT_PTR CTJ_CharParamKeeper::Start()
 {
     int nCode = GetRecord()->GetData1();
     int nValue = GetRecord()->GetData2();

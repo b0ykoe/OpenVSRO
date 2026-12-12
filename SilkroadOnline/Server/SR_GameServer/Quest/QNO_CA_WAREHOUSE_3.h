@@ -16,12 +16,12 @@ BASIC_QUEST_CLASS_BEGIN(CQNO_CA_WAREHOUSE_3)
     // 1 (vf01 0x8CA7B0): the use of ITEM_QNO_CA_WAREHOUSE_3_01 (player, item): within 500 of
     // the place, below 20 made items, with a free slot: the time bar of 10 (data +4). TRUE when
     // it started.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 3 (sub_8C8620, QNO_CA_WAREHOUSE_1.cpp by address; identical code folding): a running
     // quest clears the data +4, then slot 58 (QuestScript::ResumeWithoutTimeBar).
-    virtual int OnAccepted(CGObjPC* pPC);                                   // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);                                   // 3
     // 22 (vf22 0x8CA170): the talk (the pay page deletes the _01 items, slot 103).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 37 (sub_8C8770, folded; QNO_CA_WAREHOUSE_1.cpp; C131: the slot was missing):
     // QuestScript::ClearTimeBar.
     virtual int OnEvent23(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 37

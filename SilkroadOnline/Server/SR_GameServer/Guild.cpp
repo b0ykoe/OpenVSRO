@@ -257,7 +257,7 @@ void CGuildManager::OnWaitResponse(trs_wait_response* pJob, BYTE byAnswer)
             WaitResponse_SendError<0xB110>(pJob, 0x4C43);
             return;
         }
-        int nResult = SendGuildJobReq((DWORD)&pJob->m_GuildJob, pTarget, pRequester, 50, 0);
+        int nResult = SendGuildJobReq((DWORD_PTR)&pJob->m_GuildJob, pTarget, pRequester, 50, 0);
         if (nResult != 1)
         {
             WaitResponse_SendError<0xB110>(pJob, 2);
@@ -1068,10 +1068,10 @@ void CGuildManager::OnGuildWarSurrendered(CMsg* pMsg)
     SendWarValue(pOther, GUILD_NOTIFY_WAR_WON, &dwWarID, NULL);
     // Log 76 takes the war record and the surrendering guild's ID.
     DWORD dwMasterID = pGuild->m_pMasterRecord->CharID;
-    GetSingleton_CLogBuilder()->LogCharByID(NULL, dwMasterID, 76, (DWORD)pWar,
+    GetSingleton_CLogBuilder()->LogCharByID(NULL, dwMasterID, 76, (DWORD_PTR)pWar,
                                             ((CGuildCommon*)pGuild)->GetID());
     dwMasterID = pOther->m_pMasterRecord->CharID;
-    GetSingleton_CLogBuilder()->LogCharByID(NULL, dwMasterID, 76, (DWORD)pWar,
+    GetSingleton_CLogBuilder()->LogCharByID(NULL, dwMasterID, 76, (DWORD_PTR)pWar,
                                             ((CGuildCommon*)pGuild)->GetID());
 }
 
@@ -1137,12 +1137,12 @@ void CGuildManager::OnGuildWarBegun(CMsg* pMsg)
     if (pMaster1)
     {
         CLogBuilder* pLog = GetSingleton_CLogBuilder();
-        pLog->LogCharByID(NULL, (DWORD)pMaster1->GetID64(), 75, (DWORD)pWar, 0);
+        pLog->LogCharByID(NULL, (DWORD)pMaster1->GetID64(), 75, (DWORD_PTR)pWar, 0);
     }
     if (pMaster2)
     {
         CLogBuilder* pLog = GetSingleton_CLogBuilder();
-        pLog->LogCharByID(NULL, (DWORD)pMaster2->GetID64(), 75, (DWORD)pWar, 0);
+        pLog->LogCharByID(NULL, (DWORD)pMaster2->GetID64(), 75, (DWORD_PTR)pWar, 0);
     }
 }
 
@@ -1455,8 +1455,8 @@ void CGuildManager::OnGuildWarWon(CMsg* pMsg)
         {
             pGuild->BroadcastToLocalMember(pNotify, 0);
             DWORD dwMasterID = pGuild->m_pMasterRecord->CharID;
-            GetSingleton_CLogBuilder()->LogCharByID(NULL, dwMasterID, 77, (DWORD)pWar,
-                                                    (DWORD)strWinnerName.c_str());
+            GetSingleton_CLogBuilder()->LogCharByID(NULL, dwMasterID, 77, (DWORD_PTR)pWar,
+                                                    (DWORD_PTR)strWinnerName.c_str());
         }
         else
             g_pBSNet->ReleaseMsg(pNotify);      // a guild that is not loaded here
@@ -1965,11 +1965,11 @@ BOOL CGuild::NotifyAllyInfo(CGuildCommon* pAlly, BYTE byMask)
 // player, unless there is an old master and at most two members. Fewer than two members assert
 // and go on. eax: the send result, else what the binary leaves (the assert's result or the new
 // master's record pointer).
-int CGuild::OnMasterChanged(GuildMember* pNewMaster, GuildMember* pOldMaster)
+INT_PTR CGuild::OnMasterChanged(GuildMember* pNewMaster, GuildMember* pOldMaster)
 {
     if (!pNewMaster)
         return BSAssertFail();
-    int nResult = (int)pNewMaster->m_pRecord;
+    INT_PTR nResult = (INT_PTR)pNewMaster->m_pRecord;
     if (!(pNewMaster->m_pRecord->Permission & 0x10000000))
         return nResult;
     if (m_mapMember.size() < 2)
@@ -2993,8 +2993,8 @@ BOOL CGuild::HasFortress(CGuildCommon* pGuild)
 // the value, the text (value 2 is a std::string*); 38 / 40 +24 the guild / alliance ID and the
 // 0x100-byte block (pArg); 41 +24 the alliance ID; 50 +34 / +38 the guild IDs of the player and
 // of pArg (a player), the war data from the three DWORDs the value points to.
-int CGuildManager::SendGuildJobReq(DWORD dwValue, void* pArg, CGObjPC* pPC, BYTE byQueryType,
-                                   DWORD dwValue2)
+int CGuildManager::SendGuildJobReq(DWORD_PTR dwValue, void* pArg, CGObjPC* pPC, BYTE byQueryType,
+                                   DWORD_PTR dwValue2)
 {
     trs_sm_guildjob* pJob = new trs_sm_guildjob(pPC->m_dwGameID);
     pJob->m_byQueryType = byQueryType;
@@ -3086,7 +3086,7 @@ int CGuildManager::SendGuildJobReq(DWORD dwValue, void* pArg, CGObjPC* pPC, BYTE
     case 37:
         pJob->m_dwRequester = pPC->GetJID();
         pJob->m_dwSubjectID = pPC->GetGuildID();
-        pJob->m_dwTarget = dwValue;
+        pJob->m_dwTarget = (DWORD)dwValue;
         pJob->m_strText.assign(*(const std::string*)dwValue2, 0, std::string::npos);
         break;
     case 38:
@@ -3122,7 +3122,7 @@ int CGuildManager::SendGuildJobReq(DWORD dwValue, void* pArg, CGObjPC* pPC, BYTE
             return 0;
         }
         pJob->m_dwRequester = pPC->GetJID();
-        pJob->m_dwParam3 = (DWORD)pArg;
+        pJob->m_dwParam3 = (DWORD_PTR)pArg;
         pJob->m_dwParam2 = dwValue2;
         pJob->m_dwParam1 = dwValue;
         pJob->m_dwSubjectID = pPC->GetGuildID();
@@ -3318,7 +3318,7 @@ WORD CGuildManager::RequestB256(const std::string* pName, CGObjPC* pPC, DWORD dw
         return wError;
     if (pName->size() > 12 || !GetSingleton_CGame()->IsValidCharName(*pName))
         return 0x4C4D;
-    return GuildReq_Result(SendGuildJobReq(dwValue, NULL, pPC, 37, (DWORD)pName));
+    return GuildReq_Result(SendGuildJobReq(dwValue, NULL, pPC, 37, (DWORD_PTR)pName));
 }
 
 // sub_5C7600
@@ -3513,7 +3513,7 @@ void CGuildManager::OnGuildCreated(trs_sm_guildjob* pJob)
     CMsg* pMsg = pPC->AllocMsgForPeer(0xB0F0);
     BYTE byResult = 1;
     pMsg->WriteBytes(&byResult, 1);
-    CGuild* pGuild = FindGuild(pJob->m_dwParam2);
+    CGuild* pGuild = FindGuild((DWORD)pJob->m_dwParam2);
     if (pGuild)
     {
         pGuild->AttachPC(pPC);
@@ -3546,7 +3546,7 @@ void CGuildManager::OnGuildLeft(trs_sm_guildjob* pJob)
 // shorter than 16 characters, so it is the name).
 void CGuildManager::OnGuildJoined(trs_sm_guildjob* pJob)
 {
-    CGuild* pGuild = FindGuild(pJob->m_dwSubjectID);
+    CGuild* pGuild = FindGuild((DWORD)pJob->m_dwSubjectID);
     if (!pGuild)
         return;
     std::string strGuild;
@@ -3598,10 +3598,10 @@ void CGuildManager::OnMemberRemoved(trs_sm_guildjob* pJob)
 // binary indexes 0xADE918 by the new level - 2).
 void CGuildManager::OnGuildLevelUp(trs_sm_guildjob* pJob)
 {
-    DWORD dwGuildID = pJob->m_dwSubjectID;
+    DWORD_PTR dwGuildID = pJob->m_dwSubjectID;
     CGObjPC* pPC = CGame::FindPCByJID(pJob->m_dwRequester);
     CGuild* pGuild;
-    if (!pPC || !(pGuild = FindGuild(dwGuildID)))
+    if (!pPC || !(pGuild = FindGuild((DWORD)dwGuildID)))
     {
         BSAssertFail();
         return;
@@ -3625,9 +3625,9 @@ void CGuildManager::OnGuildLevelUp(trs_sm_guildjob* pJob)
 // sub_5C91A0
 void CGuildManager::OnJobAckB0F9(trs_sm_guildjob* pJob)
 {
-    DWORD dwGuildID = pJob->m_dwSubjectID;
+    DWORD_PTR dwGuildID = pJob->m_dwSubjectID;
     CGObjPC* pPC = CGame::FindPCByJID(pJob->m_dwRequester);
-    if (!pPC || !FindGuild(dwGuildID))
+    if (!pPC || !FindGuild((DWORD)dwGuildID))
     {
         BSAssertFail();
         return;
@@ -3676,7 +3676,7 @@ void CGuildManager::OnMasterTransferred(trs_sm_guildjob* pJob)
         return;
     }
     GuildJob_SendAck(pPC, 0xB103);
-    CGuild* pGuild = FindGuild(pJob->m_dwSubjectID);
+    CGuild* pGuild = FindGuild((DWORD)pJob->m_dwSubjectID);
     if (!pGuild)
         return;
     std::string strGuild;
@@ -3717,7 +3717,7 @@ void CGuildManager::OnRequestB250Done(trs_sm_guildjob* pJob)
         byOperation = 79;
     }
     GuildJob_SendAck(pPC, wOpcode);
-    CGuild* pGuild = FindGuild(pJob->m_dwSubjectID);
+    CGuild* pGuild = FindGuild((DWORD)pJob->m_dwSubjectID);
     if (!pGuild)
         return;
     std::string strGuild;
@@ -3739,7 +3739,7 @@ void CGuildManager::OnNicknameUpdated(trs_sm_guildjob* pJob)
     CMsg* pMsg = pPC->AllocMsgForPeer(0xB256);
     BYTE byResult = 1;
     pMsg->WriteBytes(&byResult, 1);
-    pMsg->WriteBytes(&pJob->m_dwSubjectID, 4);
+    pMsg->WriteDword(pJob->m_dwSubjectID);
     pMsg->WriteBytes(&pJob->m_dwTarget, 4);
     *pMsg << pJob->m_strText.c_str();
     pPC->SendMsgToPeer(pMsg);
@@ -3758,13 +3758,13 @@ void CGuildManager::OnSPDonated(trs_sm_guildjob* pJob)
         BSAssertFail();
         return;
     }
-    DWORD dwSP = pJob->m_dwParam2;
+    DWORD_PTR dwSP = pJob->m_dwParam2;
     pPC->OffsetSkillPoint((DWORD)-(int)dwSP, 0);
     pPC->BackupData(0x80, 0);
     CMsg* pMsg = pPC->AllocMsgForPeer(0xB258);
     BYTE byResult = 1;
     pMsg->WriteBytes(&byResult, 1);
-    pMsg->WriteBytes(&dwSP, 4);
+    pMsg->WriteDword(dwSP);
     pPC->SendMsgToPeer(pMsg);
     GetSingleton_CLogBuilder()->LogChar(NULL, pPC, 73, dwSP, 0);
 }
@@ -3806,13 +3806,13 @@ void CGuildManager::OnSiegeAuthorityUpdated(trs_sm_guildjob* pJob)
     BYTE byAuthority = (BYTE)pJob->m_dwParam2;
     BYTE byResult = 1;
     pMsg->WriteBytes(&byResult, 1);
-    pMsg->WriteBytes(&pJob->m_dwSubjectID, 4);
-    pMsg->WriteBytes(&pJob->m_dwParam1, 4);
+    pMsg->WriteDword(pJob->m_dwSubjectID);
+    pMsg->WriteDword(pJob->m_dwParam1);
     pMsg->WriteBytes(&byAuthority, 1);
     pPC->SendMsgToPeer(pMsg);
     char szDesc[0x404];
     sprintf_s(szDesc, 0x400, "Guild Member[DBID: %d] Authority Updated to [%d] by [%s]",
-              pJob->m_dwParam1, pJob->m_dwParam2, pPC->GetCharName());
+              (DWORD)pJob->m_dwParam1, (DWORD)pJob->m_dwParam2, pPC->GetCharName());
     GetSingleton_CLogBuilder()->LogCharByID(szDesc, (DWORD)GObj_Cast(pPC)->GetID64(), 230, 0, 0);
 }
 
@@ -3857,8 +3857,8 @@ WORD CGuildManager::RequestNotice(CGObjPC* pPC, const std::string* pTitle,
         return 0x4C22;
     if (!pText->size() || pText->size() > 0x800)
         return 0x4C23;
-    return GuildReq_Result(SendGuildJobReq((DWORD)pTitle->c_str(), NULL, pPC, 10,
-                                           (DWORD)pText->c_str()));
+    return GuildReq_Result(SendGuildJobReq((DWORD_PTR)pTitle->c_str(), NULL, pPC, 10,
+                                           (DWORD_PTR)pText->c_str()));
 }
 
 // sub_5C6710
@@ -3934,7 +3934,7 @@ WORD CGuildManager::RequestPermissions(GuildValuePairVector* pPairs, CGObjPC* pP
                 return 0x4C4C;
         }
     }
-    return GuildReq_Result(SendGuildJobReq((DWORD)pPairs, NULL, pPC, 20, 0));
+    return GuildReq_Result(SendGuildJobReq((DWORD_PTR)pPairs, NULL, pPC, 20, 0));
 }
 
 // sub_5C6AC0
@@ -4038,7 +4038,7 @@ WORD CGuildManager::RequestWar(const std::string* pGuildName, CGObjPC* pPC,
     {
         return 0x4C7A;
     }
-    if (!trs_wait_response::Post(10, (DWORD)pRequest, pMaster, pPC->m_dwGameID,
+    if (!trs_wait_response::Post(10, (DWORD_PTR)pRequest, pMaster, pPC->m_dwGameID,
                               pPC->GetGuildID(), 0, 0, 0))
     {
         return 3;
@@ -4424,7 +4424,7 @@ WORD CGuildManager::RequestB259(BYTE byAttr, CGObjPC* pPC)
             return 2;
     }
     BYTE byOld = pGuild->m_pRecord->MercenaryAttr;
-    return SendGuildJobReq((DWORD)pPC->GetID64(), (void*)(DWORD_PTR)byOld, pPC, 43, byAttr)
+    return SendGuildJobReq((DWORD)pPC->GetID64(), (void*)byOld, pPC, 43, byAttr)
                ? 1 : 2;
 }
 
@@ -4501,7 +4501,7 @@ void CGuildManager::SendB250Failure(trs_wait_response* pJob, WORD wError)
     if (wError == 0x4C48)
     {
         std::string strName;
-        CGuildCommon* pGuild = GetSingleton_CGuildManager()->FindGuild(pJob->m_dwSubjectID);
+        CGuildCommon* pGuild = GetSingleton_CGuildManager()->FindGuild((DWORD)pJob->m_dwSubjectID);
         if (pGuild && pGuild->m_pLockMember)
             strName.assign(pGuild->m_pLockMember->m_pRecord->CharName, 0, std::string::npos);
         *pMsg << strName.c_str();

@@ -180,9 +180,9 @@ struct RefCollectionBookItem;
 
 // sub_4A2CE0 (key in eax, map in ecx; sub_49AFE0, sub_49DC80): value byIndex of the list of the
 // key, 0 when the list is not longer than byIndex.
-typedef stdext::hash_map<std::string, std::vector<DWORD>*> RefValueListMap;
+typedef stdext::hash_map<std::string, std::vector<DWORD_PTR>*> RefValueListMap;
 
-DWORD RefValueListMap_Get(const std::string& strKey, RefValueListMap* pMap, BYTE byIndex);
+DWORD_PTR RefValueListMap_Get(const std::string& strKey, RefValueListMap* pMap, BYTE byIndex);
 
 // The siege lookups of the reference data (chunk 3).
 

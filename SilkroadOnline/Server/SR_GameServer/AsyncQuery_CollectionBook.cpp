@@ -82,7 +82,7 @@ bool AQ_CollectionBook::OnComplete()
 {
     CGObjChar* pChar = CGame::FindObjectByID(m_dwOwnerID);
     if (pChar && GObj_Cast(pChar)->IsPC())
-        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD)this, TRUE);
+        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -90,6 +90,6 @@ bool AQ_CollectionBook::OnFail()
 {
     CGObjChar* pChar = CGame::FindObjectByID(m_dwOwnerID);
     if (pChar && GObj_Cast(pChar)->IsPC())
-        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD)this, FALSE);
+        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }

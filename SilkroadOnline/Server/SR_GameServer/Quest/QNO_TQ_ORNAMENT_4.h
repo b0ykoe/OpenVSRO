@@ -19,13 +19,13 @@ BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_ORNAMENT_3)
     // 1 (vf01 0x8D6BE0; player, item): the use of _01 while running (7 / 1), never achieved,
     // below 10 _02, near a place, with a free slot: the time bar of 10 (data +4). TRUE when it
     // started.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 3 (sub_8C8620, folded): QuestScript::ResumeWithoutTimeBar.
-    virtual int OnAccepted(CGObjPC* pPC);                                   // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);                                   // 3
     // 22 (vf22 0x8D6510): the talk of NPC_CH_ACCESSORY.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 29 (vf29 0x8D6F20, template Q012): _01 / _02 taken at the drop.
-    virtual int OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther); // 29
     // 37 (sub_8C8770, folded): QuestScript::ClearTimeBar.
     virtual int OnEvent23(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 37
     // 38 (vf38 0x8D6B10, group Q073): QuestScript::TimeBarItemRoll (50 %, "_13").
@@ -47,17 +47,17 @@ BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_ORNAMENT_4)
     // 1 (vf01 0x8DAD20; player, item): the use of _04: at the snake place and in a shared party
     // the leader opens the instance (slot 103); _22 for a member, _21 without a shared party,
     // _23 out of range or region. Always 0.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x8DA2A0): the talk of NPC_CH_ACCESSORY (QuestScript::TombTalk).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8B5F90, folded; QNO_EU_EASTEU_21.cpp): QuestScript::StampDayThenEvent05.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 24 (vf24 0x8DA060, group Q083): QuestScript::TombKill.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 29 (vf29 0x8DAFE0, group Q084): QuestScript::TombDropReset (_01, _04, _02).
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 43 (sub_8E3FB0, folded; QNO_TQ_BAEKRYOUNG_10.cpp): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8DA980): the party instance (QuestScript::CreatePartyInstance, 31 minutes,
     // the members in the leader's region).
     virtual BOOL CreateInstance(IGObj* pLeader);                            // 103

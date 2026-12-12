@@ -32,7 +32,7 @@ COneByOneProcessor::COneByOneProcessor()
 
 // vf03: the queued messages, the job timeouts and the next pending job every 10 ms; a failing
 // queue ends the thread.
-DWORD COneByOneProcessor::Run(volatile LONG* pbStop, int nIndex)
+DWORD COneByOneProcessor::Run(volatile LONG* pbStop, INT_PTR nIndex)
 {
     if (*pbStop)
         return 0;
@@ -93,12 +93,12 @@ void COneByOneProcessor::InitMsgHandlers()
     RegisterHandler(ONE_BY_ONE_MSG_RESULT, &COneByOneProcessor::OnMsg_B91F);
 }
 
-void COneByOneProcessor::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void COneByOneProcessor::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     LogPrintf(0x2000000, "COneByOneProcessor detect Unhandled Msg (0x%x)", pMsg->GetOpcode());
 }
 
-void COneByOneProcessor::OnMsg_B91F(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void COneByOneProcessor::OnMsg_B91F(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwType = 0;
     pMsg->Read(dwType);

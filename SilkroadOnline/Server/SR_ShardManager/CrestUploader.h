@@ -41,15 +41,15 @@ public:
 
     // CCrestUploader::vf03 (0x40aca0): takes the messages queued so far (sleeps 1 ms when there
     // are none) and dispatches them until the stop flag is set or a pop fails.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                  // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                  // 3
     // CCrestUploader::vf06 (0x40ac50): the base handlers and 0x380E.
     virtual void InitMsgHandlers();                                         // 6
     // 0x40ac70: logs "CrestUploader::Unhandled Msg: 0x%x" with the opcode.
-    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                 ServerFramework::CMassiveMsg* pMassive);    // 9
 
     // CCrestUploader::OnMsg_380E (0x40b050)
-    void OnMsg_380E(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_380E(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
 
 public:

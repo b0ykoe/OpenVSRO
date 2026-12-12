@@ -222,7 +222,7 @@ WORD CEnchant_Reinforce::SetItem(DWORD dwSlot, CGItem* pItem)
     if (pEntry->dw4)
         return REINFORCE_ERR_ENTRY_USED;
     pEntry->dwSlot = dwSlot;
-    pEntry->dw4 = (DWORD)pItem;
+    pEntry->dw4 = (DWORD_PTR)pItem;
     pEntry->dw8 = 1;
     return 1;
 }
@@ -346,7 +346,7 @@ BOOL CEnchant_Reinforce::ConsumeMagParam(DWORD dwCode, DWORD* pdwOut)
     else
         ((CGItem*)pEntry->dw4)->SetMagParam(nIndex, wID, dwValue - 1);
     // +14 of the descriptor (the maximum of a range).
-    *pdwOut = *(const DWORD*)((const BYTE*)pDesc + 0x14);
+    *pdwOut = static_cast<const mfunc_single_range*>(pDesc)->m_dwMax;
     return TRUE;
 }
 
@@ -632,7 +632,7 @@ WORD CEnchant_UpperReinforce::SetItem(DWORD dwSlot, CGItem* pItem)
         return REINFORCE_ERR_WRONG_ITEM;
     }
     GetEntry(nIndex)->dwSlot = dwSlot;
-    GetEntry(nIndex)->dw4 = (DWORD)pItem;
+    GetEntry(nIndex)->dw4 = (DWORD_PTR)pItem;
     GetEntry(nIndex)->dw8 = 1;
     return 1;
 }
@@ -656,7 +656,7 @@ WORD CEnchant_UpperReinforce::Execute(DWORD* pdwFlags)
     // The plus values go in the "item" argument.
     GetSingleton_CLogBuilder()->LogItem(m_pPC, NULL, LOG_ITEM_UPPER_REINFORCE,
                                         (BYTE)GetEntry(1)->dwSlot, (BYTE)GetEntry(0)->dwSlot, 0, 0,
-                                        (CGItem*)dwLog, NULL, 0);
+                                        (CGItem*)(DWORD_PTR)dwLog, NULL, 0);
     return 1;
 }
 

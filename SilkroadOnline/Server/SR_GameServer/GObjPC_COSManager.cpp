@@ -203,7 +203,7 @@ void CGObjPC_COSManager::RemoveAll(BYTE byReason)
         if (byReason == 4 && pData->m_pCOS->IsVehicle() == 1)
         {
             DWORD dwReason = byReason;
-            ReleaseCOS(pData, FALSE, 1, (DWORD)&dwReason);
+            ReleaseCOS(pData, FALSE, 1, (DWORD_PTR)&dwReason);
         }
         else
         {
@@ -267,7 +267,7 @@ void CGObjPC_COSManager::SpawnLoaded()
             {
                 COSData* pEntry = COSData::New();
                 pEntry->m_pCOS = pNew;
-                pEntry->m_dwItemID = dwItemID;
+                pEntry->m_dwItemID = (DWORD)dwItemID;
                 AddCOS(pEntry);
                 if (pNew->CanBeVehicle() && !m_pRide)
                 {
@@ -311,7 +311,7 @@ void CGObjPC_COSManager::SpawnLoaded()
         {
             COSData* pEntry = COSData::New();
             pEntry->m_pCOS = pNew;
-            pEntry->m_dwItemID = dwItemID;
+            pEntry->m_dwItemID = (DWORD)dwItemID;
             AddCOS(pEntry);
         }
         else
@@ -350,7 +350,7 @@ void CGObjPC_COSManager::AddCOS(COSData* pData)
     }
 }
 
-BOOL CGObjPC_COSManager::ReleaseCOS(COSData* pData, BOOL bKeepCOS, BYTE byKind, DWORD dwUnused)
+BOOL CGObjPC_COSManager::ReleaseCOS(COSData* pData, BOOL bKeepCOS, BYTE byKind, DWORD_PTR dwUnused)
 {
     CGObjChar* pItem = CGame::FindObjectByID(pData->m_dwItemID);
     if (pItem)
@@ -420,7 +420,7 @@ BOOL CGObjPC_COSManager::ReleaseCOS(COSData* pData, BOOL bKeepCOS, BYTE byKind, 
     return TRUE;
 }
 
-BOOL CGObjPC_COSManager::PostLoadJob(DWORD dwTarget, DWORD dwSubject)
+BOOL CGObjPC_COSManager::PostLoadJob(DWORD dwTarget, DWORD_PTR dwSubject)
 {
     AQ_COSManipulator* pJob = AQ_COSManipulator::Alloc();
     if (!pJob->Init(dwSubject, COS_OP_LOAD, m_pOwner, dwTarget))
@@ -503,7 +503,7 @@ BOOL CGObjPC_COSManager::RequestRename(DWORD dwGameID, const std::string* pstrNa
 WORD CGObjPC_COSManager::SetPetOption(DWORD dwOption, CGObjPC_COSManager* pMgr,
                                       DWORD dwGameID, BYTE byKind)
 {
-    COSDataMap::iterator it = pMgr->m_mapCOS.find(dwGameID);
+    COSDataMap::iterator it = pMgr->m_mapCOS.find((DWORD)dwGameID);
     if (it == pMgr->m_mapCOS.end())
         return 3;
     CGObjCOS* pCOS = it->second->m_pCOS;
@@ -639,14 +639,14 @@ WORD CGObjPC_COSManager::OnCOSJob(AQ_COSManipulator* pJob)
     }
 }
 
-BOOL CGObjPC_COSManager::SpawnNewCOS(CDBRecord* pRecord, DWORD dwItemID)
+BOOL CGObjPC_COSManager::SpawnNewCOS(CDBRecord* pRecord, DWORD_PTR dwItemID)
 {
     CharData data;
     data.m_pRecord = pRecord;
     BYTE bySlot = 0xFF;
     if (dwItemID)
     {
-        CGObjChar* pObj = CGame::FindObjectByID(dwItemID);
+        CGObjChar* pObj = CGame::FindObjectByID((DWORD)dwItemID);
         if (!pObj)
         {
             BSAssertFail();
@@ -676,7 +676,7 @@ BOOL CGObjPC_COSManager::SpawnNewCOS(CDBRecord* pRecord, DWORD dwItemID)
     }
     data.Clear();
     COSData* pEntry = COSData::New();
-    pEntry->m_dwItemID = dwItemID;
+    pEntry->m_dwItemID = (DWORD)dwItemID;
     pEntry->m_pCOS = pCOS;
     AddCOS(pEntry);
     if (pCOS->CanBeVehicle() && !m_pRide)
@@ -737,7 +737,7 @@ BOOL CGObjPC_COSManager::SpawnLoadedPet(CharData* pData, DWORD dwItemID)
     m_pOwner->SendItemChange(&m_pOwner->m_Inventory,
                              bySlot, 0x40, byState, 0);
     COSData* pEntry = COSData::New();
-    pEntry->m_dwItemID = dwItemID;
+    pEntry->m_dwItemID = (DWORD)dwItemID;
     pEntry->m_pCOS = pCOS;
     if (pCOS->IsPet() != 1)
         BSAssertFail();
@@ -876,9 +876,9 @@ CGObjCOS* CGObjPC_COSManager::SpawnCOS(const RefObjCommon* pRef, CharData* pData
     CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
     GOBJ_POSITION worldPos;
     DWORD dwWorld = *(DWORD*)GObj_Cast(m_pOwner)->GetWorldID(&worldPos);
-    CGObjCOS* pCOS = (CGObjCOS*)pWorldMgr->SpawnMonster(&place, dwWorld, (int)m_pOwner,
-                                                        (const BYTE*)pRef, 0, (int)pAI, fAngle,
-                                                        fDistance, 0, (int)pData, 0, 0.0f, 1);
+    CGObjCOS* pCOS = (CGObjCOS*)pWorldMgr->SpawnMonster(&place, dwWorld, (INT_PTR)m_pOwner,
+                                                        (const BYTE*)pRef, 0, (INT_PTR)pAI, fAngle,
+                                                        fDistance, 0, (INT_PTR)pData, 0, 0.0f, 1);
     if (!pCOS)
         return NULL;
 
@@ -930,10 +930,10 @@ BYTE CGObjPC_COSManager::OnCOSLeave(COSData* pData, BOOL bKeepCOS)
 
 // The entry of a failed release is destroyed (the binary has erased it from its map already and
 // loses it).
-BOOL CGObjPC_COSManager::ReleaseCOSByID(DWORD dwGameID, BOOL bKeepCOS, BYTE byKind,
-                                        DWORD dwUnused)
+BOOL CGObjPC_COSManager::ReleaseCOSByID(DWORD_PTR dwGameID, BOOL bKeepCOS, BYTE byKind,
+                                        DWORD_PTR dwUnused)
 {
-    COSDataMap::iterator it = m_mapCart.find(dwGameID);
+    COSDataMap::iterator it = m_mapCart.find((DWORD)dwGameID);
     if (it != m_mapCart.end())
     {
         COSData* pData = it->second;
@@ -943,7 +943,7 @@ BOOL CGObjPC_COSManager::ReleaseCOSByID(DWORD dwGameID, BOOL bKeepCOS, BYTE byKi
         COSData::Destroy(&pData);
         return FALSE;
     }
-    it = m_mapCOS.find(dwGameID);
+    it = m_mapCOS.find((DWORD)dwGameID);
     if (it != m_mapCOS.end())
     {
         COSData* pData = it->second;
@@ -973,10 +973,10 @@ BOOL CGObjPC_COSManager::AddPetData(CharData* pData)
 
 COSData* CGObjPC_COSManager::FindData(DWORD dwGameID)
 {
-    COSDataMap::iterator it = m_mapCOS.find(dwGameID);
+    COSDataMap::iterator it = m_mapCOS.find((DWORD)dwGameID);
     if (it != m_mapCOS.end())
         return it->second;
-    it = m_mapCart.find(dwGameID);
+    it = m_mapCart.find((DWORD)dwGameID);
     if (it != m_mapCart.end())
         return it->second;
     return NULL;
@@ -1001,10 +1001,10 @@ COSData* CGObjPC_COSManager::FindDataByCOSID(DWORD dwCOSID)
 
 CGObjCOS* CGObjPC_COSManager::FindCOS(DWORD dwGameID)
 {
-    COSDataMap::iterator it = m_mapCart.find(dwGameID);
+    COSDataMap::iterator it = m_mapCart.find((DWORD)dwGameID);
     if (it != m_mapCart.end())
         return it->second->m_pCOS;
-    it = m_mapCOS.find(dwGameID);
+    it = m_mapCOS.find((DWORD)dwGameID);
     if (it != m_mapCOS.end())
         return it->second->m_pCOS;
     return NULL;
@@ -1038,7 +1038,7 @@ CGObjCOS* CGObjPC_COSManager::FindSilkPet()
 
 BYTE CGObjPC_COSManager::RemoveData(DWORD dwGameID)
 {
-    COSDataMap::iterator it = m_mapCOS.find(dwGameID);
+    COSDataMap::iterator it = m_mapCOS.find((DWORD)dwGameID);
     if (it == m_mapCOS.end())
     {
         BSAssertFail();
@@ -1050,10 +1050,10 @@ BYTE CGObjPC_COSManager::RemoveData(DWORD dwGameID)
 
 WORD CGObjPC_COSManager::OnCOSCommand(DWORD dwGameID, CMsg* pMsg)
 {
-    COSDataMap::iterator it = m_mapCOS.find(dwGameID);
+    COSDataMap::iterator it = m_mapCOS.find((DWORD)dwGameID);
     if (it != m_mapCOS.end())
         return it->second->m_pCOS->OnOwnerCommand(pMsg);
-    it = m_mapCart.find(dwGameID);
+    it = m_mapCart.find((DWORD)dwGameID);
     if (it != m_mapCart.end())
         return it->second->m_pCOS->OnOwnerCommand(pMsg);
     pMsg->SkipRemaining();
@@ -1139,7 +1139,7 @@ BOOL CGObjPC_COSManager::Dismount(WORD* pwError)
     }
     m_pRide->StopMove(m_pOwner->GetMoveAngle(), 1);
     m_pOwner->RidingFlag() = 0;
-    m_pOwner->SetSpeedMode(*((BYTE*)m_pRide + 0x155));
+    m_pOwner->SetSpeedMode(((const CGObjCOS*)m_pRide)->m_Move.bySpeedMode);
     m_pRide->NotifyCmdSource10();
     m_pOwner->StopMove(m_pOwner->GetMoveAngle(), 0);
     m_pRide = NULL;
@@ -1173,7 +1173,7 @@ void CGObjPC_COSManager::SetRideSpeedMode(BYTE byMode)
 // ---------------------------------------------------------------------------------------------
 // The loops over the COS
 
-void CGObjPC_COSManager::BackupDB(int nArg1, BYTE byArg2, DWORD dwGameID)
+void CGObjPC_COSManager::BackupDB(INT_PTR nArg1, BYTE byArg2, DWORD dwGameID)
 {
     for (COSDataMap::iterator it = m_mapCOS.begin(); it != m_mapCOS.end(); ++it)
     {
@@ -1334,7 +1334,9 @@ void CGObjPC_COSManager::ShareGoldExp(CGObjChar* pKilled)
             byLevel = GObj_Cast(pKilled)->GetLevel();
         else
             byLevel = pData->m_pCOS->GetLevel();
-        int nExp = *(const int*)(GetSingleton_CGameReferenceData()->GetLevelData(byLevel) + 0x1C);
+        int nExp =
+            ((const RefLevelData*)GetSingleton_CGameReferenceData()->GetLevelData(
+                byLevel))->GUST_Mob_Exp;
         if (nExp)
         {
             if (pKilled->m_pLifeState[0x0C] == 2)
@@ -1587,7 +1589,7 @@ WORD CGObjPC_COSManager::ReleaseMercenaries()
             ++itNext;
             DWORD dwCOSID = (DWORD)pData->m_pCOS->GetID64();
             DWORD dwUnused;
-            if (!ReleaseCOS(pData, FALSE, 1, (DWORD)&dwUnused))
+            if (!ReleaseCOS(pData, FALSE, 1, (DWORD_PTR)&dwUnused))
             {
                 // The entry is destroyed here (the binary drops it with the erase below).
                 BSAssertFail();

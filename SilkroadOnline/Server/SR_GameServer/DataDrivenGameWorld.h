@@ -38,11 +38,12 @@ public:
     virtual void Release();                                                         // 4
     // CDataDrivenGameWorld::vf06 (0x609900): without PARTYMONSTER_SPAWN a party monster kind
     // (high nibble 1 of the spawn kind byte) becomes kind 0; then CGameWorld::SpawnObject.
-    virtual void* SpawnObject(DWORD dwWorldRegion, int nOwner, const BYTE* pRefObj, int nArg6,
-                              int nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
-                              int nArg11, float f3);                                // 6
+    virtual void* SpawnObject(DWORD dwWorldRegion, INT_PTR nOwner, const BYTE* pRefObj,
+                              INT_PTR nArg6,
+                              INT_PTR nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
+                              INT_PTR nArg11, float f3);                                // 6
     // CDataDrivenGameWorld::vf10 (0x609810): the world ID asserted, then CGameWorld::Slot10.
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
     // CDataDrivenGameWorld::vf14 (0x60A070, chunk 107).
     virtual BYTE OnObjectEnter(WORD wLayerID, CGObj* pObj);                         // 14
     // CDataDrivenGameWorld::vf15 (0x60A190): CGameWorld::OnPCLeave; a player leaving (result 1)

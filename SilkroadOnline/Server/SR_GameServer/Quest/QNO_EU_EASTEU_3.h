@@ -12,7 +12,7 @@ class IGObj;
 // m_w06 of the quest data).
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_EASTEU_3)
     // 22 (vf22 0x8AB070): the talk of NPC_EU_UNION2.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD3DC88; dynamic initializer sub_8AAD20, template Q001).

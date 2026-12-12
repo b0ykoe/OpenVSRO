@@ -9,7 +9,7 @@
 namespace
 {
 
-void SendAndRelease(DWORD dwSessionID, CMsg* pMsg)
+void SendAndRelease(DWORD_PTR dwSessionID, CMsg* pMsg)
 {
     g_pNetEngine->SendMsg(dwSessionID, pMsg);
     g_pNetEngine->ReleaseMsg(pMsg);

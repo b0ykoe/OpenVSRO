@@ -96,9 +96,10 @@ public:
     // of the spawn kind), the place, the angle, the spawn kind byte, the character data
     // (CharData*; NULL: a COS record is made here) and the home radius of the tactics. NULL on
     // failure.
-    virtual void* SpawnObject(DWORD dwWorldRegion, int nOwner, const BYTE* pRefObj, int nArg6,
-                              int nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
-                              int nArg11, float f3);                                // 6
+    virtual void* SpawnObject(DWORD dwWorldRegion, INT_PTR nOwner, const BYTE* pRefObj,
+                              INT_PTR nArg6,
+                              INT_PTR nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
+                              INT_PTR nArg11, float f3);                                // 6
     // CGameWorld::vf07 (0x5EBF30; slots 7 and 8 are this one body, used by SpawnObject for the
     // TypeIDs 1-2-5 / 1-2-4): the NPC of the character data (*ppData) at the place; NULL
     // (asserted) without data. The other arguments are not used.
@@ -112,9 +113,9 @@ public:
     virtual void SetWorldMap(CWorldMap* pMap);                                      // 9
     // CGameWorld::vf10 (0x5EB7E0): dispatches by the kind to slots 11 / 12 (CGameWorld_Siege
     // also 55 .. 58).
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
-    virtual int Slot11(const WORD* pwWorldID, DWORD dwArg1, DWORD dwArg2);                  // 11
-    virtual int Slot12(const WORD* pwWorldID, DWORD dwArg1, DWORD dwArg2);                  // 12
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
+    virtual int Slot11(const WORD* pwWorldID, DWORD_PTR dwArg1, DWORD_PTR dwArg2);  // 11
+    virtual int Slot12(const WORD* pwWorldID, DWORD_PTR dwArg1, DWORD_PTR dwArg2);  // 12
     // CGameWorld::vf13 (0x5EB830): a layer (from the free list; when it is empty, with
     // WorldMaxCount the first empty slot >= 1 gets a new pool layer, else a new pool layer) is
     // set up (its slot 4) and put into slot wLayerID. *pbyResult: 1, 8 for layer 0
@@ -186,7 +187,7 @@ public:
     virtual BOOL GetReturnPoint(CGObjPC* pPC, WORD* pwWorld, WORD* pwRegion, 
                                 Vector3* pPos);                                       // 36
     virtual int Slot37();                                                           // 37
-    virtual void Slot38(DWORD dwArg);                                                  // 38
+    virtual void Slot38(DWORD_PTR dwArg);                                                  // 38
     virtual int Slot39();                                                           // 39
     virtual int Slot40();                                                           // 40
     virtual int Slot41();                                                           // 41
@@ -353,7 +354,7 @@ public:
 
     // Slot 10 (sub_5EE6B0, the folded body of CGameWorld_RocTop::Slot10): the world ID must be
     // the reference's (asserted otherwise, 0). eax: the reference.
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
 };
 
 C_ASSERT(sizeof(CGameWorld_Chins) == 0x4C);
@@ -371,7 +372,7 @@ public:
 
     // Slot 10 (sub_5EE6B0, the folded body of CGameWorld_RocTop::Slot10): the world ID must be
     // the reference's (asserted otherwise, 0). eax: the reference.
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
     // CGameWorld_BattleArena::vf13 (0x5EE6D0): CGameWorld::CreateLayer; when the battle arena
     // manager (asserted) knows the world (BattleArena_HasGameWorld 1) the new layer gets the
     // handlers OnUpdate_OnPlayStarted and OnUpdate_Arena (kind 2, event 19). Without a layer
@@ -430,7 +431,7 @@ public:
 
     // Slot 10 (sub_5EE6B0, the folded body of CGameWorld_RocTop::Slot10): the world ID must be
     // the reference's (asserted otherwise, 0). eax: the reference.
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
     // CGameWorld_Flag::vf13 (0x5F14D0): CGameWorld::CreateLayer; a new layer gets the handlers
     // OnUpdate_InitialSpawn, OnUpdate_OnPlayStarted and OnUpdate_FlagChecker (kind 2, event
     // 19). eax: the layer.

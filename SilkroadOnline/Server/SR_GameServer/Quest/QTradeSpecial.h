@@ -60,7 +60,7 @@ public:
 
     // sub_8CC8D0 (quest in esi; QNO_TRADE_TK_SPECIAL_1.cpp by address; called by slot 22 of the
     // five quests, template Q018): the talk of the second NPC (pNPC, event, kind, player).
-    int TalkSecondNPC(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);
+    INT_PTR TalkSecondNPC(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);
 };
 
 template <class TQuest>
@@ -75,10 +75,10 @@ public:
     // 55 (CH 0x8CB1D0 / WC 0x8CBDC0 / TK 0x8CCBA0 / RM 0x8CD790 / AM 0x8CE380): the configuration.
     virtual int SetupConfig();                                              // 55
     // 70 (CH 0x8CB500 / WC 0x8CC0F0 / TK 0x8CCED0 / RM 0x8CDAC0 / AM 0x8CE6B0): the spots.
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
     // CH sub_8CB8A0 / WC sub_8CC490 / TK sub_8CD270 / RM sub_8CDE60 / AM sub_8CEA50 (player in
     // edi, quest in esi; called by slot 22): the talk of the first NPC (player, NPC, kind).
-    int TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nKind);
+    INT_PTR TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nKind);
 
 protected:
     static const sQTradeSpecialText& Text()
@@ -97,7 +97,7 @@ protected:
             : CQTradeSpecial<Class>(pszCodeName)                                            \
         {                                                                                   \
         }                                                                                   \
-        virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); /* 22 */ \
+        virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); /* 22 */ \
                                                                                             \
         static const sQTradeSpecialText s_Text;                                             \
     };

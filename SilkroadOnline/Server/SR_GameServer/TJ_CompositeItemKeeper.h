@@ -50,7 +50,7 @@ public:
     virtual void __stdcall ReturnToPool();                                  // 10
     // CTJ_CompositeItemKeeper::vf12 (0x654DB0): the work (asserted) starts (slot 1). TRUE
     // while time(0) < TimeToKeep.
-    virtual BOOL Start();                                                   // 12
+    virtual INT_PTR Start();                                                   // 12
     // CTJ_CompositeItemKeeper::vf15 (0x654C40): a new work of the kind (operator new); an
     // unknown kind asserts. NULL then or when new fails.
     virtual CCompositeItemWork* CreateWork(DWORD dwKind);                   // 15

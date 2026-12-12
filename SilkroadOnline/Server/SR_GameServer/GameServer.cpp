@@ -1,6 +1,7 @@
 #include "SR_GameServer/GameServer.h"
 
 #include <signal.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #ifndef OPENVSRO_NO_UI
@@ -37,7 +38,15 @@ HANDLE g_hGameServerWatchdogThread;
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int)
 {
     g_pServerApp = &g_GameServer;
-    return ServerFramework::CServerApp::Startup(hInstance, lpCmdLine);
+    int nResult = ServerFramework::CServerApp::Startup(hInstance, lpCmdLine);
+    // Not in the original, which returns here: the server is down and everything is saved, and the
+    // process ends without the destructors of the static objects. Their order is the linker's, and
+    // the triggers of a world layer that was still open went back to pools that were gone (a crash
+    // at every stop). The CRT runs no _onexit function either, so LogOnExit is left for what it
+    // is there for: an exit() in the running server.
+    fflush(NULL);
+    _exit(nResult);
+    return nResult;
 }
 
 // ---------------------------------------------------------------------------------------------

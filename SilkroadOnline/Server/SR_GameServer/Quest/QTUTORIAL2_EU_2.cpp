@@ -64,7 +64,7 @@ int CQTUTORIAL2_EU_2::ResumeQuest(IGObj* pPlayer)
 }
 
 // vf50 (0x884A90)
-int CQTUTORIAL2_EU_2::OnEvent39(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pItem)
+INT_PTR CQTUTORIAL2_EU_2::OnEvent39(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pItem)
 {
     return OnEvent39Text(pPlayer, pItem, s_Text);
 }
@@ -80,8 +80,8 @@ int CQTUTORIAL2_EU_2::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* p
 int CQTUTORIAL2_CH_2::StartQuest(IGObj* pPlayer)
 {
     sBasicQuestHandlers* pHandlers =
-        (sBasicQuestHandlers*)(DWORD_PTR)pPlayer->GetVolatileQuestData(m_dwID);
-    pHandlers->m_dwEvent39 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 39);
+        (sBasicQuestHandlers*)pPlayer->GetVolatileQuestData(m_dwID);
+    pHandlers->m_dwEvent39 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 39);
     return CBasicQuest::StartQuest(pPlayer);
 }
 
@@ -96,7 +96,7 @@ int CQTUTORIAL2_CH_2::TalkDialogMission(IGObj* pPlayer, sQuestMission6* pMission
                                 CMissionBase* pHandler, IGObj* pNPC, int nKind)
 {
     Quest::CGameServer* pServer = pMission->GetServer();
-    sBasicQuestData* pData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(pMission->m_dw04);
+    sBasicQuestData* pData = (sBasicQuestData*)pPlayer->GetQuestData(pMission->m_dw04);
     if (!pData)
         return 0;
     if (pMission->m_adw6F[3])
@@ -104,25 +104,25 @@ int CQTUTORIAL2_CH_2::TalkDialogMission(IGObj* pPlayer, sQuestMission6* pMission
         BOOL bFound = FALSE;
         for (int i = 0; i < 10; ++i)
         {
-            const char* pszName = (const char*)(DWORD_PTR)pMission->m_adw6F[4 + i];
+            const char* pszName = (const char*)pMission->m_adw6F[4 + i];
             if (pszName && !pServer->CompareText(pNPC->GetCodeName(), pszName))
                 bFound = TRUE;
         }
         if (!bFound)
             return 0;
     }
-    else if (pServer->CompareText(pNPC->GetCodeName(), (const char*)(DWORD_PTR)pMission->m_dw15))
+    else if (pServer->CompareText(pNPC->GetCodeName(), (const char*)pMission->m_dw15))
     {
         return 0;
     }
-    sQuestMenuContext* pMenu = (sQuestMenuContext*)(DWORD_PTR)pPlayer->GetMenuContext();
+    sQuestMenuContext* pMenu = (sQuestMenuContext*)pPlayer->GetMenuContext();
     const char* pszOK = "SN_TALK_COMMON_OK";
     if (nKind == 0)
     {
         if (!((BYTE)(1 << pMission->m_by08) & pData->m_byMissionMask) || pData->m_w0A != 1)
         {
             pMenu->m_dwPage = 9;
-            pPlayer->ShowMenu(pMission->m_dw04, 4, pMission->m_adw1E[1], (DWORD)(DWORD_PTR)&pszOK, 1,
+            pPlayer->ShowMenu(pMission->m_dw04, 4, pMission->m_adw1E[1], (DWORD_PTR)&pszOK, 1,
                               pMission->m_dw19, 0, 0);
             return 0;
         }
@@ -138,22 +138,22 @@ int CQTUTORIAL2_CH_2::TalkDialogMission(IGObj* pPlayer, sQuestMission6* pMission
         {
             if (QuestScript::InquireItem(pPlayer, "ITEM_ETC_HP_POTION_01", 0, (DWORD)-1) == 0xFF)
             {
-                pPlayer->ShowMenu(0, 4, pMission->m_adw1E[1], (DWORD)(DWORD_PTR)&pszOK, 1,
+                pPlayer->ShowMenu(0, 4, pMission->m_adw1E[1], (DWORD_PTR)&pszOK, 1,
                                   pMission->m_dw19, 0, 0);
                 pMenu->m_dwPage = 9;
                 return 0;
             }
             if (!pQuest->CanPayQuest(pPlayer))
             {
-                pPlayer->ShowMenu(0, 4, (DWORD)(DWORD_PTR)pQuest->m_pszTalkFail,
-                                  (DWORD)(DWORD_PTR)pQuest->m_apszAnswer, 1, pMission->m_dw19, 0, 0);
+                pPlayer->ShowMenu(0, 4, (DWORD_PTR)pQuest->m_pszTalkFail,
+                                  (DWORD_PTR)pQuest->m_apszAnswer, 1, pMission->m_dw19, 0, 0);
                 pMenu->m_dwPage = 9;
                 return 0;
             }
             pMenu->m_dwPage = 10;
             ppszAnswer = &pszReward;
         }
-        pPlayer->ShowMenu(0, 4, pMission->m_adw1E[0], (DWORD)(DWORD_PTR)ppszAnswer, 1,
+        pPlayer->ShowMenu(0, 4, pMission->m_adw1E[0], (DWORD_PTR)ppszAnswer, 1,
                           pMission->m_dw19, 0, 0);
         return 0;
     }
@@ -167,7 +167,7 @@ int CQTUTORIAL2_CH_2::TalkDialogMission(IGObj* pPlayer, sQuestMission6* pMission
         if (byPage == byCount)
         {
             pMenu->m_dwPage = 10;
-            pPlayer->ShowMenu(0, 4, pMission->m_adw1E[byPage + 1], (DWORD)(DWORD_PTR)&pszOK, 1,
+            pPlayer->ShowMenu(0, 4, pMission->m_adw1E[byPage + 1], (DWORD_PTR)&pszOK, 1,
                               pMission->m_dw19, 0, 0);
             return 0;
         }
@@ -179,7 +179,7 @@ int CQTUTORIAL2_CH_2::TalkDialogMission(IGObj* pPlayer, sQuestMission6* pMission
         pMenu->m_by00 = byPage + 1;
         pMenu->m_dwPage = 40;
         pPlayer->ShowMenu(0, 4, pMission->m_adw1E[byPage + 1],
-                          (DWORD)(DWORD_PTR)&pMission->m_adw1E[10 + byPage], 1, pMission->m_dw19, 0, 0);
+                          (DWORD_PTR)&pMission->m_adw1E[10 + byPage], 1, pMission->m_dw19, 0, 0);
         return 0;
     }
     if (dwPage == 10)

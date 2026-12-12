@@ -22,7 +22,7 @@ public:
     {
     }
 
-    virtual int OnEvent39(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem); // 50
+    virtual INT_PTR OnEvent39(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem); // 50
     virtual int SetupConfig();                                              // 55
     virtual int ResumeQuest(IGObj* pPlayer);                                // 58
     virtual int OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 85

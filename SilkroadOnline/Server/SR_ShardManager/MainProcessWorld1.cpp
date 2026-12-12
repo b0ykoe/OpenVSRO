@@ -54,7 +54,7 @@ static void BroadcastWeather(CClimateManager* pMgr, bool bForce)
         vecChanged[i]->WriteToMsg(pMsg);
     }
     CMainProcess::BroadcastToGameServers(pMsg, NULL);
-}
+}
 void CMainProcess::TickClimate()
 {
     BroadcastWeather(&m_ClimateManager, false);
@@ -277,7 +277,8 @@ void UniqueSpawn_BroadcastL3Uniques_34BB(BYTE byFlag)
         BYTE byZero = 0;
         pMsg->WriteBytes(&wOpcode, 2);
         pMsg->WriteBytes(&byZero, 1);
-        ServerFramework::RelayMsgToBody_6008(g_pMainProcess, pMsg, g_pSelfBody->pDivision->wGlobalManagerID, 0, 0, 0);
+        ServerFramework::RelayMsgToBody_6008(g_pMainProcess, pMsg,
+                                             g_pSelfBody->pDivision->wGlobalManagerID, 0, 0, 0);
     }
     else
     {

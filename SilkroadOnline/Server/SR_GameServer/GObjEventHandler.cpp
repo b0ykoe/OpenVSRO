@@ -24,10 +24,10 @@ CChunkAllocatorST<CEventHandlerList> CEventHandlerList::s_Pool(NULL, 0, 500,
 // sub_5804B0 is Quest::CQuestManager::OnQuestDataJob (GObjPC_Query.h): ID in ecx, the argument of the
 // raise in edi, the filter / third argument in ebx; object, event, 0 pushed (0: only the quest
 // or event of the ID). Its eax is passed on.
-static int RaiseToQuestManager(DWORD dwID, DWORD dwArg, DWORD dwArgEbx, CGObj* pObj,
+static INT_PTR RaiseToQuestManager(DWORD_PTR dwID, DWORD_PTR dwArg, DWORD dwArgEbx, CGObj* pObj,
                                int nEvent)
 {
-    return GetSingleton_CQuestManager()->OnQuestDataJob(dwID, (CGObjPC*)dwArg,
+    return GetSingleton_CQuestManager()->OnQuestDataJob((DWORD)dwID, (CGObjPC*)dwArg,
                                 (int)dwArgEbx, static_cast<CGObjPC*>(pObj), nEvent, 0);
 }
 
@@ -49,7 +49,7 @@ void sEventHandler::Delete(sEventHandler** ppHandler)
     PoolObject_FreePtr(*ppHandler);
 }
 
-int sEventHandler::CanRaise(int nEvent, CGObj* pObj, DWORD dwID, DWORD dwArg)
+int sEventHandler::CanRaise(int nEvent, CGObj* pObj, DWORD_PTR dwID, DWORD_PTR dwArg)
 {
     if (nEvent != 1 && dwArg != 1 && pObj->IsPC() &&
         1.0f != static_cast<CGObjPC*>(pObj)->m_fDropRate)
@@ -64,7 +64,7 @@ int sEventHandler::CanRaise(int nEvent, CGObj* pObj, DWORD dwID, DWORD dwArg)
     case 1:
     case 10:
     case 11:
-        return GetSingleton_CQuestManager()->CheckEventSlot2(dwID, pObj);
+        return GetSingleton_CQuestManager()->CheckEventSlot2((DWORD)dwID, pObj);
 
     case 4:
         for (std::vector<DWORD>::iterator it = g_vecGlobalEventID.begin();
@@ -73,7 +73,7 @@ int sEventHandler::CanRaise(int nEvent, CGObj* pObj, DWORD dwID, DWORD dwArg)
             if (*it == dwID)
                 return 1;
         }
-        return GetSingleton_CQuestManager()->CheckEventSlot0(dwID, dwArg);
+        return GetSingleton_CQuestManager()->CheckEventSlot0((DWORD)dwID, dwArg);
 
     case 6:
         for (std::vector<DWORD>::iterator it = g_vecGlobalEventID.begin();
@@ -83,7 +83,7 @@ int sEventHandler::CanRaise(int nEvent, CGObj* pObj, DWORD dwID, DWORD dwArg)
                 return 1;
         }
         // The object, not the argument, goes to the check of event 6.
-        return GetSingleton_CQuestManager()->CheckEventSlot0(dwID, (DWORD)pObj);
+        return GetSingleton_CQuestManager()->CheckEventSlot0((DWORD)dwID, (DWORD_PTR)pObj);
 
     case 9:
     case 15:
@@ -94,7 +94,7 @@ int sEventHandler::CanRaise(int nEvent, CGObj* pObj, DWORD dwID, DWORD dwArg)
             if (g_vecGlobalEventID[i] == dwID)
                 return 1;
         }
-        return GetSingleton_CQuestManager()->CheckEventSlot3(dwID, nEvent, dwArg);
+        return GetSingleton_CQuestManager()->CheckEventSlot3((DWORD)dwID, nEvent, dwArg);
 
     default:
         return 1;
@@ -105,7 +105,7 @@ int sEventHandler::CanRaise(int nEvent, CGObj* pObj, DWORD dwID, DWORD dwArg)
 // whose ID passes the filter (events 4, 6 and 0x35 only for the filter ID, filter 0 for all).
 // TRUE (the original leaves the address of the list member, non-zero; it reaches the callers
 // of CGObj::vf81 through sub_56B540).
-int CEventHandlerList::RaiseAll(CGObj* pObj, int nEvent, DWORD dwFilterID, DWORD dwArg)
+int CEventHandlerList::RaiseAll(CGObj* pObj, int nEvent, DWORD dwFilterID, DWORD_PTR dwArg)
 {
     std::list<sEventHandler*>::iterator it = m_listHandler.begin();
     while (it != m_listHandler.end())
@@ -128,7 +128,8 @@ int CEventHandlerList::RaiseAll(CGObj* pObj, int nEvent, DWORD dwFilterID, DWORD
 // first time it is found in the list and passes the check. The raise's result, else 0 (the
 // original leaves the list's head node when the handler is not in the list; its only caller,
 // sub_56B5A0 -> CGObj::vf83, hands it to callers that do not read it).
-int CEventHandlerList::RaiseOne(CGObj* pObj, sEventHandler* pTarget, DWORD dwArg2, DWORD dwArg3)
+INT_PTR CEventHandlerList::RaiseOne(CGObj* pObj, sEventHandler* pTarget, DWORD dwArg2,
+                                    DWORD_PTR dwArg3)
 {
     for (std::list<sEventHandler*>::iterator it = m_listHandler.begin();
          it != m_listHandler.end(); ++it)
@@ -266,7 +267,7 @@ void* CGObjEventHandler::Register(DWORD dwType, DWORD dwID, DWORD dwEvent)
 
 // sub_56B4B0 (CGObj slot 79): the registered handler out of its list and the set, back to the
 // pool. 1 when it was released, 0 for a NULL handler, an unregistered one or a missing list.
-int CGObjEventHandler::Unregister(DWORD dwHandler)
+int CGObjEventHandler::Unregister(DWORD_PTR dwHandler)
 {
     sEventHandler* pHandler = (sEventHandler*)dwHandler;
     if (!pHandler)
@@ -287,7 +288,7 @@ int CGObjEventHandler::Unregister(DWORD dwHandler)
 // sub_56B570 (CGObj slot 80) -> sub_56B080: the list of the event is looked up (made) but not
 // walked: only the ID of the call is raised. 0 without a list, the check's 0, else the raise's
 // result.
-int CGObjEventHandler::RaiseEvent(DWORD dwID, DWORD dwEvent, DWORD dwArg3, DWORD dwArg4)
+INT_PTR CGObjEventHandler::RaiseEvent(DWORD_PTR dwID, DWORD dwEvent, DWORD dwArg3, DWORD_PTR dwArg4)
 {
     if (!GetList(dwEvent))
         return 0;
@@ -305,12 +306,12 @@ int CGObjEventHandler::RaiseEvent2(int nEvent, int nArg2, void* pParam)
     if (!pEventList)
         return 0;
     return pEventList->RaiseAll(m_pOwner, nEvent, (DWORD)nArg2,
-                                     (DWORD)pParam);
+                                     (DWORD_PTR)pParam);
 }
 
 // sub_56B5A0 (CGObj slot 83): the one registered handler. NULL for a NULL, unregistered handler
 // or a missing list, else the result of the walk (CEventHandlerList::RaiseOne).
-void* CGObjEventHandler::RaiseEventSingle(DWORD dwHandler, DWORD dwArg2, DWORD dwArg3)
+void* CGObjEventHandler::RaiseEventSingle(DWORD_PTR dwHandler, DWORD dwArg2, DWORD_PTR dwArg3)
 {
     sEventHandler* pHandler = (sEventHandler*)dwHandler;
     if (!pHandler)

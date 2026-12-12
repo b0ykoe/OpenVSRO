@@ -13,7 +13,7 @@ BOOL CGChestOP::CanStoreThisItem(CGStorage* pStorage, CGItem* pItem)
 }
 
 // CGChestOP::vf39 (0x4BBF50)
-BOOL CGChestOP::AttachLinkedStorageToItem(CGStorage* pStorage, DWORD dwArg)
+BOOL CGChestOP::AttachLinkedStorageToItem(CGStorage* pStorage, DWORD_PTR dwArg)
 {
     return pStorage->AttachLinkedStorages((PCData*)dwArg, 0);
 }

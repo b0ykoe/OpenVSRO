@@ -28,12 +28,12 @@ public:
     // 24 (vf24 0x90C9D0): event 4, a monster killed by the player (party flags 1 and 2 needed):
     // the kill mission of the monster gets its bit, every kill mission's contents are sent; all
     // seven bits turn the item _03 into _02 and complete the quest.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 29 (vf29 0x90CE00): event 8, the quest dropped: CBasicQuest::DropQuest (1), the spots, the
     // quest items removed, the repeat count, then the quest data of QNO_RM_MEETROC_2 reset.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 42 (vf42 0x90D140): event 30, in progress: the kill missions' contents sent again.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
     // 55 (vf55 0x90C370): the configuration, then the reward (slot 95 with 7 reward indexes).
     virtual int SetupConfig();                                              // 55
     // 58 (vf58 0x90D090): CBasicQuest::ResumeQuest, then the event 30 handler when the first
@@ -47,14 +47,14 @@ public:
     // 69 (vf69 0x90D2D0): the kill missions' contents; with a reward the completed status (the
     // base slot is not called).
     virtual int CheckComplete(IGObj* pPlayer, int nArg, int bNoMission, const char* pszCodeName,
-                              int nArg5);                                   // 69
+                              INT_PTR nArg5);                                   // 69
 
 private:
     // The drop tail of slots 29 / 67 (inlined twice in the binary): DropQuest (1), the spots,
     // the items, the repeat count; then QNO_RM_MEETROC_2's quest data reset, its achievement
     // count 0, saved and event 8 raised. The RaiseEvent result (*pbFound TRUE); without that
     // data the assert's (0 here, *pbFound FALSE).
-    int DropAndResetMeetroc2(IGObj* pPlayer, BOOL* pbFound);
+    INT_PTR DropAndResetMeetroc2(IGObj* pPlayer, BOOL* pbFound);
 };
 
 // The global object (0xD60FD0; dynamic initializer sub_90C300, template Q001).

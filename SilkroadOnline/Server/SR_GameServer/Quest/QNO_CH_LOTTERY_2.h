@@ -10,7 +10,7 @@ class IGObj;
 // mission of kind 9 (clear QNO_CH_BIGMAN_1); the pay takes every ITEM_QNO_CH_BIGMAN_1_01.
 BASIC_QUEST_CLASS_BEGIN(CQNO_CH_LOTTERY_2)
     // 22 (vf22 0x892EB0): the talk of NPC_CH_LOTTERY.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD314A8; dynamic initializer sub_8929B0, template Q001).

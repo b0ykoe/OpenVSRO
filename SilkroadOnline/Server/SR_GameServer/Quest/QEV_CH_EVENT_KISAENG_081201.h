@@ -24,9 +24,9 @@ public:
     // 25 (vf25 0x876AE0): ten trophies taken, then a pay item drawn and given.
     virtual int GiveEventItems(IGObj* pObj);                                // 25
     // 30 (vf30 0x8769A0): the talk of the NPC.
-    virtual int OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 30
+    virtual INT_PTR OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 30
     // 36 (sub_877A00, folded; QEV_WINTER_EVENT_2009.cpp): slot 30.
-    virtual int OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)  // 36
+    virtual INT_PTR OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)  // 36
     {
         return OnEvent30(pObj, nEvent, nKind, pPlayer);
     }

@@ -328,7 +328,7 @@ DWORD CGuildCommon::CountMembers()
         if (dwLevel > dwMax)
             dwMax = it->second->m_pRecord->CharLevel;
     }
-    DWORD dwAvg = dwSum / m_mapMember.size();
+    DWORD dwAvg = dwSum / (DWORD)m_mapMember.size();
     m_dwMaxLevel = dwMax;
     m_dwAvgLevel = dwAvg;
     return dwAvg;

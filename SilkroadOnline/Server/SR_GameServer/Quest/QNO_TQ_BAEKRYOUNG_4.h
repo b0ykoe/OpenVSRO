@@ -13,18 +13,18 @@ class IGObj;
 BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_BAEKRYOUNG_4)
     // 1 (vf01 0x8E1030; player, item): QuestScript::CatchRaiseOnce (_17, _17, _18, _12, 60 s;
     // the "too far" message with (0, 1)).
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x8E09A0): the talk of NPC_CH_POTION.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8E15E0, folded): QuestScript::SaveThenEvent05.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 32 (vf32 0x8E0640, group Q074): QuestScript::CatchTimerTick (_13, _19, _20; the time
     // limit reset; resent every 5 seconds).
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 39 (vf39 0x8E07E0, group Q038): QuestScript::CatchOnEvent25 (_14, _15).
     virtual int OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 39
     // 42 (sub_8E1450, folded): CQNO_EU_EASTEU_5::RespawnCatchCOS.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD52A20; dynamic initializer sub_8E0320, template Q001).

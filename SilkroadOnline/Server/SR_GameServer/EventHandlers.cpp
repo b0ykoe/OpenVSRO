@@ -37,17 +37,6 @@ typedef std::multimap<DWORD, const BYTE*> RefByIDMultiMap;
 
 typedef std::vector<const BYTE*> RefVector;
 
-template <class T>
-inline T& RefData_Member(CReferenceData* pRef, DWORD dwOffset)
-{
-    return *(T*)((BYTE*)pRef + dwOffset);
-}
-
-inline const std::string& RefData_String(const BYTE* p, DWORD dwOffset)
-{
-    return *(const std::string*)(p + dwOffset);
-}
-
 // CompareStringA(0x400, dwFlags) == CSTR_EQUAL, the length of psz2 taken first.
 inline BOOL IsSameString(const char* psz1, const char* psz2, DWORD dwFlags)
 {
@@ -66,10 +55,10 @@ BOOL CReferenceData::IsFortressRequestNPC(DWORD dwFortressID, const std::string&
     for (RefVector::iterator it = vec.begin(); it != itEnd; ++it)
     {
         const BYTE* pFortress = *it;
-        if (*(const DWORD*)(pFortress + 4) != dwFortressID)
+        if ((DWORD)((const RefSiegeFortress*)pFortress)->FortressID != dwFortressID)
             continue;
-        // RefSiegeFortress::RequestNPCName128 (+0xA0)
-        if (IsSameString(RefData_String(pFortress, 0xA0).c_str(), strName.c_str(), 0x10001))
+        if (IsSameString(((const RefSiegeFortress*)pFortress)->RequestNPCName128.c_str(),
+                         strName.c_str(), 0x10001))
             return TRUE;
     }
     return FALSE;
@@ -83,7 +72,7 @@ const BYTE* CReferenceData::FindItemForge(DWORD dwRefItemID, DWORD dwFortressID)
         forges.equal_range(dwFortressID);
     for (RefByIDMultiMap::iterator it = range.first; it != range.second; ++it)
     {
-        if (*(const DWORD*)(it->second + 8) == dwRefItemID)
+        if ((DWORD)((const RefSiegeFortressItemForgeData*)it->second)->RefItemID == dwRefItemID)
             return it->second;
     }
     return NULL;
@@ -95,10 +84,10 @@ DWORD CReferenceData::IsSiegeBlessBuff(DWORD dwRefBuffID)
     RefByIDMap& buffs = reinterpret_cast<RefByIDMap&>(m_mapSiegeBlessBuff);
     for (RefByIDMap::iterator it = buffs.begin(); it != buffs.end(); ++it)
     {
-        if (*(const DWORD*)(it->second + 0xC) == dwRefBuffID)
-            return ((DWORD)(DWORD_PTR)it->second & ~0xFFu) | 1;
+        if ((DWORD)((const RefSiegeBlessBuffData*)it->second)->RefBlessBuffID == dwRefBuffID)
+            return ((DWORD_PTR)it->second & ~0xFFu) | 1;
     }
-    return (DWORD)(DWORD_PTR)&buffs & ~0xFFu;
+    return (DWORD_PTR)&buffs & ~0xFFu;
 }
 
 // GetTickCount_wrap_8 (handler in esi; the constructors of the derived handlers)

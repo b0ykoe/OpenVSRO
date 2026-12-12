@@ -44,7 +44,7 @@ public:
     // 0x64); a running one catches up with the time since its start (the days that passed go,
     // log 0x65, the record is saved). An ended ticket (no time left) gets TimeToKeep and Data2
     // 0. Then 0x3206 {category, 1, JobID, the day DWORD, Data2[, Data4]}. Always 1.
-    virtual BOOL Start();                                                   // 12
+    virtual INT_PTR Start();                                                   // 12
     // CTJ_PremiumKeeper::vf15 (0x6537A0): the byte +0x0D of the owner's +0x30 block; 0
     // (asserted) for an owner that is no player.
     virtual BYTE Slot15();                                                  // 15

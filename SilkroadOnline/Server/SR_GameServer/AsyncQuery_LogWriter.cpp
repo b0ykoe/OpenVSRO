@@ -165,10 +165,15 @@ _LogItem::_LogItem()
 
 void _LogItem::MakeQuery(std::string* pstrQuery)
 {
+    // The original pushes the halves of the two 64-bit values one by one, which only fits %I64d
+    // where an argument takes 4 bytes.
+    __int64 nSerial = (__int64)((unsigned __int64)m_dwSerialHigh << 32 | m_dwSerialLow);
+    __int64 nGold = (__int64)((unsigned __int64)m_dwGoldHigh << 32 | m_dwGoldLow);
     FormatLogQuery(pstrQuery,
                    "{CALL _ADDLOGITEM (%d,%d,%I64d,%d, %u,%u,%u,%u, '%s','%s', %I64d)}",
-                   m_dwCharID, m_dwRefItemID, m_dwSerialLow, m_dwSerialHigh, m_dwData, m_abyStorageOpFromTo[0], m_abyStorageOpFromTo[1], m_abyStorageOpFromTo[2],
-                   m_abyStorageOpFromTo[3], m_strPos.c_str(), m_strDesc.c_str(), m_dwGoldLow, m_dwGoldHigh);
+                   m_dwCharID, m_dwRefItemID, nSerial, m_dwData, m_abyStorageOpFromTo[0],
+                   m_abyStorageOpFromTo[1], m_abyStorageOpFromTo[2], m_abyStorageOpFromTo[3],
+                   m_strPos.c_str(), m_strDesc.c_str(), nGold);
 }
 
 void _LogItem::Reset()

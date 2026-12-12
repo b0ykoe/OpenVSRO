@@ -99,8 +99,9 @@ BYTE AQ_DB_LoadFortressData(CDBRecordList* pMembers, CDBRecordList* pRequests, i
 void AQ_DB_FreeFortressData(CDBRecordList* pMembers, CDBRecordList* pRequests,
                             CDBRecordList* pFortresses, CDBRecordList* pStructs);
 
-// First int column of the first record of a list (the ID of the row).
-inline int AQ_DB_RecordInt(const CDBRecordList* pList, int nOffset)
+// The first record of a list.
+template <class RECORD>
+inline const RECORD* AQ_DB_FirstRecord(const CDBRecordList* pList)
 {
-    return *(int*)((BYTE*)pList->front() + nOffset);
+    return (const RECORD*)pList->front();
 }

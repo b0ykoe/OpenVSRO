@@ -16,8 +16,8 @@ int CBattleArenaContextController::Slot04(CGObjChar* pChar, DWORD dwArg1, DWORD 
 }
 
 // CBattleArenaContextController::vf05
-int CBattleArenaContextController::CheckAttackable(CGObjChar* pChar, int nArg1, int nArg2,
-                                                   int nArg3)
+int CBattleArenaContextController::CheckAttackable(CGObjChar* pChar, INT_PTR nArg1, int nArg2,
+                                                   INT_PTR nArg3)
 {
     return pChar->CheckAttackableInBattleArena(nArg1, nArg2, nArg3);
 }
@@ -26,7 +26,7 @@ int CBattleArenaContextController::CheckAttackable(CGObjChar* pChar, int nArg1, 
 int CBattleArenaContextController::CanEnterJobMode(CGObjChar* pChar, DWORD dwKind,
                                                    WORD* pwResult)
 {
-    return static_cast<CGObjPC*>(pChar)->vf413(dwKind, (DWORD)pwResult);
+    return static_cast<CGObjPC*>(pChar)->vf413(dwKind, (DWORD_PTR)pwResult);
 }
 
 // CBattleArenaContextController::vf07
@@ -36,13 +36,13 @@ int CBattleArenaContextController::IsFreeForJobMode(CGObjChar* pChar)
 }
 
 // CBattleArenaContextController::vf08
-int CBattleArenaContextController::Slot08(CGObjChar* pChar, int nValue)
+int CBattleArenaContextController::Slot08(CGObjChar* pChar, INT_PTR nValue)
 {
     return static_cast<CGObjPC*>(pChar)->vf410((DWORD)nValue);
 }
 
 // sub_604E00 (slot 3): slot 356 of the object.
-int CWorldContextController::ForwardIsEnemy(CGObjChar* pChar, DWORD dwArg)
+int CWorldContextController::ForwardIsEnemy(CGObjChar* pChar, DWORD_PTR dwArg)
 {
     return pChar->IsEnemyDefault(dwArg);
 }
@@ -54,8 +54,8 @@ int CWorldContextController::ForwardSlot04(CGObjChar* pChar, DWORD dwArg1, DWORD
 }
 
 // sub_604E20 (slot 5): slot 394.
-int CWorldContextController::ForwardCheckAttackable(CGObjChar* pChar, int nArg1, int nArg2,
-                                                    int nArg3)
+int CWorldContextController::ForwardCheckAttackable(CGObjChar* pChar, INT_PTR nArg1, int nArg2,
+                                                    INT_PTR nArg3)
 {
     return pChar->CheckAttackableDefault(nArg1, nArg2, nArg3);
 }
@@ -74,7 +74,7 @@ int CWorldContextController::ForwardIsFreeForJobMode(CGObjChar* pChar)
 }
 
 // sub_604E50 (slot 8): slot 403.
-int CWorldContextController::ForwardSlot08(CGObjChar* pChar, int nValue)
+int CWorldContextController::ForwardSlot08(CGObjChar* pChar, INT_PTR nValue)
 {
     return static_cast<CGObjPC*>(pChar)->vf403((DWORD)nValue);
 }
@@ -86,14 +86,14 @@ int CWorldContextController::ForwardDie(CGObjChar* pChar)
 }
 
 // sub_605140 (slot 10): slot 317.
-int CWorldContextController::ForwardTakeDamage(CGObjChar* pChar, int nArg1, int nArg2,
-                                               int nArg3, int nArg4, int nArg5)
+INT_PTR CWorldContextController::ForwardTakeDamage(CGObjChar* pChar, INT_PTR nArg1, int nArg2,
+                                               int nArg3, int nArg4, INT_PTR nArg5)
 {
     return pChar->TakeDamageDefault(nArg1, nArg2, nArg3, nArg4, nArg5);
 }
 
 // sub_605010 (slot 11): slot 415.
-int CWorldContextController::ForwardSlot11(CGObjChar* pChar)
+INT_PTR CWorldContextController::ForwardSlot11(CGObjChar* pChar)
 {
     return static_cast<CGObjPC*>(pChar)->vf415();
 }

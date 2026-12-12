@@ -396,8 +396,9 @@ void CGStorage::Destruct()
 
 
 // The row limit is both the available size and the capacity (eax / ecx of sub_4A30E0).
-int CGStorage::LoadItems(int nRowLimit, int nType, DWORD dwOwner, CDBRecordList* pItems, int nArg5,
-                         int nArg6, PCDATA_ITEM_ENTRY* pEntry)
+int CGStorage::LoadItems(int nRowLimit, int nType, DWORD_PTR dwOwner, CDBRecordList* pItems,
+                         INT_PTR nArg5,
+                         INT_PTR nArg6, PCDATA_ITEM_ENTRY* pEntry)
 {
     return Init(nRowLimit, nRowLimit, nType, (CGObjChar*)dwOwner, pItems,
                           (void*)nArg5, (CDBRecordList*)nArg6, pEntry);
@@ -638,35 +639,35 @@ void CGStorage::CheckRentalItemValidity()
 }
 
 // sub_4B90D0
-void CGStorage::ApplySetItemOptLevel2ThisGroup(DWORD dwArg1, DWORD dwArg2)
+void CGStorage::ApplySetItemOptLevel2ThisGroup(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     GSTORAGE_DISPATCH("CGStorage::ApplySetItemOptLevel2ThisGroup", 1918, , );
     pOP->ApplySetItemOptLevel2ThisGroup(this, dwArg1, dwArg2);
 }
 
 // sub_4B9150
-BOOL CGStorage::PushItem(DWORD dwArg1, DWORD dwArg2)
+BOOL CGStorage::PushItem(DWORD_PTR dwArg1, DWORD_PTR dwArg2)
 {
     GSTORAGE_DISPATCH("CGStorage::PushItem", 1954, 0, 0);
     return pOP->PushItem(this, dwArg1, dwArg2);
 }
 
 // sub_4B91D0
-CGItem* CGStorage::PopItemByUpdate(int nSlot)
+CGItem* CGStorage::PopItemByUpdate(INT_PTR nSlot)
 {
     GSTORAGE_DISPATCH("CGStorage::PopItem", 1988, NULL, NULL);
     return pOP->PopItemByUpdate(this, nSlot);
 }
 
 // sub_4B9240
-BOOL CGStorage::AttachLinkedStorageToItem(DWORD dwArg)
+BOOL CGStorage::AttachLinkedStorageToItem(DWORD_PTR dwArg)
 {
     GSTORAGE_DISPATCH("CGStorage::AttachLinkedStorageToItem", 2022, 0, 0);
     return pOP->AttachLinkedStorageToItem(this, dwArg);
 }
 
 // sub_4B92B0
-BOOL CGStorage::CanPushItem(DWORD dwArg)
+BOOL CGStorage::CanPushItem(DWORD_PTR dwArg)
 {
     GSTORAGE_DISPATCH("CGStorage::CanPushItem", 2056, 0, 0);
     return pOP->CanPushItem(this, dwArg);

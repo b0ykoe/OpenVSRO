@@ -51,38 +51,38 @@ int CQNO_RM_OLDWOMAN_4::SetupConfig()
     for (int i = 0; i < (int)m_dw484; ++i)
     {
         sQuestMission6* pDialog = new sQuestMission6;
-        pDialog->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+        pDialog->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
         pDialog->m_by08 = (BYTE)i;
         pDialog->m_dw04 = m_dwID;
         pDialog->m_dw09 = QUEST_MISSION_DIALOG;
         if (i == 0)
         {
             pDialog->m_by6A = 1;
-            pDialog->m_dw15 = (DWORD)(DWORD_PTR)"NPC_RM_SLAVE2";
-            pDialog->m_adw1E[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_4_09";
+            pDialog->m_dw15 = (DWORD_PTR)"NPC_RM_SLAVE2";
+            pDialog->m_adw1E[0] = (DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_4_09";
             pDialog->m_dw6B = 1;
         }
         else if (i == 1)
         {
-            pDialog->m_adw1E[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_4_05";
-            pDialog->m_adw1E[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_4_06";
+            pDialog->m_adw1E[0] = (DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_4_05";
+            pDialog->m_adw1E[1] = (DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_4_06";
             pDialog->m_dw6B = 0;
-            pDialog->m_dw15 = (DWORD)(DWORD_PTR)"NPC_RM_SLAVE1";
+            pDialog->m_dw15 = (DWORD_PTR)"NPC_RM_SLAVE1";
         }
         else
         {
-            pDialog->m_adw1E[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_4_07";
-            pDialog->m_adw1E[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_4_08";
+            pDialog->m_adw1E[0] = (DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_4_07";
+            pDialog->m_adw1E[1] = (DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_4_08";
             pDialog->m_dw6B = 0;
-            pDialog->m_dw15 = (DWORD)(DWORD_PTR)"NPC_RM_SLAVE3";
+            pDialog->m_dw15 = (DWORD_PTR)"NPC_RM_SLAVE3";
         }
-        pDialog->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_RM_OLDWOMAN_4";
+        pDialog->m_dw0D = (DWORD_PTR)"SN_CON_QNO_RM_OLDWOMAN_4";
         m_vecMission.push_back(pDialog);
     }
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_RM_VILLAGECHIEF_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_RM_SLAVE2_QS";
-    m_adwTalkMenuTitle[2] = (DWORD)(DWORD_PTR)"SN_NPC_RM_SLAVE1_QS";
-    m_adwTalkMenuTitle[3] = (DWORD)(DWORD_PTR)"SN_NPC_RM_SLAVE3_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_RM_VILLAGECHIEF_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_RM_SLAVE2_QS";
+    m_adwTalkMenuTitle[2] = (DWORD_PTR)"SN_NPC_RM_SLAVE1_QS";
+    m_adwTalkMenuTitle[3] = (DWORD_PTR)"SN_NPC_RM_SLAVE3_QS";
     m_pszTalkProgress = "SN_TALK_QNO_RM_OLDWOMAN_4_01";
     m_pszTalkAccept = "SN_TALK_QNO_RM_OLDWOMAN_4_02";
     m_pszTalkNoReward = "SN_TALK_QNO_RM_OLDWOMAN_4_03";
@@ -101,7 +101,7 @@ int CQNO_RM_OLDWOMAN_4::SetupConfig()
 // 0); without one the "cannot" text (page 0); status 2 the reward menu (page 3). Kind 1: the
 // spots. Kind 2: as CBasicQuest. The binary returns void: eax is the last call's result here
 // (0 on the paths that end on a test).
-int CQNO_RM_OLDWOMAN_4::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_RM_OLDWOMAN_4::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
@@ -112,7 +112,7 @@ int CQNO_RM_OLDWOMAN_4::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     if (!OnMissionTalk(pNPC, nEvent, nKind, pPlayer))
         return 0;
-    DWORD dwHandler = m_adwNPCHandler01[nNPC];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[nNPC];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -186,12 +186,12 @@ int CQNO_RM_OLDWOMAN_4::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
         BYTE byDeliver = byKinds & 1;
         if ((byKinds & 1) || (byKinds & 0xA))
         {
-            BYTE byResult = GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)m_adwNPCHandler01[0],
+            BYTE byResult = GiveMissionItems(pPlayer, (IGObj*)m_adwNPCHandler01[0],
                                              byKinds);
             if (byResult == 1)
             {
                 if (byDeliver && m_pszChatDeliver)
-                    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+                    pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0);
             }
             else if (byResult == 2)
             {
@@ -214,7 +214,7 @@ int CQNO_RM_OLDWOMAN_4::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
         break;
     case 2:
         if (m_pszChatDeliver)
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0);
         pPlayer->TerminateMenu();
         UpdateSpots(pPlayer, pNPC);
         break;
@@ -244,7 +244,7 @@ int CQNO_RM_OLDWOMAN_4::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }
 
@@ -269,7 +269,7 @@ int CQNO_RM_OLDWOMAN_4::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj*
         if (m_vecMission.at(nMission)->m_dw09 != QUEST_MISSION_DIALOG)
             continue;
         sQuestMission6* pMission = (sQuestMission6*)m_vecMission.at(nMission);
-        if (g_pEventGameServer->CompareText((const char*)(DWORD_PTR)pMission->m_dw15,
+        if (g_pEventGameServer->CompareText((const char*)pMission->m_dw15,
                                             pNPC->GetCodeName()))
             continue;
         pMission->m_dw19 = m_adwNPCHandler01[pMission->m_by08 + 1];
@@ -289,7 +289,7 @@ int CQNO_RM_OLDWOMAN_4::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj*
             pPlayer->SaveQuestNow(m_dwID);
             if (PayQuest(pPlayer, pNPC, 1))
             {
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
                 pPlayer->TerminateMenu();
                 UpdateSpots(pPlayer, pNPC);
                 return 0;
@@ -325,7 +325,7 @@ int CQNO_RM_OLDWOMAN_4::OnDialogMission(sQuestMission6* pMission, IGObj* pNPC, i
     if (!pData)
         return 0;
     if (pMission->GetServer()->CompareText(pNPC->GetCodeName(),
-                                           (const char*)(DWORD_PTR)pMission->m_dw15))
+                                           (const char*)pMission->m_dw15))
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     BYTE byBit = (BYTE)(1 << pMission->m_by08);
@@ -335,7 +335,7 @@ int CQNO_RM_OLDWOMAN_4::OnDialogMission(sQuestMission6* pMission, IGObj* pNPC, i
         {
             pMenu->m_dwPage = 9;
             const char* pszOK = s_pszOldwoman4OK;
-            pPlayer->ShowMenu(pMission->m_dw04, 4, pMission->m_adw1E[1], (DWORD)(DWORD_PTR)&pszOK,
+            pPlayer->ShowMenu(pMission->m_dw04, 4, pMission->m_adw1E[1], (DWORD_PTR)&pszOK,
                               1, pMission->m_dw19, 0, 0);
             return 0;
         }
@@ -344,7 +344,7 @@ int CQNO_RM_OLDWOMAN_4::OnDialogMission(sQuestMission6* pMission, IGObj* pNPC, i
         {
             pMenu->m_dwPage = 40;
             pMenu->m_by00 = 1;
-            pPlayer->ShowMenu(0, 4, pMission->m_adw1E[0], (DWORD)(DWORD_PTR)&pMission->m_adw1E[10],
+            pPlayer->ShowMenu(0, 4, pMission->m_adw1E[0], (DWORD_PTR)&pMission->m_adw1E[10],
                               1, pMission->m_dw19, 0, 0);
         }
         else
@@ -362,7 +362,7 @@ int CQNO_RM_OLDWOMAN_4::OnDialogMission(sQuestMission6* pMission, IGObj* pNPC, i
         {
             pMenu->m_dwPage = 10;
             const char* pszOK = s_pszOldwoman4OK;
-            pPlayer->ShowMenu(0, 4, pMission->m_adw1E[1 + byPage], (DWORD)(DWORD_PTR)&pszOK, 1,
+            pPlayer->ShowMenu(0, 4, pMission->m_adw1E[1 + byPage], (DWORD_PTR)&pszOK, 1,
                               pMission->m_dw19, 0, 0);
             return 0;
         }
@@ -375,7 +375,7 @@ int CQNO_RM_OLDWOMAN_4::OnDialogMission(sQuestMission6* pMission, IGObj* pNPC, i
         pMenu->m_by00 = byPage;
         pMenu->m_dwPage = 40;
         pPlayer->ShowMenu(0, 4, pMission->m_adw1E[byPage],
-                          (DWORD)(DWORD_PTR)&pMission->m_adw1E[9 + byPage], 1, pMission->m_dw19,
+                          (DWORD_PTR)&pMission->m_adw1E[9 + byPage], 1, pMission->m_dw19,
                           0, 0);
         return 0;
     }

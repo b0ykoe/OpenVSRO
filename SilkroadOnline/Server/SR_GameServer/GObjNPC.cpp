@@ -126,7 +126,7 @@ void CGObjNPC::Reset()
 }
 
 BOOL CGObjNPC::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                          DWORD dwArg4, DWORD dwArg5)
+                          DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     BOOL bResult = CGObjChar::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5);
     if (!bResult)
@@ -217,7 +217,7 @@ void CGObjNPC::WriteVitalInfo(BYTE byMode, CMsg* pMsg)
 void CGObjNPC::LoadRefParams(DWORD dwArg1)
 {
     // The record's RefObjID column (+0x28) must name its reference object.
-    if (*(int*)((BYTE*)m_pRecord + 0x28) != m_pRecord->m_pRefObj->ID)
+    if (((CInstanceCOS*)m_pRecord)->RefCharID != m_pRecord->m_pRefObj->ID)
         BSAssertFail();
     IsVehicle();                                    // the result is not used (as the original)
 
@@ -279,7 +279,7 @@ void CGObjNPC::RegenerateHPMP()
 
 // sub_4C48D0 / sub_4C4940: one body each for CGObjNPC and CGObjPC (slots 169 / 170 of both
 // vftables; the linker folded the identical code).
-BOOL CGObjChar::SendProxyChat(DWORD dwText)
+BOOL CGObjChar::SendProxyChat(DWORD_PTR dwText)
 {
     const std::string* pText = (const std::string*)dwText;
     if (pText->size())
@@ -296,7 +296,7 @@ BOOL CGObjChar::SendProxyChat(DWORD dwText)
     return 0;
 }
 
-BOOL CGObjChar::SendProxyChatArgs(DWORD dwText, DWORD dwArgs)
+BOOL CGObjChar::SendProxyChatArgs(DWORD_PTR dwText, DWORD_PTR dwArgs)
 {
     const std::string* pText = (const std::string*)dwText;
     const std::vector<GOBJ_PROXY_CHAT_ARG>& vecArg =
@@ -364,28 +364,28 @@ BOOL CGObjChar::SendProxyChatArgs(DWORD dwText, DWORD dwArgs)
     return 0;
 }
 
-BOOL CGObjNPC::ChattingByProxy(DWORD dwText)
+BOOL CGObjNPC::ChattingByProxy(DWORD_PTR dwText)
 {
     return SendProxyChat(dwText);
 }
 
-BOOL CGObjNPC::ChattingByProxyArg(DWORD dwText, DWORD dwArgs)
+BOOL CGObjNPC::ChattingByProxyArg(DWORD_PTR dwText, DWORD_PTR dwArgs)
 {
     return SendProxyChatArgs(dwText, dwArgs);
 }
 
 // CGObjPC slots 169 / 170: the same bodies (0x4C48D0 / 0x4C4940).
-BOOL CGObjPC::ChattingByProxy(DWORD dwText)
+BOOL CGObjPC::ChattingByProxy(DWORD_PTR dwText)
 {
     return SendProxyChat(dwText);
 }
 
-BOOL CGObjPC::ChattingByProxyArg(DWORD dwText, DWORD dwArgs)
+BOOL CGObjPC::ChattingByProxyArg(DWORD_PTR dwText, DWORD_PTR dwArgs)
 {
     return SendProxyChatArgs(dwText, dwArgs);
 }
 
-void CGObjNPC::OnDeath(DWORD dwArg1)
+void CGObjNPC::OnDeath(DWORD_PTR dwArg1)
 {
     if (GetLifeState() != 2)
         return;
@@ -396,7 +396,7 @@ void CGObjNPC::OnDeath(DWORD dwArg1)
     if (!m_EventHandlers.IsEventBlocked(0, 30))
     {
         CGameEventArg arg;
-        arg.WriteDWORD((DWORD)this);
+        arg.WritePtr(this);
         if (m_EventHandlers.Fire(0, 30, &arg) == 3)
             return;
     }
@@ -440,7 +440,7 @@ int CGObjNPC::DropItems(CGObjChar* pKiller)
         }
         if (pItemObj->IsGold() && fGoldBonus > 0.000001f)
         {
-            DWORD dwGold = *(const DWORD*)((const BYTE*)pItemObj->m_pRecord + 0x38);
+            DWORD dwGold = (DWORD)((const CInstanceItem*)pItemObj->m_pRecord)->Data;
             pItem->SetCount((int)((fGoldBonus + 1.0) * (double)dwGold)); // sub_49A090
         }
         nResult = 1;
@@ -458,7 +458,7 @@ int CGObjNPC::DropItems(CGObjChar* pKiller)
     return nResult;
 }
 
-CGObjChar* CGObjNPC::DistributeExp(DWORD dwArg)
+CGObjChar* CGObjNPC::DistributeExp(DWORD_PTR dwArg)
 {
     NPCExpShareMap mapShare;                                            // sub_4C4C60
     NPC_EXP_SHARE share;
@@ -483,7 +483,7 @@ CGObjChar* CGObjNPC::DistributeExp(DWORD dwArg)
         if (!pChar || !pChar->IsPC())
             continue;
         const BYTE* pParty = static_cast<CGObjPC*>(pChar)->GetParty();
-        if (pParty && (pParty[0x10] & 1))
+        if (pParty && (((const CParty*)pParty)->m_byType & 1))
         {
             share.bParty = 1;
             share.pTarget = pParty;
@@ -532,7 +532,7 @@ CGObjChar* CGObjNPC::DistributeExp(DWORD dwArg)
     {
         if (it->second.bParty)
             ((CParty*)it->second.pTarget)->ShareKillExp(pKiller, this, it->second.dwDamage,
-                                                           (WORD*)(DWORD_PTR)dwArg);
+                                                           (WORD*)dwArg);
         else
             GiveExpToPC((CGObjChar*)it->second.pTarget, it->second.dwDamage);
     }

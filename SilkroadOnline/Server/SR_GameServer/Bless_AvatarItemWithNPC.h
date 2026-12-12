@@ -37,7 +37,7 @@ public:
     virtual WORD Execute(DWORD* pdwFlags);                                  // 0
     // CBless_AvatarItemWithNPC::vf01 (0x5055A0): a rent item must be in use (rent state 1);
     // then slots 4, 6 and 2.
-    virtual WORD Init(DWORD dwSlot, CGItem* pItem, std::string strText);    // 1
+    virtual WORD Init(DWORD_PTR dwSlot, CGItem* pItem, std::string strText);    // 1
     // CBless_AvatarItemWithNPC::vf02 (0x505450): m_strText = strText.
     virtual void SetText(std::string strText);                              // 2
     // CBless_AvatarItemWithNPC::vf03 (0x5054D0): a copy of m_strText (asserted when empty).

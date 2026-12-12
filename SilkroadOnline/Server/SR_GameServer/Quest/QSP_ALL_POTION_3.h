@@ -48,10 +48,10 @@ public:
     // drop chance); 5: the quest is given; 6: the monster drops the item; 8: the quest is
     // dropped; 9: an item picked up; 11: the talk menu item; 15: an item used; 21: the contents;
     // 60: the reward item chosen (the objects per event: the body).
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual INT_PTR RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x88F930): in progress (status 1 with quest data): the player handlers of the
     // events 4, 9, 15 and 21 registered again, then the contents.
-    virtual int OnAccepted(CGObjPC* pPC);
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);
     // 4 (vf04 0x88EC90; C140 porter): the reward block deleted and cleared.
     virtual int Slot04();
     // 17 (vf17 0x88E7C0): the quest ID, the talk tables, the merchants with the handlers of
@@ -94,7 +94,7 @@ public:
 public:
     CGObjChar*                  m_apNPC[QSP_POTION_NPC_COUNT];              // +030
     // +044 per merchant: the handlers of the events 1, 10 and 11, then free DWORDs.
-    DWORD                       m_aadwHandler[QSP_POTION_NPC_COUNT][32];
+    DWORD_PTR                       m_aadwHandler[QSP_POTION_NPC_COUNT][32];
     const char*                 m_aapszTalk[QSP_POTION_NPC_COUNT][8];       // +2C4
     const char*                 m_apszCommon[QSP_POTION3_TEXT_COUNT];       // +364
     sQuestReward*               m_pReward;          // +37C

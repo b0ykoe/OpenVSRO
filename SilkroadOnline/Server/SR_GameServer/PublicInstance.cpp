@@ -50,7 +50,7 @@ int CGObjStruct::AttachTeleportByCodeName(DWORD dwWorldID, const std::string& st
     CGObjStruct* pStruct = FindStructByCodeName(dwWorldID, strCodeName);
     if (!pStruct)
         return 1;
-    return pStruct->AttachCustomTeleportCapability((DWORD)&info);
+    return pStruct->AttachCustomTeleportCapability((DWORD_PTR)&info);
 }
 
 // sub_605C60

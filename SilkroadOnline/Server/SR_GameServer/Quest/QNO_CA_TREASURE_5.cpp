@@ -44,31 +44,31 @@ int CQNO_CA_TREASURE_5::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CA_SMITH"));
     m_dw484 = 1;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 100.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_CA_SMITH";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CA_TREASURE_5";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_CA_SMITH";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CA_TREASURE_5";
     pGather->m_nMonsterCount = 1;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)s_pszTreasure5Mob;
+    pGather->m_adwMonster[0] = (DWORD_PTR)s_pszTreasure5Mob;
     pGather->m_nItemNeed = 1;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_CA_TREASURE_5_02";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_CA_TREASURE_5_02";
     m_vecMission.push_back(pGather);
     sQuestMission4* pBring = new sQuestMission4;
-    pBring->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pBring->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pBring->m_dw04 = m_dwID;
     pBring->m_by08 = 1;
     pBring->m_dw09 = QUEST_MISSION_GATHER_FROM_NPC;
-    pBring->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CA_TREASURE_5";
+    pBring->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CA_TREASURE_5";
     pBring->m_adw19[0] = 1;
-    pBring->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CA_SMITH";
-    pBring->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszTreasure5Map;
+    pBring->m_dw15 = (DWORD_PTR)"NPC_CA_SMITH";
+    pBring->m_adw45[0] = (DWORD_PTR)s_pszTreasure5Map;
     pBring->m_adw19[1] = 5;
     pBring->m_dw6D = 0;
     m_vecMission.push_back(pBring);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CA_SMITH_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CA_SMITH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_CA_TREASURE_5_01";
     m_pszTalkAccept = "SN_TALK_QNO_CA_TREASURE_5_02";
     m_pszTalkNoReward = "SN_TALK_QNO_CA_TREASURE_5_03";
@@ -95,20 +95,20 @@ int CQNO_CA_TREASURE_5::SetupConfig()
 // window (page 3) or the fail text (page 0). Every kind 2 page then updates the spots. The
 // quest data read at the start is not tested (NULL is dereferenced as in the binary). The
 // binary returns void: eax is the last call's result here (0 where it ends on a test).
-int CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;   // eax not set
-    sQuestMenuContext* pMenu = (sQuestMenuContext*)(DWORD_PTR)pPlayer->GetMenuContext();
-    sBasicQuestData* pData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    sQuestMenuContext* pMenu = (sQuestMenuContext*)pPlayer->GetMenuContext();
+    sBasicQuestData* pData = (sBasicQuestData*)pPlayer->GetQuestData(m_dwID);
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
         {
             pMenu->m_dwPage = 1;
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkProgress,
-                                     (DWORD)(DWORD_PTR)&m_apszAnswer[1], 2, dwHandler, 0, 0);
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkProgress,
+                                     (DWORD_PTR)&m_apszAnswer[1], 2, dwHandler, 0, 0);
         }
         if (pPlayer->GetQuestStatus(m_dwID) == 1 || pPlayer->GetQuestStatus(m_dwID) == 7 ||
             pPlayer->GetQuestStatus(m_dwID) == 8)
@@ -117,24 +117,24 @@ int CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
             {
                 pMenu->m_dwPage = 30;
                 const char* pszAnswer = "SN_TALK_QNO_CA_TREASURE_5_10";
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_09",
-                                         (DWORD)(DWORD_PTR)&pszAnswer, 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_09",
+                                         (DWORD_PTR)&pszAnswer, 1, dwHandler, 0, 0);
             }
             if (QuestScript::InquireItem(pPlayer, s_pszTreasure5Map, 2, (DWORD)-1))
             {
                 pMenu->m_dwPage = 0;
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkCannot,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkCannot,
+                                         (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
             pMenu->m_dwPage = 20;
             const char* pszAnswer = "SN_TALK_QNO_CA_TREASURE_5_06";
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_05",
-                                     (DWORD)(DWORD_PTR)&pszAnswer, 1, dwHandler, 0, 0);
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_05",
+                                     (DWORD_PTR)&pszAnswer, 1, dwHandler, 0, 0);
         }
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
@@ -153,11 +153,11 @@ int CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         DWORD dwResponse = pMenu->m_dwResponse;
         pMenu->m_dwPage = 2;
         if (dwResponse != 5)
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkNoReward,
-                                     (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
-        if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkFail,
-                                     (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkNoReward,
+                                     (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+        if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult))
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkFail,
+                                     (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
         pPlayer->AddItem_EXT(0, s_pszTreasure5Map, 5, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
         if ((WORD)dwResult != 1)
         {
@@ -168,8 +168,8 @@ int CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         if (nResult != 1)
             return nResult;
         StartQuest(pPlayer);
-        return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkAccept,
-                                 (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+        return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkAccept,
+                                 (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
     }
     switch (pMenu->m_dwPage)
     {
@@ -180,7 +180,7 @@ int CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         break;
     case 3:
     {
-        sBasicQuestData* pPayData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(m_dwID);
+        sBasicQuestData* pPayData = (sBasicQuestData*)pPlayer->GetQuestData(m_dwID);
         if (!pPayData)
         {
             g_pEventGameServer->Log(0x2000000,
@@ -196,17 +196,17 @@ int CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             break;
         }
-        QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszTreasure5Map, pPlayer);
+        QuestScript_RemoveItems((DWORD_PTR)s_pszTreasure5Map, pPlayer);
         pPlayer->TerminateMenu();
         if (m_dw48C)
         {
             pPlayer->TerminateMenu();
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
         }
         break;
     }
     case 10:
-        if (GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, 8) == 2)
+        if (GiveMissionItems(pPlayer, (IGObj*)dwHandler, 8) == 2)
         {
             pMenu->m_dwPage = 0;
         }
@@ -217,11 +217,11 @@ int CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         }
         break;
     case 20:
-        if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+        if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult))
         {
             pMenu->m_dwPage = 2;
-            pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_08",
-                              (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+            pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_08",
+                              (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             break;
         }
         pPlayer->AddItem_EXT(0, s_pszTreasure5Map, 5, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
@@ -231,23 +231,23 @@ int CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
             return 0;
         }
         pMenu->m_dwPage = 10;
-        pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_07",
-                          (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+        pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_07",
+                          (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
         break;
     case 30:
     {
         pMenu->m_dwPage = 40;
         const char* pszAnswer = "SN_TALK_QNO_CA_TREASURE_5_12";
-        pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_11",
-                          (DWORD)(DWORD_PTR)&pszAnswer, 1, dwHandler, 0, 0);
+        pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_11",
+                          (DWORD_PTR)&pszAnswer, 1, dwHandler, 0, 0);
         break;
     }
     case 40:
     {
         pMenu->m_dwPage = 50;
         const char* pszAnswer = "SN_TALK_QNO_CA_TREASURE_5_15";
-        pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_13",
-                          (DWORD)(DWORD_PTR)&pszAnswer, 1, dwHandler, 0, 0);
+        pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_13",
+                          (DWORD_PTR)&pszAnswer, 1, dwHandler, 0, 0);
         break;
     }
     case 50:
@@ -256,12 +256,12 @@ int CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         if (!CanPayQuest(pPlayer))
         {
             pMenu->m_dwPage = 0;
-            pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkFail,
-                              (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+            pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkFail,
+                              (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
         }
         else
         {
-            pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+            pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
             pMenu->m_dwPage = 3;
         }
         break;
@@ -277,16 +277,16 @@ int CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
 // of the treasure spot (region 26219, 1525 / 152 / 1495; else "_17") MOB_QT_01_ONG is spawned
 // at the spot in the quest's world m_570 ({1, 1}) and gets an OnTimer (kind 1, event 20, once
 // after 300000 ms). A missing reference row: 0 (no assert); else 1. The messages go with 1, 0.
-int CQNO_CA_TREASURE_5::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQNO_CA_TREASURE_5::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
+    IGObj* pItem = (IGObj*)dwItem;
     if (g_pEventGameServer->CompareText(s_pszTreasure5Map, pItem->GetCodeName()) ||
         !pPlayer->GetQuestData(m_dwID))
         return 0;
     if (pPlayer->GetQuestStatus(m_dwID) != 7 && pPlayer->GetQuestStatus(m_dwID) != 1)
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"UIIT_MSG_QUEST_ERR_CANNOT_USE_ITEM", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"UIIT_MSG_QUEST_ERR_CANNOT_USE_ITEM", 1, 0);
         return 0;
     }
     GOBJ_PLACE placePlayer;
@@ -304,15 +304,15 @@ int CQNO_CA_TREASURE_5::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     placeSpot.z = 1495.0f;
     if (!g_pEventGameServer->IsInRange(&placePlayer, &placeSpot, 400))
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_17", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_17", 1, 0);
         return 0;
     }
     const BYTE* pRefMob = GetSingleton_CGameReferenceData()->FindObjByCodeName(std::string(s_pszTreasure5Mob));
     if (!pRefMob)
         return 0;
     DWORD dwAI = g_pEventGameServer->GetAIOfCodeName(std::string(s_pszTreasure5Mob), 0);
-    IGObj* pMob = (IGObj*)(DWORD_PTR)g_pEventGameServer->SpawnMonster(
-        (const DWORD*)&m_570, 1, *(const DWORD*)(pRefMob + 0x08), dwAI, placeSpot,
+    IGObj* pMob = (IGObj*)g_pEventGameServer->SpawnMonster(
+        (const DWORD*)&m_570, 1, (DWORD)((const RefObjCommon*)pRefMob)->ID, dwAI, placeSpot,
         (WORD)(int)fAngle, fRadius, NULL, 0);
     if (!pMob)                                  // a failed spawn gets no timer
         return 1;

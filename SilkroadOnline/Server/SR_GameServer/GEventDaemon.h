@@ -42,7 +42,7 @@ public:
     virtual void Update(float fElapsed);                                    // 211
     // CGEventDaemon::vf212 (0x611C40): dwArg5 is the ED_Job.
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);                    // 212
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);                    // 212
     // CGEventDaemon::vf213 (0x611890): back to s_Pool when taken (+0x140), else logged.
     virtual void FreeToPool(CGObj** ppObj);                                 // 213
     // CGEventDaemon::vf214 (0x611AA0): the link, the job (unregistered at the manager, then
@@ -59,7 +59,7 @@ public:
     const char* GetJobName();                                   // 0x611FB0
     // sub_611FD0 (daemon in eax; sub_6121A0 = FindFirstActionByName): the first action of the
     // daemon, 0 when it has none.
-    DWORD GetFirst164();                                        // 0x611FD0
+    DWORD_PTR GetFirst164();                                        // 0x611FD0
 
     // sub_611F10 (the scheduler's callback, period m_dw28 seconds of the job): a tick: every
     // action's slot 3 (tick, tick count) while the tick count is not exceeded, else the life

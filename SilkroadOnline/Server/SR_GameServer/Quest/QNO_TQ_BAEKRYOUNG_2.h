@@ -8,7 +8,7 @@
 // mission at NPC_CH_MOONSHADOW, started at NPC_CH_POTION.
 BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_BAEKRYOUNG_2)
     // 22 (vf22 0x8DFFD0): the talk.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD524A8; dynamic initializer sub_8DFCC0, template Q001).

@@ -33,7 +33,7 @@ namespace
 {
 
 // The actions of the tactics (+E8) as the states call them.
-inline int AI_Act(AI::CTactics* pTactics, int nAction, DWORD dwParam1, DWORD dwParam2)
+inline int AI_Act(AI::CTactics* pTactics, int nAction, DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     return (pTactics->*pTactics->m_apfnAction[nAction])(dwParam1, dwParam2);
 }
@@ -62,7 +62,7 @@ CAIState::CAIState(AI::CTactics* pTactics)
     m_dwNextState = AI_STATE_IDLE;
 }
 
-int CAIState::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     m_dwStartTime = g_dwAITick;
     m_dwDuration = 0;
@@ -77,7 +77,7 @@ int CAIState::Update()
     return 0;
 }
 
-int CAIState::OnEvent(int nEvent, DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnEvent(int nEvent, DWORD_PTR dwParam1, DWORD dwParam2)
 {
     switch (nEvent)
     {
@@ -116,7 +116,7 @@ int CAIState::OnEvent(int nEvent, DWORD dwParam1, DWORD dwParam2)
     }
 }
 
-int CAIState::OnCSNM02(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM02(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     int* pnAttack = (int*)dwParam1;
     int nAggro = pnAttack[2];
@@ -129,7 +129,7 @@ int CAIState::OnCSNM02(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM00(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM00(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     if (dwParam2 >= 2 && m_pTactics->m_pNest)
         m_pTactics->m_pNest->m_dw30 = 1;
@@ -143,9 +143,9 @@ int CAIState::OnCSNM00(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM04(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM04(DWORD_PTR dwParam1, DWORD dwParam2)
 {
-    if (dwParam1 == (DWORD)-1)
+    if ((DWORD)dwParam1 == (DWORD)-1)
     {
         // Timer 5 of the first list is due at the next check (checked index, throws).
         m_pTactics->m_TimeManager.m_vecTimer.at(5).dwTime = 0;
@@ -153,12 +153,12 @@ int CAIState::OnCSNM04(DWORD dwParam1, DWORD dwParam2)
         return 1;
     }
     m_pTactics->m_b148 = 0;
-    m_pTactics->SetTimer(10, dwParam1, 0, g_dwAITick, 1);
+    m_pTactics->SetTimer(10, (UINT)dwParam1, 0, g_dwAITick, 1);
     m_pTactics->SkillSlot06();
     return 1;
 }
 
-int CAIState::OnCSNM08(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM08(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     AI::CTactics* pTactics = m_pTactics;
     GOBJ_PLACE ownerPlace = pTactics->m_pOwner->GetPlace();
@@ -176,7 +176,7 @@ int CAIState::OnCSNM08(DWORD dwParam1, DWORD dwParam2)
     return 0;
 }
 
-int CAIState::OnCSNM09(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM09(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     if (m_pTactics->m_pRef->dw90 & 4)
         BSAssertFail();
@@ -186,13 +186,13 @@ int CAIState::OnCSNM09(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM10(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM10(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->m_bStarted = 1;
     return 1;
 }
 
-int CAIState::OnCSNM11(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM11(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     const BYTE* pArg = (const BYTE*)dwParam1;
     if (!pArg)
@@ -223,7 +223,7 @@ int CAIState::OnCSNM11(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM12(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM12(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     AI::CTactics* pTactics = m_pTactics;
     if (dwParam1 != pTactics->m_dw14C)
@@ -234,14 +234,14 @@ int CAIState::OnCSNM12(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM13(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM13(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     if (dwParam1)
         m_pTactics->CallMonstersAround((CMsgBlock*)dwParam1);
     return 0;
 }
 
-int CAIState::OnCSNM15(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM15(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     const RefTacticsRow* pRef = m_pTactics->m_pRef;
     DWORD dwTacticsID = 0;
@@ -258,7 +258,7 @@ int CAIState::OnCSNM15(DWORD dwParam1, DWORD dwParam2)
     return 0;
 }
 
-int CAIState::OnCSNM16(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM16(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_dwDuration = g_dwAITick - m_dwStartTime + 3000;
     const sAutoCommand* pCmd = (const sAutoCommand*)dwParam1;
@@ -289,13 +289,13 @@ int CAIState::OnCSNM16(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM17(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM17(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_dwDuration = g_dwAITick - m_dwStartTime + 3000;
     return 0;
 }
 
-int CAIState::OnCSNM18(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM18(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     if (!m_pTactics->m_pOwner->IsGoldPet() || !m_pTactics->SetTarget(dwParam1, 0))
         return 0;
@@ -303,7 +303,7 @@ int CAIState::OnCSNM18(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM19(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM19(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     AI::CTactics* pTactics = m_pTactics;
     if (!pTactics->m_aTarget[0].dwID)
@@ -312,7 +312,7 @@ int CAIState::OnCSNM19(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM22(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM22(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     AI::CTactics* pTactics = m_pTactics;
     const GOBJ_PLACE* pPlace = (const GOBJ_PLACE*)dwParam1;
@@ -323,19 +323,19 @@ int CAIState::OnCSNM22(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM23(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM23(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->ChangeState(AI_STATE_FOLLOW, 0, 0);
     return 1;
 }
 
-int CAIState::OnCSNM24(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM24(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->ChangeState(AI_STATE_WATCHOUT, 0, 0);
     return 1;
 }
 
-int CAIState::OnCSNM25(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM25(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     if (!m_pTactics->SetTarget(dwParam1, 1))
         return 0;
@@ -343,26 +343,26 @@ int CAIState::OnCSNM25(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM26(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM26(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->ChangeState(AI_STATE_HOLDON, 0, 0);
     return 0;
 }
 
-int CAIState::OnCSNM27(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM27(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->m_Place16C = *(const GOBJ_PLACE*)dwParam1;
     m_pTactics->ChangeState(AI_STATE_PATROL, 0, 0);
     return 1;
 }
 
-int CAIState::OnCSNM28(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM28(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->ChangeState(AI_STATE_PICKITEM, dwParam1, dwParam2);
     return 1;
 }
 
-int CAIState::OnCSNM29(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM29(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     CMsg* pMsg = m_pTactics->AllocCmdMsg(0x3091);
     BYTE byValue = 1;
@@ -371,7 +371,7 @@ int CAIState::OnCSNM29(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState::OnCSNM14(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM14(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     if (!AI_Act(m_pTactics, 1, dwParam1, 0))
     {
@@ -382,13 +382,13 @@ int CAIState::OnCSNM14(DWORD dwParam1, DWORD dwParam2)
     return 0;
 }
 
-int CAIState::SetTarget(DWORD dwParam1, DWORD dwParam2)
+int CAIState::SetTarget(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->SetTarget(dwParam1, 0);
     return 0;
 }
 
-int CAIState::OnCSNM20(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM20(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     if (m_pTactics->m_pOwner->GetMonsterClass())
         return 1;
@@ -403,19 +403,19 @@ int CAIState::OnCSNM20(DWORD dwParam1, DWORD dwParam2)
     return 0;
 }
 
-int CAIState::OnCSNM21(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM21(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->SetupActions();
     return 0;
 }
 
-int CAIState::OnCSNM30(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM30(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->m_bStarted = 1;
     return 0;
 }
 
-int CAIState::OnCSNM31(DWORD dwParam1, DWORD dwParam2)
+int CAIState::OnCSNM31(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     m_pTactics->m_bStarted = 0;
     return 0;
@@ -559,7 +559,7 @@ int CAIState::OnAIEvent43(DWORD dwParam1, DWORD dwParam2)
 // ---------------------------------------------------------------------------------------------
 // SPAWN / CAISTATE_CUSTOM_SPAWN_SUMMON_SHYTAN
 
-int CAIState_SPAWN::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_SPAWN::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     const RefTacticsRow* pRef = m_pTactics->m_pRef;
     if (!pRef || (pRef->dw90 & 8))

@@ -97,7 +97,7 @@ void CGObjSiegeObject::FreeToPool(CGObj** ppObj)
 // CGObjSiegeObject::vf212 (0x4CCF20). CGObjNPC::Initialize learns the default skills already;
 // the object learns them a second time.
 BOOL CGObjSiegeObject::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                                  DWORD dwArg4, DWORD dwArg5)
+                                  DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     if (!CGObjNPC::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5))
         return FALSE;

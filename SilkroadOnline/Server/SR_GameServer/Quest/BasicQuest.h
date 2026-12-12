@@ -124,32 +124,32 @@ struct sBasicQuestData
 // are the ones of sQuestPlayerHandlers (QuestScriptUtil.h).
 struct sBasicQuestHandlers
 {
-    DWORD   m_dwEvent04;            // +00
-    DWORD   m_dwEvent09;            // +04
-    DWORD   m_dwEvent14;            // +08 or event 24 (sQuestCondition::m_byTimerKind 2)
-    DWORD   m_dwEvent15;            // +0C
-    DWORD   m_dwEvent21;            // +10
-    DWORD   m_dwEvent17;            // +14
+    DWORD_PTR m_dwEvent04;            // +00
+    DWORD_PTR m_dwEvent09;            // +04
+    DWORD_PTR m_dwEvent14;            // +08 or event 24 (sQuestCondition::m_byTimerKind 2)
+    DWORD_PTR m_dwEvent15;            // +0C
+    DWORD_PTR m_dwEvent21;            // +10
+    DWORD_PTR m_dwEvent17;            // +14
     DWORD   m_dw18;                 // +18
-    DWORD   m_dwEvent25;            // +1C
-    DWORD   m_dwEvent26;            // +20
-    DWORD   m_dwEvent27;            // +24
+    DWORD_PTR m_dwEvent25;            // +1C
+    DWORD_PTR m_dwEvent26;            // +20
+    DWORD_PTR m_dwEvent27;            // +24
     DWORD   m_dw28;                 // +28
-    DWORD   m_dwEvent29;            // +2C
-    DWORD   m_dwEvent30;            // +30
-    DWORD   m_dwEvent32;            // +34
-    DWORD   m_dwEvent33;            // +38
-    DWORD   m_dwEvent59;            // +3C
-    DWORD   m_dwEvent38;            // +40 (C125) the event 38 handler of the CQTUTORIAL2_CH_1 /
+    DWORD_PTR m_dwEvent29;            // +2C
+    DWORD_PTR m_dwEvent30;            // +30
+    DWORD_PTR m_dwEvent32;            // +34
+    DWORD_PTR m_dwEvent33;            // +38
+    DWORD_PTR m_dwEvent59;            // +3C
+    DWORD_PTR m_dwEvent38;            // +40 (C125) the event 38 handler of the CQTUTORIAL2_CH_1 /
                                     //    EU_1 quests
-    DWORD   m_dwEvent39;            // +44 (C125: m_adw40[3] split) the event 39 handler of the
+    DWORD_PTR m_dwEvent39;            // +44 (C125: m_adw40[3] split) the event 39 handler of the
                                     //    CQTUTORIAL2_CH_2 / EU_2 quests (the potion used)
-    DWORD   m_dwEvent40;            // +48 (C125: was m_dw48) the event 40 handler of the
+    DWORD_PTR m_dwEvent40;            // +48 (C125: was m_dw48) the event 40 handler of the
                                     //    CQTUTORIAL2_CH_6 / EU_6 quests (the armour worn)
-    DWORD   m_dwEvent12;            // +4C (the CQTUTORIAL2_* quests)
-    DWORD   m_dwEvent53;            // +50
-    DWORD   m_dw54;                 // +54
-    DWORD   m_dwEvent61;            // +58
+    DWORD_PTR m_dwEvent12;            // +4C (the CQTUTORIAL2_* quests)
+    DWORD_PTR m_dwEvent53;            // +50
+    DWORD_PTR m_dw54;                 // +54
+    DWORD_PTR m_dwEvent61;            // +58
 };
 
 C_ASSERT(FIELD_OFFSET(sBasicQuestHandlers, m_dwEvent12) == 0x4C);
@@ -199,9 +199,9 @@ public:
 
     // 2 (vf02 0x91F840): the event to its handler slot (the events 1 .. 61, see the body); an
     // unknown event is asserted and traced. The binary returns nothing (eax is the slot's).
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual INT_PTR RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x9222D0): an accepted quest in progress resumes (slot 58).
-    virtual int OnAccepted(CGObjPC* pPC);
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);
     // 4 (vf04 0x91F280): "Quest Uninitialize": the NPC handlers unregistered, then slot 82.
     virtual int Slot04();
     // 13 (vf13 0x927A60): the script file ./Script/VIETNAM/<name> of the quest ID run again.
@@ -224,21 +224,21 @@ public:
     // 21 .. 54: the event handlers (RaiseEvent's arguments: the first object, the event, the
     // kind, the second object; which one is the player depends on the event).
     virtual int OnEvent02(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 21 vf21
-    virtual int OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 22 vf22
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 23 vf23
-    virtual int OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 24 vf24
-    virtual int OnEvent53(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 25 vf25
-    virtual int OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 26 vf26
-    virtual int OnEvent09(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 27 vf27
+    virtual INT_PTR OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 22 vf22
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 23 vf23
+    virtual INT_PTR OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 24 vf24
+    virtual INT_PTR OnEvent53(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 25 vf25
+    virtual INT_PTR OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 26 vf26
+    virtual INT_PTR OnEvent09(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 27 vf27
     virtual int OnEvent07(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 28
     {
         return 0;
     }
-    virtual int OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 29 vf29
-    virtual int OnEvent10(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 30 vf30
+    virtual INT_PTR OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 29 vf29
+    virtual INT_PTR OnEvent10(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 30 vf30
     virtual int OnEvent11(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 31 vf31
-    virtual int OnEvent14(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 32 vf32
-    virtual int OnEvent15(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 33 vf33
+    virtual INT_PTR OnEvent14(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 32 vf32
+    virtual INT_PTR OnEvent15(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 33 vf33
     virtual int OnEvent21(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 34 vf34
     virtual int OnEvent17(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 35
     {
@@ -258,15 +258,15 @@ public:
         return 0;
     }
     virtual int OnEvent54(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 40 vf40
-    virtual int OnEvent29(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 41
+    virtual INT_PTR OnEvent29(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 41
     {
         return 0;
     }
-    virtual int OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 42
+    virtual INT_PTR OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 42
     {
         return 0;
     }
-    virtual int OnEvent26(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 43 vf43
+    virtual INT_PTR OnEvent26(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 43 vf43
     virtual int OnEvent27(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 44
     {
         return 0;
@@ -285,24 +285,24 @@ public:
     {
         return OnEvent32(pObj, nEvent, nKind, pOther);
     }
-    virtual int OnEvent38(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 49
+    virtual INT_PTR OnEvent38(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 49
     {
         return 0;
     }
-    virtual int OnEvent39(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 50
+    virtual INT_PTR OnEvent39(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 50
     {
         return 0;
     }
-    virtual int OnEvent40(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 51
+    virtual INT_PTR OnEvent40(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 51
     {
         return 0;
     }
-    virtual int OnEvent12(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 52
+    virtual INT_PTR OnEvent12(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)   // 52
     {
         return 0;
     }
-    virtual int OnEvent60(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 53 vf53
-    virtual int OnEvent61(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 54 vf54
+    virtual INT_PTR OnEvent60(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 53 vf53
+    virtual INT_PTR OnEvent61(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);  // 54 vf54
 
     // 55 (pure): the quest's set-up (missions, reward, NPCs) from its own class.
     virtual int SetupConfig() = 0;                                          // 55
@@ -312,7 +312,7 @@ public:
         return 1;
     }
     // 57 (vf57 0x91F7D0): m_byRewardKey from the reward's index list. Returns the quest.
-    virtual int SetRewardKey(const sQuestReward* pReward);                 // 57
+    virtual INT_PTR SetRewardKey(const sQuestReward* pReward);                 // 57
     // 58 (vf58 0x922800): the quest resumes for the player (script, handlers, spots).
     virtual int ResumeQuest(IGObj* pPlayer);                                // 58
     // 59 (vf59 0x922CF0): the player's reward key has a reward.
@@ -324,7 +324,7 @@ public:
     // 62 (vf62 0x9235C0): the quest is closed for the player (handlers off, log 201).
     virtual int CloseQuest(IGObj* pPlayer);                                 // 62
     // 63 (vf63 0x923930): the quest is dropped (items taken, status 6, log 202).
-    virtual int DropQuest(IGObj* pPlayer, int nArg);                        // 63
+    virtual INT_PTR DropQuest(IGObj* pPlayer, int nArg);                        // 63
     // 64 (nullsub_4, ret 4).
     virtual void Slot64(DWORD dwArg)
     {
@@ -341,17 +341,17 @@ public:
     virtual void RefreshAPIcon(IGObj* pPlayer);                             // 68
     // 69 (vf69 0x9259C0): the missions checked; the contents and the completed status.
     virtual int CheckComplete(IGObj* pPlayer, int nArg, int bNoMission, const char* pszCodeName,
-                              int nArg5);                                   // 69
+                              INT_PTR nArg5);                                   // 69
     // 70 (vf70 0x925D20): the spots (quest marks) of the NPCs for the player.
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
     // sub_87F5D0 (C125; QTUTORIAL2_CH_3.cpp): slot 70 of CQTUTORIAL2_CH_2 / CH_3 / EU_2 / EU_3
     // (one body, identical code folding): UpdateSpots with the in-progress marks only at the
     // first NPC (2) and the second one (3 with a reward, else 2).
-    int UpdateTutorialSpots(IGObj* pPlayer, IGObj* pNPC);
+    INT_PTR UpdateTutorialSpots(IGObj* pPlayer, IGObj* pNPC);
     // sub_8F4770 (C135; QNO_CH_HWAN_1_4.cpp): slot 70 of CQNO_CH_HWAN_1_3 / 1_3_1 / 1_4_1 and the
     // EU ones (one body, identical code folding): UpdateSpots whose in-progress mark of a quest
     // with several NPCs goes to the second NPC (3) with a reward, else to the first one (2).
-    int UpdateHwanSpots(IGObj* pPlayer, IGObj* pNPC);
+    INT_PTR UpdateHwanSpots(IGObj* pPlayer, IGObj* pNPC);
     // sub_9108B0 (C136; QNO_RM_ARCHEMY_8.cpp): slot 63 of CQNO_RM_MEETROC_ECT_1 .. 3 and
     // CQNO_RM_ARCHEMY_1 .. 8 (one body, identical code folding): DropQuest without the script and
     // the item removal: the timer, event 17 and gather handlers unregistered, the achievement,
@@ -374,9 +374,9 @@ public:
     // The slot takes one stack argument (retn 4) that it does not read.
     virtual int SetupNPCs2(DWORD dwUnused);                                 // 74
     // 75 (vf75 0x9271A0, "CBasicQuest::SetupMissionNPC"): the IDs of m_vecMissionNPC sent.
-    virtual int SendMissionNpcIDs(IGObj* pPlayer);                          // 75
+    virtual INT_PTR SendMissionNpcIDs(IGObj* pPlayer);                          // 75
     // 76 (vf76 0x9272F0): the IDs of m_vecNPC2 sent.
-    virtual int SendNpcIDs2(IGObj* pPlayer);                                // 76
+    virtual INT_PTR SendNpcIDs2(IGObj* pPlayer);                                // 76
     // 77 (nullsub_2, ret 8).
     virtual void Slot77(DWORD dwArg1, DWORD dwArg2)
     {
@@ -433,7 +433,7 @@ public:
     // 100 (sub_929540, chunk 97; folded with CNormalEvent::TakeItems): the items taken.
     virtual int TakeItems(IGObj* pObj, const char* pszCodeName, int nCount); // 100
     // 101 (vf101 0x9295F0): the reward items' choice marks cleared.
-    virtual int ClearRewardSelection(IGObj* pPlayer);                       // 101
+    virtual INT_PTR ClearRewardSelection(IGObj* pPlayer);                       // 101
     // 102 (ReturnConst_0_7: xor eax, eax / ret).
     virtual int Slot102()
     {
@@ -451,7 +451,7 @@ public:
     // eax is the address of a local pair (not usable).
     void AddReward(sQuestReward* pReward);
     // sub_928720 (quest in ecx, value in edx; sub_86D2E0): slot 93 (value, 1); its result.
-    int CallSlot93(DWORD dwValue);
+    int CallSlot93(DWORD_PTR dwValue);
     // sub_928730 (out in eax, quest in ecx; sub_86D3A0, sub_86F9B0, sub_86FAB0): a copy of +0x570.
     // Returns pOut.
     BASIC_QUEST_570* Get570(BASIC_QUEST_570* pOut);
@@ -460,17 +460,17 @@ public:
     CBasicQuest* Set570(WORD wValue);
     // sub_928760 (quest in ecx, first in edx, second pushed; sub_86DEB0, sub_86E120): slot 70
     // (second, first); its result.
-    int CallSlot70(DWORD dwFirst, DWORD dwSecond);
+    INT_PTR CallSlot70(DWORD_PTR dwFirst, DWORD_PTR dwSecond);
     // sub_928780 (quest in ecx, value in edx; sub_86E060): slot 59 (value); its result.
-    int CallSlot59(DWORD dwValue);
+    int CallSlot59(DWORD_PTR dwValue);
     // sub_927A30 (quest in ecx, player in edx; C129, chunk 140): slot 61 (StartQuest) of the
     // player; its result.
     int CallSlot61(IGObj* pPlayer);
     // sub_9286B0 (quest in ecx, NPC in edx, player pushed; C129, chunk 134): slot 65 (PayQuest)
     // (player, NPC, 1); its result.
-    int CallSlot65(DWORD dwNPC, IGObj* pPlayer);
+    int CallSlot65(DWORD_PTR dwNPC, IGObj* pPlayer);
     // sub_928790 (quest in ecx, value in edx; sub_86E120): slot 63 (value, 0); its result.
-    int CallSlot63(DWORD dwValue);
+    INT_PTR CallSlot63(DWORD_PTR dwValue);
     // Obj::GetField_0x308 / Obj::GetField_0x300 (quest in eax; sub_86E120): +0x308 / +0x300.
     sQuestCondition* Get308() const;
     DWORD Get300() const;
@@ -532,10 +532,10 @@ public:
     BYTE                        m_ab30D[3];         // +30D
     sQuestNPCList*              m_pNPCList;         // +310
     CGObjChar*                  m_apNPC[8];         // +314 found by slot 72 / 74
-    DWORD                       m_adwNPCHandler01[8]; // +334 the handlers of the NPC events
-    DWORD                       m_adwNPCHandler10[8]; // +354
-    DWORD                       m_adwNPCHandler11[8]; // +374
-    DWORD                       m_adwNPCHandler60[8]; // +394
+    DWORD_PTR                   m_adwNPCHandler01[8]; // +334 the handlers of the NPC events
+    DWORD_PTR                   m_adwNPCHandler10[8]; // +354
+    DWORD_PTR                   m_adwNPCHandler11[8]; // +374
+    DWORD_PTR                   m_adwNPCHandler60[8]; // +394
     DWORD                       m_bContents;        // +3B4 slot 69 updates the contents string
     DWORD                       m_dwContentsText;   // +3B8
     sQuestNPCList*              m_pNPCList2;        // +3BC
@@ -560,7 +560,7 @@ public:
     BYTE                        m_byRewardIndexCount; // +494
     BYTE                        m_byRewardKey;      // +495
     BYTE                        m_ab496[2];         // +496
-    DWORD                       m_adwTalkMenuTitle[8]; // +498 per NPC (more than one NPC)
+    DWORD_PTR                   m_adwTalkMenuTitle[8]; // +498 per NPC (more than one NPC)
     BYTE                        m_ab4B8[8];         // +4B8
     // +4C0: the talk texts and the single NPC's talk menu title (slot / event users).
     const char*                 m_pszTalkProgress;  // +4C0 [304] the quest is running
@@ -571,7 +571,7 @@ public:
     const char*                 m_pszTalkGiveAgain; // +4D4 [309] the give-again page (C131)
     const char*                 m_pszTalkFail;      // +4D8 [310] the items do not fit
     DWORD                       m_dw4DC;            // +4DC
-    DWORD                       m_dwTalkMenuTitle;  // +4E0 [312] the single NPC's title
+    DWORD_PTR                   m_dwTalkMenuTitle;  // +4E0 [312] the single NPC's title
     const char*                 m_pszChatComplete;  // +4E4 [313] completed
     DWORD                       m_dw4E8;            // +4E8
     const char*                 m_pszTalkRepeat;    // +4EC [315] the repeat count is used up
@@ -663,17 +663,17 @@ struct sQuestMissionHead
     {
     }
 
-    DWORD       m_dwQuest;          // +00 not set by the constructors
+    DWORD_PTR   m_dwQuest;          // +00 not set by the constructors
     DWORD       m_dw04;             // +04
     BYTE        m_by08;             // +08
     DWORD       m_dw09;             // +09
-    DWORD       m_dw0D;             // +0D
+    DWORD_PTR   m_dw0D;             // +0D
     DWORD       m_dw11;             // +11 1
 
     // m_dwQuest as what it holds (C124m: the mission handlers call its slots 11 / 12 / 40).
     Quest::CGameServer* GetServer() const
     {
-        return (Quest::CGameServer*)(DWORD_PTR)m_dwQuest;
+        return (Quest::CGameServer*)m_dwQuest;
     }
 };
 
@@ -685,7 +685,7 @@ struct sQuestMission12 : public sQuestMissionHead
     // sub_91B9E0 (object in edi): the head, the set, then the members in the order below.
     sQuestMission12();
 
-    DWORD       m_dw15;             // +15
+    DWORD_PTR   m_dw15;             // +15
     BYTE        m_by19;             // +19 the victim's minimum level (C124m: IsTarget)
     BYTE        m_by1A;             // +1A its maximum level, 0: none
     BYTE        m_by1B;             // +1B 3; else the victim's country must be this
@@ -715,15 +715,15 @@ struct sQuestMission3 : public sQuestMissionHead
     // sub_872040: the head, then the members marked 0 / 1 below.
     sQuestMission3();
 
-    DWORD       m_dw15;             // +015
+    DWORD_PTR   m_dw15;             // +015
     BYTE        m_by19;             // +019 0
     DWORD       m_adw1A[10];        // +01A 0
-    DWORD       m_adw42[10];        // +042 item code names (not set)
+    DWORD_PTR   m_adw42[10];        // +042 item code names (not set)
     BYTE        m_by6A;             // +06A 0
     DWORD       m_adw6B[10];        // +06B 0
-    DWORD       m_adw93[11];        // +093 not set
+    DWORD_PTR   m_adw93[11];        // +093 not set
     BYTE        m_byBF;             // +0BF 0, the talk count
-    DWORD       m_adwC0[19];        // +0C0 talk strings (not set)
+    DWORD_PTR   m_adwC0[19];        // +0C0 talk strings (not set)
     DWORD       m_dw10C;            // +10C 1
     BYTE        m_by110;            // +110 0
     DWORD       m_dw111;            // +111 1
@@ -743,9 +743,9 @@ struct sQuestMission4 : public sQuestMissionHead
     // sub_8720D0: the head, the eleven DWORDs +19 and +6D zero.
     sQuestMission4();
 
-    DWORD       m_dw15;             // +15
+    DWORD_PTR   m_dw15;             // +15
     DWORD       m_adw19[11];        // +19 0
-    DWORD       m_adw45[10];        // +45 item code names (not set)
+    DWORD_PTR   m_adw45[10];        // +45 item code names (not set)
     DWORD       m_dw6D;             // +6D 0
 };
 
@@ -758,13 +758,13 @@ struct sQuestMission6 : public sQuestMissionHead
     // sub_872110: the head, then the members marked 0 / 1 below.
     sQuestMission6();
 
-    DWORD       m_dw15;             // +15
-    DWORD       m_dw19;             // +19 not set
+    DWORD_PTR   m_dw15;             // +15
+    DWORD_PTR   m_dw19;             // +19 not set
     BYTE        m_by1D;             // +1D 0
-    DWORD       m_adw1E[19];        // +1E talk strings (not set)
+    DWORD_PTR   m_adw1E[19];        // +1E talk strings (not set)
     BYTE        m_by6A;             // +6A 0
     DWORD       m_dw6B;             // +6B 1
-    DWORD       m_adw6F[14];        // +6F 0
+    DWORD_PTR   m_adw6F[14];        // +6F 0
 };
 
 C_ASSERT(FIELD_OFFSET(sQuestMission6, m_by6A) == 0x6A);
@@ -779,7 +779,7 @@ struct sQuestMission8 : public sQuestMission4
     DWORD       m_dw71;             // +71 1
     DWORD       m_dw75;             // +75 1
     BYTE        m_by79;             // +79 0
-    DWORD       m_dw7A;             // +7A 0
+    DWORD_PTR   m_dw7A;             // +7A 0
 };
 
 C_ASSERT(FIELD_OFFSET(sQuestMission8, m_dw71) == 0x71);
@@ -798,15 +798,15 @@ struct sQuestMission1 : public sQuestMissionHead
     {
     }
 
-    DWORD       m_dwNPCCodeName;    // +015 the NPC the mission is paid at
+    DWORD_PTR   m_dwNPCCodeName;    // +015 the NPC the mission is paid at
     int         m_nMonsterCount;    // +019 0
     // C124: m_adwMonster[10] + m_ab045[0x1F8] split by BuildMissions' copies (offsets kept).
-    DWORD       m_adwMonster[60];   // +01D monster code names
+    DWORD_PTR   m_adwMonster[60];   // +01D monster code names
     DWORD       m_dw10D;            // +10D 0
     BYTE        m_ab111[60];        // +111
     float       m_afDropRatio[60];  // +14D
     int         m_nItemNeed;        // +23D
-    DWORD       m_dwItemCodeName;   // +241
+    DWORD_PTR   m_dwItemCodeName;   // +241
     DWORD       m_dw245;            // +245 1
     DWORD       m_bTakeAll;         // +249 1; the pay takes every item, not the extra ones
     BYTE        m_byPayKind;        // +24D 0; 1: gold / exp per extra item
@@ -832,7 +832,7 @@ struct sQuestMission2 : public sQuestMissionHead
     }
 
     int         m_nMonsterCount;    // +015 0
-    DWORD       m_adwMonster[60];   // +019 monster code names (C124: was [10])
+    DWORD_PTR   m_adwMonster[60];   // +019 monster code names (C124: was [10])
     DWORD       m_dw109;            // +109 0
     BYTE        m_ab10D[60];        // +10D
     DWORD       m_dw149;            // +149
@@ -851,7 +851,7 @@ struct sQuestMission9 : public sQuestMissionHead
     {
     }
 
-    DWORD       m_dw15;             // +15 0
+    DWORD_PTR   m_dw15;             // +15 0
     const char* m_pszQuestCodeName; // +19
 };
 
@@ -867,9 +867,9 @@ struct sQuestMission10 : public sQuestMissionHead
     {
     }
 
-    DWORD       m_dwItem2CodeName;  // +15
-    DWORD       m_dw19;             // +19 the count of +15 (5 in CQNO_EU_EASTEU_1)
-    DWORD       m_dwItemCodeName;   // +1D
+    DWORD_PTR   m_dwItem2CodeName;  // +15
+    DWORD_PTR   m_dw19;             // +19 the count of +15 (5 in CQNO_EU_EASTEU_1)
+    DWORD_PTR   m_dwItemCodeName;   // +1D
     DWORD       m_dw21;             // +21 1
     BYTE        m_by25;             // +25 0
 };
@@ -896,7 +896,7 @@ struct sQuestMission13 : public sQuestMissionHead
     {
     }
 
-    DWORD       m_dw15;             // +15
+    DWORD_PTR   m_dw15;             // +15
     const char* m_pszThemeCodeName; // +19 the collection book theme
     DWORD       m_dw1D;             // +1D (C124)
 };
@@ -974,4 +974,4 @@ BYTE QuestScripts_Initialize();
 // sub_915530 (item in ebx, object in esi; the quest scripts of 0x8A3000 ..): while the object
 // has items of the kind (slot 137 InquireSameItem with 1), the slot of one (slot 137 with 0)
 // is deleted (slot 140 DelItem_EXT with the count); a result other than 1 stops.
-void QuestScript_RemoveItems(DWORD dwItem, IGObj* pObj);
+void QuestScript_RemoveItems(DWORD_PTR dwItem, IGObj* pObj);

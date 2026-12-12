@@ -48,7 +48,7 @@ public:
     // 2: done now (its bit set in sBasicQuestData::m_byRewardKey, the data saved), 0: done
     // before / the kind does not count it. nArg and dwCode are slot 3's.
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode)                                 // 2
+                              DWORD_PTR dwCode)                                 // 2
     {
         return 0;
     }
@@ -56,8 +56,8 @@ public:
     // (the mission, the player, the argument, the code name or -1, 0; CBasicQuest::CheckComplete
     // and the event slots with 0, 0, 0). The kinds return IGObj::UpdateQuestContentsString's
     // result, or the quest data / the flag when they send nothing.
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero)                 // 3
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero)                 // 3
     {
         // nullsub_8 (retn 14h): eax is the caller's; nobody reads it.
         return 0;
@@ -99,9 +99,9 @@ class CMissionKillMonster : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91BDB0
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91BE70
+                              DWORD_PTR dwCode);                                // 2 0x91BDB0
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91BE70
     virtual int OnEvent04(MISSION_EVENT_ARGS);                              // 7 0x91BBE0
 };
 
@@ -110,9 +110,9 @@ class CMissionKillPlayer : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91C2A0
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91C350
+                              DWORD_PTR dwCode);                                // 2 0x91C2A0
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91C350
     virtual int OnEvent53(MISSION_EVENT_ARGS);                              // 8 0x91BFF0
 
     // sub_91C130 (victim in eax, mission in ecx): the victim is one the mission counts (level,
@@ -125,9 +125,9 @@ class CMissionGatherItemFromMonster : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91C7F0
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91C890
+                              DWORD_PTR dwCode);                                // 2 0x91C7F0
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91C890
     virtual int OnEvent04(MISSION_EVENT_ARGS);                              // 7 0x91C4D0
     virtual int OnEvent06(MISSION_EVENT_ARGS);                              // 9 0x91C660
     virtual int OnEvent09(MISSION_EVENT_ARGS);                              // 10 0x91E030
@@ -139,9 +139,9 @@ class CMissionDeliverItem : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91CEB0
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91CFF0
+                              DWORD_PTR dwCode);                                // 2 0x91CEB0
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91CFF0
     virtual int OnEvent01(MISSION_EVENT_ARGS);                              // 5 0x91CA00
 };
 
@@ -150,9 +150,9 @@ class CMissionGatherItemFromNpc : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91D140
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91D220
+                              DWORD_PTR dwCode);                                // 2 0x91D140
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91D220
 };
 
 // Kind 9 (vftable 0xB3EF84; sQuestMission9): another quest cleared often enough.
@@ -160,9 +160,9 @@ class CMissionDifferentQuestClear : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91D370
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91D400
+                              DWORD_PTR dwCode);                                // 2 0x91D370
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91D400
 };
 
 // Kind 10 (vftable 0xB3EFE4; sQuestMission10): have an item (changed into).
@@ -170,9 +170,9 @@ class CMissionChangeItem : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91D540
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91D5E0
+                              DWORD_PTR dwCode);                                // 2 0x91D540
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91D5E0
 };
 
 // Kind 6 (vftable 0xB3F044; sQuestMission6): talk to an NPC.
@@ -180,9 +180,9 @@ class CMissionDialog : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91DA60
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91DAF0
+                              DWORD_PTR dwCode);                                // 2 0x91DA60
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91DAF0
     virtual int OnEvent01(MISSION_EVENT_ARGS);                              // 5 0x91D770
 };
 
@@ -191,9 +191,9 @@ class CMissionCatchMonster : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91DC40
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91DD10
+                              DWORD_PTR dwCode);                                // 2 0x91DC40
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91DD10
 };
 
 // Kind 11 (vftable 0xB3F104; sQuestMission11): the time limit.
@@ -201,9 +201,9 @@ class CMissionTimeCheck : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91DE60
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91DEE0
+                              DWORD_PTR dwCode);                                // 2 0x91DE60
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91DEE0
 };
 
 // Kind 13 (vftable 0xB3F164; sQuestMission13): a talisman (collection book theme) collected.
@@ -211,9 +211,9 @@ class CMissionTalismanCollection : public CMissionBase
 {
 public:
     virtual BYTE CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                              DWORD dwCode);                                // 2 0x91E050
-    virtual int UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                               DWORD dwCodeName, int nZero);                // 3 0x91E110
+                              DWORD_PTR dwCode);                                // 2 0x91E050
+    virtual INT_PTR UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
+                               DWORD_PTR dwCodeName, INT_PTR nZero);                // 3 0x91E110
     // 22 (0x91E030, the body of CMissionGatherItemFromMonster's slot 10: identical code
     // folding).
     virtual int OnEvent61(MISSION_EVENT_ARGS);                              // 22
@@ -226,10 +226,10 @@ public:
 // argument is reused: "mov byte ptr [arg_0], al"). eax: the quest data when it is NULL or the
 // flag is 0, else the send's result.
 #define MISSION_UPDATE_CONTENTS_FLAG(Class, MissionType, FlagMember)                        \
-    int Class::UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,        \
-                              DWORD dwCodeName, int nZero)                                  \
+    INT_PTR Class::UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,        \
+                              DWORD_PTR dwCodeName, INT_PTR nZero)                              \
     {                                                                                       \
-        int nResult = pPlayer->GetQuestData(pMission->m_dw04);                              \
+        INT_PTR nResult = pPlayer->GetQuestData(pMission->m_dw04);                             \
         if (!nResult)                                                                       \
             return nResult;                                                                 \
         if (!((MissionType*)pMission)->FlagMember)                                          \
@@ -240,7 +240,7 @@ public:
 // The send of the slots 3 (rewrite helper, inlined in each): slot 2's state, then the contents
 // string with the count (see MISSION_UPDATE_CONTENTS_FLAG). Defined in BasicQuest.cpp.
 int SendMissionContents(CMissionBase* pHandler, sQuestMissionHead* pMission, IGObj* pPlayer,
-                        int nArg, DWORD dwCodeName, int nCount);
+                        int nArg, DWORD_PTR dwCodeName, int nCount);
 
 // The static mission handlers (0xD6751C .. 0xD67544, 4 bytes each; template Q004: the dynamic
 // initializers 0x91BB80 .. 0x91DFD0 construct them, the atexit destructors 0xAD7760 ..

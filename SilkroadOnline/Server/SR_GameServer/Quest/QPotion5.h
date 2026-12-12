@@ -52,7 +52,7 @@ public:
     }
 
     // 22 (CH vf22 0x890C60 / EU 0x891A80): the talk of the NPC.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 55 (CH 0x890930 / EU 0x891750, group Q064): the configuration.
     virtual int SetupConfig();                                              // 55
     // 103 (CH 0x891190 / EU 0x891F50, group Q065; retn 4, this is not read): the three daily

@@ -59,27 +59,27 @@ int CQNO_TQ_BAEKRYOUNG_6::SetupConfig()
     for (int i = 0; i < (int)m_dw484; ++i)
     {
         sQuestMission6* pMission = new sQuestMission6;
-        pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+        pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
         pMission->m_dw04 = m_dwID;
         pMission->m_by08 = (BYTE)i;
         pMission->m_dw09 = QUEST_MISSION_DIALOG;
         if (i < 6)
         {
-            pMission->m_dw15 = (DWORD)(DWORD_PTR)s_apszNPC[i];
-            pMission->m_dw0D = (DWORD)(DWORD_PTR)s_apszContents[i];
-            pMission->m_adw1E[0] = (DWORD)(DWORD_PTR)s_apszTalk[i];
-            pMission->m_adw1E[1] = (DWORD)(DWORD_PTR)(i == 1 ? "SN_TALK_QNO_TQ_BAEKRYEONG_6_11"
+            pMission->m_dw15 = (DWORD_PTR)s_apszNPC[i];
+            pMission->m_dw0D = (DWORD_PTR)s_apszContents[i];
+            pMission->m_adw1E[0] = (DWORD_PTR)s_apszTalk[i];
+            pMission->m_adw1E[1] = (DWORD_PTR)(i == 1 ? "SN_TALK_QNO_TQ_BAEKRYEONG_6_11"
                                                              : "SN_TALK_QNO_TQ_BAEKRYEONG_6_07");
         }
         m_vecMission.push_back(pMission);
     }
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CH_BEGGARBOY_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_CH_KISAENG1_QS";
-    m_adwTalkMenuTitle[2] = (DWORD)(DWORD_PTR)"SN_NPC_CH_KISAENG2_QS";
-    m_adwTalkMenuTitle[3] = (DWORD)(DWORD_PTR)"SN_NPC_CH_KISAENG3_QS";
-    m_adwTalkMenuTitle[4] = (DWORD)(DWORD_PTR)"SN_NPC_CH_KISAENG4_QS";
-    m_adwTalkMenuTitle[5] = (DWORD)(DWORD_PTR)"SN_NPC_CH_KISAENG5_QS";
-    m_adwTalkMenuTitle[6] = (DWORD)(DWORD_PTR)"SN_NPC_CH_KISAENG6_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CH_BEGGARBOY_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_CH_KISAENG1_QS";
+    m_adwTalkMenuTitle[2] = (DWORD_PTR)"SN_NPC_CH_KISAENG2_QS";
+    m_adwTalkMenuTitle[3] = (DWORD_PTR)"SN_NPC_CH_KISAENG3_QS";
+    m_adwTalkMenuTitle[4] = (DWORD_PTR)"SN_NPC_CH_KISAENG4_QS";
+    m_adwTalkMenuTitle[5] = (DWORD_PTR)"SN_NPC_CH_KISAENG5_QS";
+    m_adwTalkMenuTitle[6] = (DWORD_PTR)"SN_NPC_CH_KISAENG6_QS";
     m_pszTalkProgress = "SN_TALK_QNO_TQ_BAEKRYEONG_6_01";
     m_pszTalkAccept = "SN_TALK_QNO_TQ_BAEKRYEONG_6_02";
     m_pszTalkNoReward = "SN_TALK_QNO_TQ_BAEKRYEONG_6_03";
@@ -116,7 +116,7 @@ int CQNO_TQ_BAEKRYOUNG_6::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGOb
         if (m_vecMission.at(nMission)->m_dw09 != QUEST_MISSION_DIALOG)
             continue;
         pMission = (sQuestMission6*)m_vecMission.at(nMission);
-        if (!g_pEventGameServer->CompareText((const char*)(DWORD_PTR)pMission->m_dw15,
+        if (!g_pEventGameServer->CompareText((const char*)pMission->m_dw15,
                                              pNPC->GetCodeName()))
             break;
     }
@@ -126,17 +126,17 @@ int CQNO_TQ_BAEKRYOUNG_6::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGOb
         pPlayer->TerminateMenu();
         UpdateSpots(pPlayer, pNPC);
     }
-    DWORD dwOldTalk = 0;
-    DWORD dwOldSecond = 0;
+    DWORD_PTR dwOldTalk = 0;
+    DWORD_PTR dwOldSecond = 0;
     if (pData->m_w0C == 5)
     {
         dwOldTalk = pMission->m_adw1E[0];
-        pMission->m_adw1E[0] = (DWORD)(DWORD_PTR)apszNext[pMission->m_by08];
+        pMission->m_adw1E[0] = (DWORD_PTR)apszNext[pMission->m_by08];
     }
     else if (pData->m_w0C == 6)
     {
         dwOldSecond = pMission->m_adw1E[1];
-        pMission->m_adw1E[1] = (DWORD)(DWORD_PTR)(pMission->m_by08 == 1
+        pMission->m_adw1E[1] = (DWORD_PTR)(pMission->m_by08 == 1
                                                       ? "SN_TALK_QNO_TQ_BAEKRYEONG_6_12"
                                                       : "SN_TALK_QNO_TQ_BAEKRYEONG_6_08");
     }
@@ -166,13 +166,14 @@ int CQNO_TQ_BAEKRYOUNG_6::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGOb
 }
 
 // vf22 (0x8E2740; pNPC, event, the answer kind, player): the proof is the dialog count 6.
-int CQNO_TQ_BAEKRYOUNG_6::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_TQ_BAEKRYOUNG_6::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     return QuestScript::DialogChainTalk(this, pNPC, nEvent, nKind, pPlayer, NULL, 6);
 }
 
 // sub_8FA980 (slot 29, folded; QNO_EU_HWAN_1_1.cpp by address).
-int CQNO_TQ_BAEKRYOUNG_6::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
+INT_PTR CQNO_TQ_BAEKRYOUNG_6::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
+                                        IGObj* /*pOther*/)
 {
     return QuestScript::ResetDialogQuest(this, pPlayer, NULL);
 }

@@ -75,7 +75,7 @@ COneByOneProcessor::~COneByOneProcessor()
 {
 }
 
-void COneByOneProcessor::OnMsg_791F(CMsg* pMsg, DWORD, DWORD, ServerFramework::CMassiveMsg*)
+void COneByOneProcessor::OnMsg_791F(CMsg* pMsg, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*)
 {
     DWORD dwType;
     *pMsg >> dwType;
@@ -201,7 +201,7 @@ void COneByOneProcessor::StartSilkQuery_631A(_JOB_DATA* pJob)
         BSAssertFail();
     if (ServerFramework::RelayMsgToBody_6008(g_pMainProcess, pMsg,
                                              g_pSelfBody->pDivision->wGlobalManagerID, 0, 0,
-                                             (DWORD)pJob))
+                                             (DWORD_PTR)pJob))
     {
         return;
     }

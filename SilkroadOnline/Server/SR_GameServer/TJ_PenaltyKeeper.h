@@ -33,7 +33,7 @@ public:
     // CTJ_PenaltyKeeper::vf10 (0x651AE0): slot 9, then back to g_TJPenaltyKeeperPool.
     virtual void __stdcall ReturnToPool();                                  // 10
     // CTJ_PenaltyKeeper::vf12 (0x651D30): FALSE (asserted) for an unknown JobID, else TRUE.
-    virtual BOOL Start();                                                   // 12
+    virtual INT_PTR Start();                                                   // 12
     // CTJ_PenaltyKeeper::vf13 (0x652220): with a manager, JobID 0 registers the job for the PK
     // state changes (CTimedJobManager::RegisterPKStateJob); an unknown JobID asserts.
     virtual void OnInitialized();                                           // 13

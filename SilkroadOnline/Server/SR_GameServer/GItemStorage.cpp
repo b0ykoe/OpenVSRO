@@ -49,7 +49,7 @@ void CGItemMonsterCapsule::Reset()
 }
 
 BOOL CGItemStorage::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                               DWORD dwArg4, DWORD dwArg5)
+                               DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     return CGItem::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5) == 1;
 }
@@ -121,10 +121,10 @@ CGObj* GObjPool_New3_2_3()
 // sub_4A31C0
 CGStorage* CGItem::GetLinkedStorage()
 {
-    BYTE* pStorage = (BYTE*)this + 0x190;
-    if (!*(DWORD*)(pStorage + 0x14) || *(int*)(pStorage + 0x18) == -1)
+    CGStorage* pStorage = &((CGItemStorage*)this)->m_Storage;
+    if (!pStorage->m_pOwner || pStorage->m_nType == -1)
         return NULL;
-    return (CGStorage*)pStorage;
+    return pStorage;
 }
 
 // sub_4A30E0
@@ -139,7 +139,7 @@ BOOL PCDATA_ITEM_ENTRY::Apply(CGItem* pItem)
         return FALSE;
     }
     return (((CGItemStorage*)pItem)->GetStorage())->LoadItems(nRowLimit, 6, 
-                              (DWORD)pItem->m_pOwner, &listItem, 0, 0, this) != 0;
+                              (DWORD_PTR)pItem->m_pOwner, &listItem, 0, 0, this) != 0;
 }
 
 // sub_4A3150

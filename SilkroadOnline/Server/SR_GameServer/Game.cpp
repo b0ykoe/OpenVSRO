@@ -1,4 +1,5 @@
 #include "SR_GameServer/Game.h"
+#include "ServerCommon/RefDataTeleport.h"
 
 #include "ServerFramework/MonitorGraph.h"          // MonitorGraph_AddCounterLocked
 
@@ -395,7 +396,7 @@ BOOL ReadGate(const GATE_PARAM_NAMES& names, GAME_POINT* pTarget, const BYTE* pW
     if (!pWorldRef)
         return FALSE;
     int nRegion = 0;
-    const BYTE* pParams = pWorldRef + 0x34;
+    const BYTE* pParams = (const BYTE*)&((const RefGameWorld*)pWorldRef)->ConfigGroupCodeName128;
     if (!GetSingleton_CGameReferenceData()->GetParamInt(names.pszRegion, pParams, &nRegion))
         return FALSE;
     pGate->wRegionID = (WORD)nRegion;
@@ -1039,7 +1040,7 @@ void CGame::OnShardMsg_300C_Notice(CMsg* pMsg)
         std::string strName("UnknownUnique");
         const BYTE* pRefObj = (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(dwRefObjID);
         if (pRefObj)
-            strName.assign(((const std::string*)(pRefObj + 0x10))->c_str());
+            strName.assign(((const RefObjCommon*)pRefObj)->CodeName128.c_str());
         LogPrintf(0x2000001, "Unique Monster Entered! UNIQUE[%s] POS[rid:%d (%.2f,%.2f,%.2f)]",
                   strName.c_str(), wRegionID, (double)x, (double)y, (double)z);
         break;
@@ -1058,7 +1059,7 @@ void CGame::OnShardMsg_300C_Notice(CMsg* pMsg)
         std::string strName("UnknownUnique");
         const BYTE* pRefObj = (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(dwRefObjID);
         if (pRefObj)
-            strName.assign(((const std::string*)(pRefObj + 0x10))->c_str());
+            strName.assign(((const RefObjCommon*)pRefObj)->CodeName128.c_str());
         LogPrintf(0x2000001, "Unique Monster Killed! UNIQUE[%s] by [%s]", strName.c_str(),
                   strKiller.c_str());
         break;
@@ -1351,7 +1352,7 @@ void CGame::OnGMCommand(CMsg* pMsg)
                 GOBJ_POSITION objPos;
                 DWORD dwWorldID = ((CGObjChar*)pObj)->GetPosition(&objPos)->wGameWorldID;
                 CGameWorld* pWorld = GetSingleton_CGameWorldMgr()->FindWorld((WORD)dwWorldID);
-                if (!pWorld->GetRef()[0x20])
+                if (!pWorld->GetRefRow()->Type)
                 {
                     pOut->WriteBytes(&place.wRegionID, 2);
                     pOut->WriteBytes(&place.x, 4);
@@ -1479,7 +1480,7 @@ void GameMsg_7C00_AuthorizeReq(CMsg* pMsg)
             SendInstanceEnterError(dwJID2, 0x1C37);
             return;
         }
-        WORD wLimit = *(const WORD*)(pWorld->GetRef() + 0x24);
+        WORD wLimit = (WORD)((const RefGameWorld*)pWorld->GetRef())->WorldMaxUserCount;
         if (wLimit && wLimit <= byLevel)
         {
             SendInstanceEnterError(dwJID2, 0x1C25);
@@ -1536,7 +1537,7 @@ void GameMsg_7C00_AuthorizeReq(CMsg* pMsg)
         pMsg->Read(byLevel);
 
         const BYTE* pWorldRef = GetSingleton_CGameReferenceData()->FindWorld(LOWORD(dwWorld));
-        DWORD dwRefID = pWorldRef ? *(const DWORD*)(pWorldRef + 8) : 0;
+        DWORD dwRefID = pWorldRef ? (DWORD)((const RefTriggerBind*)pWorldRef)->ID2 : 0;
         DWORD dwMinutes = 0;
         if (dwRefID && pPC->HasTimedJob(TIMED_JOB_ENTER_WORLD_GROUP, dwRefID) == 1)
         {
@@ -1561,7 +1562,7 @@ void GameMsg_7C00_AuthorizeReq(CMsg* pMsg)
             CGameWorld* pWorld = GetSingleton_CGameWorldMgr()->FindWorld(LOWORD(dwWorld));
             if (!pWorld)
                 return;
-            WORD wLimit = *(const WORD*)(pWorld->GetRef() + 0x24);
+            WORD wLimit = (WORD)((const RefGameWorld*)pWorld->GetRef())->WorldMaxUserCount;
             if (wLimit && wLimit <= byLevel)
                 byResult = 3;
             if (pWorld->CheckEnter(pPC, HIWORD(dwWorld)) != 1)
@@ -1803,7 +1804,7 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
         nIntegrity = 1;
     if (!MapFindValue(m_mapPCByJID, pEntry->m_Info.dwJID))
         nIntegrity += 2;
-    if (!FindObject(*(DWORD*)((BYTE*)pPC + 8)))
+    if (!FindObject(pPC->m_dwGameID))
         nIntegrity += 4;
     if (nIntegrity != 7)
     {
@@ -1824,7 +1825,7 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
     if (pWorldMgr->CanReturnTo(GObj_Cast(pPC)->GetWorldID(&pos)->wGameWorldID))
     {
         // The world of the player's data (+0x34, WORD +0xEC), sub-ID 1.
-        WORD wWorldID = *(WORD*)(*(BYTE**)((BYTE*)pPC + 0x34) + 0xEC);
+        WORD wWorldID = (WORD)((CInstancePC*)pPC->m_pRecord)->WorldID;
         dwWorldRegion = MAKELONG(wWorldID, 1);
     }
     else
@@ -1835,7 +1836,7 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
 
     if (pEntry->m_byMode == 2 || pEntry->m_byMode == 3)
         GetSingleton_CPartyManager()->RejoinParty(pEntry->m_dwPartyID, pPC);
-    *(DWORD*)((BYTE*)pPC + 0x1CD0) = pEntry->m_dwPartyMatchingID;
+    pPC->m_dwPartyMatchingID = pEntry->m_dwPartyMatchingID;
 
     BYTE byFlag = pEntry->GetEnterFlag();
     if (!GObj_Cast((CGObj*)pPC)->EnterWorld(dwWorldRegion, place, place, fEntry, byFlag))
@@ -1857,7 +1858,7 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
 
     MapInsertIfAbsent(m_mapPCByCharID, pPC->GetCharID(), pPC);
     MapInsertIfAbsent(m_mapPCByJID, pEntry->m_Info.dwJID, pPC);
-    AddObject((CGObj*)pPC, *(DWORD*)((BYTE*)pPC + 8));
+    AddObject((CGObj*)pPC, pPC->m_dwGameID);
     m_mapPCByName.insert(GamePCNameMap::value_type(strName, pPC));
     if (lstrlenA(pPC->GetName2()) > 0)
     {
@@ -1866,7 +1867,7 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
     }
     if (pPC->IsGM() == 1)
     {
-        MapInsertIfAbsent(m_map22A8, *(DWORD*)((BYTE*)pPC + 8), pPC);
+        MapInsertIfAbsent(m_map22A8, pPC->m_dwGameID, pPC);
         pPC->m_SkillBlock.AddHarmonySkills();
     }
     pPC->OnEnteredWorld();
@@ -1880,7 +1881,7 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
 void CGame::RemoveObject(CGObj* pObj)
 {
     CGameEventArg arg;
-    arg.WriteDWORD((DWORD)pObj);
+    arg.WritePtr(pObj);
     arg.WriteDWORD(0);
     pObj->GetEventHandler()->Fire(0, 1, &arg);
     DWORD dwID = GetSingleton_CGObjFactory()->Release(pObj);
@@ -1894,7 +1895,7 @@ int CGame::OnPCDisconnected(CGObjPC* pPC)
     if (!pPC)
         return 0;
     DWORD dwJID = GObj_Cast(pPC)->GetJID();
-    DWORD dwID = *(DWORD*)((BYTE*)pPC + 8);
+    DWORD dwID = pPC->m_dwGameID;
     std::string strName(GObj_Cast(pPC)->GetCharName());
 
     // The player must have left the lobby.
@@ -1966,7 +1967,7 @@ void CGame::AddItem(CGItem* pItem)
     DWORD dwID = pItem->m_dwGameID;
     if (m_mapItem.find(dwID) != m_mapItem.end())
         BSAssertFail();
-    if (!*(DWORD*)((BYTE*)pItem + 0x7C))
+    if (!pItem->m_WorldContext.m_Place.dw00)
         BSAssertFail();
     m_mapItem.insert(GameItemMap::value_type(pItem->m_dwGameID, pItem));
 }
@@ -1988,7 +1989,7 @@ void CGame::CollectCharDataQueries(std::list<std::string>* pList)
     {
         CGObj* pObj = LinkedObject<CGObjChar>(pLink);
         if (GObj_Cast(pObj)->IsPC() == 1)
-            ((CGObjPC*)pObj)->BackupDB((int)pList, -1, 0);
+            ((CGObjPC*)pObj)->BackupDB((INT_PTR)pList, -1, 0);
     }
 }
 
@@ -2074,7 +2075,8 @@ void CGame::ExpelObjectsOfWorld(const DWORD* pdwWorldRegion)
         {
             const BYTE* pData = pObj->Field34_18();
             if (pData)
-                GObj_Cast(pObj)->SetLifeState(2, 0xFF, *(const float*)(pData + 0x84));
+                GObj_Cast(pObj)->SetLifeState(
+                    2, 0xFF, *(const float*)&((const RefObjCommon*)pData)->DecayTime);
         }
     }
     for (StructLink* pLink = StructLink::IterFirst(); pLink; pLink = StructLink::IterNext())
@@ -2130,7 +2132,7 @@ int CGame::ApplyRef0D0(CGObjChar* pChar, DWORD dwRefID, DWORD dwArg)
 BOOL CGame::IsRef0D0FortressFree(DWORD dwRefID)
 {
     const BYTE* pRef = GetSingleton_CGameReferenceData()->Find0D0(dwRefID);
-    if (!pRef || *(const DWORD*)(pRef + 0x3C) != 3)
+    if (!pRef || ((const RefTeleportLinkedEvent*)pRef)->adwParam[0] != 3)
         return FALSE;
     if (GetSingleton_CSiegeFortressMgr()->HasActiveStruct(*(const DWORD*)pRef))
         return FALSE;
@@ -2193,7 +2195,7 @@ void GameMsg_B11B_RelayToClient(CMsg* pMsg)
         LogPrintf(0x2000001, "pPC is NULL");
         return;
     }
-    if (dwID != *(DWORD*)((BYTE*)pPC + 8))
+    if (dwID != pPC->m_dwGameID)
     {
         LogPrintf(0x2000001, "PC is not same");
         return;
@@ -2413,7 +2415,7 @@ void GameMsg_34BB_SpawnMonster(CMsg* pMsg)
     pMsg->Read(y);
     pMsg->Read(z);
     const BYTE* pRefObj = GetSingleton_CGameReferenceData()->FindObjByCodeName(strCodeName);
-    WORD wFlags = pRefObj ? *(const WORD*)(pRefObj + 0x80) : 0;
+    WORD wFlags = pRefObj ? ((const RefObjCommon*)pRefObj)->TypeID : 0;
     if (!pRefObj || !(wFlags & 2) || (wFlags & 0x1C) != 4 || (wFlags & 0x60) != 0x40)
     {
         BSAssertFail();
@@ -2430,7 +2432,7 @@ void GameMsg_34BB_SpawnMonster(CMsg* pMsg)
     if (!pRegions)
         return;
     const BYTE* pRegion = GameWorld_FindRegion(pRegions, wRegionID);
-    if (!pRegion || !*(const DWORD*)(pRegion + 0x0C))
+    if (!pRegion || !((const CRegion*)pRegion)->m_dw0C)
         return;
     if (!place.dw00)
     {
@@ -3532,9 +3534,9 @@ BOOL CGame::Initialize()
     CInstanceCOS* pCOS = static_cast<CInstanceCOS*>(
         GetSingleton_CShardDB()->GetTable(7)->CreateRecord());
     pCOS->InitData();
-    pCOS->SetColumn(&InstanceCOSData::RefCharID, *(const int*)(pRefObj + 0x08));
-    pCOS->SetColumn(&InstanceCOSData::HP, *(const int*)(pRefObj + 0x19C));
-    pCOS->SetColumn(&InstanceCOSData::MP, *(const int*)(pRefObj + 0x1A0));
+    pCOS->SetColumn(&InstanceCOSData::RefCharID, ((const RefObjCommon*)pRefObj)->ID);
+    pCOS->SetColumn(&InstanceCOSData::HP, ((const RefObjChar*)pRefObj)->MaxHP);
+    pCOS->SetColumn(&InstanceCOSData::MP, ((const RefObjChar*)pRefObj)->MaxMP);
     m_pTownGuard = CGObjFactory::CreateNPC(1, pCOS, 0, &charData, 1);
     // A guard that could not be made is not used (the original calls it through NULL).
     if (!m_pTownGuard)

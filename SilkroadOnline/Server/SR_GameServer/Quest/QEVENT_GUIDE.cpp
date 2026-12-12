@@ -11,7 +11,7 @@
 CQEVENT_GUIDE g_QEVENT_GUIDE("QEVENT_GUIDE");
 
 // vf03 (0x88B0A0).
-int CQEVENT_GUIDE::OnAccepted(CGObjPC* pPC)
+INT_PTR CQEVENT_GUIDE::OnAccepted(CGObjPC* pPC)
 {
     IGObj* pObj = pPC;
     return pObj->UpdateQuestStatus(m_dwID, 5, 1, 1);

@@ -45,7 +45,7 @@ public:
     virtual void Update(float fElapsed);                                    // 211
     // CGItem::vf212 (0x48F930): dwArg5 is a list of binding options, NULL without one.
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);                    // 212
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);                    // 212
     // CGItem::vf214 (0x48F8F0)
     virtual void Release();                                                 // 214
     // CGItem::vf217 (0x48FB30)
@@ -71,16 +71,17 @@ public:
     virtual void ReleaseCharData() {}                                       // 305
     // CGItem::vf306 (0x491750): asserts, 2. The use of the item by its owner: *pnCount gets the
     // stack count left, pMsg is the use packet (CGItemExpendable, GS23).
-    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD dwArg3);             // 306
+    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR dwArg3);             // 306
     // CGItem::vf307 (0x491760, also slot 308): asserts.
-    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD dwArg3); // 307
-    virtual void UsePotion(CMsg* pMsg, WORD* pwResult, DWORD dwArg3);       // 308
+    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3); // 307
+    virtual void UsePotion(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3);       // 308
     // CGItem::vf309 (0x491770): asserts.
-    virtual void UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD dwArg4); // 309
+    virtual void UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD_PTR dwArg4); // 309
     // CGItem::vf310 (0x48FC70): pPicker picks the item up into the slot.
     virtual int PickUp(BYTE bySlot, CGObjChar* pPicker);                    // 310
     // CGItem::vf311 (0x48FDF0): the item is dropped around the position.
-    virtual int DropToGround(DWORD dwWorldRegion, DWORD dwPlace00, DWORD dwPlace04, WORD wRegionID,
+    virtual int DropToGround(DWORD dwWorldRegion, DWORD_PTR dwPlace00, DWORD_PTR dwPlace04,
+                             WORD wRegionID,
                       float x, float y, float z, DWORD dwFlag);             // 311
     // CGItem::vf312 / vf313 (0x48F650 / 0x48F660): assert, 0 / 1. Slot 312 splits nCount of a
     // stack into a new item (NULL when it fails; CGStorageOP::SplitItemTo).
@@ -254,7 +255,7 @@ public:
     BOOL IsLinkedStorageItem();                             // rewrite helper
     BOOL IsTimeLimitItem(const RefObjItem* pRef, BYTE byFlag); // rewrite helper
     // rewrite helper
-    void NotifyTimedJob(CGObjPC* pPC, DWORD dwOp, DWORD dwTag, BYTE byValue, DWORD dwID);
+    void NotifyTimedJob(CGObjPC* pPC, DWORD dwOp, DWORD dwTag, BYTE byValue, DWORD_PTR dwID);
     // rewrite helper
     int RegisterTimedJob(CGObjPC* pPC, int nKind, DWORD dwRefID, DWORD dwEndTime, int nArg5,
                          int nArg6, int nArg7, int nArg8, int nArg9);
@@ -264,7 +265,7 @@ public:
     // "rewrite helper" where the original has no function of its own.
     // sub_4E3760 (item in eax, owner pushed)
     void ApplyEquipToOwner(CGObj* pOwner);                  // rewrite helper
-    DWORD Field14C();                                       // rewrite helper
+    BOOL Field14C();                                        // rewrite helper
     // sub_4925B0 (type in al, item in ecx): the binding options of the type
     // (CInstanceItem::FindBindingOptions of the record), NULL without one.
     CInstanceItem::BindingOptionList* FindBindingOptions(BYTE byType); // rewrite helper
@@ -290,9 +291,9 @@ C_ASSERT(sizeof(CGItem) == 0x190);
 // Transaction.h).
 
 // +0x14C of an item: set while the item is still owned (asserted to be 0 on removal).
-inline DWORD CGItem::Field14C()
+inline BOOL CGItem::Field14C()
 {
-    return (DWORD)m_pOwner;
+    return m_pOwner != NULL;
 }
 
 // Item fields: two 64-bit values (+0x160 / +0x168) and a string (+0x170).

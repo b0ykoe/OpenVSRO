@@ -24,7 +24,7 @@ CCrestUploader::~CCrestUploader()
 {
 }
 
-DWORD CCrestUploader::Run(volatile LONG* pbStop, int nIndex)
+DWORD CCrestUploader::Run(volatile LONG* pbStop, INT_PTR nIndex)
 {
     if (*pbStop)
         return 0;
@@ -48,7 +48,7 @@ DWORD CCrestUploader::Run(volatile LONG* pbStop, int nIndex)
             {
                 if (!nIndex)
                     BSAssertFail();
-                pMsg->m_pOwner = (void*)(INT_PTR)nIndex;
+                pMsg->m_pOwner = (void*)nIndex;
                 Dispatch(pMsg, 0, 0, NULL);
                 CheckMsgFullyConsumed(pMsg);
                 g_pNetEngine->ReleaseMsg(pMsg);
@@ -66,7 +66,7 @@ void CCrestUploader::InitMsgHandlers()
     RegisterHandler(CREST_MSG_UPLOAD, &CCrestUploader::OnMsg_380E);
 }
 
-void CCrestUploader::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD, ServerFramework::CMassiveMsg*)
+void CCrestUploader::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*)
 {
     LogPrintf(0x1000000, "CrestUploader::Unhandled Msg: 0x%x", *pMsg->m_pOpcode);
 }
@@ -133,7 +133,7 @@ bool CCrestUploader::SaveLocalCopy(const char* pszFileName, const void* pData)
     return true;
 }
 
-void CCrestUploader::OnMsg_380E(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CCrestUploader::OnMsg_380E(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     if (!g_pMainProcess)
         BSAssertFail();

@@ -34,7 +34,7 @@ public:
     // _BlockedWhisperer_Add, 2 _BlockedWhisperer_Remove of the name (shorter than 0x80) for the
     // player's CharID. FALSE (asserted) for a non-player, CharID 0, no name or a statement that
     // does not fit.
-    BOOL Init(int nKind, const char* pszName, CGObjPC* pPC);
+    BOOL Init(INT_PTR nKind, const char* pszName, CGObjPC* pPC);
 
 public:
     __int64         m_nResult;      // +28

@@ -13,11 +13,11 @@ class IGObj;
 // A dropped quest may start again. Own slots 103 / 104.
 BASIC_QUEST_CLASS_BEGIN(CQNO_WC_POTION_4)
     // 22 (sub_8E6440, folded; QNO_TQ_BAEKRYOUNG_16.cpp): QuestScript::TwoNPCTalk (103 / 104).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 103 (vf103 0x897680): the talk of NPC_CH_ACCESSORY (the offer and the accept).
-    virtual int OnFirstNPCTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 103
+    virtual INT_PTR OnFirstNPCTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 103
     // 104 (vf104 0x897A40): the talk of NPC_WC_SPECIAL (the item taken and the pay).
-    virtual int OnSecondNPCTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 104
+    virtual INT_PTR OnSecondNPCTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 104
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD34B98; dynamic initializer sub_897310, template Q001).

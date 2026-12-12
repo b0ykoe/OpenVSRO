@@ -16,7 +16,7 @@ CMultifarmBillingServerActivatedChecker::~CMultifarmBillingServerActivatedChecke
 {
 }
 
-DWORD CMultifarmBillingServerActivatedChecker::Run(volatile LONG* pbStop, int)
+DWORD CMultifarmBillingServerActivatedChecker::Run(volatile LONG* pbStop, INT_PTR)
 {
     if (*pbStop)
         return 0;

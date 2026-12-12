@@ -34,7 +34,7 @@ public:
     virtual void Clear();                                                   // 1
     // Slot 3: the action runs for the event of the type (every leaf takes the two arguments;
     // CREATEOBJECT_TELEPORT 0x6838A0 reads the world / layer from the argument).
-    virtual int Execute(const DWORD* pdwType, CGameEventArg* pArg) = 0;     // 3
+    virtual INT_PTR Execute(const DWORD* pdwType, CGameEventArg* pArg) = 0;     // 3
     // Slot 4: the release to the pool of the leaf class.
     virtual void Release() = 0;                                             // 4
     // CGameTriggerAction::vf05 (0x685A60): the common row (SetFromRef), the delay, the group
@@ -77,7 +77,7 @@ public:
     // CGameTriggerActionComposite::vf03 (0x6859C0): every action runs (slot 3) with the
     // argument rewound (its read position 0). eax: the count of the actions (the loop's last
     // size test; 0 for an empty vector here, the binary leaves eax as it is).
-    virtual int Execute(const DWORD* pdwType, CGameEventArg* pArg);         // 3
+    virtual INT_PTR Execute(const DWORD* pdwType, CGameEventArg* pArg);         // 3
     // CGameTriggerActionComposite::vf04 (0x685A20): ReleaseActions (the composite itself is
     // not pooled).
     virtual void Release();                                                 // 4
@@ -103,7 +103,7 @@ C_ASSERT(sizeof(CGameTriggerActionComposite) == 0x80);
 #define GAME_TRIGGER_ACTION_LEAF_BODY(Class)                                                \
     public:                                                                                 \
         static Class* Create();                                                             \
-        virtual int Execute(const DWORD* pdwType, CGameEventArg* pArg);                     \
+        virtual INT_PTR Execute(const DWORD* pdwType, CGameEventArg* pArg);                     \
         virtual void Release();                                                             \
         void ResetForPool() { Clear(); }                                                    \
                                                                                             \
@@ -592,7 +592,7 @@ public:
 
     // sub_67EAA0 (row in eax, trigger in ecx; the ctor): ID, IsActive, IsRepeat, the world /
     // layer DWORD and CodeName128 of the row. 1; 0 (asserted) without a row.
-    int Init(const RefTrigger* pRef, DWORD dwWorldLayer);                   // 0x67EAA0
+    int Init(const RefTrigger* pRef, DWORD_PTR dwWorldLayer);                   // 0x67EAA0
     // sub_67E6D0 (trigger in eax, event map pushed; sub_67EBD0): LoadEvents, LoadConditions,
     // LoadActions and the variables of scope "Trigger". 1; 0 (asserted) on any failure or
     // without a trigger ID.
@@ -621,7 +621,7 @@ public:
     BOOL TestConditions(CGameEventArg* pArg, const DWORD* pdwType);         // 0x67EA60
     // sub_67EA80 (__fastcall trigger, argument; type pushed): the action composite (slot 3);
     // its result.
-    int RunActions(CGameEventArg* pArg, const DWORD* pdwType);              // 0x67EA80
+    INT_PTR RunActions(CGameEventArg* pArg, const DWORD* pdwType);              // 0x67EA80
     // sub_67EAF0 (trigger in eax, name in edi; CGameWorldLayer::FindTriggerVariable): the
     // variable of scope "Trigger" of the name, NULL without one.
     CGameTriggerVariable* FindVariable(const std::string& strName);         // 0x67EAF0

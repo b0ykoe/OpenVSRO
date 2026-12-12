@@ -15,18 +15,18 @@ namespace Quest { class CGameServer; }
 // OnAbortQuest (18) are registered by the setup. Slot 42 is sub_8BA940 (folded, in this .obj).
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_IVY_1)
     // 22 (vf22 0x8BA080): the talk of NPC_EU_GENERAL.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 32 (vf32 0x8B9B60): event 14: a punisher spawned in a battle field, the 30 seconds counted
     // down; at 0 one item ITEM_QNO_EU_IVY_1_01 deleted (_10).
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 39 (vf39 0x8B9FA0, group Q041): QuestScript::HandInTimedItem (_10).
     virtual int OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 39
     // 41 (vf41 0x8BA700): QuestScript::TryTimedItemDrop (30 seconds, the hit text _07).
-    virtual int OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 41
+    virtual INT_PTR OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 41
     // 42 (sub_8BA940, folded): QuestScript::ResendCatchTime.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
     // 63 (vf63 0x8BA8F0): slot 103, then CBasicQuest::DropQuest.
-    virtual int DropQuest(IGObj* pPlayer, int nArg);                        // 63
+    virtual INT_PTR DropQuest(IGObj* pPlayer, int nArg);                        // 63
     // 103 (vf103 0x8BA920, group Q080; this is not read): every ITEM_QNO_EU_IVY_1_01 removed
     // (QuestScript_RemoveItems); 1.
     virtual int TakeQuestItems(IGObj* pPlayer);                             // 103

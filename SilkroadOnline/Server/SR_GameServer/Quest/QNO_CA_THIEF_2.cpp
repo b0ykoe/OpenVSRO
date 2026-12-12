@@ -116,26 +116,26 @@ int CQNO_CA_THIEF_2::SetupConfig()
     for (int i = 0; i < (int)m_dw484; ++i)
     {
         sQuestMission6* pMission = new sQuestMission6;
-        pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+        pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
         pMission->m_dw04 = m_dwID;
         pMission->m_by08 = (BYTE)i;
         pMission->m_dw09 = QUEST_MISSION_DIALOG;
         if (i < 5)
         {
-            pMission->m_dw15 = (DWORD)(DWORD_PTR)s_apszNPC[i];
-            pMission->m_dw0D = (DWORD)(DWORD_PTR)s_apszContents[i];
-            pMission->m_adw1E[0] = (DWORD)(DWORD_PTR)s_apszTalk[i];
-            pMission->m_adw1E[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_THIEF_2_07";
-            pMission->m_adw1E[2] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_THIEF_2_09";
+            pMission->m_dw15 = (DWORD_PTR)s_apszNPC[i];
+            pMission->m_dw0D = (DWORD_PTR)s_apszContents[i];
+            pMission->m_adw1E[0] = (DWORD_PTR)s_apszTalk[i];
+            pMission->m_adw1E[1] = (DWORD_PTR)"SN_TALK_QNO_CA_THIEF_2_07";
+            pMission->m_adw1E[2] = (DWORD_PTR)"SN_TALK_QNO_CA_THIEF_2_09";
         }
         m_vecMission.push_back(pMission);
     }
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CA_HUNTER_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_CA_WAREHOUSE_QS";
-    m_adwTalkMenuTitle[2] = (DWORD)(DWORD_PTR)"SN_NPC_CA_SMITH_QS";
-    m_adwTalkMenuTitle[3] = (DWORD)(DWORD_PTR)"SN_NPC_CA_ARMOR_QS";
-    m_adwTalkMenuTitle[4] = (DWORD)(DWORD_PTR)"SN_NPC_CA_POTION_QS";
-    m_adwTalkMenuTitle[5] = (DWORD)(DWORD_PTR)"SN_NPC_CA_MERCHANT_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CA_HUNTER_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_CA_WAREHOUSE_QS";
+    m_adwTalkMenuTitle[2] = (DWORD_PTR)"SN_NPC_CA_SMITH_QS";
+    m_adwTalkMenuTitle[3] = (DWORD_PTR)"SN_NPC_CA_ARMOR_QS";
+    m_adwTalkMenuTitle[4] = (DWORD_PTR)"SN_NPC_CA_POTION_QS";
+    m_adwTalkMenuTitle[5] = (DWORD_PTR)"SN_NPC_CA_MERCHANT_QS";
     m_pszTalkProgress = "SN_TALK_QNO_CA_THIEF_2_01";
     m_pszTalkAccept = "SN_TALK_QNO_CA_THIEF_2_02";
     m_pszTalkNoReward = "SN_TALK_QNO_CA_THIEF_2_03";
@@ -173,7 +173,7 @@ int CQNO_CA_THIEF_2::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pP
         if (m_vecMission.at(nMission)->m_dw09 != QUEST_MISSION_DIALOG)
             continue;
         pMission = (sQuestMission6*)m_vecMission.at(nMission);
-        if (!g_pEventGameServer->CompareText((const char*)(DWORD_PTR)pMission->m_dw15,
+        if (!g_pEventGameServer->CompareText((const char*)pMission->m_dw15,
                                              pNPC->GetCodeName()))
             break;
     }
@@ -183,17 +183,17 @@ int CQNO_CA_THIEF_2::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pP
         pPlayer->TerminateMenu();
         UpdateSpots(pPlayer, pNPC);
     }
-    DWORD dwOldTalk = 0;
-    DWORD dwOldSecond = 0;
+    DWORD_PTR dwOldTalk = 0;
+    DWORD_PTR dwOldSecond = 0;
     if (pData->m_w0C == 4)
     {
         dwOldTalk = pMission->m_adw1E[0];
-        pMission->m_adw1E[0] = (DWORD)(DWORD_PTR)apszNext[pMission->m_by08];
+        pMission->m_adw1E[0] = (DWORD_PTR)apszNext[pMission->m_by08];
     }
     else if (pData->m_w0C == 5)
     {
         dwOldSecond = pMission->m_adw1E[1];
-        pMission->m_adw1E[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_THIEF_2_08";
+        pMission->m_adw1E[1] = (DWORD_PTR)"SN_TALK_QNO_CA_THIEF_2_08";
     }
     pMission->m_dw19 = m_adwNPCHandler01[pMission->m_by08 + 1];
     int nDone = pHandler->OnEvent(pMission, pNPC, nEvent, nKind, pPlayer);
@@ -217,7 +217,7 @@ int CQNO_CA_THIEF_2::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pP
     DWORD dwResult = 0;
     if (pData->m_w0C == 5)
     {
-        if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+        if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult))
         {
             // BUG(GS-3831): the fail path writes through the wrong locals: the count (WORD +0C)
             // and the mission bit (+2) go to the menu context instead of the quest data, and the
@@ -244,7 +244,7 @@ int CQNO_CA_THIEF_2::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pP
 }
 
 // vf22 (0x8C5480; pNPC, event, the answer kind, player).
-int CQNO_CA_THIEF_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_CA_THIEF_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     return QuestScript::DialogChainTalk(this, pNPC, nEvent, nKind, pPlayer, s_pszThief2Item, 0);
 }
@@ -252,12 +252,12 @@ int CQNO_CA_THIEF_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlaye
 // vf103 (0x8C5980; group Q080 with CQNO_EU_IVY_1's 0x8BA920; retn 4, this is not read).
 int CQNO_CA_THIEF_2::TakeQuestItems(IGObj* pPlayer)
 {
-    QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszThief2Item, pPlayer);
+    QuestScript_RemoveItems((DWORD_PTR)s_pszThief2Item, pPlayer);
     return 1;
 }
 
 // vf29 (0x8C59A0, event 8; group Q069 with CQNO_RM_OLDWOMAN_6's 0x8A42F0).
-int CQNO_CA_THIEF_2::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
+INT_PTR CQNO_CA_THIEF_2::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
     return QuestScript::ResetDialogQuest(this, pPlayer, s_pszThief2Item);
 }
@@ -297,20 +297,20 @@ int CQNO_CA_GORIA_6::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CA_HUNTER"));
     m_dw484 = 1;
     sQuestMission8* pMission = new sQuestMission8;
-    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pMission->m_dw04 = m_dwID;
     pMission->m_by08 = 0;
     pMission->m_dw09 = QUEST_MISSION_CATCH_MONSTER;
-    pMission->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CA_HUNTER";
-    pMission->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CA_GORIA_6";
+    pMission->m_dw15 = (DWORD_PTR)"NPC_CA_HUNTER";
+    pMission->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CA_GORIA_6";
     pMission->m_adw19[0] = 1;
     pMission->m_adw19[1] = 5;
-    pMission->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszGoria6Fetch;
+    pMission->m_adw45[0] = (DWORD_PTR)s_pszGoria6Fetch;
     pMission->m_dw6D = 20;
     pMission->m_by79 = 1;
-    pMission->m_dw7A = (DWORD)(DWORD_PTR)s_pszGoria6Item;
+    pMission->m_dw7A = (DWORD_PTR)s_pszGoria6Item;
     m_vecMission.push_back(pMission);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_HUNTER_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_HUNTER_QS";
     m_pszTalkProgress = "SN_TALK_QNO_CA_GORIA_6_01";
     m_pszTalkAccept = "SN_TALK_QNO_CA_GORIA_6_02";
     m_pszTalkNoReward = "SN_TALK_QNO_CA_GORIA_6_03";
@@ -322,7 +322,7 @@ int CQNO_CA_GORIA_6::SetupConfig()
 }
 
 // vf32 (0x8C1220; event 14, group Q079).
-int CQNO_CA_GORIA_6::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
+INT_PTR CQNO_CA_GORIA_6::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
     return QuestScript::TimedItemTick(this, pPlayer, s_pszGoria6Item, "SN_TALK_QNO_CA_GORIA_6_15",
                                       "SN_TALK_QNO_CA_GORIA_6_16", "SN_TALK_QNO_CA_GORIA_6_17");
@@ -347,13 +347,13 @@ int CQNO_CA_GORIA_6::OnEvent25(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IG
 // the spots), page 20 shows "_07" (page 10); then the menu closed, COMMON_END after a pay and
 // the spots. The quest data read at the start is not NULL-checked (as in the binary). The
 // binary returns void: eax is the last call's result here (0 otherwise).
-int CQNO_CA_GORIA_6::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_CA_GORIA_6::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -372,7 +372,7 @@ int CQNO_CA_GORIA_6::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
                 if (CanPayQuest(pPlayer))
                 {
                     int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
-                                                            (DWORD)(DWORD_PTR)m_pszTalkReward,
+                                                            (DWORD_PTR)m_pszTalkReward,
                                                             dwHandler);
                     pMenu->m_dwPage = 3;
                     return nResult;
@@ -404,7 +404,7 @@ int CQNO_CA_GORIA_6::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
@@ -425,7 +425,7 @@ int CQNO_CA_GORIA_6::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1,
                                          dwHandler);
         BYTE byKinds = GetMissionKinds(pPlayer);
-        if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, byKinds) == 2)
+        if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)dwHandler, byKinds) == 2)
             return 0;
         if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
             return 0;
@@ -458,7 +458,7 @@ int CQNO_CA_GORIA_6::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
         }
         break;
     case 10:
-        if (GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, 8) == 2)
+        if (GiveMissionItems(pPlayer, (IGObj*)dwHandler, 8) == 2)
         {
             pMenu->m_dwPage = 0;
         }
@@ -479,12 +479,12 @@ int CQNO_CA_GORIA_6::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }
 
 // vf41 (0x8C19E0; event 29: pOther the killed monster; group Q077 with CQNO_EU_EASTEU_14_1).
-int CQNO_CA_GORIA_6::OnEvent29(IGObj* pPlayer, int /*nEvent*/, int nKind, IGObj* pOther)
+INT_PTR CQNO_CA_GORIA_6::OnEvent29(IGObj* pPlayer, int /*nEvent*/, int nKind, IGObj* pOther)
 {
     return QuestScript::TryTimedItemDrop(this, pPlayer, nKind, pOther, "MOB_QT_01_HUNARCHER_CLON",
                                          s_pszGoria6Item, 20, "SN_TALK_QNO_CA_GORIA_6_13",
@@ -493,13 +493,13 @@ int CQNO_CA_GORIA_6::OnEvent29(IGObj* pPlayer, int /*nEvent*/, int nKind, IGObj*
 }
 
 // sub_8AEC40 (slot 23, folded; QNO_EU_EASTEU_12.cpp).
-int CQNO_CA_GORIA_6::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_CA_GORIA_6::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     return CQNO_EU_EASTEU_5::SaveGameDayEvent05(this, pObj, nEvent, nKind, pPlayer);
 }
 
 // sub_8BA940 (slot 42, folded; QNO_EU_IVY_1.cpp).
-int CQNO_CA_GORIA_6::OnEvent30(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
+INT_PTR CQNO_CA_GORIA_6::OnEvent30(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
     return QuestScript::ResendCatchTime(this, pPlayer);
 }
@@ -550,28 +550,28 @@ int CQNO_CA_GORIA_7::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CA_HUNTER"));
     m_dw484 = 2;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CA_GORIA_7";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CA_GORIA_7";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_01_HUNLANCER";
+    pKill->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_01_HUNLANCER";
     pKill->m_dw149 = 1;
     m_vecMission.push_back(pKill);
     sQuestMission4* pBring = new sQuestMission4;
-    pBring->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pBring->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pBring->m_dw04 = m_dwID;
     pBring->m_by08 = 6;
     pBring->m_dw09 = QUEST_MISSION_GATHER_FROM_NPC;
-    pBring->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CA_GORIA_7";
-    pBring->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CA_HUNTER";
+    pBring->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CA_GORIA_7";
+    pBring->m_dw15 = (DWORD_PTR)"NPC_CA_HUNTER";
     pBring->m_adw19[0] = 1;
-    pBring->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszGoria7Key;
+    pBring->m_adw45[0] = (DWORD_PTR)s_pszGoria7Key;
     pBring->m_adw19[1] = 1;
     pBring->m_dw6D = 0;
     m_vecMission.push_back(pBring);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CA_HUNTER_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CA_HUNTER_QS";
     m_pszTalkProgress = "SN_TALK_QNO_CA_GORIA_7_01";
     m_pszTalkAccept = "SN_TALK_QNO_CA_GORIA_7_02";
     m_pszTalkNoReward = "SN_TALK_QNO_CA_GORIA_7_03";
@@ -588,7 +588,7 @@ int CQNO_CA_GORIA_7::SetupConfig()
 // quest (slot 69 with no mission test), updates the result of mission kind 4 and removes _03
 // (no mission mask, no save). eax: 0 without party, else the handler vector (the loop's end
 // test).
-int CQNO_CA_GORIA_7::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
+INT_PTR CQNO_CA_GORIA_7::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
 {
     pPlayer->SetEventResultInfo(m_dwID, 0, 0);
     if (!CheckParty(pPlayer))
@@ -604,9 +604,9 @@ int CQNO_CA_GORIA_7::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMo
             continue;
         CheckComplete(pPlayer, 0, 1, NULL, 0);
         UpdateMissionResult(pPlayer, 4, pMission->m_by08, 1);
-        QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszGoria7Key, pPlayer);
+        QuestScript_RemoveItems((DWORD_PTR)s_pszGoria7Key, pPlayer);
     }
-    return (int)(DWORD_PTR)&m_vecMissionHandler;
+    return (INT_PTR)&m_vecMissionHandler;
 }
 
 // vf22 (0x8C3F20; pNPC, event, the answer kind, player). Kind 0: status 4 the progress page 1
@@ -620,13 +620,13 @@ int CQNO_CA_GORIA_7::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMo
 // else the day, saved, closed, the spots), page 20 shows "_18" (page 10); then always the menu
 // closed and the spots. The quest data read at the start is not NULL-checked (as in the
 // binary). The binary returns void: eax is the last call's result here (0 otherwise).
-int CQNO_CA_GORIA_7::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_CA_GORIA_7::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -650,7 +650,7 @@ int CQNO_CA_GORIA_7::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
                 if (CanPayQuest(pPlayer))
                 {
                     int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
-                                                            (DWORD)(DWORD_PTR)m_pszTalkReward,
+                                                            (DWORD_PTR)m_pszTalkReward,
                                                             dwHandler);
                     pMenu->m_dwPage = 3;
                     return nResult;
@@ -682,7 +682,7 @@ int CQNO_CA_GORIA_7::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
@@ -699,7 +699,7 @@ int CQNO_CA_GORIA_7::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
                                              1, dwHandler);
             BYTE byKinds = GetMissionKinds(pPlayer);
             if ((byKinds & 2) &&
-                GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, byKinds) == 2)
+                GiveMissionItems(pPlayer, (IGObj*)dwHandler, byKinds) == 2)
                 return 0;
             if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
                 return 0;
@@ -742,7 +742,7 @@ int CQNO_CA_GORIA_7::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
         break;
     }
     case 10:
-        if (GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, 8) == 2)
+        if (GiveMissionItems(pPlayer, (IGObj*)dwHandler, 8) == 2)
         {
             pMenu->m_dwPage = 0;
         }
@@ -778,10 +778,10 @@ BOOL CQNO_CA_GORIA_7::CreateInstance(IGObj* pLeader)
 // before the range test (the gate 1154 / 142 / 1506 in region 26991, range 700) and the hunter's
 // texts; the teleport test comes before the quest data. The leader's slot 103 result is not
 // read. Always 0.
-int CQNO_CA_GORIA_7::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQNO_CA_GORIA_7::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
+    IGObj* pItem = (IGObj*)dwItem;
     if (g_pEventGameServer->CompareText(s_pszGoria7Key, pItem->GetCodeName()))
         return 0;
     if (pPlayer->GetTeleportState() || !pPlayer->GetQuestData(m_dwID) ||
@@ -792,7 +792,7 @@ int CQNO_CA_GORIA_7::CheckRaise(DWORD dwPlayer, DWORD dwItem)
         return 0;
     if (!IsInSharedParty(pPlayer))
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_GORIA_7_11", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_CA_GORIA_7_11", 1, 0);
         return 0;
     }
     GOBJ_PLACE placePlayer;
@@ -806,15 +806,15 @@ int CQNO_CA_GORIA_7::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     placeGate.wRegionID = 26991;
     if (!g_pEventGameServer->IsInRange(&placePlayer, &placeGate, 700))
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_GORIA_7_13", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_CA_GORIA_7_13", 1, 0);
         return 0;
     }
     GOBJ_PARTY_INFO info;
-    if (pPlayer->GetPartyInfo((DWORD)(DWORD_PTR)&info))
+    if (pPlayer->GetPartyInfo((DWORD_PTR)&info))
     {
         if (*(const DWORD*)info.ab0D != pPlayer->GetJID())
         {
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_GORIA_7_12", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_CA_GORIA_7_12", 1, 0);
             return 0;
         }
         CreateInstance(pPlayer);
@@ -823,13 +823,13 @@ int CQNO_CA_GORIA_7::CheckRaise(DWORD dwPlayer, DWORD dwItem)
 }
 
 // sub_8B5F90 (slot 23, folded; QNO_EU_EASTEU_21.cpp by address).
-int CQNO_CA_GORIA_7::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_CA_GORIA_7::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     return QuestScript::StampDayThenEvent05(this, pObj, nEvent, nKind, pPlayer);
 }
 
 // sub_8E3FB0 (slot 43, folded; QNO_TQ_BAEKRYOUNG_10.cpp by address).
-int CQNO_CA_GORIA_7::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
+INT_PTR CQNO_CA_GORIA_7::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
 {
     return QuestScript::KeepEvent26Value(this, pPlayer, pOther);
 }

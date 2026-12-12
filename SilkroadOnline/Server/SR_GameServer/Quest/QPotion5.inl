@@ -34,20 +34,20 @@ int CQPotion5<TQuest>::SetupConfig()
     for (int i = 0; i < (int)m_dw484; ++i)
     {
         sQuestMission1* pGather = new sQuestMission1;
-        pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+        pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
         pGather->m_by08 = (BYTE)i;
         pGather->m_dw04 = m_dwID;
         pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-        pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)t.pszNPC;
-        pGather->m_dw0D = (DWORD)(DWORD_PTR)t.apszContents[i];
-        pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)t.apszMonster[i];
-        pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)t.apszItem[i];
+        pGather->m_dwNPCCodeName = (DWORD_PTR)t.pszNPC;
+        pGather->m_dw0D = (DWORD_PTR)t.apszContents[i];
+        pGather->m_adwMonster[0] = (DWORD_PTR)t.apszMonster[i];
+        pGather->m_dwItemCodeName = (DWORD_PTR)t.apszItem[i];
         pGather->m_afDropRatio[0] = (i == 2) ? 100.0f : 50.0f;
         pGather->m_nMonsterCount = 1;
         pGather->m_nItemNeed = 100;
         m_vecMission.push_back(pGather);
     }
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)t.pszTitle;
+    m_dwTalkMenuTitle = (DWORD_PTR)t.pszTitle;
     m_pszTalkAccept = t.pszAccept;
     m_pszChatComplete = t.pszComplete;
     return LoadReward(m_dwID, 0) != 0;
@@ -68,14 +68,14 @@ int CQPotion5<TQuest>::SetupConfig()
 // then the menu closed, COMMON_END after a pay (m_dw48C) and the spots. The binary returns void:
 // eax is the last call's result here (0 on the paths that end on a test).
 template <class TQuest>
-int CQPotion5<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQPotion5<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     const sQPotion5Text& t = Text();
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -128,7 +128,7 @@ int CQPotion5<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
                 return QuestScript::ShowMenu(pPlayer, m_dwID, t.pszCannotPay, &m_apszAnswer[0], 1,
                                              dwHandler);
             }
-            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)t.pszReward,
+            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)t.pszReward,
                                                     dwHandler);
             pMenu->m_dwPage = 3;
             return nResult;
@@ -137,7 +137,7 @@ int CQPotion5<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             return 0;
         if (t.bPageBeforeReward2)
             pMenu->m_dwPage = 3;
-        int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)t.pszReward2,
+        int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)t.pszReward2,
                                                 dwHandler);
         pMenu->m_dwPage = 3;
         return nResult;
@@ -207,7 +207,7 @@ int CQPotion5<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }
 
@@ -224,7 +224,7 @@ BOOL CQPotion5<TQuest>::CanGiveDailyItems(IGObj* pPlayer)
         if ((WORD)dwResult != 1)
             return FALSE;
     }
-    return pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) >= 3;
+    return pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult) >= 3;
 }
 
 // vf104 (group Q066): three of each daily item given; FALSE at the first failed AddItem_EXT.

@@ -25,13 +25,13 @@ public:
     }
 
     // sub_88A730: the weapon of the equipped weapon type.
-    static int GiveWeapon(IGObj* pPlayer)
+    static INT_PTR GiveWeapon(IGObj* pPlayer)
     {
         return QTutorial2_GiveEuWeapon(pPlayer);
     }
     // sub_88A730 again after the next quest's ID lookup (from the asm).
     // BUG(GS-3930): the accepted page gives the step weapon twice.
-    static int GiveWeaponAgain(IGObj* pPlayer)
+    static INT_PTR GiveWeaponAgain(IGObj* pPlayer)
     {
         return QTutorial2_GiveEuWeapon(pPlayer);
     }

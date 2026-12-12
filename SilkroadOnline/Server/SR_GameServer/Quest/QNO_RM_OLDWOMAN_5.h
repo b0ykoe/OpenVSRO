@@ -23,19 +23,19 @@ public:
 
     // 22 (vf22 0x8A3690): the talk of NPC_RM_SLAVE2 (the instance entry pages 1 / 4 / 10 / 20,
     // the gather page 2, the pay page 3).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (vf23 0x8A4260): event 5: the game day stored, then CBasicQuest::OnEvent05; the page 0.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 24 (vf24 0x8A3480): event 4 (a kill) in a party: the kill missions; a counted kill
     // completes the quest and turns ITEM_QNO_RM_OLDWOMAN_7_03 into _7_01.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 29 (vf29 0x8A42F0, group Q069): event 8: the quest data reset, the quest dropped, the
     // marks and the items _7_01 removed, one repeat given back.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 43 (sub_8E3FB0, QNO_TQ_BAEKRYOUNG_10.cpp by address; identical code folding with slot 43
     // of CQNO_CA_GORIA_7, CQNO_CH_HWAN_1_1 / 1_5 / 2_1 / 2_5, CQNO_EU_EASTEU_21): event 26: the
     // first world / layer value kept in m_w0A / m_w0C.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 55 (vf55 0x8A30A0): the configuration, the instance world, the OnSetupQuest handler and
     // the two missions; the reward (slot 95 with 1).
     virtual int SetupConfig();                                              // 55
@@ -61,13 +61,13 @@ BASIC_QUEST_CLASS_BEGIN(CQNO_RM_OLDWOMAN_5)
     // 1 (vf01 0x8A0AA0; player, item): the dig item used at the next spot (in its range, fewer
     // than 7 found items) with a free slot starts the spot's time bar (m_byMissionMask the spot,
     // m_byRemainTime the seconds); _17 at no spot, _16 without a free slot.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 3 (vf03 0x8A08E0): a running quest clears the spot and the time bar, saves and resumes.
-    virtual int OnAccepted(CGObjPC* pPC);                                   // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);                                   // 3
     // 22 (vf22 0x8A03F0): the talk of NPC_RM_SLAVE2 (the intro pages 10 / 20 / 30 / 40).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (vf23 0x8A0F60): event 5: the game day stored (+9), CBasicQuest's slot, the state.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 37 (sub_8C8770, folded; QNO_CA_WAREHOUSE_1.cpp): QuestScript::ClearTimeBar.
     virtual int OnEvent23(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 37
     // 38 (vf38 0x8A0970): event 24 (the time bar tick): at 0 the spot's chance gives the item.

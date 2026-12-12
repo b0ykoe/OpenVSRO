@@ -253,7 +253,7 @@ class CInstanceQuest;
 // and the two quest data values.
 struct PC_QUEST_DATA_HEAD
 {
-    BYTE            ab00[0x0D];     // +00
+    BYTE            ab00[3 * sizeof(void*) + 1]; // +00
     CInstanceQuest* pRecord;        // +0D
     __int64         nQuestData1;    // +11
     __int64         nQuestData2;    // +19

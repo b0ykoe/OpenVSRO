@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include "BSLib/StdextHash.h"
+#include "BSLib/WireCheck.h"
 
 #include "BSLib/DB/Database.h"
 #include "EngineCommon/EngineMath.h"             // Vector3
@@ -101,6 +102,7 @@ public:
     template <class T>
     CRefRow& operator>>(T& value)
     {
+        BS_WIRE_TYPE(T);
         if ((int)(m_pRow->m_nReadPos + sizeof(T)) > (int)m_pRow->m_nWritePos)
         {
             BSAssertFail();
@@ -1255,7 +1257,7 @@ struct RefMagicOptAvailItem
         KIND_OBJECT = 1,                         // dwValue: the RefObjCommonRow
     };
 
-    DWORD            dwValue;                    // +0
+    DWORD_PTR        dwValue;                    // +0
     int              nKind;                      // +4   KIND_*
     int              nReqClass;                  // +8   minimum item class (always 0)
 
@@ -1630,7 +1632,7 @@ public:
 
 
     // RefData_HashFindAt108 (0x42e280): the object row of an id, NULL when there is none.
-    RefObjCommonRow* FindRefObj(int nRefObjID);
+    RefObjCommonRow* FindRefObj(INT_PTR nRefObjID);
     // The lookups below return NULL when there is no such row.
     RefRegionRow* FindRegion(DWORD dwID);                               // 0x42db00
     RefGameWorld* FindGameWorld(DWORD dwID);                            // 0x42dc30
@@ -1934,7 +1936,7 @@ public:
     const RefOptionalTeleport* FindOptionalTeleport(DWORD dwID);                    // 0x4A1F00
     const BYTE* FindA34ByName(const std::string& strName);                          // 0x4A2030
     DWORD FindFortressIDOfWorld(const std::string& strWorldCodeName);               // 0x4A21E0
-    DWORD GetObjListValue(const std::string& strCodeName, BYTE byIndex);            // 0x4A25C0
+    DWORD_PTR GetObjListValue(const std::string& strCodeName, BYTE byIndex);            // 0x4A25C0
     BOOL HasA0CValue(DWORD dwValue, DWORD dwKey);                                   // 0x4A2B00
     const RefSkill* FindSkillByCodeName(const std::string& strCodeName);            // 0x495690
     // The fortress ID of the code name (compared without case), 0 without one.

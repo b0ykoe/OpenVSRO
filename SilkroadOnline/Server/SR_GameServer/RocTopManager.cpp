@@ -225,7 +225,7 @@ int CGObjStruct::AttachTeleportByCodeNameRef(DWORD dwWorldID, const std::string&
         int nCodeNameLen = lstrlenA(pszCodeName);
         if (CompareStringA(0x400, 0x10001, pszCodeName, nCodeNameLen, pszName, nNameLen) ==
             CSTR_EQUAL)
-            return pStruct->AttachCustomTeleportCapability((DWORD)pInfo);
+            return pStruct->AttachCustomTeleportCapability((DWORD_PTR)pInfo);
     }
     return 0;
 }
@@ -295,12 +295,12 @@ CGObj* CManager_D6A9F8::SpawnMonster(const ROC_WORLD_KEY* pKey, std::string strC
     const RefObjCommon* pRef = (const RefObjCommon*)GetSingleton_CGameReferenceData()->FindObjByCodeName(std::string(strCodeName.c_str()));
     if (!pRef)
         return NULL;
-    BYTE byRarity = ((const BYTE*)pRef)[0x89];
+    BYTE byRarity = pRef->Rarity;
     void* pAI = GetSingleton_CGameAI()->FindForRef(pRef, byRarity);
     if (!pAI)
         return NULL;
     return (CGObj*)GetSingleton_CGameWorldMgr()->SpawnMonster(
-        &place, *(const DWORD*)pKey, 0, (const BYTE*)pRef, 0, (int)(INT_PTR)pAI, 0.0f, 0.0f,
+        &place, *(const DWORD*)pKey, 0, (const BYTE*)pRef, 0, (INT_PTR)pAI, 0.0f, 0.0f,
         (BYTE)(byRarity & 0x0F), 0, 0, 0.0f, 1);
 }
 
@@ -367,7 +367,7 @@ void CManager_D6A9F8::SendToLayer(DWORD dwWorldLayer, BYTE byKind, BYTE byValue,
             break;
         case 3:
             g_pBSNet->ReleaseMsg(pMsg);
-            pObj->EnterScriptMode((DWORD)(DWORD_PTR)pText->c_str(), byValue);
+            pObj->EnterScriptMode((DWORD_PTR)pText->c_str(), byValue);
             break;
         default:
             g_pBSNet->ReleaseMsg(pMsg);

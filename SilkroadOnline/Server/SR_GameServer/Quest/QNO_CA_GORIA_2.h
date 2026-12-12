@@ -11,7 +11,7 @@ class IGObj;
 // _01 (kind 4).
 BASIC_QUEST_CLASS_BEGIN(CQNO_CA_GORIA_2)
     // 24 (vf24 0x8C0980; player, event, kind, the monster): the kill missions.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
 
     // sub_8C0860 (the quest in edi, the player in esi): the item exchange of a counted kill.
     int ExchangeKillItem(IGObj* pPlayer);

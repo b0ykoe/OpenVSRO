@@ -89,7 +89,7 @@ struct sSkill
 
     BYTE            byInUse;        // +04
     BYTE            ab05[3];        // +05
-    DWORD           dw08;           // +08
+    DWORD_PTR       dw08;           // +08
     BYTE            byState;        // +0C 2: not usable
     BYTE            ab0D[3];        // +0D
     const RefSkill* pSkill;       // +10 the reference skill
@@ -396,7 +396,7 @@ struct sSkillPreEngageData
     // sub_5AA600 (target ID in eax, flag in bl, skill ID in edi, block in esi): with flag 1 and
     // a target the target (by04 0, by05 100) is appended to vecTargets; then the skill ID and
     // the flag.
-    void Init(DWORD dwSkillID, DWORD dwTargetID, BYTE bTarget);
+    void Init(DWORD_PTR dwSkillID, DWORD dwTargetID, BYTE bTarget);
 
     // sub_5A95A0 (block in edi): the block is emptied before it goes back to
     // its pool.
@@ -592,7 +592,7 @@ struct sHealData
 
     BYTE            byInUse;        // +04
     BYTE            ab05[3];        // +05
-    DWORD           dw08;           // +08
+    DWORD_PTR       dw08;           // +08
     int             nHP;            // +0C
     int             nMP;            // +10
 };

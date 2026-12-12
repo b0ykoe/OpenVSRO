@@ -173,7 +173,7 @@ WORD CollectRondo(CGObjPC* pPC, const char* pszCodeName)
         {
             PC_MAKESTUFF_ENTRY entry;
             entry.dwSlot = nSlot;
-            entry.dw4 = (DWORD)pItem;
+            entry.dw4 = (DWORD_PTR)pItem;
             entry.dw8 = pItem->GetStockCount();
             GetRondoStacks(pPC).push_back(entry);
         }
@@ -220,7 +220,7 @@ BOOL DeleteRondo(CGObjPC* pPC, DWORD dwNeeded)
             continue;
         if (dwNeeded < dwCount)
         {
-            pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwNeeded, (DWORD)&dwResult, 4, 0);
+            pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwNeeded, (DWORD_PTR)&dwResult, 4, 0);
             if ((WORD)dwResult == 1)
             {
                 it->dw8 -= dwNeeded;
@@ -229,7 +229,7 @@ BOOL DeleteRondo(CGObjPC* pPC, DWORD dwNeeded)
             BSAssertFail();
             return FALSE;
         }
-        pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwCount, (DWORD)&dwResult, 4, 0);
+        pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwCount, (DWORD_PTR)&dwResult, 4, 0);
         if ((WORD)dwResult != 1)
         {
             BSAssertFail();
@@ -288,7 +288,7 @@ BYTE MagParamCodeList::IndexOf(DWORD dwCode)
 BOOL CMakeStuff::HasEmptySlot()
 {
     DWORD dwOut = 0;
-    return m_pPC->FindEmptySlotNum(0, (DWORD)&dwOut) != 0;
+    return m_pPC->FindEmptySlotNum(0, (DWORD_PTR)&dwOut) != 0;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -327,7 +327,7 @@ WORD CMakeStuff_ResolveMaterial::AddItem(CGItem* pItem, BYTE bySlot)
         return MAKESTUFF_ERR_ITEM;
     }
     pEntry->dwSlot = bySlot;
-    pEntry->dw4 = (DWORD)pItem;
+    pEntry->dw4 = (DWORD_PTR)pItem;
     pEntry->dw8 = pItem->GetStockCount();
     AddEntry(m_pPC, pEntry);
     return 1;
@@ -367,7 +367,7 @@ BOOL CMakeStuff_ResolveMaterial::HasRoomForMaterials(CGItem* pItem)
     if (!pItem)
         return FALSE;
     DWORD dwOut = 0;
-    BYTE byFree = m_pPC->FindEmptySlotNum(0, (DWORD)&dwOut);
+    BYTE byFree = m_pPC->FindEmptySlotNum(0, (DWORD_PTR)&dwOut);
     BYTE byNeeded = 4;
     for (int i = 0; ; )
     {
@@ -440,7 +440,7 @@ BOOL CMakeStuff_ResolveMaterial::AddMaterials(CGItem* pItem, DWORD dwSlot)
             return FALSE;
         }
     }
-    m_pPC->DelItem_EXT(0, dwSlot, m_dwCount, (DWORD)&dwResult, 4, 0);
+    m_pPC->DelItem_EXT(0, dwSlot, m_dwCount, (DWORD_PTR)&dwResult, 4, 0);
     if ((WORD)dwResult == 1)
         return TRUE;
     BSAssertFail();
@@ -550,7 +550,7 @@ WORD CMakeStuff_Compound::AddItem(CGItem* pItem, BYTE bySlot)
     }
     PC_MAKESTUFF_ENTRY* pEntry = NewEntry();
     pEntry->dwSlot = bySlot;
-    pEntry->dw4 = (DWORD)pItem;
+    pEntry->dw4 = (DWORD_PTR)pItem;
     pEntry->dw8 = pItem->GetStockCount();
     AddEntry(m_pPC, pEntry);
     return 1;
@@ -645,7 +645,7 @@ BOOL CMakeStuff_Compound::ConsumeMaterials()
             continue;
         adwSlot[nParam] = GetItems(m_pPC).at(i)->dwSlot;
         // The last argument 1: only a test of the delete.
-        m_pPC->DelItem_EXT(0, (BYTE)adwSlot[nParam], dwCount, (DWORD)&dwResult, 4, 1);
+        m_pPC->DelItem_EXT(0, (BYTE)adwSlot[nParam], dwCount, (DWORD_PTR)&dwResult, 4, 1);
         if ((WORD)dwResult != 1)
         {
             BSAssertFail();
@@ -654,14 +654,14 @@ BOOL CMakeStuff_Compound::ConsumeMaterials()
     }
     for (int k = 0; k < 4; ++k)
     {
-        m_pPC->DelItem_EXT(0, (BYTE)adwSlot[k], adwCount[k], (DWORD)&dwResult, 4, 0);
+        m_pPC->DelItem_EXT(0, (BYTE)adwSlot[k], adwCount[k], (DWORD_PTR)&dwResult, 4, 0);
         if ((WORD)dwResult != 1)
         {
             BSAssertFail();
             return FALSE;
         }
     }
-    m_pPC->DelItem_EXT(0, (BYTE)GetItems(m_pPC).at(0)->dwSlot, 1, (DWORD)&dwResult, 4, 0);
+    m_pPC->DelItem_EXT(0, (BYTE)GetItems(m_pPC).at(0)->dwSlot, 1, (DWORD_PTR)&dwResult, 4, 0);
     if ((WORD)dwResult == 1)
         return TRUE;
     BSAssertFail();

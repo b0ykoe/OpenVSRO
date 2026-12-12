@@ -26,14 +26,14 @@ const char* const s_pszEU1Contents = "SN_CON_QTUTORIAL2_EU_1";
 
 inline sBasicQuestData* EU1QuestData(IGObj* pPlayer, DWORD dwQuestID)
 {
-    return (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(dwQuestID);
+    return (sBasicQuestData*)pPlayer->GetQuestData(dwQuestID);
 }
 
 inline int ShowEU1Menu(IGObj* pPlayer, DWORD dwQuestID, const char* pszText,
-                       const char* const* ppszAnswer, int nAnswerCount, DWORD dwHandler)
+                       const char* const* ppszAnswer, int nAnswerCount, DWORD_PTR dwHandler)
 {
-    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD)(DWORD_PTR)pszText,
-                             (DWORD)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
+    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD_PTR)pszText,
+                             (DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
 }
 
 // The country of the player's reference object (the hash lookup the binary inlines in vf22, the
@@ -46,7 +46,7 @@ inline BYTE EU1PlayerCountry(IGObj* pPlayer)
 }
 
 // The quest mark of one of the first NPCs (status 4): 1, or 4 below the party level.
-inline int RegisterFirstSpot(IGObj* pPlayer, DWORD dwQuestID, IGObj* pNPC, int nPartyLevel)
+inline INT_PTR RegisterFirstSpot(IGObj* pPlayer, DWORD dwQuestID, IGObj* pNPC, int nPartyLevel)
 {
     DWORD dwKind = (int)pPlayer->GetLevel() >= nPartyLevel ? 1 : 4;
     return pPlayer->RegisterSpot_Object(dwQuestID, pNPC->GetGameID(), 1, dwKind, 1);
@@ -75,20 +75,20 @@ int CQTUTORIAL2_EU_1::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_ADVICE3"));
     m_dw484 = 1;
     sQuestMission6* pMission = new sQuestMission6;
-    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pMission->m_dw04 = m_dwID;
     pMission->m_by08 = 0;
     pMission->m_dw09 = QUEST_MISSION_DIALOG;
-    pMission->m_dw0D = (DWORD)(DWORD_PTR)s_pszEU1Contents;
-    pMission->m_dw15 = (DWORD)(DWORD_PTR)"NPC_EU_ADVICE3";
+    pMission->m_dw0D = (DWORD_PTR)s_pszEU1Contents;
+    pMission->m_dw15 = (DWORD_PTR)"NPC_EU_ADVICE3";
     pMission->m_by6A = 1;
-    pMission->m_adw1E[0] = (DWORD)(DWORD_PTR)"SN_TALK_QTUTORIAL2_EU_1_06";
-    pMission->m_adw1E[1] = (DWORD)(DWORD_PTR)"SN_TALK_QTUTORIAL2_EU_1_09";
+    pMission->m_adw1E[0] = (DWORD_PTR)"SN_TALK_QTUTORIAL2_EU_1_06";
+    pMission->m_adw1E[1] = (DWORD_PTR)"SN_TALK_QTUTORIAL2_EU_1_09";
     pMission->m_dw11 = 1;
     m_vecMission.push_back(pMission);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_EU_ADVICE_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_EU_ADVICE2_QS";
-    m_adwTalkMenuTitle[2] = (DWORD)(DWORD_PTR)"SN_NPC_EU_ADVICE3_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_EU_ADVICE_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_EU_ADVICE2_QS";
+    m_adwTalkMenuTitle[2] = (DWORD_PTR)"SN_NPC_EU_ADVICE3_QS";
     m_pszTalkProgress = "SN_TALK_QTUTORIAL2_EU_1_01";
     m_pszTalkAccept = "SN_TALK_QTUTORIAL2_EU_1_04";
     m_pszTalkNoReward = "SN_TALK_QTUTORIAL2_EU_1_05";
@@ -111,10 +111,10 @@ int CQTUTORIAL2_EU_1::ResumeQuest(IGObj* pPlayer)
 
 // sub_882AC0 (C125; CQTUTORIAL2_CH_1 slot 63, also CQTUTORIAL2_EU_1's): a ready quest
 // unregisters the event 38 handler, then CBasicQuest::DropQuest.
-int CQTUTORIAL2_CH_1::DropQuest(IGObj* pPlayer, int nArg)
+INT_PTR CQTUTORIAL2_CH_1::DropQuest(IGObj* pPlayer, int nArg)
 {
     sBasicQuestHandlers* pHandlers =
-        (sBasicQuestHandlers*)(DWORD_PTR)pPlayer->GetVolatileQuestData(m_dwID);
+        (sBasicQuestHandlers*)pPlayer->GetVolatileQuestData(m_dwID);
     if (m_bReady)
         pPlayer->UnregisterEventHandler(pHandlers->m_dwEvent38);
     return CBasicQuest::DropQuest(pPlayer, nArg);
@@ -124,7 +124,7 @@ int CQTUTORIAL2_CH_1::DropQuest(IGObj* pPlayer, int nArg)
 int CQTUTORIAL2_CH_1::CloseQuest(IGObj* pPlayer)
 {
     sBasicQuestHandlers* pHandlers =
-        (sBasicQuestHandlers*)(DWORD_PTR)pPlayer->GetVolatileQuestData(m_dwID);
+        (sBasicQuestHandlers*)pPlayer->GetVolatileQuestData(m_dwID);
     pPlayer->UnregisterEventHandler(pHandlers->m_dwEvent38);
     return CBasicQuest::CloseQuest(pPlayer);
 }
@@ -133,8 +133,8 @@ int CQTUTORIAL2_CH_1::CloseQuest(IGObj* pPlayer)
 int CQTUTORIAL2_CH_1::StartQuest(IGObj* pPlayer)
 {
     sBasicQuestHandlers* pHandlers =
-        (sBasicQuestHandlers*)(DWORD_PTR)pPlayer->GetVolatileQuestData(m_dwID);
-    pHandlers->m_dwEvent38 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 38);
+        (sBasicQuestHandlers*)pPlayer->GetVolatileQuestData(m_dwID);
+    pHandlers->m_dwEvent38 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 38);
     return CBasicQuest::StartQuest(pPlayer);
 }
 
@@ -188,7 +188,7 @@ int CBasicQuest::CanStartTutorial2(IGObj* pPlayer, IGObj* pNPC, int bTimerFree, 
             DWORD dwQuestID = g_pEventGameServer->GetQuestIDByCodeName(it->c_str());
             if (pPlayer->GetQuestAchievementCount(dwQuestID))
                 return 0;
-            if (pPlayer->GetQuestStatusByName((DWORD)(DWORD_PTR)it->c_str()) != 5)
+            if (pPlayer->GetQuestStatusByName((DWORD_PTR)it->c_str()) != 5)
                 return 0;
         }
         for (it = m_vecNoAchievementQuest.begin(); it != m_vecNoAchievementQuest.end(); ++it)
@@ -223,14 +223,14 @@ int CBasicQuest::CanStartTutorial2(IGObj* pPlayer, IGObj* pNPC, int bTimerFree, 
         std::vector<std::string>& vecAll = m_pCondition->m_vecAllItem;
         for (std::vector<std::string>::iterator it = vecAll.begin(); it != vecAll.end(); ++it)
         {
-            if (!pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)it->c_str(), 2, 0, 1))
+            if (!pPlayer->InquireSameItem(0, (DWORD_PTR)it->c_str(), 2, 0, 1))
                 return 0;
         }
         std::vector<std::string>& vecAny = m_pCondition->m_vecAnyItem;
         BOOL bAny = FALSE;
         for (std::vector<std::string>::iterator it = vecAny.begin(); it != vecAny.end(); ++it)
         {
-            if (pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)it->c_str(), 2, 0, 1))
+            if (pPlayer->InquireSameItem(0, (DWORD_PTR)it->c_str(), 2, 0, 1))
                 bAny = TRUE;
         }
         if (!bAny && !vecAny.empty())
@@ -287,7 +287,7 @@ int CBasicQuest::CanStartTutorial2(IGObj* pPlayer, IGObj* pNPC, int bTimerFree, 
 
 // vf23 (0x8833F0, event 5; the player in the fourth argument). As CBasicQuest::OnEvent05
 // without the accept text, and the reset's own result returned.
-int CQTUTORIAL2_EU_1::OnEvent05(IGObj* /*pObj*/, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQTUTORIAL2_EU_1::OnEvent05(IGObj* /*pObj*/, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
     {
@@ -315,14 +315,14 @@ int CQTUTORIAL2_EU_1::OnEvent05(IGObj* /*pObj*/, int /*nEvent*/, int nKind, IGOb
         return 0;   // eax: ResetQuestBlock's (void in the rewrite)
     }
     // eax: the condition block the last test read
-    return (int)(DWORD_PTR)m_pCondition;
+    return (INT_PTR)m_pCondition;
 }
 
 // vf70 (0x883500; player, NPC or NULL). Another country: no marks. Status 4: the first two NPCs
 // get the start mark (1, or 4 below the party level) while the quest can start; another NPC
 // the reward mark (3) with a reward. In progress: the first two NPCs mark 2, the third 2 / 3
 // (reward). Dropped (6, no retry): back to status 4 and the first NPC's start mark.
-int CQTUTORIAL2_EU_1::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
+INT_PTR CQTUTORIAL2_EU_1::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
 {
     if (!m_bReady)
         return 0;   // eax: not set by the binary (the caller's)
@@ -341,7 +341,7 @@ int CQTUTORIAL2_EU_1::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
         if (pSecond && pSecond == pNPC)
             return RegisterFirstSpot(pPlayer, m_dwID, pSecond, (int)m_pCondition->m_dwPartyLevel);
         if (!pNPC || pFirst == pNPC)
-            return (int)(DWORD_PTR)pSecond;     // eax: the second NPC (loaded for its test)
+            return (INT_PTR)pSecond;     // eax: the second NPC (loaded for its test)
         if (!HasReward(pPlayer))
             return 0;
         return pPlayer->RegisterSpot_Object(m_dwID, pNPC->GetGameID(), 1, 3, 1);
@@ -379,7 +379,7 @@ int CQTUTORIAL2_EU_1::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
 }
 
 // vf49 (0x883900, event 38; group Q056)
-int CQTUTORIAL2_EU_1::OnEvent38(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
+INT_PTR CQTUTORIAL2_EU_1::OnEvent38(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
 {
     return OnTutorialObject(pPlayer, pOther, s_pszEU1Contents);
 }
@@ -389,7 +389,7 @@ int CQTUTORIAL2_EU_1::OnEvent38(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, I
 // check and without StartQuest (event 5 starts it); the kind-0 progress text away from
 // NPC_EU_ADVICE2 is "SN_TALK_QTUTORIAL2_EU_1_02" when the counted text is not used; only an
 // NPC other than the first two pays; an unknown kind or page returns its value minus 2.
-int CQTUTORIAL2_EU_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQTUTORIAL2_EU_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;   // eax: not set by the binary
@@ -404,8 +404,8 @@ int CQTUTORIAL2_EU_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
     }
     if (m_pNPCList->m_nCount <= 0)
         nNPC = 0;
-    DWORD dwHandler = m_adwNPCHandler01[nNPC];
-    sQuestMenuContext* pMenu = (sQuestMenuContext*)(DWORD_PTR)pPlayer->GetMenuContext();
+    DWORD_PTR dwHandler = m_adwNPCHandler01[nNPC];
+    sQuestMenuContext* pMenu = (sQuestMenuContext*)pPlayer->GetMenuContext();
     sBasicQuestData* pData = EU1QuestData(pPlayer, m_dwID);
     if (EU1PlayerCountry(pPlayer) != 1)
     {
@@ -441,12 +441,12 @@ int CQTUTORIAL2_EU_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
             BYTE byDeliver = byKinds & 1;
             if ((byKinds & 1) || (byKinds & 0xA))
             {
-                BYTE byResult = GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)m_adwNPCHandler01[0],
+                BYTE byResult = GiveMissionItems(pPlayer, (IGObj*)m_adwNPCHandler01[0],
                                                  byKinds);
                 if (byResult == 1)
                 {
                     if (byDeliver && m_pszChatDeliver)
-                        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+                        pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0);
                 }
                 else if (byResult == 2)
                 {
@@ -481,13 +481,13 @@ int CQTUTORIAL2_EU_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
         else if (dwPage == 0 || dwPage == 2)
         {
             if (dwPage == 2 && m_pszChatDeliver)
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0);
             pPlayer->TerminateMenu();
             UpdateSpots(pPlayer, pNPC);
         }
         pPlayer->TerminateMenu();
         if (bPaid && m_dw48C)
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 0)
@@ -530,7 +530,7 @@ int CQTUTORIAL2_EU_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
                 ShowEU1Menu(pPlayer, m_dwID, m_pszTalkReward, &m_apszAnswer[5], 1, dwHandler);
                 pMenu->m_dwPage = 3;
                 // eax: the menu context the page was stored through
-                return (int)(DWORD_PTR)pMenu;
+                return (INT_PTR)pMenu;
             }
             pMenu->m_dwPage = 0;
             return ShowEU1Menu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1, dwHandler);

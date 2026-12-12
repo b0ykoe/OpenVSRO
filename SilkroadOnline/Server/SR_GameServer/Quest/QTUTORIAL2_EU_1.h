@@ -30,19 +30,19 @@ public:
     // (the accept only prepares the quest data: the start comes with event 5, slot 23; the
     // progress text away from NPC_EU_ADVICE2 is "SN_TALK_QTUTORIAL2_EU_1_02"; only the third NPC
     // pays).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (vf23 0x8833F0): event 5 (the answer of the accept): kind 0 starts the quest, 1 / 2
     // complete it (status 5 / 4); the quest block reset for the mission kinds 1 / 4 / 8.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 49 (vf49 0x883900, group Q056): CQTUTORIAL2_CH_1's body with "SN_CON_QTUTORIAL2_EU_1".
-    virtual int OnEvent38(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 49
+    virtual INT_PTR OnEvent38(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 49
     // 55 (vf55 0x882850): the configuration (level 1; three NPCs; one dialog mission at
     // NPC_EU_ADVICE3; the talk texts) and the reward of 300 exp built here (no LoadReward).
     virtual int SetupConfig();                                              // 55
     // 58 (vf58 0x882B50, group Q055): CQTUTORIAL2_CH_1's body with "SN_CON_QTUTORIAL2_EU_1".
     virtual int ResumeQuest(IGObj* pPlayer);                                // 58
     // 70 (vf70 0x883500): no marks for another country; the marks of the three NPCs.
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
     // 71 (vf71 0x882C10): CBasicQuest::CanStart without the daily reset (flag 0x100000) and
     // with the first two NPCs as quest givers.
     virtual int CanStart(IGObj* pPlayer, IGObj* pNPC, int bTimerFree);     // 71

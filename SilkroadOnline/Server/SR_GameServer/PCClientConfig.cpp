@@ -33,20 +33,20 @@ inline void ClientConfigRecord_SetData(CInstanceClientConfig* pRecord, int nData
 
 void AJ_POINT_RECORD::Get2C(Vector3* pPos, WORD* pwRegion, WORD* pwOut) const
 {
-    *pwRegion = this->pwRegionID ? *this->pwRegionID : 0;
-    pPos->x = (float)this->anPos[0];
-    pPos->y = (float)this->anPos[1];
-    pPos->z = (float)this->anPos[2];
-    *pwOut = this->w2C;
+    *pwRegion = pGenRegion ? pGenRegion->wRegionID : 0;
+    pPos->x = (float)GenPos_X;
+    pPos->y = (float)GenPos_Y;
+    pPos->z = (float)GenPos_Z;
+    *pwOut = GenAreaRadius;
 }
 
 void AJ_POINT_RECORD::Get48(Vector3* pPos, WORD* pwRegion, WORD* pwOut) const
 {
-    *pwRegion = this->pwRegionID ? *this->pwRegionID : 0;
-    pPos->x = (float)this->anPos[0];
-    pPos->y = (float)this->anPos[1];
-    pPos->z = (float)this->anPos[2];
-    *pwOut = this->w48;
+    *pwRegion = pGenRegion ? pGenRegion->wRegionID : 0;
+    pPos->x = (float)GenPos_X;
+    pPos->y = (float)GenPos_Y;
+    pPos->z = (float)GenPos_Z;
+    *pwOut = GenWorldID;
 }
 
 CChunkAllocatorST<_QuickSlotData> _QuickSlotData::s_Pool;

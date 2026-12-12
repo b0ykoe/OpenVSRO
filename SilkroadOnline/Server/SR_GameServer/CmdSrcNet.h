@@ -52,7 +52,7 @@ public:
     // and CCmdSrcNet answer 0 (ReturnConst_0 0x4A66C0, retn 0Ch); AI::CTactics::vf07 (0x53FDD0)
     // passes it on to slot 5 of its AI state (CAIState::vf05 0x558BB0 switches on the event);
     // some callers test the result (0x4D2200 cmp 1, 0x5830B0 test).
-    virtual int OnEvent(int nEvent, DWORD dwParam1, DWORD dwParam2)         // 7
+    virtual int OnEvent(int nEvent, DWORD_PTR dwParam1, DWORD dwParam2)         // 7
     {
         return 0;
     }

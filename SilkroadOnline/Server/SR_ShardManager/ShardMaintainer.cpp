@@ -83,12 +83,12 @@ void CShardMaintainer::InitMsgHandlers()
     RegisterHandler(SHARD_MAINTAINER_MSG, &CShardMaintainer::OnMsg_380E);
 }
 
-void CShardMaintainer::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD, ServerFramework::CMassiveMsg*)
+void CShardMaintainer::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*)
 {
     LogPrintf(0x1000000, "CShardMaintainer::Unhandled Msg: 0x%x", *pMsg->m_pOpcode);
 }
 
-DWORD CShardMaintainer::Run(volatile LONG* pbStop, int nIndex)
+DWORD CShardMaintainer::Run(volatile LONG* pbStop, INT_PTR nIndex)
 {
     if (*pbStop)
         return 0;
@@ -333,7 +333,7 @@ void CShardMaintainer::SendCharDeletedNotify(DeletedChar* pEntry, int nErrorCode
     pTask->m_pQueue->Push(pMsg);
 }
 
-void CShardMaintainer::OnMsg_380E(CMsg* pMsg, DWORD, DWORD, ServerFramework::CMassiveMsg*)
+void CShardMaintainer::OnMsg_380E(CMsg* pMsg, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*)
 {
     WORD wSub = pMsg->ReadForwardOnly<WORD>();
     if (wSub == MAINTAINER_SUB_REVIVE)
@@ -423,7 +423,8 @@ void CShardMaintainer::RemoveFromDeleteBuckets(int nCharID)
 
 void CShardMaintainer::OnCharDeletedTemp(CMsg* pMsg)
 {
-    CInstanceDeletedChar* pRecord = (CInstanceDeletedChar*)pMsg->ReadForwardOnly<DWORD>();
+    CInstanceDeletedChar* pRecord;
+    pMsg->ReadPointer(pRecord);
     DeletedChar* pEntry = AllocEntry();
     pEntry->SetRecord(pRecord);
     m_aBucket[DELETE_BUCKET_LATER].insert(

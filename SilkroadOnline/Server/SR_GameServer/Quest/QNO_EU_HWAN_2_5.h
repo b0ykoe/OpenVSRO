@@ -13,14 +13,14 @@
 // the CH pay item ITEM_QNO_CH_HWAN_2_5_02 and the CH "no job" text kept, as the binary).
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_HWAN_2_5)
     // 22 (vf22 0x90ACD0, group Q028): QuestScript::HwanItemTalk.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 24 (sub_8F7E70, folded): QuestScript::HwanKillMissions.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
-    virtual int OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther); // 29
     // 32 (sub_90B300, folded; this .obj): QuestScript::CountDownInWorld (no tick text).
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x90B140, group Q029): QuestScript::CreateJobInstance without the job test.
     virtual BOOL CreateInstance(IGObj* pPlayer);                            // 103
     // 104 (sub_902360, folded): QuestScript::RaiseInstance.

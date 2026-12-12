@@ -23,20 +23,20 @@ const char* const s_pszCH2Potion = "ITEM_ETC_HP_POTION_01";
 
 inline sBasicQuestData* CH2QuestData(IGObj* pPlayer, DWORD dwQuestID)
 {
-    return (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(dwQuestID);
+    return (sBasicQuestData*)pPlayer->GetQuestData(dwQuestID);
 }
 
 inline sBasicQuestHandlers* CH2Handlers(IGObj* pPlayer, DWORD dwQuestID)
 {
-    return (sBasicQuestHandlers*)(DWORD_PTR)pPlayer->GetVolatileQuestData(dwQuestID);
+    return (sBasicQuestHandlers*)pPlayer->GetVolatileQuestData(dwQuestID);
 }
 
 // IGObj::ShowMenu (kind 4) with the answers and the NPC handler.
 inline int ShowCH2Menu(IGObj* pPlayer, DWORD dwQuestID, const char* pszText,
-                       const char* const* ppszAnswer, int nAnswerCount, DWORD dwHandler)
+                       const char* const* ppszAnswer, int nAnswerCount, DWORD_PTR dwHandler)
 {
-    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD)(DWORD_PTR)pszText,
-                             (DWORD)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
+    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD_PTR)pszText,
+                             (DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
 }
 }  // namespace
 
@@ -60,19 +60,19 @@ int CQTUTORIAL2_CH_2::SetupConfigText(const sQTutorial2Step2Text& T)
     m_vecNPC2.push_back(std::string(T.pszSecondNPC));
     m_dw484 = 1;
     sQuestMission6* pMission = new sQuestMission6;
-    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pMission->m_dw11 = 1;
     pMission->m_dw04 = m_dwID;
     pMission->m_by08 = 0;
     pMission->m_dw09 = QUEST_MISSION_DIALOG;
-    pMission->m_dw0D = (DWORD)(DWORD_PTR)T.pszContents;
-    pMission->m_dw15 = (DWORD)(DWORD_PTR)T.pszSecondNPC;
+    pMission->m_dw0D = (DWORD_PTR)T.pszContents;
+    pMission->m_dw15 = (DWORD_PTR)T.pszSecondNPC;
     pMission->m_by6A = 1;
-    pMission->m_adw1E[0] = (DWORD)(DWORD_PTR)T.apszTalk[4];
-    pMission->m_adw1E[1] = (DWORD)(DWORD_PTR)T.apszTalk[9];
+    pMission->m_adw1E[0] = (DWORD_PTR)T.apszTalk[4];
+    pMission->m_adw1E[1] = (DWORD_PTR)T.apszTalk[9];
     m_vecMission.push_back(pMission);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)T.pszFirstTitle;
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)T.pszSecondTitle;
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)T.pszFirstTitle;
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)T.pszSecondTitle;
     m_pszTalkProgress = T.apszTalk[1];
     m_pszTalkAccept = T.apszTalk[2];
     m_pszTalkNoReward = T.apszTalk[3];
@@ -82,7 +82,7 @@ int CQTUTORIAL2_CH_2::SetupConfigText(const sQTutorial2Step2Text& T)
 }
 
 // sub_87DEF0 (slot 63; also CQTUTORIAL2_EU_2's)
-int CQTUTORIAL2_CH_2::DropQuest(IGObj* pPlayer, int nArg)
+INT_PTR CQTUTORIAL2_CH_2::DropQuest(IGObj* pPlayer, int nArg)
 {
     sBasicQuestHandlers* pHandlers = CH2Handlers(pPlayer, m_dwID);
     if (m_bReady)
@@ -102,17 +102,17 @@ int CQTUTORIAL2_CH_2::CloseQuest(IGObj* pPlayer)
 int CQTUTORIAL2_CH_2::ResumeQuestText(IGObj* pPlayer, const sQTutorial2Step2Text& T)
 {
     sBasicQuestHandlers* pHandlers = CH2Handlers(pPlayer, m_dwID);
-    pHandlers->m_dwEvent39 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 39);
+    pHandlers->m_dwEvent39 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 39);
     int nResult = CBasicQuest::ResumeQuest(pPlayer);
     if (HasReward(pPlayer))
-        pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD)(DWORD_PTR)T.pszContents, 1, 1, 0, 0,
+        pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD_PTR)T.pszContents, 1, 1, 0, 0,
                                            0, 2);
     return nResult;
 }
 
 // vf50 of CH_2 (0x87E000) / EU_2 (0x884A90; only the NPC and the contents differ) (event 39: player = pPlayer, the item = pItem). eax without the potion:
 // CompareStringA - 2; without quest data: 0.
-int CQTUTORIAL2_CH_2::OnEvent39Text(IGObj* pPlayer, IGObj* pItem, const sQTutorial2Step2Text& T)
+INT_PTR CQTUTORIAL2_CH_2::OnEvent39Text(IGObj* pPlayer, IGObj* pItem, const sQTutorial2Step2Text& T)
 {
     const char* pszCode = pItem->GetCodeName();
     int nPotionLen = lstrlenA(s_pszCH2Potion);
@@ -131,7 +131,7 @@ int CQTUTORIAL2_CH_2::OnEvent39Text(IGObj* pPlayer, IGObj* pItem, const sQTutori
     pData->m_w0A = 1;
     pData->m_byRewardKey = 1;
     pPlayer->SaveQuestNow(m_dwID);
-    pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD)(DWORD_PTR)T.pszContents, 1, 1, 0, 0,
+    pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD_PTR)T.pszContents, 1, 1, 0, 0,
                                        0, 0);
     return UpdateSpots(pPlayer, (IGObj*)pNPC);
 }
@@ -140,7 +140,7 @@ int CQTUTORIAL2_CH_2::OnEvent39Text(IGObj* pPlayer, IGObj* pItem, const sQTutori
 // CQTUTORIAL2_CH_3::OnEvent01: the accept (page 1, answer 5) gives 1000 gold
 // (OffsetGold(1000, 1, 1, 1)) before the quest data; a kind other than 0 .. 2 returns the
 // caller's eax in the binary (0 here).
-int CQTUTORIAL2_CH_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQTUTORIAL2_CH_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
@@ -155,8 +155,8 @@ int CQTUTORIAL2_CH_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
     }
     if (m_pNPCList->m_nCount <= 0)
         nNPC = 0;
-    DWORD dwHandler = m_adwNPCHandler01[nNPC];
-    sQuestMenuContext* pMenu = (sQuestMenuContext*)(DWORD_PTR)pPlayer->GetMenuContext();
+    DWORD_PTR dwHandler = m_adwNPCHandler01[nNPC];
+    sQuestMenuContext* pMenu = (sQuestMenuContext*)pPlayer->GetMenuContext();
     sBasicQuestData* pData = CH2QuestData(pPlayer, m_dwID);
     if (!OnMissionTalk(pNPC, nEvent, nKind, pPlayer))
         return UpdateSpots(pPlayer, pNPC);
@@ -208,13 +208,13 @@ int CQTUTORIAL2_CH_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
         else if (dwPage == 0 || dwPage == 2)
         {
             if (dwPage == 2 && m_pszChatDeliver)
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0);
             pPlayer->TerminateMenu();
-            UpdateSpots(pPlayer, (IGObj*)(DWORD_PTR)bPaid);
+            UpdateSpots(pPlayer, (IGObj*)(INT_PTR)bPaid);
         }
         pPlayer->TerminateMenu();
         if (bPaid && m_dw48C)
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 0)
@@ -249,7 +249,7 @@ int CQTUTORIAL2_CH_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
                 ShowCH2Menu(pPlayer, m_dwID, m_pszTalkReward, &m_apszAnswer[5], 1, dwHandler);
                 pMenu->m_dwPage = 3;
                 // eax: the menu context the page was stored through
-                return (int)(DWORD_PTR)pMenu;
+                return (INT_PTR)pMenu;
             }
             pMenu->m_dwPage = 0;
             return ShowCH2Menu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1, dwHandler);
@@ -268,7 +268,7 @@ int CQTUTORIAL2_CH_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
 int CQTUTORIAL2_CH_2::OnMissionTalkText(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer,
                                          const sQTutorial2Step2Text& T)
 {
-    sQuestMenuContext* pMenu = (sQuestMenuContext*)(DWORD_PTR)pPlayer->GetMenuContext();
+    sQuestMenuContext* pMenu = (sQuestMenuContext*)pPlayer->GetMenuContext();
     sBasicQuestData* pData = CH2QuestData(pPlayer, m_dwID);
     if (m_pNPCList->m_nCount <= 0)
         return 0;
@@ -291,7 +291,7 @@ int CQTUTORIAL2_CH_2::OnMissionTalkText(IGObj* pNPC, int nEvent, int nKind, IGOb
             continue;
         CMissionBase* pHandler = *it;
         sQuestMission6* pMission = (sQuestMission6*)m_vecMission.at(nMission);
-        if (g_pEventGameServer->CompareText((const char*)(DWORD_PTR)pMission->m_dw15,
+        if (g_pEventGameServer->CompareText((const char*)pMission->m_dw15,
                                             pNPC->GetCodeName()))
             continue;
         DWORD dwQuestID = pMission->m_dw04;
@@ -299,12 +299,12 @@ int CQTUTORIAL2_CH_2::OnMissionTalkText(IGObj* pNPC, int nEvent, int nKind, IGOb
         if (pPlayer->GetQuestStatus(dwQuestID) == 4 ||
             !TalkDialogMission(pPlayer, pMission, this, pHandler, pNPC, nKind))
         {
-            if (pPlayer->GetQuestAchievementCountByName((DWORD)(DWORD_PTR)T.pszCodeName) == 1 &&
-                pPlayer->GetQuestStatusByName((DWORD)(DWORD_PTR)T.pszNextQuest) == 4 && nKind != 1)
+            if (pPlayer->GetQuestAchievementCountByName((DWORD_PTR)T.pszCodeName) == 1 &&
+                pPlayer->GetQuestStatusByName((DWORD_PTR)T.pszNextQuest) == 4 && nKind != 1)
             {
                 if (pPlayer->GetRecvQuestCount() >= 0x21)
                 {
-                    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_MAXQUEST", 1, 0);
+                    pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_MAXQUEST", 1, 0);
                 }
                 else
                 {
@@ -319,7 +319,7 @@ int CQTUTORIAL2_CH_2::OnMissionTalkText(IGObj* pNPC, int nEvent, int nKind, IGOb
                         pPlayer->AddItem_EXT(0, T.pszNecklace, 1, &dwResult, 0, 0, 0, 0, 0, 1,
                                              0, 0);
                         if (pPlayer->PrepareQuestData(dwQuest3, 0, 0) == 1)
-                            pPlayer->RaiseEvent(dwQuest3, 5, 0, (DWORD)(DWORD_PTR)pPlayer);
+                            pPlayer->RaiseEvent(dwQuest3, 5, 0, (DWORD_PTR)pPlayer);
                         ShowCH2Menu(pPlayer, m_dwID, T.apszNextTalk[2], &m_apszAnswer[0], 1,
                                     m_adwNPCHandler01[nNPC]);
                     }
@@ -350,13 +350,13 @@ int CQTUTORIAL2_CH_2::OnMissionTalkText(IGObj* pNPC, int nEvent, int nKind, IGOb
             if (PayQuest(pPlayer, pNPC, 1))
             {
                 const char* pszAccept = "SN_TALK_COMMON_ACCEPT";
-                int nPotion = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)s_pszCH2Potion, 0,
+                int nPotion = pPlayer->InquireSameItem(0, (DWORD_PTR)s_pszCH2Potion, 0,
                                                        (DWORD)-1, 1);
                 DWORD dwResult = 0;
-                pPlayer->DelItem_EXT(0, (DWORD)nPotion, 1, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
-                pPlayer->ShowMenu(0, 4, (DWORD)(DWORD_PTR)T.apszNextTalk[1],
-                                  (DWORD)(DWORD_PTR)&pszAccept, 1, pMission->m_dw19, 0, 0);
+                pPlayer->DelItem_EXT(0, (DWORD)nPotion, 1, (DWORD_PTR)&dwResult, 0, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+                pPlayer->ShowMenu(0, 4, (DWORD_PTR)T.apszNextTalk[1],
+                                  (DWORD_PTR)&pszAccept, 1, pMission->m_dw19, 0, 0);
                 return 0;
             }
             g_pEventGameServer->Log(0x2000000, "fail pay quest : %s[%d] -> %s", m_strCodeName.c_str(),
@@ -422,7 +422,7 @@ int CQTUTORIAL2_CH_2::ResumeQuest(IGObj* pPlayer)
 }
 
 // vf50 (0x87E000)
-int CQTUTORIAL2_CH_2::OnEvent39(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pItem)
+INT_PTR CQTUTORIAL2_CH_2::OnEvent39(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pItem)
 {
     return OnEvent39Text(pPlayer, pItem, s_Text);
 }

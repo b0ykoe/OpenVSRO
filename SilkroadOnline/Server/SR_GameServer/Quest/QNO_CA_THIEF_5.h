@@ -15,10 +15,10 @@ class IGObj;
 // back to status 4.
 BASIC_QUEST_CLASS_BEGIN(CQNO_CA_THIEF_5)
     // 22 (vf22 0x8C6180; from the asm): the talk of NPC_CA_SPECIAL.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 63 (vf63 0x8C6640): the drop: the gather items taken, the follow-up quest of the choice
     // back to status 4, this one to status 6, logged 202.
-    virtual int DropQuest(IGObj* pPlayer, int nArg);                        // 63
+    virtual INT_PTR DropQuest(IGObj* pPlayer, int nArg);                        // 63
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD48610; dynamic initializer sub_8C5E90, template Q001).

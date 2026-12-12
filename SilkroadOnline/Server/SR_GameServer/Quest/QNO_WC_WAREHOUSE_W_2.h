@@ -13,9 +13,9 @@ class IGObj;
 // _02 (70 needed, kind 10) or _03. The pay stores the game day in the quest data.
 BASIC_QUEST_CLASS_BEGIN(CQNO_WC_WAREHOUSE_W_2)
     // 1 (vf01 0x895BC0; player, item): the use of ITEM_QNO_WC_WAREHOUSE_W_2_01.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x895740): the talk of NPC_WC_WAREHOUSE_W.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD335B8; dynamic initializer sub_8953B0).

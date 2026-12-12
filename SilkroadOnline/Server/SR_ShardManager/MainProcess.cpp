@@ -144,7 +144,7 @@ CMainProcess::~CMainProcess()
 // ---------------------------------------------------------------------------------------------
 // Message loop
 
-DWORD CMainProcess::Run(volatile LONG* pbStop, int nIndex)
+DWORD CMainProcess::Run(volatile LONG* pbStop, INT_PTR nIndex)
 {
     if (*pbStop)
         return 0;
@@ -179,7 +179,7 @@ DWORD CMainProcess::Run(volatile LONG* pbStop, int nIndex)
                     {
                         if (!nIndex)
                             BSAssertFail();
-                        pMsg->m_pOwner = (void*)(INT_PTR)nIndex;
+                        pMsg->m_pOwner = (void*)nIndex;
                         Dispatch(pMsg, 0, 0, NULL);
                         CheckMsgFullyConsumed(pMsg);
                         g_pBSNet->ReleaseMsg(pMsg);
@@ -242,7 +242,7 @@ void CMainProcess::OnTickScheduler(DWORD dwElapsed)
 struct MAIN_PROCESS_HANDLER
 {
     WORD                                                    wOpcode;
-    void (CMainProcess::*pfn)(CMsg*, DWORD, DWORD, CMassiveMsg*);
+    void (CMainProcess::*pfn)(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*);
 };
 
 #define MP_HANDLER(op, fn) { op, &CMainProcess::fn }
@@ -347,14 +347,14 @@ void CMainProcess::InitMsgHandlers()
     }
 }
 
-void CMainProcess::OnMsg_Ignore(CMsg*, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_Ignore(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*)
 {
 }
 
 // ---------------------------------------------------------------------------------------------
 // Framework hooks
 
-void CMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     if (ServerCordMap_FindBySession(pMsg->m_dwSessionID))
     {
@@ -388,7 +388,7 @@ void CMainProcess::OnCordClosed(SERVER_CORD* pCord, SERVER_BODY* pPeer)
     GetSingleton_CClientManager()->OnServerDisconnected(pCord, pPeer);
 }
 
-void CMainProcess::OnRelayFailed(WORD wOpcode, DWORD dwContext)
+void CMainProcess::OnRelayFailed(WORD wOpcode, DWORD_PTR dwContext)
 {
     // The opcode tree of vf17 (0x40f670): 0x620E..0x6210 (jump table 0x40f878) and 0x6207 return
     // quietly, 0x620B / 0x620D assert.
@@ -413,7 +413,7 @@ void CMainProcess::OnRelayFailed(WORD wOpcode, DWORD dwContext)
                 }
                 if ((unsigned)wOpcode - 0x7802 <= 2)
                 {
-                    DisconnectUser(dwContext, 0xFF);
+                    DisconnectUser((DWORD)dwContext, 0xFF);
                     return;
                 }
             }
@@ -446,15 +446,15 @@ void CMainProcess::OnRelayFailed(WORD wOpcode, DWORD dwContext)
                     return;
                 case 0x631A:
                     {
-                        // The silk query failed: 0xB91F {DWORD 1, BYTE 0xA1, the 8 bytes at
-                        // +0x10 of the job} to the one-by-one processor.
+                        // The silk query failed: 0xB91F {DWORD 1, BYTE 0xA1, the key of the
+                        // job} to the one-by-one processor.
                         CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
                         pReply->SetOpcode(0xB91F);
                         DWORD dwOne = 1;
                         BYTE byError = 0xA1;
                         pReply->WriteBytes(&dwOne, 4);
                         pReply->WriteBytes(&byError, 1);
-                        pReply->WriteBytes((const BYTE*)(DWORD_PTR)dwContext + 16, 8);
+                        pReply->WriteBytes(&((const _JOB_DATA*)dwContext)->m_qwKey, 8);
                         COneByOneProcessor::PostMsg(pReply);
                         return;
                     }

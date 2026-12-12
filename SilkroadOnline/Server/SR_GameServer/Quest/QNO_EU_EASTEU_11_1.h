@@ -14,17 +14,17 @@ class IGObj;
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_EASTEU_11_1)
     // 1 (vf01 0x8AE6C0; player, item): as CQNO_EU_EASTEU_5's, with the volatile quest data
     // required too; texts _18 (a COS is held), _20 (not catchable), _19 (missed).
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x8AE040): the talk of NPC_EU_WITCH (the daily fetch page 20 needs a free slot).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8AEC40, folded): the game day saved, then CBasicQuest::OnEvent05.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 32 (vf32 0x8ADCF0, group Q075): QuestScript::CatchTimerTick (_09, _16, _17).
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 39 (vf39 0x8ADE80, group Q038): QuestScript::CatchOnEvent25 (_10, _11).
     virtual int OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 39
     // 42 (vf42 0x8AEAB0): event 30: sub_8E1450's body with the volatile quest data required.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD3FD58; dynamic initializer sub_8AD9D0, template Q001).

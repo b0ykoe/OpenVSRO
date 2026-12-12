@@ -10,7 +10,7 @@ class IGObj;
 // missions and no reward: the talk itself closes the quest (achievement, saved, slot 62).
 BASIC_QUEST_CLASS_BEGIN(CQNO_CH_LOTTERY_1)
     // 22 (vf22 0x8926E0): the talk of NPC_CH_LOTTERY.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD30F30; dynamic initializer sub_892500, template Q001).

@@ -162,18 +162,18 @@ struct AQ_DBQuery : public CDBQuery
     void Setup(ServerFramework::CTrigger* pTrigger, int nSession);
     void SetRow(void* pRow, int nRowSize)
     {
-        m_dwParam = (DWORD)(DWORD_PTR)pRow;
-        m_pUserData = (void*)(DWORD_PTR)nRowSize;
+        m_dwParam = (DWORD_PTR)pRow;
+        m_pUserData = (void*)(INT_PTR)nRowSize;
     }
 
     // The part of every row trigger before a row is fetched: the row buffer is cleared.
     void ResetRowBuffer()
     {
-        int nSize = (int)(DWORD_PTR)m_pUserData;
-        BYTE* pRow = (BYTE*)(DWORD_PTR)m_dwParam;
+        INT_PTR nSize = (INT_PTR)m_pUserData;
+        BYTE* pRow = (BYTE*)m_dwParam;
         m_pBuffer = pRow;
-        m_nRowSize = nSize;
-        m_nBufferSize = nSize;
+        m_nRowSize = (int)nSize;
+        m_nBufferSize = (int)nSize;
         memset(pRow, 0, nSize);
     }
 };
@@ -184,14 +184,14 @@ C_ASSERT(sizeof(AQ_DBQuery) == 0x2828);
 // goes to pMsg as {BYTE 1, row bytes}; before the first row pJob->WriteRowHeader(pMsg) runs.
 // Always 1 (keep reading).
 template <class T>
-int AQ_WriteQueryRow(T* pJob, ServerFramework::CMassiveMsg* pMsg, DWORD dwQuery)
+int AQ_WriteQueryRow(T* pJob, ServerFramework::CMassiveMsg* pMsg, DWORD_PTR dwQuery)
 {
-    AQ_DBQuery* pQuery = (AQ_DBQuery*)(DWORD_PTR)dwQuery;
+    AQ_DBQuery* pQuery = (AQ_DBQuery*)dwQuery;
     BYTE byRow = 1;
     if (pQuery->m_bRowFetched)
     {
         pMsg->Write(&byRow, 1);
-        pMsg->Write(pQuery->m_pBuffer, (int)(DWORD_PTR)pQuery->m_pUserData);
+        pMsg->Write(pQuery->m_pBuffer, (int)(INT_PTR)pQuery->m_pUserData);
         return 1;
     }
     if (pQuery->m_bNoRow)

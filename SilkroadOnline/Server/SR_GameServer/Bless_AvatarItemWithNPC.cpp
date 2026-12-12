@@ -95,13 +95,13 @@ WORD CBless_AvatarItemWithNPC::Execute(DWORD* pdwFlags)
     return 1;
 }
 
-WORD CBless_AvatarItemWithNPC::Init(DWORD dwSlot, CGItem* pItem, std::string strText)
+WORD CBless_AvatarItemWithNPC::Init(DWORD_PTR dwSlot, CGItem* pItem, std::string strText)
 {
     if (!pItem)
         return BLESS_AVATAR_ERR_FAILED;
     if (pItem->GetRentType() && pItem->GetRentState() != 1)
         return BLESS_AVATAR_ERR_NO_ITEM;
-    SetSlot(dwSlot);
+    SetSlot((DWORD)dwSlot);
     SetItem(pItem);
     SetText(strText);
     return 1;

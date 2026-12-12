@@ -130,6 +130,7 @@
 #include "SR_GameServer/TJ_CharParamKeeper.h"      // CHAR_PARAM_CODE_THP
 #include "SR_GameServer/TJ_CompositeItemKeeper.h"   // COMPOSITE_WORK_*
 #include "SR_GameServer/Region.h"                 // CRegion::m_pRef, m_wTime
+#include "SR_GameServer/SkillData.h"
 
 // GObjPC_Quest.cpp: the quest, spot and catch slots of CGObjPC (0x4ECE50 .. 0x4ED660, 0x4ED100
 // .. 0x4ED160, 0x4EF030, 0x4F03B0 .. 0x4F0400). Most of them hand their arguments to the quest
@@ -255,9 +256,9 @@ inline CInstancePC* PCRecord(CInstanceObj* pRecord)
 
 // The guild member of a player (+0x1CBC): +0x48 the highest, +0x4C the average level of the
 // members (read by the shared tails 0x5D0F40 / 0x5D0F30).
-inline int GuildMember_GetInt(void* pGuildMember, int nOffset)
+inline const CGuildCommon* PC_GetGuildData(const void* pGuild)
 {
-    return *(int*)((BYTE*)pGuildMember + nOffset);
+    return (const CGuildCommon*)pGuild;
 }
 
 // 57.29578018188477 (dbl_B45C38): radians to degrees.
@@ -527,7 +528,7 @@ inline CDBTable* PC_ShardTable(unsigned int nIndex)
 
 inline RefMagicOptTables* PC_MagicOptTables()
 {
-    return (RefMagicOptTables*)((BYTE*)GetSingleton_CGameReferenceData() + 0x268);
+    return &GetSingleton_CGameReferenceData()->m_MagicOpt;
 }
 
 // The double of an unsigned DWORD (fild and the 2^32 correction of the original).
@@ -543,12 +544,12 @@ inline double PC_UnsignedToDouble(DWORD dw)
 // the death penalty.
 inline __int64 LevelRow_GetExp(const BYTE* pRow)
 {
-    return *(const __int64*)(pRow + 0x08);
+    return ((const RefLevelData*)pRow)->Exp_C;
 }
 
 inline int LevelRow_GetPenaltyBase(const BYTE* pRow)
 {
-    return *(const int*)(pRow + 0x1C);
+    return ((const RefLevelData*)pRow)->GUST_Mob_Exp;
 }
 
 const char s_szGObjPCFile[] =
@@ -615,14 +616,7 @@ void ApplyExpPenalty(CGObjPC* pPC, int nBase, int nLoss, int nLine)
 // original: the capacity and the lock are asserted, the byte written anyway).
 void EventArg_WriteBYTE(CGameEventArg& arg, BYTE byValue)
 {
-    if (arg.m_dwPos + 1 > arg.m_dwCapacity)
-        BSAssertFail();
-    if (arg.m_bLocked == 1)
-        BSAssertFail();
-    arg.m_bWritten = 1;
-    arg.m_abData[arg.m_dwPos] = byValue;
-    arg.m_dwPos += 1;
-    arg.m_dwSize += 1;
+    arg.WriteBYTE(byValue);
 }
 
 // The skill of the code name.
@@ -641,7 +635,7 @@ const WORD ERROR_NO_INTERACTION = 0x1C0D;
 // The timed job of a service entry (+0x14).
 inline void* ServiceEntry_GetTimedJob(CTimedJob* pEntry)
 {
-    return *(void**)((BYTE*)pEntry + 0x14);
+    return static_cast<CTJ_CompositeItemKeeper*>(pEntry)->m_pWork;
 }
 
 // The messages of the network engine (vf18 / vf19 of 0xC8258C).
@@ -681,7 +675,7 @@ inline void PCTransform_Clear(PC_TRANSFORM* pTransform)
 // The type of the reference object (+0x80).
 inline WORD Ref_GetTypeID(const void* pRef)
 {
-    return *(const WORD*)((const BYTE*)pRef + 0x80);
+    return ((const RefObjCommon*)pRef)->TypeID;
 }
 
 // The inventory slots an item record of slot 141 / sub_4EF8B0 may change (13 .. 111).
@@ -897,10 +891,10 @@ QUERY_RESULT OnStorageUpdated(CGObjPC* pPC, AQ_Base* pBase)
             WORD wRegionID;
             const BYTE* pStruct =
                 GetSingleton_CGameReferenceData()->FindNearestStruct(pPC->GetRegionID(&wRegionID));
-            WORD wStructRegion = **(const WORD* const*)(pStruct + 0x20);
-            float x = (float)*(const short*)(pStruct + 0x26);
-            float y = (float)*(const short*)(pStruct + 0x28);
-            float z = (float)*(const short*)(pStruct + 0x2A);
+            WORD wStructRegion = *(const WORD*)((const RefTeleportRow*)pStruct)->pGenRegion;
+            float x = (float)((const RefTeleportRow*)pStruct)->GenPos_X;
+            float y = (float)((const RefTeleportRow*)pStruct)->GenPos_Y;
+            float z = (float)((const RefTeleportRow*)pStruct)->GenPos_Z;
             GOBJ_POSITION pos;
             DWORD* pdwWorld = (DWORD*)pPC->GetWorldID(&pos);
             pPC->MoveTo(pdwWorld, wStructRegion, x, y, z, 2);
@@ -1283,7 +1277,7 @@ QUERY_RESULT OnStorageExpanded(CGObjPC* pPC, AQ_Base* pBase)
     }
     else if (nKind == 3)
     {
-        bySize = ((const BYTE*)pPC->m_pRecord21D8)[0x1C];
+        bySize = (BYTE)((const CInstanceChestInfo*)pPC->m_pRecord21D8)->ChestSize;
         pStorage = &pPC->m_Chest;
         byType = 2;
     }
@@ -1781,7 +1775,7 @@ void CGObjPC::SendTransform()
 }
 
 // The menu context block +0x2018 (six DWORDs; slot 86 returns it).
-DWORD* CGObjPC::MenuContext()
+DWORD_PTR* CGObjPC::MenuContext()
 {
     return m_adw2018;
 }
@@ -1918,7 +1912,7 @@ void SendTeleportError(CGObjPC* pPC, CMsg* pMsg, WORD wError)
 }
 
 // The end of a teleport: the log, the event of the request and the answer 1.
-void SendTeleportDone(CGObjPC* pPC, BYTE byKind, DWORD dwTargetID)
+void SendTeleportDone(CGObjPC* pPC, BYTE byKind, DWORD_PTR dwTargetID)
 {
     GetSingleton_CLogBuilder()->LogChar(NULL, pPC, 11, 3, 0);
     pPC->RaiseEvent2(0x26, byKind, (void*)dwTargetID);
@@ -1937,12 +1931,12 @@ inline const char* TeleLink_GetTargetName(const RefTeleLink* pLink)
 // The region (+0x84) and the position (+0x88) of an object.
 inline const WORD* Obj_Region(const void* pObj)
 {
-    return (const WORD*)((const BYTE*)pObj + 0x84);
+    return &((const CGObj*)pObj)->m_WorldContext.m_Place.wRegionID;
 }
 
 inline const Vector3* Obj_Pos(const void* pObj)
 {
-    return (const Vector3*)((const BYTE*)pObj + 0x88);
+    return (const Vector3*)&((const CGObj*)pObj)->m_WorldContext.m_Place.x;
 }
 
 }  // namespace
@@ -2111,12 +2105,12 @@ CTimedJobManager* CGObjPC::vf374()
 }
 
 // CGObjPC::vf375 (0x4DDBA0): the COS with the ID (+0x0C of its entry), 0 without one.
-int CGObjPC::vf375(DWORD dwArg1)
+INT_PTR CGObjPC::vf375(DWORD dwArg1)
 {
-    BYTE* pEntry = (BYTE*)m_COSManager.FindDataByCOSID(dwArg1);
+    COSData* pEntry = m_COSManager.FindDataByCOSID(dwArg1);
     if (!pEntry)
         return 0;
-    return *(int*)(pEntry + 0x0C);
+    return (INT_PTR)pEntry->m_pCOS;
 }
 
 // sub_4DE260 (the factory's TypeID 1-1): a player from the pool, reset and in use.
@@ -2344,11 +2338,11 @@ void CGObjPC::Reset()
     *(DWORD*)(p2018 + 0x05) = 0;
     *(DWORD*)(p2018 + 0x01) = 0;
     p2018[0] = 0;
-    *(DWORD*)(p2018 + 0x0C) = 0;
-    *(DWORD*)(p2018 + 0x10) = 0;
+    m_adw2018[3] = 0;
+    m_adw2018[4] = 0;
     m_dw22A0 = 0;
     m_dw1CD4 = 0;
-    *(DWORD*)(p2018 + 0x14) = 0;
+    m_adw2018[5] = 0;
     m_dw203C = 0;
     m_dw2178 = 0;
     m_dw217C = 0;
@@ -2734,7 +2728,7 @@ void CGObjPC::OnEnteredWorld()
                 CMsg msg;
                 msg.Reset(0);
                 update.Write(&msg, 0);
-                StorageOperation((DWORD)&msg);
+                StorageOperation((DWORD_PTR)&msg);
             }
         }
     }
@@ -2743,7 +2737,7 @@ void CGObjPC::OnEnteredWorld()
     if (m_EventHandlers.IsEventBlocked(1, 23) != TRUE)
     {
         CGameEventArg arg;
-        arg.WriteDWORD((DWORD)this);
+        arg.WritePtr(this);
         m_EventHandlers.Fire(1, 23, &arg);
     }
     RaiseEvent2(30, 0, NULL);
@@ -2964,7 +2958,7 @@ void CGObjChar::SetJobState(BYTE byValue)
 // pushed): the teleport state (byte 0x10) changes and the state message (kind 11) goes out;
 // with a state below 4 a teleport job runs after the delay (at least 0.1 s). With the state
 // already set, target data of kind 5 (AJ_TARGET_POINT) is freed.
-void CGObjChar::SetTeleportState(DWORD dwData, BYTE b2, BYTE b3, float f, DWORD dw)
+void CGObjChar::SetTeleportState(DWORD_PTR dwData, BYTE b2, BYTE b3, float f, DWORD dw)
 {
     CGObjPC* pPC = AsPC(this);
     void* pTarget = (void*)dwData;
@@ -3082,7 +3076,7 @@ void CGObjPC::SetStateByte14(BYTE byValue)
 // disconnects the player, reason 4). The chest info record is taken from the data. FALSE on any
 // failure.
 BOOL CGObjPC::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                         DWORD dwArg4, DWORD dwArg5)
+                         DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     CMsg* pMsg = (CMsg*)dwArg4;
     PCData* pData = (PCData*)dwArg5;
@@ -3116,7 +3110,7 @@ BOOL CGObjPC::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pReco
     }
     if (!m_QuestManager.Init(this, &pData->m_listQuest) ||
         !m_TimedJobMgr.Init(this, &pData->m_listTimedJob) ||
-        !m_StaticAvatar.Take(&pData->m_listStaticAvatar, (DWORD)this) ||
+        !m_StaticAvatar.Take(&pData->m_listStaticAvatar, (DWORD_PTR)this) ||
         !m_Trijob.Init(this, pData->m_pTrijob, pData->m_pSafeTrade))
     {
         return FALSE;
@@ -3183,7 +3177,7 @@ BOOL CGObjPC::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pReco
         return FALSE;
     m_pRecord21D8 = pData->m_pChestInfo;
     pData->m_pChestInfo = NULL;
-    if (!m_Inventory.AttachLinkedStorageToItem((DWORD)pData))
+    if (!m_Inventory.AttachLinkedStorageToItem((DWORD_PTR)pData))
         return FALSE;
     return CreateAlchemyMeritOps() != 0;
 }
@@ -3339,7 +3333,7 @@ BOOL CGObjPC::OnChestLoaded(PCData* pData)
                            (PCDATA_ITEM_ENTRY*)pSlots))
         return FALSE;
     pPC->m_Chest.RefreshEngagedCOSItem(&pData->m_vecCharData);
-    pPC->m_Chest.AttachLinkedStorageToItem((DWORD)pData);
+    pPC->m_Chest.AttachLinkedStorageToItem((DWORD_PTR)pData);
     pPC->m_nChestGold = ((__int64)pData->m_dwGoldHigh << 32) | pData->m_dwGoldLow;
     pPC->SendChest();
     return TRUE;
@@ -3587,7 +3581,7 @@ void CGObjPC::GetReturnPoint(WORD* pwRegion, Vector3* pPos, DWORD* pdwWorld)
     const BYTE* pRefObj = (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(nGate);
     if (pRefObj)
     {
-        const void* pTeleport = *(const void* const*)(pRefObj + 0x190);
+        const void* pTeleport = ((const RefObjCommon*)pRefObj)->pTeleport;
         if (pTeleport)
         {
             CGObjPC::GetTeleportPoint(pTeleport, pwRegion, pPos, pwWorld);
@@ -3671,7 +3665,8 @@ int CGObjPC::MoveTo(DWORD* pdwWorldRegion, WORD wRegionID, float x, float y, flo
         MapFindValue(GetSingleton_CGameReferenceData()->GetRegionMap(), wRegionID);
     if (!pRegion)
         return 0;
-    WORD wServerID = CGame::GetGameServerIDByIndex(*((const BYTE*)pRegion + 0x10));
+    WORD wServerID =
+        CGame::GetGameServerIDByIndex((BYTE)((const RefRegionRow*)pRegion)->AssocServer);
     if (!GetSingleton_CGame()->IsGameServerOnline(wServerID))
         return 0;
 
@@ -3739,8 +3734,8 @@ void CGObjPC::OnKill(const BYTE* pAttack, CGObjChar* pTarget, CGObjChar* pHit)
     if (pTarget->IsPC() == 1)
     {
         DWORD dwKind;
-        if (pAttack && *(const DWORD*)(pAttack + 0x5C))
-            dwKind = *(const DWORD*)(pAttack + 0x5C);
+        if (pAttack && ((const Skill::sAbnormalStatus*)pAttack)->dwPvPValue)
+            dwKind = ((const Skill::sAbnormalStatus*)pAttack)->dwPvPValue;
         else
             dwKind = CGObjPC::GetAbnormalPvPValue(this, pTarget);
         switch (dwKind)
@@ -3763,15 +3758,15 @@ void CGObjPC::OnKill(const BYTE* pAttack, CGObjChar* pTarget, CGObjChar* pHit)
                 int nLevel = pLower->GetLevel();
                 const BYTE* pLevel =
                     GetSingleton_CGameReferenceData()->GetLevelData(nLevel);
-                vf421((DWORD)pTarget, 3 * *(const DWORD*)(pLevel + 0x1C));
-                GetSingleton_CLogBuilder()->LogChar(NULL, this, 0x13, (DWORD)pTarget, 1);
+                vf421((DWORD_PTR)pTarget, 3 * (DWORD)((const RefLevelData*)pLevel)->GUST_Mob_Exp);
+                GetSingleton_CLogBuilder()->LogChar(NULL, this, 0x13, (DWORD_PTR)pTarget, 1);
             }
             break;
         }
         case 3:
             if (GetCurHP() > 0)
             {
-                if (!CallController8((int)pTarget))
+                if (!CallController8((INT_PTR)pTarget))
                 {
                     OffsetTotalPK(1, FALSE);
                     int nTotalPK = ((CInstancePC*)m_pRecord)->TotalPK;
@@ -3782,13 +3777,13 @@ void CGObjPC::OnKill(const BYTE* pAttack, CGObjChar* pTarget, CGObjChar* pHit)
                         nDailyPK = 2 * (abs(nDiff) / 5) + 1;
                     OffsetDailyPK(nDailyPK, TRUE);
                 }
-                GetSingleton_CLogBuilder()->LogChar(NULL, this, 0x13, (DWORD)pTarget, 3);
+                GetSingleton_CLogBuilder()->LogChar(NULL, this, 0x13, (DWORD_PTR)pTarget, 3);
             }
             break;
         case 5:
             GetSingleton_CGuildManager();
             CGuildManager::OnWarKill(pHit, this, (CGObjPC*)pTarget);
-            GetSingleton_CLogBuilder()->LogChar(NULL, this, 0x13, (DWORD)pTarget, 5);
+            GetSingleton_CLogBuilder()->LogChar(NULL, this, 0x13, (DWORD_PTR)pTarget, 5);
             break;
         }
         return;
@@ -3812,7 +3807,7 @@ void CGObjPC::OnKill(const BYTE* pAttack, CGObjChar* pTarget, CGObjChar* pHit)
 // CGObjPC::vf322 (0x4E27C0): the player dealt damage to pTarget (a COS stands for its owner):
 // a kill (dwArg2) goes to sub_4E1F60 with the attack dwArg3, a player becomes a PK partner
 // (sub_4E25C0 with 1), byte 0x0D gets 1 and the state 0x13 ends.
-void CGObjPC::OnDamageDealt(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+void CGObjPC::OnDamageDealt(DWORD_PTR dwArg1, DWORD dwArg2, DWORD_PTR dwArg3)
 {
     CGObjChar* pHit = (CGObjChar*)dwArg1;
     if (!pHit)
@@ -3845,7 +3840,7 @@ BYTE CGObjPC::GetRelationMask(DWORD* pdwLast)
     BYTE byMask = 0x10;
     if (pdwLast)
         *pdwLast = 0x10;
-    if (pGuild && *((BYTE*)pGuild + 0x44) > 0)
+    if (pGuild && (BYTE)PC_GetGuildData(pGuild)->m_mapHostile.size() > 0)
     {
         byMask = 0x18;
         if (pdwLast)
@@ -4020,7 +4015,7 @@ void CGObjPC::OnAttackPC(CGObjChar* pOther, int nFlag)
         return;
     if (!nFlag)
         return;
-    if (CallController8((int)pB) && pB->m_map2030.size() == 0)
+    if (CallController8((INT_PTR)pB) && pB->m_map2030.size() == 0)
         return;
     RefreshPartner(this, pB->m_dwGameID);
     if (m_pLifeState[PC_STATE_PK] == 0)
@@ -4190,7 +4185,7 @@ void CGObjPC::UpdateExpRates()
 
 // CGObjPC::vf349 (0x4E12E0): the inventory with the size of the record (asserted not below the
 // loaded slots), type 0, the items, binding options and rent infos of the data.
-int CGObjPC::CreateInventory(DWORD dwArg1)
+int CGObjPC::CreateInventory(DWORD_PTR dwArg1)
 {
     CharData* pData = (CharData*)dwArg1;
     int nSize = PCRecord((CInstanceObj*)pData->m_pRecord)->InventorySize;
@@ -4203,7 +4198,7 @@ int CGObjPC::CreateInventory(DWORD dwArg1)
 
 // CGObjPC::vf352 (0x4E1340): the avatar inventory, 5 slots of type 5 (more loaded slots
 // assert); a failure is logged.
-int CGObjPC::CreateAvatarInventory(DWORD dwArg1)
+int CGObjPC::CreateAvatarInventory(DWORD_PTR dwArg1)
 {
     CharData* pData = (CharData*)dwArg1;
     std::vector<DWORD>* pSlots = &pData->m_vecAvatarSlot;
@@ -4336,7 +4331,7 @@ void CGObjPC::RegenerateHPMP()
     {
         int nDamage = (int)(GetMaxHP() * 0.019999999552965164);   // dbl_B45EC8, (float)0.02
         if (GetSingleton_CGame()->m_pTownGuard)
-            TakeDamage((int)GetSingleton_CGame()->m_pTownGuard, nDamage, 0, 0x400, 0);
+            TakeDamage((INT_PTR)GetSingleton_CGame()->m_pTownGuard, nDamage, 0, 0x400, 0);
         return;
     }
     if (m_AbnormalStatus.m_dwMask & 0x20)
@@ -4372,7 +4367,7 @@ BOOL CGObjPC::RandomizeSpawnPlace(GOBJ_PLACE* pPlace, BYTE byRace, GOBJ_PLACE* p
     {
         if (!g_pGameReferenceData)
             BSAssertFail();
-        TeleportMapView& map = *(TeleportMapView*)((BYTE*)g_pGameReferenceData + 0xB8);
+        TeleportMapView& map = (TeleportMapView&)g_pGameReferenceData->m_mapTeleport;
         DWORD dwCount = (DWORD)map.size();
         if (!dwCount)
             return FALSE;
@@ -4475,7 +4470,7 @@ void CGObjPC::PostInitialize()
         SetSpeedMode(1);
     }
     CReferenceData* pRef = GetSingleton_CGameReferenceData();
-    m_dw1CB0 = (DWORD)pRef->GetLevelData(GetLevel());
+    m_dw1CB0 = (DWORD_PTR)pRef->GetLevelData(GetLevel());
 }
 
 // sub_4E3760 (item in eax, owner pushed; the inventory operations slot 31, CGObjPC::vf312,
@@ -4521,16 +4516,16 @@ void CGObjPC::RemoveItemParamEntries(CGItem* pItem, int nMode)
         BSAssertFail();
     CParamKeeper* pParam = &m_Param;
     if ((char)nMode == 1)
-        pParam->RemoveFromAll((DWORD)pItem);
+        pParam->RemoveFromAll((DWORD_PTR)pItem);
     else
-        pParam->RemoveFromAllAndNotify((DWORD)pItem);
+        pParam->RemoveFromAllAndNotify((DWORD_PTR)pItem);
     CGCharSkillBlock* pSkillBlock = &m_SkillBlock;
     pSkillBlock->RemoveItemResists(pItem);
     if (pItem->IsSetItem())
     {
-        DWORD dwSet = *(const DWORD*)((const BYTE*)pItem->m_pRecord->m_pRefObj + 0x1AC);
+        DWORD dwSet = (DWORD)((const RefObjItem*)pItem->m_pRecord->m_pRefObj)->SetID;
         pParam->RemoveFromAllAndNotify(dwSet);
-        pSkillBlock->RemoveItemResists((CGItem*)dwSet);
+        pSkillBlock->RemoveItemResists((CGItem*)(DWORD_PTR)dwSet);
     }
 
     if (pItem->IsWeapon() == 1)
@@ -4623,10 +4618,10 @@ void CGObjPC::PrepareEnterWorld()
     const BYTE* pQuest = g_pQuestManager->FindQuestByName("QEVENT_GUIDE");
     if (!pQuest)
         BSAssertFail();
-    const BYTE* pData = m_QuestManager.FindQuestData(*(const DWORD*)(pQuest + 4));
+    const BYTE* pData = m_QuestManager.FindQuestData((DWORD)((const RefQuest*)pQuest)->ID);
     __int64 nValue;
     if (pData)
-        nValue = *(const __int64*)(pData + 0x11);
+        nValue = ((const sQuestManagerData*)pData)->m_nQuestData1;
     else
         nValue = 0;
     stream.Write<__int64>(nValue);        // ByteStream_WriteQword
@@ -4880,7 +4875,7 @@ int CGObjPC::Sub4E43E0()
 // (sub_4E4340) and save up; with donor buffs the points of the first one are taken.
 void CGObjPC::OnGainExpInCamp(int* pnExp, int* pnLeft, int* pnTaken, DWORD* pdwDonor, BYTE byKind)
 {
-    if (byKind == 2 && ((const BYTE*)m_pRecord)[0x66] >= 40)
+    if (byKind == 2 && ((const CInstancePC*)m_pRecord)->MaxLevel >= 40)
         return;
     if (Sub4E43E0() == 1)
     {
@@ -5129,11 +5124,10 @@ void CGObjPC::PayGold100000()
 // the guild's record +8 is his ID); 0 without a guild.
 int CGObjPC::CompareMyAndGuildMaster()
 {
-    BYTE* pGuild = (BYTE*)m_pGuildMember;
+    const CGuildCommon* pGuild = PC_GetGuildData(m_pGuildMember);
     if (!pGuild)
         return 0;
-    const BYTE* pRecord = *(const BYTE* const*)(pGuild + 8);
-    return (DWORD)GetID64() == *(const DWORD*)(pRecord + 0x1C);
+    return (DWORD)GetID64() == (DWORD)pGuild->m_pMasterRecord->CharID;
 }
 
 // sub_4E4D00: the Hwan count (RemainHwanCount 0 .. 5) offset by nValue (a gain not while the
@@ -5221,13 +5215,13 @@ void CGObjPC::SetLevel(BYTE byOldLevel, BYTE byLevel)
             const BYTE* pQuest =
                 g_pQuestManager->FindQuestByName(pRow->Name.c_str());
             if (pQuest)
-                m_QuestManager.PrepareQuestData(*(const DWORD*)(pQuest + 4));
+                m_QuestManager.PrepareQuestData((DWORD)((const RefQuest*)pQuest)->ID);
         }
     }
 
     if (!g_pGameReferenceData)
         BSAssertFail();
-    m_dw1CB0 = (DWORD)g_pGameReferenceData->GetLevelData(nLevel);
+    m_dw1CB0 = (DWORD_PTR)g_pGameReferenceData->GetLevelData(nLevel);
     if (byLevel > byOldLevel)
     {
         int nHP = GetMaxHP() - GetCurHP();
@@ -5286,10 +5280,10 @@ void CGObjPC::SetLevel(BYTE byOldLevel, BYTE byLevel)
 // above 110 it is dropped. Below level 140 the experience raises levels (row by row) or lowers
 // one level; every 400 skill experience is a skill point (guild members gather every 10 for the
 // guild). The save, the log 0x17 and 0x3056 follow.
-BOOL CGObjPC::OffsetExpPoint(int nArg1, DWORD dwValue, int nArg3, int nArg4, int nArg5,
-                             int nArg6)
+BOOL CGObjPC::OffsetExpPoint(int nArg1, DWORD_PTR dwValue, int nArg3, int nArg4, int nArg5,
+                             INT_PTR nArg6)
 {
-    __int64 nExp = (__int64)(((unsigned __int64)(DWORD)nArg3 << 32) | dwValue);
+    __int64 nExp = (__int64)(((unsigned __int64)(DWORD)nArg3 << 32) | (DWORD)dwValue);
     __int64 nSkillExp = (__int64)(((unsigned __int64)(DWORD)nArg5 << 32) | (DWORD)nArg4);
     const DWORD* pdwBonus = (const DWORD*)nArg6;
 
@@ -5500,12 +5494,12 @@ int CGObjPC::vf397(DWORD dwArg1)
 }
 
 // CGObjPC::vf340 / vf341 (0x4E5980 / 0x4E59A0): the extra values 4 / 3 of the source.
-int CGObjPC::GetUserExtra4(DWORD dwArg1)
+int CGObjPC::GetUserExtra4(DWORD_PTR dwArg1)
 {
     return (BYTE)PCCmdSource(this)->GetExtra(4, (DWORD*)dwArg1);
 }
 
-int CGObjPC::GetUserExtra3(DWORD dwArg1)
+int CGObjPC::GetUserExtra3(DWORD_PTR dwArg1)
 {
     return (BYTE)PCCmdSource(this)->GetExtra(3, (DWORD*)dwArg1);
 }
@@ -5640,7 +5634,7 @@ void CGObjPC::WriteStateToStream(CByteStream* pStream, int nMode)
                     if (pAlliance)
                         dwAllianceCrest = (DWORD)pAlliance->GetCurCrestRevChecked();
                 }
-                byFlag = *((BYTE*)m_pGuildMember + 0x44) == 0;
+                byFlag = (BYTE)PC_GetGuildData(m_pGuildMember)->m_mapHostile.size() == 0;
             }
             pStream->Write<DWORD>(GetGuildID());
             pStream->WriteString(strNickname.c_str());
@@ -5663,7 +5657,7 @@ void CGObjPC::WriteStateToStream(CByteStream* pStream, int nMode)
         {
             AsyncJob* pJob = m_AsyncJobMgr.FindJob(ASYNC_JOB_STATE13);
             if (pJob)
-                byValue = (BYTE)(int)*(float*)((BYTE*)pJob + 0x10);
+                byValue = (BYTE)(int)((AJStateChanger*)pJob)->m_fTimer;
         }
         pStream->Write<BYTE>(byValue);
     }
@@ -5774,7 +5768,7 @@ BOOL CGObjPC::BackupData(int nArg1, int nArg2)
 // 0x80 the base, 0x40 the inventory, always the COS, 0x10 the quests, 0x01 the chest, 0x100 the
 // timed jobs, 0x200 the position, 0x400 the trijob block, 0x800 the client configuration. The
 // CharID of the record is asserted.
-void CGObjPC::BackupDB(int nArg1, int nArg2, DWORD dwGameID)
+void CGObjPC::BackupDB(INT_PTR nArg1, int nArg2, DWORD dwGameID)
 {
     if (!PCRecord(this)->CharID)
         BSAssertFail();
@@ -5783,7 +5777,7 @@ void CGObjPC::BackupDB(int nArg1, int nArg2, DWORD dwGameID)
         CGObjChar::BackupDB(nArg1, nArg2, 0);
     if (nArg2 & 0x40)
         m_Inventory.CollectUpdateQueries(pList);
-    m_COSManager.BackupDB((int)pList, (BYTE)nArg2, dwGameID);
+    m_COSManager.BackupDB((INT_PTR)pList, (BYTE)nArg2, dwGameID);
     if (nArg2 & 0x10)
         m_QuestManager.CollectUpdateQueries(pList);
     if (nArg2 & 0x01)
@@ -5800,7 +5794,7 @@ void CGObjPC::BackupDB(int nArg1, int nArg2, DWORD dwGameID)
 
 // CGObjPC::vf311 (0x4E67E0): a dead player (life state 2) gets the penalty of his killer (the
 // ID +0x22A0, else the last attacker).
-void CGObjPC::OnDeath(DWORD dwArg1)
+void CGObjPC::OnDeath(DWORD_PTR dwArg1)
 {
     if (GetLifeState() != 2)
         return;
@@ -5898,7 +5892,7 @@ void CGObjPC::DeathPenalty(CGObjChar* pKiller)
         int nExp = g_pFormulae->CalcPCExp(this, pKiller);
         if (bNotGuildWar && bMurderer)
             nExp += nExp;
-        static_cast<CGObjPC*>(pKiller)->vf421((DWORD)this, (DWORD)nExp);
+        static_cast<CGObjPC*>(pKiller)->vf421((DWORD_PTR)this, (DWORD)nExp);
     }
 
     if (GetLevel() > DEATH_PENALTY_MIN_LEVEL)
@@ -5966,7 +5960,7 @@ void CGObjPC::DeathPenalty(CGObjChar* pKiller)
                 CMsg msg;
                 msg.Reset(0);
                 update.Write(&msg, 0);
-                StorageOperation((DWORD)&msg);
+                StorageOperation((DWORD_PTR)&msg);
             }
         }
     }
@@ -5998,7 +5992,7 @@ void CGObjPC::SiegeDeathPenalty(CGObjChar* pKiller)
         if (!g_pFormulae)
             BSAssertFail();
         int nExp = g_pFormulae->CalcPCExp(this, pKiller);
-        static_cast<CGObjPC*>(pKiller)->vf421((DWORD)this, (DWORD)nExp);
+        static_cast<CGObjPC*>(pKiller)->vf421((DWORD_PTR)this, (DWORD)nExp);
     }
     if (GetLevel() <= DEATH_PENALTY_MIN_LEVEL || !pKiller)
         return;
@@ -6022,7 +6016,7 @@ void CGObjPC::SiegeDeathPenalty(CGObjChar* pKiller)
 // CGObjPC::vf332 (0x4E6F30): the DWORD +0x1C of the object +0x1CB0.
 int CGObjPC::GetRefObjDword250()
 {
-    return *(int*)((BYTE*)m_dw1CB0 + 0x1C);
+    return (int)((const RefLevelData*)m_dw1CB0)->GUST_Mob_Exp;
 }
 
 // CGObjPC::vf218 (0x4E6F40): the base, then the connection closed with reason 4. The original
@@ -6276,7 +6270,7 @@ void CGObjPC::OnQuerySucceeded(AQ_Base* pJob)
 // CGObjPC::vf329 (0x4E8F20): a new COS of the reference object (dwArg1) for the item (dwArg2,
 // asserted to be an item; 2) by an AQ_COSManipulator of kind 0; *(WORD*)dwArg3 gets 1 or
 // 0x1811.
-int CGObjPC::vf329(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+int CGObjPC::vf329(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD_PTR dwArg3)
 {
     CGItem* pItem = (CGItem*)dwArg2;
     WORD* pwResult = (WORD*)dwArg3;
@@ -6307,7 +6301,7 @@ int CGObjPC::vf329(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
 // alive (0x1889); an unknown COS is loaded (1). A known one is stored again unless the player
 // rides and it can be ridden (0x1896) or it is not within 100 in a near region (0x1897); 1, or 2
 // when it cannot be stored.
-int CGObjPC::vf330(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+int CGObjPC::vf330(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD_PTR dwArg3)
 {
     CharData* pData = (CharData*)dwArg1;
     WORD* pwResult = (WORD*)dwArg3;
@@ -6321,23 +6315,22 @@ int CGObjPC::vf330(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
         *pwResult = COS_ERROR_NOT_ALIVE;
         return 0;
     }
-    DWORD dwCOSID = *(DWORD*)((BYTE*)pData->m_pRecord + 0x20);
+    DWORD dwCOSID = (DWORD)((CInstanceCOS*)pData->m_pRecord)->ID;
     CGObjPC_COSManager* pMgr = &m_COSManager;
-    BYTE* pEntry = (BYTE*)pMgr->FindDataByCOSID(dwCOSID);
+    COSData* pEntry = pMgr->FindDataByCOSID(dwCOSID);
     if (!pEntry)
     {
         pMgr->PostLoadJob(dwCOSID, dwArg2);
         *pwResult = 1;
         return 1;
     }
-    CGObj* pCOS = *(CGObj**)(pEntry + 0x0C);
+    CGObj* pCOS = GObj_Cast(pEntry->m_pCOS);
     if (m_pLifeState[0x0E] == 1 && pCOS->CanBeVehicle() == 1)
     {
         *pwResult = COS_ERROR_RIDING;
         return 0;
     }
-    const BYTE* pCOSPlace = (const BYTE*)&pCOS->m_WorldContext.m_dw08;
-    const WORD* pCOSRegion = (const WORD*)(pCOSPlace + 0x08);
+    const WORD* pCOSRegion = Obj_Region(pCOS);
     const WORD* pRegion = &m_WorldContext.m_wRegionID;
     if (!RegionID::IsNear(pRegion, pCOSRegion))
     {
@@ -6345,7 +6338,7 @@ int CGObjPC::vf330(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
         return 0;
     }
     Vector3 vOffset;
-    RegionID::GetOffsetXZ(&vOffset, &m_WorldContext.m_vPos, (const Vector3*)(pCOSPlace + 0x0C),
+    RegionID::GetOffsetXZ(&vOffset, &m_WorldContext.m_vPos, Obj_Pos(pCOS),
                        pRegion, pCOSRegion);
     if (!(vOffset.Length() < COS_STORE_DISTANCE))
     {
@@ -6365,12 +6358,12 @@ int CGObjPC::vf330(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
 // The slot calls GItemCOSSummoner.cpp uses.
 BOOL CGObjPC::SummonNewCOS(const RefObjCommon* pRefCOS, CGItem* pItem, WORD* pwResult)
 {
-    return vf329((DWORD)pRefCOS, (DWORD)pItem, (DWORD)pwResult);
+    return vf329((DWORD_PTR)pRefCOS, (DWORD_PTR)pItem, (DWORD_PTR)pwResult);
 }
 
 void CGObjPC::SummonCOS(CharData* pData, CGItem* pItem, WORD* pwResult)
 {
-    vf330((DWORD)pData, (DWORD)pItem, (DWORD)pwResult);
+    vf330((DWORD_PTR)pData, (DWORD_PTR)pItem, (DWORD_PTR)pwResult);
 }
 
 void CGObjPC::OnQueryFailed(AQ_Base* pBase)
@@ -6385,7 +6378,7 @@ void CGObjPC::OnQueryFailed(AQ_Base* pBase)
         BYTE byOperation = pJob->m_Update.m_byOperation;
         if (byOperation != 7 && byOperation != 0x0A && byOperation != 0x12)
             break;
-        CGItem* pItem = (CGItem*)(void*)CGame::FindObjectByID(pJob->m_Update.m_adwParam[2]);
+        CGItem* pItem = (CGItem*)(void*)CGame::FindObjectByID((DWORD)pJob->m_Update.m_adwParam[2]);
         if (!pItem)
             break;
         if ((DWORD_PTR)pItem != pJob->m_Update.m_adwParam[1])
@@ -6410,9 +6403,10 @@ void CGObjPC::OnQueryFailed(AQ_Base* pBase)
     }
     case 18:
     {
-        // BUG(GS-694): the package item job is read as if its update were at +0x28 (the
-        // update of AQ_StorageUpdater); the bytes there are those of its item vectors.
-        const STORAGE_UPDATE* pUpdate = (const STORAGE_UPDATE*)((const BYTE*)pBase + 0x28);
+        // (The original read the update at the offset it has in AQ_StorageUpdater, inside the item
+        // vectors of this job.)
+        const STORAGE_UPDATE* pUpdate =
+            &static_cast<AQ_StorageUpdaterForPacakageItem*>(pBase)->m_Update;
         if (pUpdate->m_byOperation == 0x2B && pUpdate->m_pPC)
             pUpdate->m_pPC->ReleaseTokens();
         break;
@@ -6597,7 +6591,7 @@ void CGObjPC::SendStorageUpdate(DWORD dwOwnerID, STORAGE_UPDATE* pUpdate)
     case 0x0A:
     case 0x12:
     {
-        CGItem* pItem = (CGItem*)(void*)CGame::FindObjectByID(pUpdate->m_adwParam[2]);
+        CGItem* pItem = (CGItem*)(void*)CGame::FindObjectByID((DWORD)pUpdate->m_adwParam[2]);
         if (!pItem)
             break;
         if ((DWORD_PTR)pItem != pUpdate->m_adwParam[1])
@@ -6614,7 +6608,7 @@ void CGObjPC::SendStorageUpdate(DWORD dwOwnerID, STORAGE_UPDATE* pUpdate)
     }
     case 0x09:
     {
-        DWORD dwRefObjID = pUpdate->m_adwParam[1];
+        DWORD_PTR dwRefObjID = pUpdate->m_adwParam[1];
         const RefObjCommon* pRefObj = (const RefObjCommon*)(const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(dwRefObjID);
         if (pRefObj && InstanceItem_IsTypeID(pRefObj->TypeID, 3, 9))
             RaiseEvent2(0x15, 0, (void*)pRefObj->CodeName128.c_str());
@@ -6899,7 +6893,7 @@ void CGObjPC::SetTradeID(DWORD dwTradeID)
 // sub_4EA0D0: the parameters of the query type (jump table 0x4EA149): 2, 3, 7 the value; 4, 8
 // the value and the three DWORDs; 10 three DWORDs the value points to; 1, 5, 6, 9 nothing;
 // other types assert. A job that does not start is deleted.
-BOOL trs_wait_response::Post(BYTE byQueryType, DWORD dwValue, CGObjChar* pTarget,
+BOOL trs_wait_response::Post(BYTE byQueryType, DWORD_PTR dwValue, CGObjChar* pTarget,
                              DWORD dwRequesterID, DWORD dwRequestValue, DWORD dwParam2,
                              DWORD dwParam3, DWORD dwParam4)
 {
@@ -6949,7 +6943,7 @@ BOOL trs_wait_response::Post(BYTE byQueryType, DWORD dwValue, CGObjChar* pTarget
 }
 
 // sub_4E7310
-BOOL transaction::Start()
+INT_PTR transaction::Start()
 {
     if (!g_pOverlappedJobMgr)
         BSAssertFail();
@@ -6992,11 +6986,11 @@ void CGObjPC::SetParty(CParty* pParty)
         m_pLifeState[7] = 0;
 }
 
-// sub_4EA280
+// sub_4EA280: 0 also when the object is not a player; the skill code asks every character of an
+// area (the original read +0x1CB8 of a monster then).
 DWORD CGObjPC::GetPartyID()
 {
-    CGObj* pPC = this;
-    CParty* pParty = PCParty(static_cast<CGObjPC*>(pPC));
+    CParty* pParty = (CParty*)GetParty();
     if (!pParty)
         return 0;
     return pParty->m_dwID;
@@ -7132,7 +7126,7 @@ int CGObjPC::GainKillExp(CGObjChar* pTarget, DWORD dwDamage, float fRate, int nF
             }
         }
         OffsetExpPoint((int)pTarget->m_dwGameID, (DWORD)nExp, (int)(nExp >> 32), nSP, nSP >> 31,
-                       (int)&dwCampValue);
+                       (INT_PTR)&dwCampValue);
     }
     m_COSManager.ShareExpWithGoldPet(pTarget, dwDamage, fRate, nExpBonus, nSpBonus,
                                      (BYTE)nFlags);
@@ -7284,7 +7278,7 @@ BYTE CGObjPC::GetGuildByte44()
 {
     if (!m_pGuildMember)
         return 0;
-    return *((BYTE*)m_pGuildMember + 0x44);
+    return (BYTE)PC_GetGuildData(m_pGuildMember)->m_mapHostile.size();
 }
 
 // sub_4EA590
@@ -7303,7 +7297,7 @@ BOOL CGObjPC::GetGuildName(std::string* pstrName)
     pstrName->erase();
     if (m_pGuildMember)
         ((CGuild*)m_pGuildMember)->GetName(*pstrName);
-    return (BOOL)m_pGuildMember;
+    return m_pGuildMember != NULL;
 }
 
 // sub_4EA2F0: game ID, guild ID, guild name, nickname in the guild, CurCrestRev of the guild,
@@ -7345,7 +7339,7 @@ void CGObjPC::SendGuildInfo()
     *pMsg << dwAllianceCrest;
     BYTE byAuthority = pMember->GetSiegeAuthority();
     *pMsg << byAuthority;
-    BYTE byFlag = *((BYTE*)m_pGuildMember + 0x44) == 0;
+    BYTE byFlag = (BYTE)PC_GetGuildData(m_pGuildMember)->m_mapHostile.size() == 0;
     *pMsg << byFlag;
     SendToRegion(this, pMsg);
 }
@@ -7490,7 +7484,7 @@ BOOL CGObjPC::CheckItemCooldown(int* pnCoolID, CGItem* pItem)
 // The world context controller and the ticks
 
 // sub_4EB590
-int CGObjPC::CallController8(int nValue)
+int CGObjPC::CallController8(INT_PTR nValue)
 {
     void* pController = m_WorldContext.m_pController;
     if (!pController)
@@ -7521,7 +7515,7 @@ BOOL CGObjPC::IsJobEnemyOf(CGObjChar* pOther)
 
 // CGObjPC::vf339 (0x4EB5C0): the other (a COS stands for its owner) must be a player (both
 // asserted).
-int CGObjPC::IsJobEnemy(DWORD dwArg1)
+int CGObjPC::IsJobEnemy(DWORD_PTR dwArg1)
 {
     CGObjChar* pOther = (CGObjChar*)dwArg1;
     if (pOther->IsCOS() != 1 && pOther->IsPC() != 1)
@@ -7834,14 +7828,14 @@ void CGObjPC::OnTick600s()
 
 // CGObjPC::vf220 (0x4EB220): a player of job state 2 with a cart may not leave a region whose
 // info (+0x10) has byte 2 set for one without it (0x300C error 0x0C01, 0).
-int CGObjPC::CanChangeRegion(DWORD dwArg1, DWORD dwArg2)
+int CGObjPC::CanChangeRegion(DWORD_PTR dwArg1, DWORD_PTR dwArg2)
 {
-    BYTE* pNew = (BYTE*)dwArg2;
+    const CRegion* pNew = (const CRegion*)dwArg2;
     if (!pNew)
         return 0;
-    BYTE* pOld = (BYTE*)dwArg1;
-    if (pOld && IHaveCart() && GetJobState() == 2 && (*(BYTE**)(pOld + 0x10))[2] &&
-        !(*(BYTE**)(pNew + 0x10))[2])
+    const CRegion* pOld = (const CRegion*)dwArg1;
+    if (pOld && IHaveCart() && GetJobState() == 2 && pOld->m_pRef->IsBattleField &&
+        !pNew->m_pRef->IsBattleField)
     {
         CMsg* pMsg = AllocMsgForPeer(0x300C);
         WORD wError = 0x0C01;
@@ -7855,7 +7849,7 @@ int CGObjPC::CanChangeRegion(DWORD dwArg1, DWORD dwArg2)
 // CGObjPC::vf421 (0x4EAC40): the experience (sign-extended, no skill experience) of a killed
 // player for its game ID, then the COS of the player share the kill. Returns what is left in
 // eax.
-int CGObjPC::vf421(DWORD dwArg1, DWORD dwArg2)
+int CGObjPC::vf421(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     CGObjChar* pKilled = (CGObjChar*)dwArg1;
     if (!pKilled || !pKilled->IsPC())
@@ -7867,7 +7861,7 @@ int CGObjPC::vf421(DWORD dwArg1, DWORD dwArg2)
 }
 
 // CGObjPC::vf373 (0x4E9440): the job (asserted) gets the player (slot 11), then the result.
-void CGObjPC::OnAsyncQueryResult(DWORD dwArg1, DWORD dwArg2)
+void CGObjPC::OnAsyncQueryResult(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     AQ_Base* pJob = (AQ_Base*)dwArg1;
     if (!pJob)
@@ -8085,12 +8079,12 @@ int CGObjPC::ReloadAmmo(CGItem* pAmmo)
         CMsg msg;
         msg.Reset(0);
         update.Write(&msg, 0);
-        StorageOperation((DWORD)&msg);
+        StorageOperation((DWORD_PTR)&msg);
         return 1;
     }
 
     WORD wResult = 1;
-    if (DelItem_EXT(0, PC_SLOT_SECOND, (DWORD)-1, (DWORD)&wResult, 2, 0))
+    if (DelItem_EXT(0, PC_SLOT_SECOND, (DWORD)-1, (DWORD_PTR)&wResult, 2, 0))
         return 1;
     LogPrintf(0x1000000, "::AutoReloadMagazine() call DelItem_EXT() returned fail!!.");
     Disconnect(4);
@@ -8257,7 +8251,7 @@ BOOL CGObjPC::DismountCOS(WORD* pwResult)
     if (!m_COSManager.Dismount(pwResult))
         return FALSE;
     if (pRide->IsVehicle() == 1)
-        m_COSManager.ReleaseCOSByID(pRide->m_dwGameID, 0, 1, (DWORD)pwResult);
+        m_COSManager.ReleaseCOSByID(pRide->m_dwGameID, 0, 1, (DWORD_PTR)pwResult);
     SendRideState(0, pRide);
     return TRUE;
 }
@@ -8299,8 +8293,8 @@ int CGObjPC::GetWorldLayerEventHandlers2()
 // items, a text and a DWORD. The count is clamped to 0 .. 64 (logged from 64 on); an
 // SN_TALK_COMMON_ACCEPT item becomes SN_TALK_COMMON_MAXQUEST once the player has 33 quests.
 // The first and the sixth argument go into the menu context. 0 when menus are not allowed.
-int CGObjPC::ShowMenu(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4, DWORD dwArg5,
-                      DWORD dwArg6, DWORD dwArg7, DWORD dwArg8)
+int CGObjPC::ShowMenu(DWORD dwArg1, DWORD dwArg2, DWORD_PTR dwArg3, DWORD_PTR dwArg4, DWORD dwArg5,
+                      DWORD_PTR dwArg6, DWORD_PTR dwArg7, DWORD dwArg8)
 {
     MenuContext()[3] = dwArg1;
     MenuContext()[4] = dwArg6;
@@ -8370,14 +8364,14 @@ void CGObjPC::TerminateMenu()
 }
 
 // 86 (0x4ECBB0): the menu context block.
-int CGObjPC::GetMenuContext()
+INT_PTR CGObjPC::GetMenuContext()
 {
-    return (int)MenuContext();
+    return (INT_PTR)MenuContext();
 }
 
 // 206 (0x4EC8C0): 0x3514 (DWORD, BYTE, text); the first and the fourth argument go into the
 // menu context.
-int CGObjPC::ShowRewardWindow(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4)
+int CGObjPC::ShowRewardWindow(DWORD dwArg1, DWORD dwArg2, DWORD_PTR dwArg3, DWORD_PTR dwArg4)
 {
     MenuContext()[3] = dwArg1;
     MenuContext()[4] = dwArg4;
@@ -8465,22 +8459,22 @@ void CGObjPC::OnCmd(CMsg* pMsg)
 // 95 (0x4ECE50)
 int CGObjPC::GetPCGuildMemberAverageLevel()
 {
-    return GuildMember_GetInt(m_pGuildMember, 0x4C);
+    return (int)PC_GetGuildData(m_pGuildMember)->m_dwAvgLevel;
 }
 
 // 96 (0x4ECE60)
 int CGObjPC::GetPCGuildMemberHighestLevel()
 {
-    return GuildMember_GetInt(m_pGuildMember, 0x48);
+    return (int)PC_GetGuildData(m_pGuildMember)->m_dwMaxLevel;
 }
 
 // 97 (0x4ECE70): the quest data +0x11, NULL without the quest.
-int CGObjPC::GetQuestData(DWORD dwArg1)
+INT_PTR CGObjPC::GetQuestData(DWORD dwArg1)
 {
     BYTE* pData = m_QuestManager.FindQuestData(dwArg1);
     if (!pData)
         return 0;
-    return (int)(pData + 0x11);
+    return (INT_PTR)&((sQuestManagerData*)pData)->m_nQuestData1;
 }
 
 // 98 (0x4ECE90): the second and the third argument are not used.
@@ -8509,14 +8503,14 @@ BYTE CGObjPC::GetQuestStatus(DWORD dwArg1)
 
 // 102 (0x4ECF10): the quest of the code name (asserted) gives the ID; the quest is used even
 // when the assert fires.
-BYTE CGObjPC::GetQuestStatusByName(DWORD dwArg1)
+BYTE CGObjPC::GetQuestStatusByName(DWORD_PTR dwArg1)
 {
     if (!g_pQuestManager)
         BSAssertFail();
     const BYTE* pQuest = g_pQuestManager->FindQuestByName((const char*)dwArg1);
     if (!pQuest)
         BSAssertFail();
-    return m_QuestManager.GetQuestStatus(*(const DWORD*)(pQuest + 4));
+    return m_QuestManager.GetQuestStatus((DWORD)((const RefQuest*)pQuest)->ID);
 }
 
 // 103 (0x4ECF50)
@@ -8538,14 +8532,14 @@ WORD CGObjPC::GetQuestAchievementCount(DWORD dwArg1)
 }
 
 // 106 (0x4ECFC0): the first argument is the buffer of the returned date (returned).
-int CGObjPC::GetQuestEndDate(DWORD dwArg1, DWORD dwArg2)
+INT_PTR CGObjPC::GetQuestEndDate(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     m_QuestManager.GetQuestEndDate(dwArg2, (void*)dwArg1);
     return (int)dwArg1;
 }
 
 // 107 (0x4ECFE0)
-WORD CGObjPC::GetQuestAchievementCountByName(DWORD dwArg1)
+WORD CGObjPC::GetQuestAchievementCountByName(DWORD_PTR dwArg1)
 {
     return m_QuestManager.GetAchievementCountByName(dwArg1);
 }
@@ -8569,7 +8563,7 @@ BYTE CGObjPC::GetRecvQuestCount()
 }
 
 // 111 (0x4ED050)
-BOOL CGObjPC::UpdateQuestContentsString(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
+BOOL CGObjPC::UpdateQuestContentsString(DWORD dwArg1, DWORD dwArg2, DWORD_PTR dwArg3, DWORD dwArg4,
                                         DWORD dwArg5, DWORD dwArg6, DWORD dwArg7, DWORD dwArg8,
                                         DWORD dwArg9)
 {
@@ -8597,7 +8591,7 @@ BOOL CGObjPC::UpdateQuestNpcID(DWORD dwArg1, DWORD dwArg2)
 
 // 115 (0x4ED4A0): 0x30EC with the text; the other two arguments are not used. 0 without a
 // message.
-BOOL CGObjPC::SendQuestEventMessage(DWORD dwArg1, DWORD /*dwArg2*/, DWORD /*dwArg3*/)
+BOOL CGObjPC::SendQuestEventMessage(DWORD_PTR dwArg1, DWORD /*dwArg2*/, DWORD /*dwArg3*/)
 {
     CMsg* pMsg = AllocMsgForPeer(0x30EC);
     if (!pMsg)
@@ -8608,7 +8602,7 @@ BOOL CGObjPC::SendQuestEventMessage(DWORD dwArg1, DWORD /*dwArg2*/, DWORD /*dwAr
 
 // 116 (0x4ED180): 0x3026 kind 0x0C (the game ID of the speaking object, the text) to the
 // region of the player.
-BOOL CGObjPC::SendQuestNpcChat(DWORD dwArg1, DWORD dwArg2)
+BOOL CGObjPC::SendQuestNpcChat(DWORD_PTR dwArg1, DWORD_PTR dwArg2)
 {
     DWORD dwGameID = ((CGObj*)dwArg1)->GetGameID();
     CMsg* pMsg = GameMsg_Alloc(0x3026);
@@ -8640,7 +8634,7 @@ BOOL CGObjPC::SendQuestCatchMobResult(DWORD dwArg1, DWORD dwArg2)
 }
 
 // 119 (0x4ED290): the first target is a monster with the code name.
-int CGObjPC::IsCatchMob(DWORD dwArg1)
+int CGObjPC::IsCatchMob(DWORD_PTR dwArg1)
 {
     CGObj* pTarget = GetFirstTarget(this);
     if (!pTarget || !pTarget->IsMonster())
@@ -8653,7 +8647,7 @@ int CGObjPC::IsCatchMob(DWORD dwArg1)
 
 // 120 (0x4ED310): the place and the angle (degrees, truncated) of the targeted monster, which
 // then dies (life state 3). 0 without a monster target.
-int CGObjPC::DeleteMobForCatchQuest(DWORD dwArg1, DWORD dwArg2)
+int CGObjPC::DeleteMobForCatchQuest(DWORD_PTR dwArg1, DWORD_PTR dwArg2)
 {
     CGObj* pTarget = GetFirstTarget(this);
     if (!pTarget || !pTarget->IsMonster())
@@ -8666,7 +8660,7 @@ int CGObjPC::DeleteMobForCatchQuest(DWORD dwArg1, DWORD dwArg2)
 }
 
 // 121 (0x4ED3F0): the second argument is not used.
-int CGObjPC::SpawnCatchCOSForCatchQuest(DWORD dwArg1, DWORD /*dwArg2*/)
+int CGObjPC::SpawnCatchCOSForCatchQuest(DWORD_PTR dwArg1, DWORD /*dwArg2*/)
 {
     CGObj* pCOS = (CGObj*)dwArg1;
     if (pCOS && pCOS->IsCOS())
@@ -8712,23 +8706,23 @@ BYTE CGObjPC::GetEventResultInfo(DWORD dwArg1, DWORD dwArg2)
 }
 
 // 131 (0x4ED4E0)
-int CGObjPC::GetVolatileQuestData(DWORD dwArg1)
+INT_PTR CGObjPC::GetVolatileQuestData(DWORD dwArg1)
 {
     // NULL for an unknown quest (as slot 97).
     BYTE* pData = (BYTE*)m_QuestManager.FindQuestData(dwArg1);
-    return pData ? (int)(pData + 0x21) : 0;
+    return pData ? (INT_PTR)((sQuestManagerData*)pData)->m_ab21 : 0;
 }
 
 // 132 (0x4ED500)
-int CGObjPC::GetVolatileEventData(DWORD dwArg1)
+INT_PTR CGObjPC::GetVolatileEventData(DWORD dwArg1)
 {
     BYTE* pData = (BYTE*)m_QuestManager.FindVolatileEventData(dwArg1);
-    return pData ? (int)(pData + 5) : 0;
+    return pData ? (INT_PTR)((sEventData*)pData)->m_abData : 0;
 }
 
 // 133 (0x4ED520): a spot on the object of the ID (kind 0x82 with the flag, else 2) at its place
 // (the WORD +0x0A of the copy is left unset by the original). 0 without the object.
-int CGObjPC::RegisterSpot_Object(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
+INT_PTR CGObjPC::RegisterSpot_Object(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
                                  DWORD dwArg5)
 {
     CGObjChar* pObj = CGame::FindObjectByID(dwArg2);
@@ -8750,7 +8744,7 @@ int CGObjPC::RegisterSpot_Object(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD
 }
 
 // 134 (0x4ED5D0): a spot of kind 1 at the region (WORD) and the position of the arguments.
-int CGObjPC::RegisterSpot_Position(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
+INT_PTR CGObjPC::RegisterSpot_Position(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
                                    DWORD dwArg5, DWORD dwArg6, DWORD dwArg7)
 {
     GOBJ_PLACE place;
@@ -8779,14 +8773,14 @@ BOOL CGObjPC::UnregisterSpotByQuest(DWORD dwArg1)
 // 137 (0x4ED680): about the items of the code name (a 3-x item) in the inventory (kind 0), the
 // pet (2) or the chest (3), from the first slot (-1: 0): mode 0 the slot of the first one (0xFF
 // none), 1 its count, 2 the number of the items (bInDB the fifth argument). 0 otherwise.
-int CGObjPC::InquireSameItem(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
+int CGObjPC::InquireSameItem(DWORD dwArg1, DWORD_PTR dwArg2, DWORD dwArg3, DWORD dwArg4,
                              DWORD dwArg5)
 {
     std::string strCodeName((const char*)dwArg2, strlen((const char*)dwArg2));
     const RefObjCommon* pRef = (const RefObjCommon*)GetSingleton_CGameReferenceData()->FindObjByCodeName(strCodeName);
     if (!pRef)
         return 0;
-    WORD wTypeID = *(const WORD*)((const BYTE*)pRef + 0x80);
+    WORD wTypeID = pRef->TypeID;
     if ((wTypeID & 2) || (wTypeID & 0x1C) != 0x0C)
         return 0;
 
@@ -8844,7 +8838,7 @@ int CGObjPC::InquireSameItem(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwA
 
 // 138 (0x4ED880): the empty slots of the inventory from slot 13 (kind 0) or of the pet (2);
 // 0x1843 for another kind (kind 3 asserted) or without a usable pet, 0x1807 when there is none.
-BYTE CGObjPC::FindEmptySlotNum(DWORD dwArg1, DWORD dwArg2)
+BYTE CGObjPC::FindEmptySlotNum(DWORD dwArg1, DWORD_PTR dwArg2)
 {
     WORD* pwResult = (WORD*)dwArg2;
     *pwResult = 1;
@@ -8944,9 +8938,9 @@ void CGObjPC::RelayRequestB030(CMsg* pMsg)
 // / -2 item nOptLevel2, the random (bRandomOpt) or the listed magic options, the binding option
 // set of the name; it goes to the database with an AQ_StorageUpdater (result 1, the job;
 // 0x1811 when the job fails, 0x1842 when the record does not become an item).
-int CGObjPC::AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* pdwResult,
-                         int nArg5, int nArg6, int nArg7, int nArg8, int nArg9, int nArg10,
-                         int nArg11, int nArg12)
+INT_PTR CGObjPC::AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* pdwResult,
+                         int nArg5, int nArg6, int nArg7, int nArg8, INT_PTR nArg9, int nArg10,
+                         int nArg11, INT_PTR nArg12)
 {
     WORD* pwResult = (WORD*)pdwResult;
     int bRandomOpt = nArg6;
@@ -8979,7 +8973,7 @@ int CGObjPC::AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* 
         }
     }
     *pwResult = 1;
-    WORD wTypeID = pRef ? *(const WORD*)((const BYTE*)pRef + 0x80) : 0;
+    WORD wTypeID = pRef ? pRef->TypeID : 0;
     if (!pRef || (wTypeID & 2) || (wTypeID & 0x1C) != 0x0C)
     {
         *pwResult = 3;
@@ -9054,7 +9048,7 @@ int CGObjPC::AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* 
             SendItemChange(NULL, bySlot, 8, 0, 0);
         }
         *pwResult = 0x189A;
-        return (int)pItem;
+        return (INT_PTR)pItem;
     }
 
     if (!pOwner || !pStorage)
@@ -9135,7 +9129,7 @@ int CGObjPC::AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* 
             DBRecord_SetColumn(pRecord, info, pRecord->MagParamNum, (BYTE)(nIndex + 1), 5);
             if (pLevel->pDesc->m_dwCode == MAGIC_OPT_DUR_PERCENT)
             {
-                DWORD dwPercent = *(const DWORD*)((const BYTE*)pLevel->pDesc + 0x10);
+                DWORD dwPercent = static_cast<const mfunc_single_value*>(pLevel->pDesc)->m_dwValue;
                 DWORD dwDur = (DWORD)pRecord->Data;
                 int nAdd = (int)(PC_UnsignedToDouble(dwPercent) / 100.0 *
                                  PC_UnsignedToDouble(dwDur));
@@ -9170,7 +9164,7 @@ int CGObjPC::AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* 
     if (bInit && GameDBJob_Post(pJob, 1))
     {
         GetSingleton_CLogBuilder()->LogStorageUpdate(&update);
-        return (int)pJob;
+        return (INT_PTR)pJob;
     }
     update.m_byOperation = 0xFF;
     pStorage->RemoveItemByUpdate(&update, 1);
@@ -9185,7 +9179,8 @@ int CGObjPC::AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* 
 // container in the slot. Equipment only one by one (0x1814); nMode 1 only checks. A whole stack
 // goes with an AQ_StorageUpdater, a part of it with an AQ_CharDataSaver (0x40 / 4); 0x1811
 // when the job fails (the player is disconnected). The job on success.
-int CGObjPC::DelItem_EXT(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4, DWORD dwArg5,
+INT_PTR CGObjPC::DelItem_EXT(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD_PTR dwArg4,
+                             DWORD dwArg5,
                          DWORD dwArg6)
 {
     int nKind = (int)dwArg1;
@@ -9337,13 +9332,13 @@ int CGObjPC::DelItem_EXT(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
         SendItemChange(NULL, update.m_bySrcSlot, 8, 0, 0);
     if (!pJob)
         BSAssertFail();
-    return (int)pJob;
+    return (INT_PTR)pJob;
 }
 
 // 146 (0x4EEF20): the armor type (TypeID bits 7 .. 10) of the first item before slot 6, or with
 // a vector of end slots the first item before the last of them (every entry is looked up, the
 // last result counts). 0 without an item.
-BYTE CGObjPC::GetCurArmorType(DWORD dwArg1)
+BYTE CGObjPC::GetCurArmorType(DWORD_PTR dwArg1)
 {
     const std::vector<DWORD>* pvecEnd = (const std::vector<DWORD>*)dwArg1;
     BYTE bySlot = 0xFF;
@@ -9366,7 +9361,7 @@ BYTE CGObjPC::GetCurArmorType(DWORD dwArg1)
 }
 
 // 154 (0x4EF000): bits 7 .. 10 and 11 .. 15 of the TypeID of the weapon (sub_4EAD40).
-BOOL CGObjPC::GetEquipedWeaponType(DWORD dwArg1, DWORD dwArg2)
+BOOL CGObjPC::GetEquipedWeaponType(DWORD_PTR dwArg1, DWORD_PTR dwArg2)
 {
     WORD wTypeID;
     GetWeaponTypeID(&wTypeID);
@@ -9385,10 +9380,9 @@ void CGObjPC::RefreshEventGuideData()
     const BYTE* pQuest = g_pQuestManager->FindQuestByName("QEVENT_GUIDE");
     if (!pQuest)
         BSAssertFail();
-    BYTE* pData = m_QuestManager.FindQuestData(*(const DWORD*)(pQuest + 4));
+    BYTE* pData = m_QuestManager.FindQuestData((DWORD)((const RefQuest*)pQuest)->ID);
     DWORD adwGuide[2];
-    adwGuide[0] = *(DWORD*)(pData + 0x11);
-    adwGuide[1] = *(DWORD*)(pData + 0x15);
+    memcpy(adwGuide, &((const sQuestManagerData*)pData)->m_nQuestData1, sizeof(adwGuide));
     CMsg* pMsg = AllocMsgForPeer(0x30EB);
     pMsg->WriteBytes(adwGuide, 8);
     SendMsgToPeer(pMsg);
@@ -9396,7 +9390,7 @@ void CGObjPC::RefreshEventGuideData()
 
 // 227 (0x4EF0C0): the interactions of the object (sub_484EE0: the count, then the kinds), the
 // job state and, unless it is 4, the trijob level.
-void CGObjPC::WriteAvailableInteractions(DWORD /*dwArg1*/, CMsg* pMsg)
+void CGObjPC::WriteAvailableInteractions(DWORD_PTR /*dwArg1*/, CMsg* pMsg)
 {
     BYTE byJobState = GetJobState();
     BYTE byCount = (BYTE)m_setInteraction.size();
@@ -9420,7 +9414,7 @@ int CGObjPC::vf419(DWORD dwArg1, DWORD dwArg2)
     if (m_EventHandlers.IsEventBlocked(1, 22))
         return TRUE;
     CGameEventArg arg;
-    arg.WriteDWORD((DWORD)this);
+    arg.WritePtr(this);
     EventArg_WriteBYTE(arg, (BYTE)dwArg1);
     arg.WriteDWORD(dwArg2);
     return m_EventHandlers.Fire(1, 22, &arg);
@@ -9452,7 +9446,7 @@ int CGObjPC::MoveBy(const Vector3* pStep)
 {
     if (IsRiding() == 1)
         return 1;
-    if (!vf392((DWORD)pStep))
+    if (!vf392((DWORD_PTR)pStep))
         return 0;
     return CGObjMobile::MoveBy(pStep);
 }
@@ -9549,15 +9543,14 @@ int CGObjPC::UseTeleport(const DWORD* pTarget, int nFlag)
     }
     else
     {
-        DWORD dwTeleportID = pTarget[0x13];
+        DWORD dwTeleportID = reinterpret_cast<const RefTeleportLinkedEvent*>(pTarget)->adwParam[4];
         if (!dwTeleportID)
             BSAssertFail();
         const RefTeleportRow* pTeleport = (const RefTeleportRow*)DwordPtrMap_Find(
-            (DwordPtrMap*)((BYTE*)GetSingleton_CGameReferenceData() + 0xB8), dwTeleportID);
+            (DwordPtrMap*)&GetSingleton_CGameReferenceData()->m_mapTeleport, dwTeleportID);
         if (GetSingleton_CMainProcess()->m_ShardInfo.bTeenage == 1)
         {
-            const std::string& strCodeName =
-                *(const std::string*)((const BYTE*)pTeleport + 8);
+            const std::string& strCodeName = pTeleport->CodeName128;
             if (!Util_StrCmpNoCase(strCodeName.c_str(), "GATE_TEMPLE_THIEF_GATE"))
                 return 0;
         }
@@ -9577,7 +9570,8 @@ int CGObjPC::UseTeleport(const DWORD* pTarget, int nFlag)
         }
         if (!pLink->pTargetTeleport)
             BSAssertFail();
-        SetTeleportState(reinterpret_cast<DWORD>(pLink->pTargetTeleport), 1, 3, 0.01f, 1);   // flt_B45DF8
+        // flt_B45DF8
+        SetTeleportState(reinterpret_cast<DWORD_PTR>(pLink->pTargetTeleport), 1, 3, 0.01f, 1);
         return 0;
     }
     CMsg* pMsg = AllocMsgForPeer(0x300C);
@@ -9599,7 +9593,7 @@ BOOL CGObjPC::IsCasting()
 // / 3 / 4 / 5 stay only while the groups 3 / 4 / 2 / 2 / 5 of the record are dirty. The left
 // bits go to the database (AQ_MutatedItem, the result of its Init is not tested) and to the
 // player (0x3040). 1 when nothing is left; 0 without the item or when the post fails.
-BOOL CGObjPC::SaveMutatedItem(BYTE bySlot, BYTE byFlags, DWORD dw28, WORD w50, DWORD dw54)
+BOOL CGObjPC::SaveMutatedItem(BYTE bySlot, BYTE byFlags, DWORD dw28, WORD w50, DWORD_PTR dw54)
 {
     if ((BYTE)(bySlot - 13) > 0x62)
     {
@@ -9662,7 +9656,7 @@ BOOL CGObjPC::Sub4ED910()
                            0);
         pRecord->m_pRefObj = NULL;
         pRecord->ResolveRefObj();
-        WORD wRefTypeID = *(const WORD*)((const BYTE*)pRecord->m_pRefObj + 0x80);
+        WORD wRefTypeID = ((const RefObjCommon*)pRecord->m_pRefObj)->TypeID;
         if (InstanceItem_IsTypeID(wRefTypeID, 3))
             DBRecord_SetColumn(pRecord, info, pRecord->Data, (int)(DWORD)pRecord->MagParam[1],
                                2);
@@ -9707,8 +9701,8 @@ BOOL CGObjPC::Sub4ED910()
                     break;
                 case GACHA_VALUE_MAGIC_OPT:
                     {
-                        RefMagicOptGroupByName* pGroup = ((RefMagicOptTables*)(
-                            (BYTE*)GetSingleton_CGameReferenceData() + 0x268))->FindMagicOptById(
+                        RefMagicOptGroupByName* pGroup =
+                            GetSingleton_CGameReferenceData()->m_MagicOpt.FindMagicOptById(
                                 dwParam);
                         if (!pGroup)
                         {
@@ -9753,7 +9747,7 @@ BOOL CGObjPC::Sub4ED910()
         BYTE byFlags = 0x27;
         if (!pRecord->m_pRefObj)
             BSAssertFail();
-        WORD wNewTypeID = *(const WORD*)((const BYTE*)pRecord->m_pRefObj + 0x80);
+        WORD wNewTypeID = ((const RefObjCommon*)pRecord->m_pRefObj)->TypeID;
         if (InstanceItem_IsTypeID(wNewTypeID, 1))
         {
             byFlags = 0x37;
@@ -9762,7 +9756,7 @@ BOOL CGObjPC::Sub4ED910()
         {
             if (!pRecord->m_pRefObj)
                 BSAssertFail();
-            if (InstanceItem_IsTypeID(*(const WORD*)((const BYTE*)pRecord->m_pRefObj + 0x80), 3))
+            if (InstanceItem_IsTypeID(((const RefObjCommon*)pRecord->m_pRefObj)->TypeID, 3))
                 byFlags = 0x2F;
         }
         bResult = pPC->SaveMutatedItem((BYTE)nSlot, byFlags, 2, wTypeID, 0);
@@ -9801,7 +9795,7 @@ BOOL CGObjPC::ExchangeGachaItem(BOOL bWin, BYTE bySlot, DWORD dwRefItemID, WORD 
     }
     if (!pRef)
         return FALSE;
-    if (!InstanceItem_IsTypeID(*(const WORD*)((const BYTE*)pRef + 0x80), 3, 14, 2))
+    if (!InstanceItem_IsTypeID(pRef->TypeID, 3, 14, 2))
         return FALSE;
 
     CInstanceItem* pRecord = (CInstanceItem*)pItem->m_pRecord;
@@ -9812,25 +9806,24 @@ BOOL CGObjPC::ExchangeGachaItem(BOOL bWin, BYTE bySlot, DWORD dwRefItemID, WORD 
     DBRecord_SetColumn(pRecord, info, pRecord->MagParam[0], (__int64)dwRefItemID, 5);
     DBRecord_SetColumn(pRecord, info, pRecord->MagParam[1], (__int64)wCount, 5);
 
-    const std::vector<const BYTE*>& vecEntry = *(const std::vector<const BYTE*>*)(
-        *(const BYTE* const*)((const BYTE*)pReward + 0x98) + 4);
+    const std::vector<CGachaFreeParamEntry*>& vecEntry = pReward->pFreeParam->m_vecEntry;
     unsigned int nParam = 2;
     for (unsigned int i = 0; i < vecEntry.size(); ++i)
     {
-        const BYTE* pEntry = vecEntry[i];
+        const CGachaFreeParamEntry* pEntry = vecEntry[i];
         if (pRecord->MagParamNum > 12)
             BSAssertFail();
         if (pRecord->MagParamNum > 9)
             BSAssertFail();
-        if (pEntry[0] != 1)
+        if (pEntry->bValid != 1)
             continue;
-        pRecord->SetMagParam(nParam, (__int64)PackBytes3Dword(pEntry));
-        pRecord->SetMagParam(nParam + 1, *(const __int64*)(pEntry + 8));
+        pRecord->SetMagParam(nParam, (__int64)PackBytes3Dword((const BYTE*)pEntry));
+        pRecord->SetMagParam(nParam + 1, pEntry->nValue);
         DBRecord_SetColumn(pRecord, info, pRecord->MagParamNum,
                            (BYTE)(pRecord->MagParamNum + 2), 5);
         nParam += 2;
     }
-    return pPC->SaveMutatedItem(bySlot, 0x21, 1, wOldTypeID, (DWORD)pReward);
+    return pPC->SaveMutatedItem(bySlot, 0x21, 1, wOldTypeID, (DWORD_PTR)pReward);
 }
 
 // sub_4EDF80 (capsule in eax, player in edi, the gacha request pushed; sub_4E73D0): 0xB118 (1,
@@ -9845,12 +9838,12 @@ void CGObjPC::SendGachaNotice(CGItem* pItem, const BYTE* pRequest)
     }
     CInstanceItem* pRecord = (CInstanceItem*)pItem->m_pRecord;
     const BYTE* pRef = (const BYTE*)pRecord->m_pRefObj;
-    if (!InstanceItem_IsTypeID(*(const WORD*)(pRef + 0x80), 3, 14, 2))
+    if (!InstanceItem_IsTypeID(((const RefObjCommon*)pRef)->TypeID, 3, 14, 2))
     {
         BSAssertFail();
         return;
     }
-    BYTE byNotice = pRef[0x2A0];
+    BYTE byNotice = (BYTE)((const RefObjItem*)pRef)->Params[0].Param;
     CMsg* pMsg = AllocMsgForPeer(0xB118);
     BYTE byOne = 1;
     pMsg->WriteBytes(&byOne, 1);
@@ -9916,7 +9909,7 @@ int CGObjPC::SendItemChange(CGStorage* /*pInventory*/, BYTE bySlot, BYTE byMask,
 // of the code name: the RefItemID, the reference object again, the REFITEMID update as a brutal
 // query and 0x3040 (mask 1) to the player. 1 also when it is that item already; 0 without the
 // item or the reference, or when the statement does not fit (asserted).
-int CGObjPC::MutateItemAt(DWORD dwArg1, DWORD dwArg2)
+int CGObjPC::MutateItemAt(DWORD dwArg1, DWORD_PTR dwArg2)
 {
     if (!PC_IsInventorySlot(dwArg1))
     {
@@ -9962,7 +9955,7 @@ int CGObjPC::MutateItemAt(DWORD dwArg1, DWORD dwArg2)
 
 // 333 (0x4F0320): the look of this player for another one: the reference object, kind 2 (+04),
 // the scale (+05) and the RefObjIDs of the inventory slots 0 .. 8.
-int CGObjPC::vf333(DWORD dwArg1)
+INT_PTR CGObjPC::vf333(DWORD_PTR dwArg1)
 {
     PC_TRANSFORM* pTransform = (PC_TRANSFORM*)dwArg1;
     PCTransform_Clear(pTransform);
@@ -9987,7 +9980,7 @@ BOOL CGObjPC::TransformToObject(CGObjChar* pObj)
         return FALSE;
     if (!pObj->IsPC() && !pObj->IsMonster())
         return FALSE;
-    pObj->vf333((DWORD)&m_Transform);
+    pObj->vf333((DWORD_PTR)&m_Transform);
     SendTransform();
     return TRUE;
 }
@@ -10006,8 +9999,8 @@ void CGObjPC::TransformToRef(const RefObjCommon* pRef)
     PCTransform_Clear(&transform);
     transform.pRefObj = (RefObjCommon*)pRef;
     transform.bFixedSpeed = 1;
-    transform.fWalkSpeed = (float)(int)*(const WORD*)((const BYTE*)pRef + 0xE4);
-    transform.fRunSpeed = (float)(int)*(const WORD*)((const BYTE*)pRef + 0xE6);
+    transform.fWalkSpeed = (float)(int)pRef->Speed1;
+    transform.fRunSpeed = (float)(int)pRef->Speed2;
     m_Param.Set(23, 3, 0, 0.0f);
     m_Param.Set(24, 3, 0, 0.0f);
     UpdateSpeed();
@@ -10046,16 +10039,17 @@ WORD CGObjPC::MutateCOS(CGObjCOS* pCOS, const BYTE* pRefObj, CGObjChar* pOwner)
     CInstanceCOS* pRecord = static_cast<CInstanceCOS*>(pCOS->m_pRecord);
     const BYTE* pCurRef = (const BYTE*)pRecord->m_pRefObj;
     if (pCurRef == pRefObj || Ref_GetTypeID(pRefObj) != Ref_GetTypeID(pCurRef) ||
-        pCurRef[0x199] != pRefObj[0x199])
+        ((const RefObjChar*)pCurRef)->CharGender != ((const RefObjChar*)pRefObj)->CharGender)
     {
         return 5;
     }
     pRecord->m_pRefObj = NULL;
-    pRecord->SetColumn(&InstanceCOSData::RefCharID, *(const int*)(pRefObj + 8));   // sub_426540
+    // sub_426540
+    pRecord->SetColumn(&InstanceCOSData::RefCharID, ((const RefObjCommon*)pRefObj)->ID);
     pRecord->ResolveRefObj();
-    pRecord->SetColumn(&InstanceCOSData::Lvl, pRefObj[0x198]);                     // sub_44A7D0
-    pRecord->SetColumn(&InstanceCOSData::HP, *(const int*)(pRefObj + 0x19C));      // sub_426510
-    pRecord->SetColumn(&InstanceCOSData::MP, *(const int*)(pRefObj + 0x1A0));      // sub_4264E0
+    pRecord->SetColumn(&InstanceCOSData::Lvl, ((const RefObjChar*)pRefObj)->Lvl);  // sub_44A7D0
+    pRecord->SetColumn(&InstanceCOSData::HP, ((const RefObjChar*)pRefObj)->MaxHP);  // sub_426510
+    pRecord->SetColumn(&InstanceCOSData::MP, ((const RefObjChar*)pRefObj)->MaxMP);  // sub_4264E0
     pRecord->SetColumn(&InstanceCOSData::HGP, (short)10000);                       // sub_44A770
     pOwner->BackupData(8, (int)pCOS->m_dwGameID);
     pCOS->InitParams();
@@ -10065,7 +10059,7 @@ WORD CGObjPC::MutateCOS(CGObjCOS* pCOS, const BYTE* pRefObj, CGObjChar* pOwner)
     BYTE byKind = 7;
     pMsg->WriteBytes(&pCOS->m_dwGameID, 4);
     pMsg->WriteBytes(&byKind, 1);
-    pMsg->WriteBytes(pRefObj + 8, 4);
+    pMsg->WriteBytes(&((const RefObjCommon*)pRefObj)->ID, 4);
     SendToRegion(pCOS, pMsg);
     return 1;
 }
@@ -10086,9 +10080,9 @@ WORD DB_Update_CHAR(DWORD dwRefObjID, CGObjPC* pPC, BYTE byScale)
         return 2;
     CInstancePC* pRecord = static_cast<CInstancePC*>(pPC->m_pRecord);
     const BYTE* pCurRef = (const BYTE*)pRecord->m_pRefObj;
-    if (pRef[0x88] != pCurRef[0x88])
+    if (((const RefObjCommon*)pRef)->Country != ((const RefObjCommon*)pCurRef)->Country)
         return 2;
-    if (pCurRef[0x199] != pRef[0x199])
+    if (((const RefObjChar*)pCurRef)->CharGender != ((const RefObjChar*)pRef)->CharGender)
     {
         for (int i = 0; i < 6; ++i)
         {
@@ -10132,27 +10126,27 @@ void CGObjPC::ResetQuestBlock()
 }
 
 // 166 (0x4F03C0)
-int CGObjPC::RegisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2)
+int CGObjPC::RegisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     return m_QuestManager.RegisterNPCInteractionBlock(dwArg1, dwArg2);
 }
 
 // 167 (0x4F03E0)
-int CGObjPC::UnregisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2)
+int CGObjPC::UnregisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     return m_QuestManager.UnregisterNPCInteractionBlock(dwArg1, dwArg2);
 }
 
 // 168 (0x4F0400)
-int CGObjPC::IsInteractionAble(DWORD dwArg1)
+int CGObjPC::IsInteractionAble(DWORD_PTR dwArg1)
 {
     return m_QuestManager.IsInteractionAble(dwArg1);
 }
 
 // 185 (0x4ED300)
-int CGObjPC::GetCurSelectedObj()
+INT_PTR CGObjPC::GetCurSelectedObj()
 {
-    return (int)GetFirstTarget(this);
+    return (INT_PTR)GetFirstTarget(this);
 }
 
 // 423 (0x4ED100)
@@ -10246,22 +10240,23 @@ void CGObjPC::ShowFirstTalkMenu()
     }
     if (!pNPC->IsFirstTalkMenuEnable())
         return;
-    std::vector<DWORD> vecItem;
+    std::vector<DWORD_PTR> vecItem;
     for (std::list<PC_LIST2194_ENTRY>::iterator it = m_lst2194.begin(); it != m_lst2194.end();
          ++it)
     {
         if (it->adw[2])
             vecItem.push_back(it->adw[0]);
     }
-    DWORD* pItems = &vecItem[0];
-    ShowMenu(0, 4, *(DWORD*)((BYTE*)pNPC + 0x1D20), (DWORD)pItems, (DWORD)vecItem.size(), 0, 0,
+    DWORD_PTR* pItems = &vecItem[0];
+    ShowMenu(0, 4, static_cast<CGObjNPCNPC*>(pNPC)->m_dwTalkMenuTitle, (DWORD_PTR)pItems,
+             (DWORD)vecItem.size(), 0, 0,
              0);
 }
 
 // 164 (0x4F0490): without the second argument (always while menus are not allowed) the first
 // item of the name (case-insensitive) is removed; with it nothing changes. The original returns
 // a pointer in both cases (nonzero).
-BOOL CGObjPC::EnableTalkMenuItem(DWORD dwArg1, DWORD dwArg2)
+BOOL CGObjPC::EnableTalkMenuItem(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     if (!MenuAllowed())
         dwArg2 = 0;
@@ -10281,11 +10276,11 @@ BOOL CGObjPC::EnableTalkMenuItem(DWORD dwArg1, DWORD dwArg2)
 }
 
 // 76 (0x4F09D0): the party info (sub_5BDD70); 0 without a party or an argument.
-int CGObjPC::GetPartyInfo(DWORD dwArg1)
+int CGObjPC::GetPartyInfo(DWORD_PTR dwArg1)
 {
     if (!m_pParty || !dwArg1)
         return 0;
-    ((CParty*)m_pParty)->GetInfo((PARTY_INFO*)(DWORD_PTR)dwArg1);
+    ((CParty*)m_pParty)->GetInfo((PARTY_INFO*)dwArg1);
     return 1;
 }
 
@@ -10391,10 +10386,10 @@ void CGObjChar::ApplyJobEquipMove()
 {
     CGObjPC* pPC = static_cast<CGObjPC*>(this);
     WORD wResult = 1;
-    BYTE* pJob = (BYTE*)pPC->m_AsyncJobMgr.FindJob(14);
-    if (pJob && pJob[0x14] == 2)
+    AJStateChanger* pJob = (AJStateChanger*)pPC->m_AsyncJobMgr.FindJob(AJ_STATE_PC_BYTE13);
+    if (pJob && (BYTE)pJob->m_nTarget == 2)
     {
-        pPC->SetFreeBattleTeam(pJob[0x18]);
+        pPC->SetFreeBattleTeam((BYTE)(DWORD_PTR)pJob->m_pTarget);
         return;
     }
     STORAGE_UPDATE& update = pPC->m_StorageUpdate;
@@ -10587,7 +10582,8 @@ BOOL CGObjChar::CanUseStructure(DWORD dwValue)
         return FALSE;
     CGObjPC* pPC = static_cast<CGObjPC*>(this);
     return g_pRegionManager->Slot28(&GetPlace(), &pPC->m_Place2284,
-                                    *(SNavCallBack* const*)(pRef + 0xDC)) ? TRUE : FALSE;
+                                    (SNavCallBack*)((const RefTeleportLinkedEvent*)pRef)->dwDC) ?
+                                        TRUE : FALSE;
 }
 
 // sub_4F1130 (player in edi, result pushed; sub_58D480): 0x3047 unless the weapon's reference
@@ -10602,7 +10598,8 @@ void CGObjPC::CheckSiegeWeaponAuthority(WORD* pwResult)
         if (pRef && pGuild)
         {
             GuildMember* pMember = pGuild->FindMember((DWORD)GetID64());
-            if (pMember && (pMember->GetSiegeAuthority() & pRef[0x320]))
+            if (pMember &&
+                (pMember->GetSiegeAuthority() & (BYTE)((const RefObjItem*)pRef)->Params[4].Param))
                 return;
         }
     }
@@ -10631,7 +10628,7 @@ BOOL CGObjPC::BanToDefaultWorld(DWORD dwArg1)
 
 // 392 (0x4F1230): the COS manager checks the step (sub_4FD1D0); when it refuses, 0x30E7 with
 // its error and the player stops at his angle. 1 when the step is allowed.
-int CGObjPC::vf392(DWORD dwArg1)
+int CGObjPC::vf392(DWORD_PTR dwArg1)
 {
     BYTE byError = 0;
     if (m_COSManager.CanMoveBy((const Vector3*)dwArg1, &byError))
@@ -10646,14 +10643,14 @@ int CGObjPC::vf392(DWORD dwArg1)
 // 196 (0x4F12B0): a player enters the script mode: event 26 of kind 1 (the player, the time)
 // unless it is blocked, body mode 2 for the time, 0x3CA2 (the text, the time). 1; 0 for another
 // object.
-int CGObjPC::EnterScriptMode(DWORD dwArg1, DWORD dwArg2)
+int CGObjPC::EnterScriptMode(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     if (!IsPC())
         return 0;
     if (!m_EventHandlers.IsEventBlocked(1, 26))
     {
         CGameEventArg arg;
-        arg.WriteDWORD((DWORD)this);
+        arg.WritePtr(this);
         arg.WriteDWORD(dwArg2);
         m_EventHandlers.Fire(1, 26, &arg);
     }
@@ -10702,7 +10699,7 @@ void CGObjPC::SendLocalTime()
 
 // 199 (0x4F15B0): the empty slots of the inventory from nFirst to nEnd (-1: the used size);
 // 0x1807 when there is none, 0x1843 for another kind.
-int CGObjPC::CountEmptyInventory(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4)
+int CGObjPC::CountEmptyInventory(DWORD dwArg1, DWORD_PTR dwArg2, DWORD dwArg3, DWORD dwArg4)
 {
     WORD* pwResult = (WORD*)dwArg2;
     CGStorage* pStorage = NULL;
@@ -10831,7 +10828,7 @@ void CGObjPC::SetSilk(int nSilk0, int nSilk1, int nSilk2, int nSend)
 
 // 200 (0x4F1800): the buff of the skill (asserted to exist) starts again: a running one ends
 // first. The second argument is not used.
-BOOL CGObjPC::EngageBuffSkill(DWORD dwArg1, DWORD /*dwArg2*/)
+BOOL CGObjPC::EngageBuffSkill(DWORD_PTR dwArg1, DWORD_PTR /*dwArg2*/)
 {
     const RefSkill* pSkill = PC_FindSkill((const char*)dwArg1);
     if (!pSkill)
@@ -10846,7 +10843,7 @@ BOOL CGObjPC::EngageBuffSkill(DWORD dwArg1, DWORD /*dwArg2*/)
 }
 
 // 204 (0x4F1920): the buff of the skill runs (0, asserted, without the skill).
-int CGObjPC::IsActiveBuff(DWORD dwArg1)
+int CGObjPC::IsActiveBuff(DWORD_PTR dwArg1)
 {
     const RefSkill* pSkill = PC_FindSkill((const char*)dwArg1);
     if (!pSkill)
@@ -11170,7 +11167,7 @@ int CGObjPC::IsAccomplishedCollectionBook_Theme(DWORD dwArg1)
 }
 
 // CGObjPC::vf208 (0x4F2A90): the theme by its code name.
-int CGObjPC::IsAccomplishedCollectionBook_Theme2(DWORD dwArg1)
+int CGObjPC::IsAccomplishedCollectionBook_Theme2(DWORD_PTR dwArg1)
 {
     return m_Block22C0.IsThemeAccomplishedByName((const char*)dwArg1);
 }
@@ -11182,7 +11179,7 @@ int CGObjPC::IsRegisteredCollectionBook_Item(DWORD dwArg1, DWORD dwArg2)
 }
 
 // CGObjPC::vf210 (0x4F2AD0): the item by its code name.
-int CGObjPC::IsRegisteredCollectionBook_Item2(DWORD dwArg1)
+int CGObjPC::IsRegisteredCollectionBook_Item2(DWORD_PTR dwArg1)
 {
     return m_Block22C0.IsItemRegisteredByName((const char*)dwArg1);
 }
@@ -11327,7 +11324,7 @@ void CGObjPC::OnTeleportRequest(CMsg* pMsg)
                 DWORD dwFortressID =
                     GetSingleton_CGameWorldMgr()->OnLoginInSiegeWorld(LOWORD(dwKey));
                 RefTeleportRow* pTeleport = (RefTeleportRow*)DwordPtrMap_Find(
-                    (DwordPtrMap*)((BYTE*)GetSingleton_CGameReferenceData() + 0xB8), dwLinkID);
+                    (DwordPtrMap*)&GetSingleton_CGameReferenceData()->m_mapTeleport, dwLinkID);
                 if (!pTeleport || !pTeleport->pAssocRefObj)
                 {
                     SendTeleportError(this, pMsg, TELEPORT_ERROR_INVALID);
@@ -11542,24 +11539,24 @@ void CGObjPC::OnTeleportRequest(CMsg* pMsg)
                         request.wWorldID = wWorldID;
                         request.wLayer = 1;
                         request.Param.m_dw0 = GetJID();
-                        request.Param.m_b4 = pWorldRef[0x26];
+                        request.Param.m_b4 = ((const RefGameWorld*)pWorldRef)->WorldEntryType;
                         request.Param.m_dw8 = 0;
-                        request.Param.m_b12 = pWorldRef[0x27];
-                        request.Param.m_b13 = pWorldRef[0x28];
-                        request.Param.m_dwDuration = *(const DWORD*)(pWorldRef + 0x2C);
-                        request.Param.m_dwEmptyRemainTime = *(const DWORD*)(pWorldRef + 0x30);
+                        request.Param.m_b12 = ((const RefGameWorld*)pWorldRef)->WorldEntranceType;
+                        request.Param.m_b13 = ((const RefGameWorld*)pWorldRef)->WorldLeaveType;
+                        request.Param.m_dwDuration =
+                            (DWORD)((const RefGameWorld*)pWorldRef)->WorldDurationTime;
+                        request.Param.m_dwEmptyRemainTime =
+                            (DWORD)((const RefGameWorld*)pWorldRef)->WorldEmptyRemainTime;
                         request.Param.m_b24 = 0;
                         CParty* pParty = m_pParty;
-                        if (pParty && pWorldRef[0x26] == 6)
+                        if (pParty && ((const RefGameWorld*)pWorldRef)->WorldEntryType == 6)
                         {
                             PartyMemberList& lstMember = pParty->m_listMember;
                             for (PartyMemberList::iterator it = lstMember.begin();
                                  it != lstMember.end(); ++it)
                             {
-                                BYTE* pMember = (BYTE*)*it;
-                                if (pMember)
-                                    request.Param.m_vecParam.push_back(
-                                        *(const DWORD*)(pMember + 4));
+                                if (*it)
+                                    request.Param.m_vecParam.push_back((*it)->m_Info.m_dwID);
                             }
                         }
                         else
@@ -11706,20 +11703,20 @@ CMsg* CAgentMsg::AllocForClient(int nOpcode, DWORD dwClientID)
 // The BYTE +0x11 of the object +0x30 of the player (1: AQ_CharDataSaver reports to the player).
 BOOL CGObjPC::IsSaveReportedToPC()
 {
-    return *(*(BYTE**)((BYTE*)this + 0x30) + 0x11) == 1;
+    return *(this->m_pLifeState + 0x11) == 1;
 }
 
 // (moved from AsyncQuery_Trijob.h: the class is incomplete there)
 // +0x1FB8: the CInstanceCharTrijob record, +0x1FBC: the CInstanceCharTrijobSafeTrade record.
 CDBRecord* CGObjPC::GetTrijobRecord()
 {
-    return *(CDBRecord**)((BYTE*)this + 0x1FB8);
+    return (CDBRecord*)this->m_Trijob.m_pTrijob;
 }
 
 // (moved from AsyncQuery_Trijob.h: the class is incomplete there)
 CDBRecord* CGObjPC::GetTrijobSafeTradeRecord()
 {
-    return *(CDBRecord**)((BYTE*)this + 0x1FBC);
+    return (CDBRecord*)this->m_Trijob.m_pSafeTrade;
 }
 
 // (moved from FleaMarket.h: the class is incomplete there)
@@ -11737,14 +11734,14 @@ void CGObjPC::CreateItemByCodeName(int nArg1, const char* pszCodeName, int nCoun
 // +0xC0C of the player (non-zero blocks the summon).
 DWORD CGObjPC::GetC0C()
 {
-    return *(DWORD*)((BYTE*)this + 0xC0C);
+    return m_SkillBlock.m_pShieldBuff != NULL;
 }
 
 // (moved from GameExtern.h: the class is incomplete there)
 // +0x1CF0 of a player and sub_4C8B90 (__stdcall): the 10 minute job of the player.
 DWORD CGObjPC::Field1CF0()
 {
-    return *(DWORD*)((BYTE*)this + 0x1CF0);
+    return (DWORD)this->m_COSManager.m_Positioner.m_nCount;
 }
 
 // (moved from GameServerExtern.h: the class is incomplete there)
@@ -11786,14 +11783,14 @@ const char* CGObjPC::GetName2()
 // (moved from GameWorldExtern.h: the class is incomplete there)
 CCmdSrcNet* CGObjPC::GetCmdSource()
 {
-    return *(CCmdSrcNet**)((BYTE*)this + 0x188);
+    return (CCmdSrcNet*)this->m_pCmdSource;
 }
 
 // (moved from GameWorldExtern.h: the class is incomplete there)
 // The state block of a player (+0x30): BYTE +6, +7 (cleared by 0x706D), +0xD.
 BYTE* CGObjPC::StateBlock()
 {
-    return *(BYTE**)((BYTE*)this + 0x30);
+    return this->m_pLifeState;
 }
 
 // (moved from GameWorldExtern.h: the class is incomplete there)
@@ -11801,15 +11798,13 @@ BYTE* CGObjPC::StateBlock()
 // instance entry.
 BOOL CGObjPC::IsInSpecialState128()
 {
-    BYTE* p = *(BYTE**)((BYTE*)this + 0x128);
-    return p && (*(BYTE**)(p + 0x10))[2] == 1;
+    return m_pRegion && m_pRegion->m_pRef->IsBattleField == 1;
 }
 
 // (moved from GameWorldExtern.h: the class is incomplete there)
 BOOL CGObjPC::IsBusy1CBC()
 {
-    BYTE* p = *(BYTE**)((BYTE*)this + 0x1CBC);
-    return p && p[0x44];
+    return m_pGuildMember && (BYTE)PC_GetGuildData(m_pGuildMember)->m_mapHostile.size();
 }
 
 // (moved from GameWorldExtern.h: the class is incomplete there)
@@ -11817,18 +11812,17 @@ BOOL CGObjPC::IsBusy1CBC()
 // 0x780B "find player" answer shows.
 const std::string* CGObjPC::GetBlock128Name(BOOL* pbFound)
 {
-    BYTE* p = *(BYTE**)((BYTE*)this + 0x128);
-    *pbFound = p != NULL;
-    if (!p)
+    *pbFound = m_pRegion != NULL;
+    if (!m_pRegion)
         return NULL;
-    return (const std::string*)(*(BYTE**)(p + 0x10) + 0x30);
+    return &m_pRegion->m_pRef->AreaName;
 }
 
 // (moved from InstanceItem.h: the class is incomplete there)
 // The character record of a player (+0x34).
 CInstancePC* CGObjPC::GetRecord()
 {
-    return *(CInstancePC**)((BYTE*)this + 0x34);
+    return (CInstancePC*)this->m_pRecord;
 }
 
 // (moved from InstanceItem.h: the class is incomplete there)
@@ -11842,5 +11836,5 @@ void CGObjPC::ChangeGold(__int64 nAmount, int nReason, int n1, int n2)
 // The open market agent of a player (+0x21DC).
 COpenMarketAgent* CGObjPC::GetOpenMarketAgent()
 {
-    return (COpenMarketAgent*)((BYTE*)this + 0x21DC);
+    return (COpenMarketAgent*)&m_OpenMarketAgent;
 }

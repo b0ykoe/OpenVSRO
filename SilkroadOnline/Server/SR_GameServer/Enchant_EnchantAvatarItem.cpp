@@ -135,7 +135,7 @@ WORD SetEquipOrMagicStone(CEnchant* pEnchant, DWORD dwSlot, CGItem* pItem)
     if (pEntry->dw4)
         return ENCHANT_ERR_ENTRY_USED;
     pEntry->dwSlot = dwSlot;
-    pEntry->dw4 = (DWORD)pItem;
+    pEntry->dw4 = (DWORD_PTR)pItem;
     pEntry->dw8 = 1;
     return 1;
 }
@@ -210,7 +210,7 @@ WORD CEnchant_EnchantAttrStone::SetItem(DWORD dwSlot, CGItem* pItem)
     if (pEntry->dw4)
         return ENCHANT_ERR_ENTRY_USED;
     pEntry->dwSlot = dwSlot;
-    pEntry->dw4 = (DWORD)pItem;
+    pEntry->dw4 = (DWORD_PTR)pItem;
     pEntry->dw8 = 1;
     return 1;
 }

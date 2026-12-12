@@ -49,7 +49,7 @@ T* Asserted(T* p)
     return p;
 }
 
-void SendAndRelease(DWORD dwSessionID, CMsg* pMsg)
+void SendAndRelease(DWORD_PTR dwSessionID, CMsg* pMsg)
 {
     g_pBSNet->SendMsg(dwSessionID, pMsg);
     g_pBSNet->ReleaseMsg(pMsg);

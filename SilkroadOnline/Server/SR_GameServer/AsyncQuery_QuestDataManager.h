@@ -44,7 +44,7 @@ public:
     // DB_quest_manage (0x455f50, operation in bl, job in esi, __stdcall): the owner task, the
     // values and the statement; an operation above 2 or a statement that does not fit is
     // asserted.
-    void Init(BYTE byOp, DWORD dwOwnerID, DWORD dwCharID, DWORD dwQuestID);
+    void Init(BYTE byOp, DWORD dwOwnerID, DWORD dwCharID, DWORD_PTR dwQuestID);
 
 public:
     DWORD   m_dwOwnerID;        // +028 the object ID of the player

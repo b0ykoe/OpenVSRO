@@ -1881,7 +1881,8 @@ public:
     void SetFortressIDColumn(int nFortressID);              // 0x6279B0
 };
 
-C_ASSERT(sizeof(CInstanceSiegeFortressObject) - FIELD_OFFSET(CInstanceSiegeFortressObject, ID) - sizeof(InstanceSiegeFortressObjectData) < 8);
+BS_WIRE_ASSERT(sizeof(CInstanceSiegeFortressObject) - FIELD_OFFSET(
+    CInstanceSiegeFortressObject, ID) - sizeof(InstanceSiegeFortressObjectData) < 8);
 
 C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, ID) == 0x20);
 C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, FortressID) == 0x24);
@@ -1963,7 +1964,8 @@ public:
     void SetOwnerGuildIDColumn(int nOwnerGuildID);          // 0x6278D0
 };
 
-C_ASSERT(sizeof(CInstanceSiegeFortressStruct) - FIELD_OFFSET(CInstanceSiegeFortressStruct, FortressID) - sizeof(InstanceSiegeFortressStructData) < 8);
+BS_WIRE_ASSERT(sizeof(CInstanceSiegeFortressStruct) - FIELD_OFFSET(
+    CInstanceSiegeFortressStruct, FortressID) - sizeof(InstanceSiegeFortressStructData) < 8);
 
 C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStruct, FortressID) == 0x20);
 C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStruct, OwnerGuildID) == 0x24);

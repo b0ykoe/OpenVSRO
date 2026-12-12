@@ -16,7 +16,7 @@ CGObjPC_SpotManager::~CGObjPC_SpotManager()
 
 // sub_5797E0 (CGObjPC slots 133 / 134): with dwReplace the spots of the quest go first; the new
 // spot (kind, +28, object ID, place) is announced (0x30D6). Returns the spot.
-int CGObjPC_SpotManager::RegisterSpot(DWORD dwQuestID, BYTE byKind, DWORD dwArg3, DWORD dwObjID,
+INT_PTR CGObjPC_SpotManager::RegisterSpot(DWORD dwQuestID, BYTE byKind, DWORD dwArg3, DWORD dwObjID,
                                       DWORD dwReplace, GOBJ_PLACE place)
 {
     if (dwReplace)
@@ -35,7 +35,7 @@ int CGObjPC_SpotManager::RegisterSpot(DWORD dwQuestID, BYTE byKind, DWORD dwArg3
         pSpot->WriteToMsg(pMsg);
         m_pOwner->SendMsgToPeer(pMsg);
     }
-    return (int)(INT_PTR)pSpot;
+    return (INT_PTR)pSpot;
 }
 
 // sub_5798B0 (CGObjPC slot 135): the spot of the ID removed (0x30D7). TRUE when it was removed,

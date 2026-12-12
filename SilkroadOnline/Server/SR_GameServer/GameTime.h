@@ -22,7 +22,7 @@ public:
     // sub_427630
     CGameTime();
     // GetTickCount_wrap_3 (0x427660, object in esi): starts at day 0, 00:00. Returns 1.
-    BOOL Start();
+    INT_PTR Start();
     // sub_427690 (day in edi, object in esi): starts at the day / hour / minute. Returns 1.
     BOOL SetTime(WORD wDay, BYTE byHour, BYTE byMinute);
     // GetTickCount_wrap_4 (0x4276E0, object in esi): the last tick and the wrap count.

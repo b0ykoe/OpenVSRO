@@ -102,7 +102,7 @@ C_ASSERT(sizeof(s_apszStrongMob) / sizeof(s_apszStrongMob[0]) == 81);
 
 inline void SendEventMessage(IGObj* pPlayer, const char* pszText)
 {
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszText, 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)pszText, 1, 0);
 }
 
 // The summon loop of sub_933EE0 / sub_934470: a random angle (whole radians, 0 .. 6) and a
@@ -139,10 +139,11 @@ int CSummonScrollEvent::Slot04()
 }
 
 // vf02. The handlers are called, not jumped to; eax is their result.
-int CSummonScrollEvent::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer)
+INT_PTR CSummonScrollEvent::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind,
+                                       DWORD_PTR dwPlayer)
 {
-    IGObj* pObj = (IGObj*)(DWORD_PTR)dwArg1;
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
+    IGObj* pObj = (IGObj*)dwArg1;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
     int nKind = (int)dwKind;
     switch (dwEvent)
     {
@@ -181,7 +182,7 @@ int CSummonScrollEvent::RegisterAtMob(const char* pszCodeName)
         BSAssertFail();
         return 0;
     }
-    const DWORD& dwRefObjID = *(const DWORD*)(pRefObj + 0x08);
+    const DWORD& dwRefObjID = (DWORD)((const RefObjCommon*)pRefObj)->ID;
     if (!dwRefObjID)
     {
         BSAssertFail();
@@ -202,23 +203,23 @@ int CSummonScrollEvent::RegisterAtMob(const char* pszCodeName)
 }
 
 // vf27: the summon events wait for the death of their monsters (event 6). Else the ID.
-int CSummonScrollEvent::OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CSummonScrollEvent::OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     DWORD dwID = m_dwID;
     if (dwID == SUMMON_EVENT_10005 || dwID == SUMMON_EVENT_PANDORA_BOX ||
         dwID == SUMMON_EVENT_GUILD_SUPPORT || dwID == SUMMON_EVENT_10111)
-        return (int)(DWORD_PTR)pPlayer->RegisterEventHandler(1, dwID, 6);
+        return (INT_PTR)pPlayer->RegisterEventHandler(1, dwID, 6);
     return (int)dwID;
 }
 
 // vf03
-int CSummonScrollEvent::OnAccepted(CGObjPC* pPC)
+INT_PTR CSummonScrollEvent::OnAccepted(CGObjPC* pPC)
 {
     IGObj* pObj = pPC;
-    DWORD* pData = (DWORD*)(DWORD_PTR)pObj->GetVolatileEventData(m_dwID);
-    pData[0] = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, m_dwID, 4);
-    int nResult = (int)(DWORD_PTR)pObj->RegisterEventHandler(1, m_dwID, 21);
-    pData[3] = (DWORD)nResult;
+    DWORD_PTR* pData = (DWORD_PTR*)pObj->GetVolatileEventData(m_dwID);
+    pData[0] = (DWORD_PTR)pObj->RegisterEventHandler(1, m_dwID, 4);
+    INT_PTR nResult = (INT_PTR)pObj->RegisterEventHandler(1, m_dwID, 21);
+    pData[3] = (DWORD_PTR)nResult;
     return nResult;
 }
 
@@ -312,7 +313,7 @@ int CSummonScrollEvent::PickPayItemIndex()
 // vf28: a monster of class 7 (the summoned ones) of an event other than 10100 / 11000 dies:
 // three gold drops of the monster's level (4 x the _RefDropGold value) and one pay item (index 0,
 // the first item, with the count 2500). The early exits leave the ID or the class in eax.
-int CSummonScrollEvent::OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CSummonScrollEvent::OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (m_dwID == SUMMON_EVENT_PANDORA_BOX || m_dwID == SUMMON_EVENT_GUILD_SUPPORT)
         return (int)m_dwID;
@@ -325,12 +326,12 @@ int CSummonScrollEvent::OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPl
         CReferenceData* pRef = GetSingleton_CGameReferenceData();
         int nGold = pRef->m_MagicOpt.PickDropGold(byLevel);
         if (nGold > 0)
-            pObj->ForceDropItem((DWORD)(DWORD_PTR)"ITEM_ETC_GOLD_03", (DWORD)(4 * nGold),
+            pObj->ForceDropItem((DWORD_PTR)"ITEM_ETC_GOLD_03", (DWORD)(4 * nGold),
                                 pPlayer->GetGameID(), 0, 1, 0, 0, 0);
     }
     int nIndex = PickPayItemIndex();
     DWORD dwCount = nIndex ? 1 : 2500;
-    return pObj->ForceDropItem((DWORD)(DWORD_PTR)m_apszPayItem[nIndex], dwCount,
+    return pObj->ForceDropItem((DWORD_PTR)m_apszPayItem[nIndex], dwCount,
                                pPlayer->GetGameID(), 0, 1, 0, 0, 0);
 }
 
@@ -338,10 +339,10 @@ int CSummonScrollEvent::OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPl
 // more (30 for the events 10100 and 11000, which are refused in the worlds of Sub5F6C90). 10100
 // goes to slot 24; 10005, 11000 and 10111 summon one monster when the item is the event's
 // first drop item and the player is not in a party (none otherwise).
-int CSummonScrollEvent::CheckRaise(DWORD dwArg1, DWORD dwArg2)
+int CSummonScrollEvent::CheckRaise(DWORD_PTR dwArg1, DWORD_PTR dwArg2)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwArg1;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwArg2;
+    IGObj* pPlayer = (IGObj*)dwArg1;
+    IGObj* pItem = (IGObj*)dwArg2;
     // The position lives on the stack (the binary allocates 14 bytes and frees them only on two
     // paths).
     GOBJ_ENTRY_POINT entryPos;
@@ -353,8 +354,8 @@ int CSummonScrollEvent::CheckRaise(DWORD dwArg1, DWORD dwArg2)
         GetSingleton_CGameReferenceData()->GetRegionMap(), (DWORD)pPos->wRegionID);
     if (!pRegion)
         return 0;
-    // +2 of the region data (RefRegionData is not typed yet): 0 for a town region.
-    if (!*((const BYTE*)pRegion + 2))
+    // 0 for a town region.
+    if (!((const RefRegionRow*)pRegion)->IsBattleField)
     {
         if (m_dwID == SUMMON_EVENT_10005 || m_dwID == SUMMON_EVENT_GUILD_SUPPORT)
         {
@@ -403,7 +404,7 @@ int CSummonScrollEvent::CheckRaise(DWORD dwArg1, DWORD dwArg2)
     int nCount = 0;
     if (!g_pEventGameServer->CompareText(pItem->GetCodeName(), m_apszDropItem[0]))
     {
-        if (!pPlayer->GetPartyInfo((DWORD)(DWORD_PTR)pParty))
+        if (!pPlayer->GetPartyInfo((DWORD_PTR)pParty))
         {
             nCount = 1;
             SendEventMessage(pPlayer, "SN_TALK_QEV_CH_EVENT_0729_03");
@@ -476,7 +477,7 @@ DWORD CSummonScrollEvent::GetRefObjID(const char* pszCodeName)
     const BYTE* pRefObj =
         GetSingleton_CGameReferenceData()->FindObjByCodeName(strCodeName);
     if (pRefObj)
-        return *(const DWORD*)(pRefObj + 0x08);
+        return (DWORD)((const RefObjCommon*)pRefObj)->ID;
     BSAssertFail();
     return 0;
 }

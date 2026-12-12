@@ -86,7 +86,7 @@ int QTutorial2::GiveReward(CBasicQuest* pQuest, IGObj* pPlayer, IGObj* pNPC,
         {
             BYTE abWeapon[4];
             int nIndex = 0;
-            pPlayer->GetEquipedWeaponType((DWORD)(DWORD_PTR)abWeapon, (DWORD)(DWORD_PTR)&nIndex);
+            pPlayer->GetEquipedWeaponType((DWORD_PTR)abWeapon, (DWORD_PTR)&nIndex);
             pPlayer->AddItem_EXT(0, RewardSlotItem(pReward, nSlot, nIndex), nCount, &dwResult, 0, 0,
                                  0, 0, 0, 1, 0, 0);
         }
@@ -147,7 +147,7 @@ int QTutorial2::CanPayReward(CBasicQuest* pQuest, IGObj* pPlayer)
         {
             BYTE abWeapon[4];
             int nIndex = 0;
-            pPlayer->GetEquipedWeaponType((DWORD)(DWORD_PTR)abWeapon, (DWORD)(DWORD_PTR)&nIndex);
+            pPlayer->GetEquipedWeaponType((DWORD_PTR)abWeapon, (DWORD_PTR)&nIndex);
             pPlayer->AddItem_EXT(0, RewardSlotItem(pReward, nSlot, nIndex), nCount, &dwResult, 0, 0,
                                  1, 0, 0, 1, 0, 0);
         }
@@ -160,7 +160,7 @@ int QTutorial2::CanPayReward(CBasicQuest* pQuest, IGObj* pPlayer)
             return 0;
         ++nStacks;
     }
-    return pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) >= nStacks + 1;
+    return pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult) >= nStacks + 1;
 }
 
 // sub_87F200
@@ -206,7 +206,7 @@ BASIC_QUEST_OBJECT(CQTUTORIAL2_CH_3, g_QTUTORIAL2_CH_3, "QTUTORIAL2_CH_3")
 // reward mark (3) with a reward, else 2; no marks at the other NPCs. eax: the last call's (a
 // running quest without NPC: GetQuestStatus's, here the status; the status 4 path without NPC
 // or at the first NPC: that NPC).
-int CBasicQuest::UpdateTutorialSpots(IGObj* pPlayer, IGObj* pNPC)
+INT_PTR CBasicQuest::UpdateTutorialSpots(IGObj* pPlayer, IGObj* pNPC)
 {
     if (!m_bReady)
         return 0;
@@ -223,7 +223,7 @@ int CBasicQuest::UpdateTutorialSpots(IGObj* pPlayer, IGObj* pNPC)
             return pPlayer->RegisterSpot_Object(m_dwID, pFirst->GetGameID(), 1, dwKind, 1);
         }
         if (!pNPC || pFirst == pNPC)
-            return (int)(DWORD_PTR)pFirst;
+            return (INT_PTR)pFirst;
         if (!HasReward(pPlayer))
             return 0;
         return pPlayer->RegisterSpot_Object(m_dwID, pNPC->GetGameID(), 1, 3, 1);

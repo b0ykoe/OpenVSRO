@@ -29,7 +29,7 @@ const char* const s_pszBigmanLottery = "QNO_CH_LOTTERY_2";
 // its contents string, the status 8 and the save.
 void CompleteLotteryStep(CQNO_CH_BIGMAN_1* pQuest, IGObj* pPlayer)
 {
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_BIGMAN_1_33", 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_CH_BIGMAN_1_33", 1, 0);
     if (pPlayer->SaveClearQuestNow(pQuest->m_dwID))
     {
         pPlayer->AddQuestAchievementCount(pQuest->m_dwID);
@@ -44,7 +44,7 @@ void CompleteLotteryStep(CQNO_CH_BIGMAN_1* pQuest, IGObj* pPlayer)
         return;
     }
     pData->m_byRewardKey = 1;
-    pPlayer->UpdateQuestContentsString(dwLottery, 1, (DWORD)(DWORD_PTR)"SN_CON_QNO_CH_LOTTERY_2", 0, 0,
+    pPlayer->UpdateQuestContentsString(dwLottery, 1, (DWORD_PTR)"SN_CON_QNO_CH_LOTTERY_2", 0, 0,
                                        0, 0, 1, 0);
     pPlayer->UpdateQuestStatus(dwLottery, 8, 1, 1);
     pPlayer->SaveQuestNow(dwLottery);
@@ -70,7 +70,7 @@ int CQNO_CH_BIGMAN_1::SetupConfig()
     m_pNPCList->m_dwFlags |= 1;
     m_pNPCList->m_nCount = 1;
     m_pNPCList->m_apszNPC[0] = "NPC_CH_BIGMAN";
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_BIGMAN_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_BIGMAN_QS";
     return LoadReward(m_dwID, 0) != 0;
 }
 
@@ -184,13 +184,13 @@ BOOL CQNO_CH_BIGMAN_1::TakeAllBetItems(IGObj* pPlayer)
 // (GS-3813).
 #pragma warning(push)
 #pragma warning(disable: 4700)
-int CQNO_CH_BIGMAN_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_CH_BIGMAN_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     pPlayer->GetQuestData(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) != 4)
@@ -225,7 +225,7 @@ int CQNO_CH_BIGMAN_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
         if (pMenu->m_dwResponse != 5)
             break;
         nSlot = QuestScript::InquireItem(pPlayer, s_pszBigmanFerry, 0, 0);
-        if (!pPlayer->MutateItemAt((DWORD)nSlot, (DWORD)(DWORD_PTR)s_pszBigmanPrize))
+        if (!pPlayer->MutateItemAt((DWORD)nSlot, (DWORD_PTR)s_pszBigmanPrize))
         {
             g_pEventGameServer->Log(0x2000001, "Item Mutate fail : %s, %s[%d] -> %s",
                                     pPlayer->GetCharName(), s_pszBigmanFerry, nSlot,
@@ -243,7 +243,7 @@ int CQNO_CH_BIGMAN_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
         return nResult;
     }
     case 2:
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_BIGMAN_1_34", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_CH_BIGMAN_1_34", 1, 0);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     case 3:
@@ -355,7 +355,7 @@ int CQNO_CH_BIGMAN_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
         return 0;
     }
     // Pages 1 / 3 without the answer 5, pages 10 / 20 with an answer outside the bet values.
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_BIGMAN_1_34", 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_CH_BIGMAN_1_34", 1, 0);
     pPlayer->TerminateMenu();
     return UpdateSpots(pPlayer, pNPC);
 }

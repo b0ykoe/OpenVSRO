@@ -15,9 +15,9 @@ class IGObj;
 // before the reward.
 BASIC_QUEST_CLASS_BEGIN(CQNO_CA_TREASURE_5)
     // 1 (vf01 0x8C7910; player, item; from the asm): the item _01 used at the spot.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x8C7260; from the asm): the talk of NPC_CA_SMITH.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD49100; dynamic initializer sub_8C6ED0, template Q001).

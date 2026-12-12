@@ -83,9 +83,9 @@ void PC_STATIC_AVATAR::Release()
     dwValue = 0;
 }
 
-BOOL PC_STATIC_AVATAR::Take(CDBRecordList* pList, DWORD dwNewValue)
+BOOL PC_STATIC_AVATAR::Take(CDBRecordList* pList, DWORD_PTR dwNewValue)
 {
-    dwValue = dwNewValue;
+    dwValue = (DWORD)dwNewValue;
     if (!pList->size())
         BSAssertFail();
     pRecord = (CInstanceStaticAvatar*)pList->front();
@@ -553,7 +553,7 @@ void CGCharAbnormalStatusMgr::OnStatus02(BYTE byEvent, sGCharAbnormalStatus* pSt
         pCaster = NULL;
     }
     int nDamage = (int)fDamage;
-    m_pOwner->TakeDamage((int)pCaster, nDamage, nDamage, 2, (int)pStatus);
+    m_pOwner->TakeDamage((INT_PTR)pCaster, nDamage, nDamage, 2, (INT_PTR)pStatus);
 }
 
 void CGCharAbnormalStatusMgr::OnStatus03(BYTE byEvent, sGCharAbnormalStatus* pStatus)
@@ -601,7 +601,7 @@ void CGCharAbnormalStatusMgr::OnStatus04(BYTE byEvent, sGCharAbnormalStatus* pSt
         pStatus->byCasterLost = 1;
         pCaster = NULL;
     }
-    m_pOwner->TakeDamage((int)pCaster, nDamage, nDamage, 2, (int)pStatus);
+    m_pOwner->TakeDamage((INT_PTR)pCaster, nDamage, nDamage, 2, (INT_PTR)pStatus);
 }
 
 void CGCharAbnormalStatusMgr::OnStatus06(BYTE byEvent, sGCharAbnormalStatus* pStatus)
@@ -716,7 +716,8 @@ void CGCharAbnormalStatusMgr::OnStatus11(BYTE byEvent, sGCharAbnormalStatus* pSt
         }
         if (bCompare && (DWORD)GObj_Cast(m_pOwner)->GetCurHP() > pStatus->dw38)
             pCaster = NULL;
-        m_pOwner->TakeDamage((int)pCaster, (int)pStatus->dw38, (int)pStatus->dw38, 2, (int)pStatus);
+        m_pOwner->TakeDamage((INT_PTR)pCaster, (int)pStatus->dw38, (int)pStatus->dw38, 2,
+                             (INT_PTR)pStatus);
     }
     else if (byEvent == EVENT_END)
     {

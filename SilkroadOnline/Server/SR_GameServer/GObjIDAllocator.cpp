@@ -159,7 +159,8 @@ CGObj* __stdcall CGObjFactory::NewObject(WORD wTypeID)
 // ID; with nAddToGame 1 it is added to the game. NULL without a record, for an unknown
 // reference object (logged), an unknown TypeID or a failed Initialize (the object goes back
 // through slot 213 without its record; the game ID stays taken).
-CGItem* CGObjFactory::CreateItem(void* pSource, DWORD dwPosition, int nZero, int nZero2, int nOne)
+CGItem* CGObjFactory::CreateItem(void* pSource, DWORD dwPosition, INT_PTR nZero, INT_PTR nZero2,
+                                 int nOne)
 {
     CInstanceObj* pRecord = (CInstanceObj*)pSource;
     if (!pRecord)

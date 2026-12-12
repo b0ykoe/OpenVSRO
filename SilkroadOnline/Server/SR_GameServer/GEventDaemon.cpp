@@ -75,7 +75,7 @@ void CGEventDaemon::Update(float fElapsed)
 // an action whose Init fails goes back to its pool (slot 4). FALSE when CGObj's fails, without a
 // job or without ticks; then the actions made so far stay in the vector.
 BOOL CGEventDaemon::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                               DWORD dwArg4, DWORD dwArg5)
+                               DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     if (!CGObj::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5) || !dwArg5)
         return 0;
@@ -104,7 +104,7 @@ BOOL CGEventDaemon::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj*
         }
         if (pAction)
         {
-            if (pAction->Init((DWORD)(DWORD_PTR)this, (DWORD)(DWORD_PTR)pData))
+            if (pAction->Init((DWORD_PTR)this, (DWORD_PTR)pData))
                 m_vecAction.push_back(pAction);
             else
                 pAction->Release();
@@ -139,11 +139,11 @@ const char* CGEventDaemon::GetJobName()
 }
 
 // sub_611FD0
-DWORD CGEventDaemon::GetFirst164()
+DWORD_PTR CGEventDaemon::GetFirst164()
 {
     if (m_vecAction.begin() == m_vecAction.end())
         return 0;
-    return (DWORD)(DWORD_PTR)*m_vecAction.begin();
+    return (DWORD_PTR)*m_vecAction.begin();
 }
 
 // sub_611F10: the counter compare is signed.
@@ -218,7 +218,7 @@ CEventDaemon_Action* CGEventDaemon::FindFirstActionByName(const std::string* pNa
         int nName = lstrlenA(pszName);
         int nJob = lstrlenA(pszJob);
         if (CompareStringA(0x400, 0, pszJob, nJob, pszName, nName) == CSTR_EQUAL)
-            return (CEventDaemon_Action*)(DWORD_PTR)pDaemon->GetFirst164();
+            return (CEventDaemon_Action*)pDaemon->GetFirst164();
     }
     return NULL;
 }

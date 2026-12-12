@@ -179,7 +179,7 @@ void CUsedObjectLimit::OnEnd()
 
 // sub_6538D0. The data DWORD is passed where the log takes the item pointer (the timed job
 // manager's slot 5 signature), the record where it takes the parameter.
-void CUsedObjectLimit::LogUse(BYTE byFrom, BYTE byTo, int nJobID, int nData1, int nData2,
+void CUsedObjectLimit::LogUse(BYTE byFrom, BYTE byTo, int nJobID, int nData1, INT_PTR nData2,
                               ITimedJobCommonData* pRecord)
 {
     if (!((CGObj*)m_pJob->m_pOwner)->IsPC())
@@ -188,5 +188,5 @@ void CUsedObjectLimit::LogUse(BYTE byFrom, BYTE byTo, int nJobID, int nData1, in
         return;
     }
     m_pJob->m_pPeer->LogItem(122, byFrom, byTo, (DWORD)nJobID, nData1, NULL,
-                             (CGItem*)(INT_PTR)nData2, pRecord);
+                             (CGItem*)nData2, pRecord);
 }

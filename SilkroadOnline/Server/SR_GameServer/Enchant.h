@@ -82,7 +82,7 @@ public:
     struct Entry
     {
         DWORD   dwSlot;
-        DWORD   dw4;
+        DWORD_PTR   dw4;
         DWORD   dw8;
     };
     Entry       m_aEntry[5];        // +08 {0xFF, 0, 0}, unused

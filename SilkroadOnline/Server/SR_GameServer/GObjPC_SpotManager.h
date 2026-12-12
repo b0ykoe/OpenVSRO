@@ -36,7 +36,7 @@ public:
     CGObjPC*    m_pOwner;           // +10 not set by the constructor; NULL after Clear
 
     // The spots of the quest scripts (CGObjPC slots 133 .. 136).
-    int RegisterSpot(DWORD dwQuestID, BYTE byKind, DWORD dwArg3, DWORD dwObjID,
+    INT_PTR RegisterSpot(DWORD dwQuestID, BYTE byKind, DWORD dwArg3, DWORD dwObjID,
                      DWORD dwReplace, GOBJ_PLACE place);                      // 0x5797E0
     BOOL UnregisterSpot(DWORD dwSpotID);                                    // 0x5798B0
     BOOL UnregisterSpotByQuest(DWORD dwQuestID);                            // 0x579950

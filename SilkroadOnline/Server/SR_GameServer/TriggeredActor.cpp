@@ -1,4 +1,5 @@
 #include "SR_GameServer/TriggeredActor.h"
+#include "ServerCommon/RefDataTeleport.h"
 
 #include <deque>
 #include <map>
@@ -184,7 +185,7 @@ CGObj* CTriggeredWaveSpawner::SpawnMonster(const DWORD* pdwWorldLayer, DWORD dwR
         return NULL;
     CGameWorld* pWorld = GetSingleton_CGameWorldMgr()->FindWorld((WORD)*pdwWorldLayer);
     const BYTE* pRegion = GameWorld_FindRegion(pWorld->GetWorldMap(), place.wRegionID);
-    if (!pRegion || !*(const DWORD*)(pRegion + 0x0C))
+    if (!pRegion || !((const CRegion*)pRegion)->m_dw0C)
         return NULL;
     if (!place.dw00)
     {
@@ -193,11 +194,11 @@ CGObj* CTriggeredWaveSpawner::SpawnMonster(const DWORD* pdwWorldLayer, DWORD dwR
             return NULL;
     }
     float fRandom = (float)((double)rand() / 32767.0);
-    BYTE byRarity = ((const BYTE*)pRef)[0x89];
+    BYTE byRarity = pRef->Rarity;
     float fAngle = (float)((fRandom * 360.0 + 0.0) * 0.01745329238474369);
     void* pAI = GetSingleton_CGameAI()->FindForRef(pRef, byRarity);
     return (CGObj*)GetSingleton_CGameWorldMgr()->SpawnMonster(
-        &place, *pdwWorldLayer, 0, (const BYTE*)pRef, 0, (int)(INT_PTR)pAI, fAngle, fRadius,
+        &place, *pdwWorldLayer, 0, (const BYTE*)pRef, 0, (INT_PTR)pAI, fAngle, fRadius,
         (BYTE)(byRarity & 0x0F), 0, 0, 0.0f, 1);
 }
 
@@ -301,7 +302,7 @@ CGObjChar* CTriggeredPortalSpawner::CreatePortal(DWORD dwWorldLayer, WORD wRegio
     aPoint[0].z = tz;
     info.x.nKind = GOBJ_SPAWN_NOT_IN_SET;
     info.vecPoint.push_back(aPoint[0]);
-    if (pGObj->AttachCustomTeleportCapability((DWORD)&info))
+    if (pGObj->AttachCustomTeleportCapability((DWORD_PTR)&info))
         return pObj;
     GetSingleton_CGame()->RemoveObject(pGObj);
     return NULL;
@@ -524,13 +525,13 @@ BOOL CFlagWorldManager::Initialize()
 {
     typedef std::map<DWORD, const BYTE*> RefStructureMap;
     RefStructureMap& mapStruct =
-        *(RefStructureMap*)((BYTE*)GetSingleton_CGameReferenceData() + 0xD0);
+        (RefStructureMap&)GetSingleton_CGameReferenceData()->m_mapEventZone;
     RefStructureMap::iterator it = mapStruct.begin();
     size_t nCount = mapStruct.size();
     for (size_t i = 0; i < nCount; ++i, ++it)
     {
         const BYTE* pEntry = it->second;
-        const std::string& strCodeName = *(const std::string*)(pEntry + 8);
+        const std::string& strCodeName = ((const RefTeleportLinkedEvent*)pEntry)->CodeName128;
         if (StrEqualNoCase(strCodeName.c_str(), "STRUCTURE_POS_EVENT_GATE_BLUE")
             || StrEqualNoCase(strCodeName.c_str(), "STRUCTURE_POS_EVENT_GATE_RED"))
         {
@@ -1301,10 +1302,10 @@ namespace WaveSpawnerEventHandler
 // monsters (when there is a spawner), then the handler unlinks itself. 0.
 int OnDead::Handle(CGameEventArg* pArg)
 {
-    DWORD dwVictim = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwVictim, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwVictim = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwVictim, sizeof(dwVictim));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     if (m_pSpawner)
         m_pSpawner->RemoveMonster(((CGObj*)dwVictim)->GetGameID());
     Unlink();
@@ -1436,7 +1437,7 @@ int CTriggeredMsgSender::CTriggerData::Load()
         BSAssertFail();
         return 0;
     }
-    CMsg* pMsg = (CMsg*)(DWORD_PTR)(DWORD)nMsg;
+    CMsg* pMsg = (CMsg*)(INT_PTR)nMsg;
     if (strTarget.compare("Client") || pMsg->GetOpcode() != 0x2209)
     {
         if (strTarget.compare("ShardManager"))
@@ -1550,7 +1551,7 @@ int CTriggeredWaveSpawner::CTriggerData::Load()
         BSAssertFail();
         return 0;
     }
-    m_dwRefObjID = *(const DWORD*)(pRefObj + 0x08);
+    m_dwRefObjID = (DWORD)((const RefObjCommon*)pRefObj)->ID;
     if (!m_pStep->FindParam("Pos_RegionID"))
     {
         BSAssertFail();
@@ -1822,10 +1823,10 @@ namespace FLAG_WORLD_EVENT_HANDLERS
 // FLAG_WORLD_EVENT_HANDLERS::OnDead_Monster::vf01
 int OnDead_Monster::Handle(CGameEventArg* pArg)
 {
-    DWORD dwVictim = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwVictim, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwVictim = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwVictim, sizeof(dwVictim));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     if (!dwVictim || !dwKiller)
         return 2;
     if (!((CGObj*)dwVictim)->IsChar())
@@ -2055,7 +2056,7 @@ CGObj* CFlagWorldManager::SpawnMonsterAt(const char* pszCodeName, GOBJ_PLACE* pP
         return NULL;
     }
     const BYTE* pRegion = GameWorld_FindRegion(pWorld->GetWorldMap(), pPlace->wRegionID);
-    if (!pRegion || !*(const DWORD*)(pRegion + 0x0C))
+    if (!pRegion || !((const CRegion*)pRegion)->m_dw0C)
         return NULL;
     if (!pPlace->dw00)
     {
@@ -2064,13 +2065,13 @@ CGObj* CFlagWorldManager::SpawnMonsterAt(const char* pszCodeName, GOBJ_PLACE* pP
             return NULL;
     }
     float fRandom = (float)((double)rand() / 32767.0);
-    BYTE byFlags = pRefObj[0x89];
+    BYTE byFlags = ((const RefObjCommon*)pRefObj)->Rarity;
     double dDegrees = fRandom * 360.0;
     float fAngle = (float)((dDegrees + 0.0) * 0.01745329238474369);
     void* pAI = GetSingleton_CGameAI()->FindForRef(
         reinterpret_cast<const RefObjCommon*>(pRefObj), byFlags);
     return (CGObj*)GetSingleton_CGameWorldMgr()->SpawnMonster(
-        pPlace, *(const DWORD*)pwWorldKey, 0, pRefObj, 0, (int)(INT_PTR)pAI, fAngle, fRadius,
+        pPlace, *(const DWORD*)pwWorldKey, 0, pRefObj, 0, (INT_PTR)pAI, fAngle, fRadius,
         (BYTE)(byFlags & 0x0F), 0, 0, 0.0f, 1);
 }
 
@@ -2080,10 +2081,10 @@ namespace FLAG_WORLD_EVENT_HANDLERS
 // FLAG_WORLD_EVENT_HANDLERS::OnDead_Monster_Key::vf01
 int OnDead_Monster_Key::Handle(CGameEventArg* pArg)
 {
-    DWORD dwVictim = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwVictim, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwVictim = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwVictim, sizeof(dwVictim));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     CGObj* pVictim = (CGObj*)dwVictim;
     if (!pVictim || !dwKiller)
         return 2;
@@ -2220,7 +2221,7 @@ BOOL CFlagWorldManager::CanParticipate(DWORD dwJID)
         BSAssertFail();
         return FALSE;
     }
-    if (((const BYTE*)pRegion->m_pRef)[2] == 1)
+    if (((const RefRegionRow*)pRegion->m_pRef)->IsBattleField == 1)
         return FALSE;
     return pObj->QB_IsBlocked(0x40000) != 1;
 }

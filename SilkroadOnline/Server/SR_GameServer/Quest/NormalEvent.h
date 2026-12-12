@@ -100,9 +100,9 @@ public:
     virtual ~CNormalEvent();                                                // 20
 
     // 2 (vf02 0x92E800)
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual INT_PTR RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x92F460)
-    virtual int OnAccepted(CGObjPC* pPC);
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);
     // 4 (vf04 0x92E700)
     virtual int Slot04();
     // 16 (vf16 0x92E970): the first handler of the NPC dwObj (its index in m_vecNPC).
@@ -140,12 +140,12 @@ public:
     // 28 (vf28 0x92F740)
     virtual int SetupNPCs();
     // 29 (nullsub_6 0x92F270, ret 0x10): eax is not set; 0 here.
-    virtual int OnEvent29(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+    virtual INT_PTR OnEvent29(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
     {
         return 0;
     }
     // 30 (vf30 0x92EB60, C130): the talk of the event NPC (event 1 with m_nEvent01Mode 0).
-    virtual int OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);
+    virtual INT_PTR OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);
     // 31 (vf31 0x92F880)
     virtual int LoadReward(DWORD dwEventID);
     // 32 (vf32 0x92FB20)
@@ -159,17 +159,17 @@ public:
     virtual int ClearRewardSelection();
     // 36 .. 45: the handlers of the events 1, 4, 6, 9, 11, 15, 21, 20, 28 and 60 (RaiseEvent's
     // arguments). The ones without a body here are nullsub_6 (eax not set; 0 here).
-    virtual int OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 36 vf36
-    virtual int OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 37 vf37
-    virtual int OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 38 vf38
-    virtual int OnEvent09(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)   // 39
+    virtual INT_PTR OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 36 vf36
+    virtual INT_PTR OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 37 vf37
+    virtual INT_PTR OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 38 vf38
+    virtual INT_PTR OnEvent09(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)   // 39
     {
         return 0;
     }
     // 40 (vf40 0x92F280, C130): the talk menu item of the event enabled for the object (or
     // the script function GET_AVAILABLE_INTERACTION run).
     virtual int OnEvent11(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 40 vf40
-    virtual int OnEvent15(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)   // 41
+    virtual INT_PTR OnEvent15(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)   // 41
     {
         return 0;
     }
@@ -185,22 +185,22 @@ public:
     {
         return 0;
     }
-    virtual int OnEvent60(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 45 vf45
+    virtual INT_PTR OnEvent60(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 45 vf45
 
     // sub_92E360 (index in eax, event in ecx): the first handler of the NPC of the index.
-    DWORD GetNPCHandler(int nIndex)
+    DWORD_PTR GetNPCHandler(int nIndex)
     {
         return m_aadwNPCHandler[nIndex][0];
     }
     // sub_92E370 (event in eax, index in edx, value in ecx): DWORD nIndex of the handler table
     // (4-byte steps, unlike GetNPCHandler). Returns the event.
-    CNormalEvent* SetHandlerValue(int nIndex, DWORD dwValue)
+    CNormalEvent* SetHandlerValue(int nIndex, DWORD_PTR dwValue)
     {
         (&m_aadwNPCHandler[0][0])[nIndex] = dwValue;
         return this;
     }
     // sub_92F720 (event in eax, index in ecx): +0x878 DWORD of the index.
-    DWORD GetValue878(int nIndex)
+    DWORD_PTR GetValue878(int nIndex)
     {
         return m_adw878[nIndex];
     }
@@ -211,7 +211,7 @@ public:
     }
     // sub_92F6D0 (event in edx, NPC in ebx): the index of the NPC in m_vecNPC, its size when it
     // is not there.
-    int FindNPCIndex(DWORD dwNPC);
+    int FindNPCIndex(DWORD_PTR dwNPC);
     // sub_92F500 (event in edx): the cumulative ratios of the pay items. Returns the address of
     // the last one written.
     float* BuildCumulativeRatios();
@@ -234,10 +234,10 @@ public:
                                             //      script data's m_aapszMenu[n][k])
     const char*     m_apszFunction[10];     // +1C4 the script functions (as the script data's)
     int             m_nFunctionCount;       // +1EC
-    DWORD           m_dwTalkMenuItem;       // +1F0
+    DWORD_PTR       m_dwTalkMenuItem;       // +1F0
     const char*     m_apszNPCCodeName[5];   // +1F4 [0]: the NPCs SetupNPCs uses
     BYTE            m_ab208[0x14];          // +208
-    DWORD           m_aadwNPCHandler[5][8]; // +21C per NPC: the handlers of the events 1, 11
+    DWORD_PTR       m_aadwNPCHandler[5][8]; // +21C per NPC: the handlers of the events 1, 11
                                             //       and 60, then free DWORDs
     const char*     m_pszTalk;              // +2BC "SN_TALK_COMMON_OK"
     int             m_nPayItemCount;        // +2C0
@@ -258,7 +258,7 @@ public:
                                             //      (InsertScriptData)
         struct
         {
-            DWORD       m_dwTalkMenuTitle;  // +850 [0] EVENT_MENUSTRING_GREETING
+            DWORD_PTR   m_dwTalkMenuTitle;  // +850 [0] EVENT_MENUSTRING_GREETING
             const char* m_psz854;           // +854 [1] EVENT_MENUSTRING_NOT_ACHIEVED
             const char* m_psz858;           // +858 [2] EVENT_MENUSTRING_INVENTORY_FULL
             const char* m_psz85C;           // +85C [3] EVENT_MENUSTRING_ACHIEVED
@@ -267,7 +267,7 @@ public:
             DWORD       m_adw868[4];        // +868 [6 .. 9]
         };
     };
-    DWORD           m_adw878[20];           // +878 [0 .. 5]: the menu answers (SetEventTwo;
+    DWORD_PTR       m_adw878[20];           // +878 [0 .. 5]: the menu answers (SetEventTwo;
                                             //      the texts as DWORDs, ShowMenu gets &[0])
     std::vector<CGObjChar*> m_vecNPC;       // +8C8
     int             m_nEvent01Mode;         // +8D8 1: event 1 goes to slot 29, else slot 30
@@ -367,7 +367,7 @@ struct sQuestScriptAchievedItem
 // (sub_92CFA0) are the compiler's: the string, the five vectors and the map.
 struct sQuestScriptBlock
 {
-    DWORD                       m_adwNPCHandler[8]; // +0000 the quest's NPC handlers (C63x)
+    DWORD_PTR                   m_adwNPCHandler[8]; // +0000 the quest's NPC handlers (C63x)
     // C124: the members between +0x20 and +0x2F74 are the ones the quest script functions
     // (QuestBase.cpp, "Lua...") write and CBasicQuest::BuildMissions (sub_929660) copies
     // into the quest. The per-mission arrays are indexed by the script's mission index (0 .. 7).
@@ -486,7 +486,7 @@ struct sQuestScriptBlock
     IGObj*                      m_pPlayer;          // +2FD0 the player the quest script runs for
     IGObj*                      m_pObject;          // +2FD4 the other object of the event (C63x)
     int                         m_nKind;            // +2FD8 the kind of the event
-    DWORD                       m_dwHandlers;       // +2FDC the CEventHandlers* of the running
+    DWORD_PTR                   m_dwHandlers;       // +2FDC the CEventHandlers* of the running
                                                     //       COnEnterWorld (C136; was m_ab2FDC[4])
 };
 
@@ -541,7 +541,7 @@ public:
                                                     //       GET_AVAILABLE_INTERACTION, 2
                                                     //       EVENT_NPC_SPWAN, 3 EVENT_TIMER
     int                         m_nFunctionCount;   // +0334
-    DWORD                       m_aadwNPCHandler[5][8]; // +0338 the NPC handlers (per NPC)
+    DWORD_PTR                   m_aadwNPCHandler[5][8]; // +0338 the NPC handlers (per NPC)
     int                         m_nPayItemCount;    // +03D8
     int                         m_nRatioCount;      // +03DC InsertPayItemRatio
     int                         m_nDropItemCount;   // +03E0 SetEventOne

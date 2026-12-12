@@ -24,13 +24,14 @@ public:
     }
 
     // 2 (nullsub_6 0x92F270, ret 10h; eax not set: 0 here).
-    virtual int RaiseEvent(DWORD /*dwArg1*/, DWORD /*dwEvent*/, DWORD /*dwKind*/, DWORD /*dwPlayer*/)
+    virtual INT_PTR RaiseEvent(DWORD_PTR /*dwArg1*/, DWORD /*dwEvent*/, DWORD /*dwKind*/,
+                               DWORD_PTR /*dwPlayer*/)
     {
         return 0;
     }
     // 3 (vf03 0x88B0A0): the quest status of the player set to 5 (UpdateQuestStatus 5, 1, 1);
     // its result.
-    virtual int OnAccepted(CGObjPC* pPC);                                   // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);                                   // 3
     // 4 (nullsub_1 0x66B100; eax not set: 0 here).
     virtual int Slot04()
     {

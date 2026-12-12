@@ -22,7 +22,7 @@ const char* const s_pszEast17COS = "MOB_QT_01_SIREN_CLON_COS";
 
 inline void SendEast17Message(IGObj* pPlayer, const char* pszText)
 {
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszText, 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)pszText, 1, 0);
 }
 }  // namespace
 
@@ -43,18 +43,18 @@ int CQNO_EU_EASTEU_17_1::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_WITCH"));
     m_dw484 = 1;
     sQuestMission8* pMission = new sQuestMission8;
-    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pMission->m_adw19[0] = 1;
     pMission->m_dw04 = m_dwID;
     pMission->m_by08 = 0;
     pMission->m_dw09 = QUEST_MISSION_CATCH_MONSTER;
-    pMission->m_dw15 = (DWORD)(DWORD_PTR)"NPC_EU_WITCH";
-    pMission->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_EASTEU_17_1";
+    pMission->m_dw15 = (DWORD_PTR)"NPC_EU_WITCH";
+    pMission->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_EASTEU_17_1";
     pMission->m_adw19[1] = 5;
-    pMission->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszEast17Item;
+    pMission->m_adw45[0] = (DWORD_PTR)s_pszEast17Item;
     pMission->m_dw6D = 50;
     m_vecMission.push_back(pMission);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_WITCH_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_WITCH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_EASTEU_17_1_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_EASTEU_17_1_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_EASTEU_17_1_03";
@@ -69,7 +69,8 @@ int CQNO_EU_EASTEU_17_1::SetupConfig()
 }
 
 // vf32 (0x8B1250; event 14, group Q075).
-int CQNO_EU_EASTEU_17_1::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
+INT_PTR CQNO_EU_EASTEU_17_1::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
+                                       IGObj* /*pOther*/)
 {
     return QuestScript::CatchTimerTick(this, pPlayer, "SN_TALK_QNO_EU_EASTEU_17_1_09",
                                        "SN_TALK_QNO_EU_EASTEU_17_1_16",
@@ -91,13 +92,13 @@ int CQNO_EU_EASTEU_17_1::OnEvent25(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/
 // quest that is not ready or a kind other than 0 .. 2 returns the binary's leftover eax (0
 // here). Page 20 and the status 1 / 7 / 8 path use the quest data read at the start (NULL is
 // dereferenced as in the binary).
-int CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind == 0)
@@ -115,10 +116,10 @@ int CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj
                 pData->m_byPayStep = 1;
                 pPlayer->SaveQuestNow(m_dwID);
                 DWORD dwSlots = 0;
-                if (pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlots))
+                if (pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwSlots))
                 {
                     int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
-                                                            (DWORD)(DWORD_PTR)m_pszTalkReward,
+                                                            (DWORD_PTR)m_pszTalkReward,
                                                             dwHandler);
                     pMenu->m_dwPage = 3;
                     return nResult;
@@ -147,7 +148,7 @@ int CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind != 2)
         return 0;
@@ -166,7 +167,7 @@ int CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1,
                                          dwHandler);
         BYTE byKinds = GetMissionKinds(pPlayer);
-        if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, byKinds) == 2)
+        if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)dwHandler, byKinds) == 2)
             return 0;
         if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
             return 0;
@@ -219,7 +220,7 @@ int CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj
         break;
     }
     case 10:
-        if (GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, 8) == 2)
+        if (GiveMissionItems(pPlayer, (IGObj*)dwHandler, 8) == 2)
         {
             pMenu->m_dwPage = 0;
         }
@@ -234,13 +235,13 @@ int CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj
     case 20:
     {
         DWORD dwSlot = 0;
-        if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+        if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwSlot))
         {
             pMenu->m_dwPage = 2;
             return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_EU_EASTEU_17_1_21",
                                          &m_apszAnswer[0], 1, dwHandler);
         }
-        GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, 8);
+        GiveMissionItems(pPlayer, (IGObj*)dwHandler, 8);
         pData->m_w0C = (WORD)g_pEventGameServer->GetGameDay();
         pPlayer->SaveQuestNow(m_dwID);
         pPlayer->TerminateMenu();
@@ -256,7 +257,7 @@ int CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj
 }
 
 // vf01 (0x8B1C30; the player, the item used). retn 8.
-int CQNO_EU_EASTEU_17_1::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQNO_EU_EASTEU_17_1::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
     return QuestScript::CatchRaiseOnce(this, dwPlayer, dwItem, s_pszEast17Item, "MOB_EU_SIREN_CLON",
                                        "SN_TALK_QNO_EU_EASTEU_17_1_18",

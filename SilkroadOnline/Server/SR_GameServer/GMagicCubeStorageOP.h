@@ -10,15 +10,15 @@ class CGMagicCubeStorageOP : public CGStorageOP
 {
 public:
     // CGMagicCubeStorageOP::vf02 (0x4BC370): nSlot is the STORAGE_UPDATE.
-    virtual CGItem* PopItemByUpdate(CGStorage* pStorage, int nSlot);              // 2
+    virtual CGItem* PopItemByUpdate(CGStorage* pStorage, INT_PTR nSlot);              // 2
     // CGMagicCubeStorageOP::vf20 (0x4BC570)
     virtual int CountItemsHasSameRefObj(CGStorage* pStorage, BOOL bInDB, int nFirst, int nEnd,
                                         RefObjCommon* pRefObj);                 // 20
     // CGMagicCubeStorageOP::vf38 (0x4BC150): dwArg1 is the STORAGE_UPDATE, dwArg2 the source
     // storage.
-    virtual BOOL PushItem(CGStorage* pStorage, DWORD dwArg1, DWORD dwArg2);       // 38
+    virtual BOOL PushItem(CGStorage* pStorage, DWORD_PTR dwArg1, DWORD_PTR dwArg2);       // 38
     // CGMagicCubeStorageOP::vf40 (0x4BC4F0): dwArg is the item.
-    virtual BOOL CanPushItem(CGStorage* pStorage, DWORD dwArg);                   // 40
+    virtual BOOL CanPushItem(CGStorage* pStorage, DWORD_PTR dwArg);                   // 40
     // CGMagicCubeStorageOP::vf41 (0x4BC0C0)
     virtual BYTE GetLatestAvailableSlot(CGStorage* pStorage);                     // 41
 

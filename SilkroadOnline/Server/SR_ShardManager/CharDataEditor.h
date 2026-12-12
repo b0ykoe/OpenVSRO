@@ -53,7 +53,7 @@ public:
     virtual bool BuildReply();                                                          // 4
 
     // CCharDataSelector_TriggerWriteRow (0x488100): {BYTE 1, row} per row, no header.
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 };
 
 // CCharDataEditor (vftable 0x78ac5c, 0x120 bytes): changes of character data. The request
@@ -70,7 +70,7 @@ public:
 
     // 0x48c070: row callback of Execute; an item creation (m_byItemOp 2) answers
     // {int error, ID, serial} and the description gets the new item or the error code.
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
     // 0x48b930: the log code of the edit type ("MCP", "MCN", ...; empty for the others) and of
     // the item operation ("_D", "_A", "_M", "_G") in m_strEditType.

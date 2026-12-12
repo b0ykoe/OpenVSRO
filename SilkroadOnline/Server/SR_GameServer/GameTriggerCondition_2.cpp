@@ -566,7 +566,7 @@ int CGameTriggerCondition_MONSTER_KILL::Init(const RefTriggerCondition* pRef,
         GetSingleton_CGameReferenceData()->FindObjByCodeName(strCodeName);
     if (!pObjRef)
         return 0;
-    m_dwRefObjID = *(const DWORD*)(pObjRef + 8);
+    m_dwRefObjID = (DWORD)((const RefObjCommon*)pObjRef)->ID;
     return 1;
 }
 

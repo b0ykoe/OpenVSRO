@@ -172,7 +172,7 @@ void CParamKeeper::Reset()
     m_pOwner = NULL;
 }
 
-void CParamKeeper::Set(WORD wID, int nKind, DWORD dwKey, float fValue)
+void CParamKeeper::Set(WORD wID, int nKind, DWORD_PTR dwKey, float fValue)
 {
     GetParam(wID);
     m_apParam[wID]->SetModifier(nKind, dwKey, fValue);
@@ -186,7 +186,7 @@ void CParamKeeper::Link(WORD wID, WORD wTargetID, int nKind)
     m_apParam[wID]->AddLink(m_apParam[wTargetID], nKind);
 }
 
-void CParamKeeper::Remove(WORD wID, DWORD dwKey)
+void CParamKeeper::Remove(WORD wID, DWORD_PTR dwKey)
 {
     if (wID >= PARAM_ID_MAX)
         BSAssertFail();
@@ -207,14 +207,14 @@ void CParamKeeper::Remove(WORD wID, DWORD dwKey)
     m_bDirty = 1;
 }
 
-void CParamKeeper::RemoveFromAll(DWORD dwKey)
+void CParamKeeper::RemoveFromAll(DWORD_PTR dwKey)
 {
     for (ParamList::iterator it = m_listParam.begin(); it != m_listParam.end(); ++it)
         (*it)->Remove(dwKey);
     m_bDirty = 1;
 }
 
-void CParamKeeper::RemoveFromAllAndNotify(DWORD dwKey)
+void CParamKeeper::RemoveFromAllAndNotify(DWORD_PTR dwKey)
 {
     BYTE bChanged = 0;
     BYTE bChanged17 = 0;
@@ -270,7 +270,7 @@ void CParamKeeper::Update()
     m_bDirty = 0;
 }
 
-float CParamKeeper::GetBaseModifier(WORD wID, DWORD dwKey)
+float CParamKeeper::GetBaseModifier(WORD wID, DWORD_PTR dwKey)
 {
     if (!m_apParam[wID])
         return 0.0f;

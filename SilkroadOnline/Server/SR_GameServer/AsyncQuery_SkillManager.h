@@ -32,7 +32,7 @@ public:
     // DB_skill_manage (0x4587a0, job in esi, player in eax, three values on the stack): the
     // owner task, type 4, the values and "exec _skill_manage op, CharID, skill, value". FALSE
     // (asserted) when the statement does not fit.
-    BOOL Init(CGObjPC* pPC, int nOp, DWORD dwSkillID, DWORD dwValue);
+    BOOL Init(CGObjPC* pPC, int nOp, DWORD dwSkillID, DWORD_PTR dwValue);
 
 public:
     char    m_szQuery[0xC00];   // +028

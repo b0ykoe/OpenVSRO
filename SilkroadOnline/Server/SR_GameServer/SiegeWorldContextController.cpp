@@ -15,7 +15,7 @@ int CSiegeWorldContextController::GetKind()
 }
 
 // CSiegeWorldContextController::vf03 (0x605500): slot 357 of the object.
-int CSiegeWorldContextController::IsEnemy(CGObjChar* pChar, DWORD dwArg)
+int CSiegeWorldContextController::IsEnemy(CGObjChar* pChar, DWORD_PTR dwArg)
 {
     return pChar->IsEnemyInSiege(dwArg);
 }
@@ -27,8 +27,8 @@ int CSiegeWorldContextController::Slot04(CGObjChar* pChar, DWORD dwArg1, DWORD d
 }
 
 // CSiegeWorldContextController::vf05 (0x605540): slot 395.
-int CSiegeWorldContextController::CheckAttackable(CGObjChar* pChar, int nArg1, int nArg2,
-                                                  int nArg3)
+int CSiegeWorldContextController::CheckAttackable(CGObjChar* pChar, INT_PTR nArg1, int nArg2,
+                                                  INT_PTR nArg3)
 {
     return pChar->CheckAttackableInSiege(nArg1, nArg2, nArg3);
 }
@@ -48,7 +48,7 @@ int CSiegeWorldContextController::IsFreeForJobMode(CGObjChar* pChar)
 }
 
 // CSiegeWorldContextController::vf08 (0x605580): slot 404.
-int CSiegeWorldContextController::Slot08(CGObjChar* pChar, int nValue)
+int CSiegeWorldContextController::Slot08(CGObjChar* pChar, INT_PTR nValue)
 {
     return static_cast<CGObjPC*>(pChar)->vf404((DWORD)nValue);
 }
@@ -60,14 +60,15 @@ int CSiegeWorldContextController::Die(CGObjChar* pChar)
 }
 
 // CSiegeWorldContextController::vf10 (0x6055C0): slot 318.
-int CSiegeWorldContextController::TakeDamage(CGObjChar* pChar, int nArg1, int nArg2, int nArg3,
-                                             int nArg4, int nArg5)
+INT_PTR CSiegeWorldContextController::TakeDamage(CGObjChar* pChar, INT_PTR nArg1, int nArg2,
+                                                 int nArg3,
+                                             int nArg4, INT_PTR nArg5)
 {
     return pChar->TakeDamageInSiege(nArg1, nArg2, nArg3, nArg4, nArg5);
 }
 
 // CSiegeWorldContextController::vf11 (0x6055F0): slot 416.
-int CSiegeWorldContextController::Slot11(CGObjChar* pChar)
+INT_PTR CSiegeWorldContextController::Slot11(CGObjChar* pChar)
 {
     return static_cast<CGObjPC*>(pChar)->vf416();
 }

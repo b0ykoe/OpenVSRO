@@ -61,7 +61,7 @@ public:
     virtual bool OnComplete();                                          // 7 (0x4723b0)
 
     // 0x4726d0 (shared with AQ_ScheduleDefine and AQ_StandardShardScheduleInfo).
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 };
 
 C_ASSERT(sizeof(AQ_ScheduleInit) == 0x54);
@@ -79,7 +79,7 @@ public:
 
     // 0x4724b0: the request header, m_dwParam and the define index.
     bool ReadRequestDefine(CMsg* pMsg, DWORD dwRelayID, DWORD dwParam);
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     DWORD   m_dwDefineIdx;  // +54
@@ -110,7 +110,7 @@ public:
     // raw _Schedule row. The original takes further arguments by value that it only destroys.
     bool ReadRequestChange(CMsg* pMsg, DWORD dwRelayID);
     // 0x472ce0 (shared with AQ_ScheduleChangeStandardShard): the row bytes alone.
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     DWORD                       m_dwDefineIdx;      // +50
@@ -194,7 +194,7 @@ public:
 
     virtual bool Execute();                                             // 6 (0x473c10)
 
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 };
 
 C_ASSERT(sizeof(AQ_StandardShardScheduleInfo) == 0x54);
@@ -231,7 +231,7 @@ public:
     virtual bool OnComplete();                                          // 7 (0x4744a0)
     virtual bool OnFail();                                              // 8 (0x474500)
 
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
     // 0x473f30: owner task, session and relay ID (no AQ_Base header), then the schedules of
     // the relayed list: {BYTE 1, row} each up to a BYTE other than 1. Always true.

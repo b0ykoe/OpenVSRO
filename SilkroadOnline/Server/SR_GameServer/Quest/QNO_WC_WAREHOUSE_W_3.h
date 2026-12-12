@@ -9,7 +9,7 @@
 // talk is CBasicQuest's.
 BASIC_QUEST_CLASS_BEGIN(CQNO_WC_WAREHOUSE_W_3)
     // 1 (vf01 0x8970F0; player, item): CQNO_WC_WAREHOUSE_W_2's (0x895BC0) with 130.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD34620; dynamic initializer sub_896D60, template Q001).

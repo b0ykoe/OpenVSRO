@@ -57,7 +57,7 @@ public:
     virtual int Slot11();                                                   // 11
     // Slot 12 (pure): starts the job. FALSE when it could not start (CTimedJobManager::AddJob
     // then gives the job back; CTimedJobManager::Start ignores it).
-    virtual BOOL Start() = 0;                                               // 12
+    virtual INT_PTR Start() = 0;                                               // 12
     // Slot 13 (nullsub_1 0x66B100): empty; the last step of Initialize (slot 3), after the
     // manager, the owner and the record are set (CTJ_PenaltyKeeper registers its PK state job).
     virtual void OnInitialized();                                           // 13

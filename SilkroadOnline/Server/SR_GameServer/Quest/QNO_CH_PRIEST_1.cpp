@@ -39,21 +39,21 @@ int CQNO_CH_PRIEST_1::SetupConfig()
     do
     {
         sQuestMission1* pGather = new sQuestMission1;
-        pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+        pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
         pGather->m_dw04 = m_dwID;
         pGather->m_by08 = (BYTE)i;
         pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
         if ((unsigned int)i <= 7)
         {
-            pGather->m_dw0D = (DWORD)(DWORD_PTR)s_apszContents[i];
-            pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_apszItem[i];
-            pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_CH_PRIEST";
+            pGather->m_dw0D = (DWORD_PTR)s_apszContents[i];
+            pGather->m_dwItemCodeName = (DWORD_PTR)s_apszItem[i];
+            pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_CH_PRIEST";
         }
         pGather->m_nMonsterCount = 2;
         pGather->m_afDropRatio[0] = 3.0f;
-        pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_CH_TOMBSTONE";
+        pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_CH_TOMBSTONE";
         pGather->m_afDropRatio[1] = 3.0f;
-        pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_CH_TOMBSTONE_CLON";
+        pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_CH_TOMBSTONE_CLON";
         pGather->m_byPayKind = 1;
         pGather->m_nItemNeed = 1;
         pGather->m_nGoldPerItem = 125;
@@ -62,7 +62,7 @@ int CQNO_CH_PRIEST_1::SetupConfig()
         ++i;
     }
     while (i < (int)m_dw484);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_PRIEST_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_PRIEST_QS";
     m_pszTalkProgress = "SN_TALK_QNO_CH_PRIEST_1_01";
     m_pszTalkAccept = "SN_TALK_QNO_CH_PRIEST_1_02";
     m_pszTalkNoReward = "SN_TALK_QNO_CH_PRIEST_1_03";

@@ -40,7 +40,7 @@ CMsg* AllocMsg(WORD wOpcode)
     return pMsg;
 }
 
-void SendAndRelease(DWORD dwSessionID, CMsg* pMsg)
+void SendAndRelease(DWORD_PTR dwSessionID, CMsg* pMsg)
 {
     g_pBSNet->SendMsg(dwSessionID, pMsg);
     g_pBSNet->ReleaseMsg(pMsg);
@@ -78,7 +78,7 @@ enum
 // 0x7450 {BYTE type, ..., trailing DWORD JID}: 1 character {old, new name}, 2 guild {character,
 // new guild name}, 3 checks a guild name. A rename runs as AQ_CharDataEditor2 job; the answer
 // is AQ_CharDataEditor2::OnIntegrateResult.
-void CMainProcess::OnMsg_7450(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7450(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = 0;
     pMsg->m_bReadForward = FALSE;
@@ -281,40 +281,40 @@ void AQ_CharDataEditor2::OnIntegrateResult(BOOL bSucceeded)
 // ---------------------------------------------------------------------------------------------
 // Forwarders
 
-void CMainProcess::OnMsg_385F(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_385F(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pSiegeFortressMgr);
     CSiegeFortressMgr::OnMsg_385F(pMsg);
 }
 
-void CMainProcess::OnMsg_74B0(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_74B0(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pFlagWorldMgr)->OnMsg_74B0(pMsg);
 }
 
-void CMainProcess::OnMsg_B4B7(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_B4B7(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pFlagWorldMgr)->OnParticipantLevels(pMsg);
 }
 
-void CMainProcess::OnMsg_74D0(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_74D0(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pBattleArenaMgr)->OnMsg_74D0(pMsg);
 }
 
-void CMainProcess::OnMsg_B4D1(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_B4D1(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pBattleArenaMgr)->OnCheckAndGoAck(pMsg);
 }
 
-void CMainProcess::OnMsg_34BB(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_34BB(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byFlag = 0xFF;
     pMsg->Read(byFlag);
     UniqueSpawn_BroadcastL3Uniques_34BB(byFlag);
 }
 
-void CMainProcess::OnMsg_3CF1(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_3CF1(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     Asserted(g_pServerEventMgr)->OnDetectingNotify(pMsg);
 }
@@ -330,7 +330,7 @@ void CMainProcess::TickServerEventMgr()
 
 // 0x74DB {string temple, BYTE kind, DWORD count}: kind 1 and 3 add to the first, kind 2 to the
 // second temple count of the association reputation.
-void CMainProcess::OnMsg_74DB(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_74DB(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strTemple;
     BYTE byKind = 0;
@@ -369,7 +369,7 @@ void WriteTempleCounts(CMsg* pMsg, const char* pszTemple)
 // 0x7CDC: the temple schedule for a game server: 0xBCDC {0, Anubis/Isis state, open and close
 // time, counts, Haroeris/Seth state, open and close time, counts}, {1} while a game server of the
 // shard is not ready.
-void CMainProcess::OnMsg_7CDC(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7CDC(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     CMsg* pAck = AllocMsg(0xBCDC);
     GetSingleton_CMainProcess();
@@ -411,7 +411,7 @@ void CMainProcess::OnMsg_7CDC(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // 0x7CE6 {BYTE action, ...}: the temple worlds of a game server. 1 opens the Seth temple
 // (0xBCE6 {2, the two WORDs, world, layer}), 3 sets the close time of a layer, 4 checks the
 // capacity of a layer for a user (0xBCE6 {5, result, JID, rest}), 6 reserves the enter.
-void CMainProcess::OnMsg_7CE6(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7CE6(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE byAction = 0;
     pMsg->Read(byAction);

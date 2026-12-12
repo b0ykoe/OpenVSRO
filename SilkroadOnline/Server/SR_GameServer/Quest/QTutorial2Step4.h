@@ -41,7 +41,7 @@ public:
     // 22: the talk; CBasicQuest::OnEvent01 without the script function: the accept gives 20
     // HP / MP potions (2 free slots), the accepted page starts the next step, the paid page
     // shows the next step's talk, the reward needs an equipped armour.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 55: the configuration: the previous step, country, level 1, the soldier NPC, the kill
     // mission (20 monsters), the talk texts and the reward (800 exp, 20 HP / MP potions 02).
     virtual int SetupConfig();                                              // 55

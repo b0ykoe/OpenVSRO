@@ -11,7 +11,7 @@ class IGObj;
 // wing tribe (20 % each) and seven _02 from the wing tribe spearmen (15 % each).
 BASIC_QUEST_CLASS_BEGIN(CQNO_RM_MEETROC_2)
     // 29 (vf29 0x90C1C0): the quest dropped; QNO_RM_MEETROC_1 is reset too.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD60A58; dynamic initializer sub_90BDF0, template Q001).

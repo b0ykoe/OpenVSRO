@@ -91,7 +91,7 @@ public:
     // sub_4E7310 (job in esi; GObjPC.cpp): starts the transaction in the overlapped job manager
     // (0xD6A950, asserted); when it does not start, its slot 3 gets the error 2 and the result
     // is FALSE.
-    BOOL Start();
+    INT_PTR Start();
 
     static transaction* FromLink(CClassLink<transaction>* pLink)
     {
@@ -144,15 +144,15 @@ public:
     void Fail(WORD wError);
 
 public:
-    DWORD           m_dwSubjectID;      // +24 trade / party / guild ID of the request
+    DWORD_PTR       m_dwSubjectID;      // +24 trade / party / guild ID of the request
     BYTE            m_byQueryType;      // +28 0xFF until set
     DWORD           m_dwRequester;      // +2C
     DWORD           m_dwTarget;         // +30
-    DWORD           m_dwParam1;         // +34 a value, a string or an object by query type
-    DWORD           m_dwParam2;         // +38
-    DWORD           m_dwParam3;         // +3C
-    DWORD           m_dwParam4;         // +40 not set by the constructor
-    DWORD           m_dwParam5;         // +44 not set by the constructor
+    DWORD_PTR       m_dwParam1;         // +34 a value, a string or an object by query type
+    DWORD_PTR       m_dwParam2;         // +38
+    DWORD_PTR       m_dwParam3;         // +3C
+    DWORD_PTR       m_dwParam4;         // +40 not set by the constructor
+    DWORD_PTR       m_dwParam5;         // +44 not set by the constructor
     sGuildJobData   m_GuildJob;         // +48
     // Party.cpp (the party failures): kind 1 finds the requester (+2C) and the target (+30) by
     // JID, else by object ID.
@@ -160,7 +160,7 @@ public:
     // sub_4EA0D0 (query type in bl, value in edi; target, requester ID, request value, three
     // DWORDs pushed; GObjPC.cpp): posts a trs_wait_response (opcode 0x3080) owned by the
     // target; FALSE when it fails (the job is deleted).
-    static BOOL Post(BYTE byQueryType, DWORD dwValue, CGObjChar* pTarget, DWORD dwRequesterID,
+    static BOOL Post(BYTE byQueryType, DWORD_PTR dwValue, CGObjChar* pTarget, DWORD dwRequesterID,
                      DWORD dwRequestValue, DWORD dwParam2, DWORD dwParam3, DWORD dwParam4);
 };
 
@@ -454,11 +454,12 @@ public:
 
     // sub_466F90 (description in edi, player in esi; operation, two values pushed): an
     // _LogChar of a player (nothing without one).
-    void LogChar(const char* pszDesc, CGObjPC* pPC, BYTE byOperation, DWORD dw10, DWORD dw14);
+    void LogChar(const char* pszDesc, CGObjPC* pPC, BYTE byOperation, DWORD_PTR dw10,
+                 DWORD_PTR dw14);
     // sub_467050 (description in edi, CharID in esi): the same for a CharID without a player
     // (nothing for CharID 0).
-    void LogCharByID(const char* pszDesc, DWORD dwCharID, BYTE byOperation, DWORD dw10,
-                     DWORD dw14);
+    void LogCharByID(const char* pszDesc, DWORD_PTR dwCharID, BYTE byOperation, DWORD_PTR dw10,
+                     DWORD_PTR dw14);
     // sub_468A80 (character in ecx, other character in edx, the rest pushed): an _LogItem of a
     // player (nothing for others): the operation, the from / to slots, +64, the 64-bit value,
     // the item, a second object or value (its meaning depends on the operation, see

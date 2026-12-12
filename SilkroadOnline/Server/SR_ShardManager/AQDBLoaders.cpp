@@ -3,6 +3,7 @@
 #include <strsafe.h>
 
 #include "BSLib/BSDebug.h"
+#include "ServerCommon/InstanceRecords.h"
 #include "ServerFramework/ServerDataExtern.h"
 #include "SR_ShardManager/ShardExtern.h"
 
@@ -372,9 +373,8 @@ BYTE AQ_DB_LoadCharTrainingCamp(CDBRecordList* pMembers, CDBRecordList* pBuffs,
         return 4;
     }
 
-    // ID column of the camp record.
     if (StringCchPrintfA(szClause, 0xC00, "WHERE CampID = %d",
-                         AQ_DB_RecordInt(pCamps, 24)) != S_OK)
+                         AQ_DB_FirstRecord<CInstanceTrainingCamp>(pCamps)->ID) != S_OK)
     {
         BSAssertFail();
         return 2;
@@ -430,8 +430,7 @@ BYTE AQ_DB_LoadGuildData(CDBRecordList* pAlliances, CDBRecordList* pFortresses,
         return 4;
     }
 
-    // ID (+24) and alliance ID (+80) columns of the guild record.
-    int nGuildID = AQ_DB_RecordInt(pGuilds, 24);
+    int nGuildID = AQ_DB_FirstRecord<CInstanceGuild>(pGuilds)->ID;
     if (StringCchPrintfA(szClause, 0xC00, "WHERE GuildID = %d", nGuildID) != S_OK)
     {
         BSAssertFail();
@@ -442,7 +441,8 @@ BYTE AQ_DB_LoadGuildData(CDBRecordList* pAlliances, CDBRecordList* pFortresses,
         CDBObjectList_DetachAndClear(pMembers, pMemberTable);
         LogPrintf(0, "There are no member in this guild. ( guild name : %s)", pszName);
     }
-    if (StringCchPrintfA(szClause, 0xC00, "WHERE ID = %d", AQ_DB_RecordInt(pGuilds, 80)) != S_OK)
+    if (StringCchPrintfA(szClause, 0xC00, "WHERE ID = %d",
+                         AQ_DB_FirstRecord<CInstanceGuild>(pGuilds)->Alliance) != S_OK)
     {
         BSAssertFail();
         return 2;
@@ -500,9 +500,8 @@ BYTE AQ_DB_LoadFortressData(CDBRecordList* pMembers, CDBRecordList* pRequests, i
         return 4;
     }
 
-    // FortressID (+18) and GuildID (+1C) of the fortress record.
-    int nRecordFortressID = AQ_DB_RecordInt(pFortresses, 0x18);
-    int nGuildID = AQ_DB_RecordInt(pFortresses, 0x1C);
+    int nRecordFortressID = AQ_DB_FirstRecord<CInstanceSiegeFortress>(pFortresses)->FortressID;
+    int nGuildID = AQ_DB_FirstRecord<CInstanceSiegeFortress>(pFortresses)->GuildID;
     if (StringCchPrintfA(szClause, 0xC00, "WHERE FortressID = %d", nRecordFortressID) != S_OK)
     {
         BSAssertFail();

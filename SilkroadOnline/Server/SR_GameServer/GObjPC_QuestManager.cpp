@@ -365,9 +365,9 @@ void CGObjPC_QuestManager::CollectUpdateQueries(std::list<std::string>* pList)
 }
 
 // sub_56FF50: the quest data of the ID, NULL without one.
-BYTE* CGObjPC_QuestManager::FindQuestData(DWORD dwQuestID)
+BYTE* CGObjPC_QuestManager::FindQuestData(DWORD_PTR dwQuestID)
 {
-    QuestMap::iterator it = m_mapQuest.find(dwQuestID);
+    QuestMap::iterator it = m_mapQuest.find((DWORD)dwQuestID);
     if (it == m_mapQuest.end())
         return NULL;
     return (BYTE*)it->second;
@@ -456,7 +456,7 @@ void CGObjPC_QuestManager::WriteToStream(CByteStream* pStream)
 // the pool or the existing one) get the text and the values, state 1; unless dwArg9 is set an
 // active quest sends its update (mask 0x10, 0x50 with NPC IDs; dwArg9 is tested as a DWORD).
 // FALSE without the quest; TRUE with dwArg9 or for an inactive quest, else the send result.
-BOOL CGObjPC_QuestManager::UpdateContentsString(DWORD dwQuestID, DWORD dwIndex, DWORD dwText,
+BOOL CGObjPC_QuestManager::UpdateContentsString(DWORD dwQuestID, DWORD dwIndex, DWORD_PTR dwText,
                                                 DWORD dwArg4, DWORD dwArg5, DWORD dwArg6,
                                                 DWORD dwArg7, DWORD dwArg8, DWORD dwArg9)
 {
@@ -756,7 +756,7 @@ WORD CGObjPC_QuestManager::GetAchievementCount(DWORD dwQuestID)
 }
 
 // sub_5713F0: the end time of the quest (zero without it) into pOut; pOut.
-void* CGObjPC_QuestManager::GetQuestEndDate(DWORD dwQuestID, void* pOut)
+void* CGObjPC_QuestManager::GetQuestEndDate(DWORD_PTR dwQuestID, void* pOut)
 {
     sQuestManagerData* pData = (sQuestManagerData*)FindQuestData(dwQuestID);
     if (pData)
@@ -768,7 +768,7 @@ void* CGObjPC_QuestManager::GetQuestEndDate(DWORD dwQuestID, void* pOut)
 
 // sub_571450: the achievement count of the quest of the code name; a code name the quest manager
 // does not know is logged.
-WORD CGObjPC_QuestManager::GetAchievementCountByName(DWORD dwName)
+WORD CGObjPC_QuestManager::GetAchievementCountByName(DWORD_PTR dwName)
 {
     const char* pszCodeName = (const char*)dwName;
     const BYTE* pQuest = GetSingleton_CQuestManager()->FindQuestByCodeName(pszCodeName);
@@ -778,7 +778,7 @@ WORD CGObjPC_QuestManager::GetAchievementCountByName(DWORD dwName)
         return 0;
     }
     sQuestManagerData* pData =
-        (sQuestManagerData*)FindQuestData(*(const DWORD*)(pQuest + 4));
+        (sQuestManagerData*)FindQuestData((DWORD)((const RefQuest*)pQuest)->ID);
     if (!pData)
         return 0;
     return (WORD)pData->m_pRecord->AchievementCount;
@@ -951,7 +951,7 @@ BOOL AnyQuestKeepsJob(std::vector<DWORD>& vec)
 // sub_571970 / sub_571A80: the answer (not checked for NULL) to the request of the quest:
 // {2, 1} without it, {2, 2} when bAllowed is FALSE (the send result); else {1, ID} and the event
 // raised (its result).
-int CGObjPC_QuestManager::AnswerAndRaise(DWORD dwQuestID, WORD wOpcode,
+INT_PTR CGObjPC_QuestManager::AnswerAndRaise(DWORD dwQuestID, WORD wOpcode,
                                          BOOL (*pfnAllowed)(BYTE byStatus), int nEvent)
 {
     sQuestManagerData* pData = (sQuestManagerData*)FindQuestData(dwQuestID);
@@ -977,7 +977,7 @@ int CGObjPC_QuestManager::SendAnswer(CMsg* pMsg, BYTE by1, BYTE by2)
 
 // The event of the quest raised as the quest requests do (CQuestManager::OnQuestDataJob,
 // sub_5804B0: no player, 0, the owner and the event).
-int CGObjPC_QuestManager::RaiseQuestEvent(DWORD dwQuestID, int nEvent)
+INT_PTR CGObjPC_QuestManager::RaiseQuestEvent(DWORD dwQuestID, int nEvent)
 {
     return GetSingleton_CQuestManager()->OnQuestDataJob(dwQuestID, NULL, 0,
                                        m_pOwner, nEvent, 0);
@@ -986,20 +986,20 @@ int CGObjPC_QuestManager::RaiseQuestEvent(DWORD dwQuestID, int nEvent)
 // sub_571970 (no callers): 0xB0DB, an active quest (1 / 7 / 8) raises event 23.
 int CGObjPC_QuestManager::RequestB0DB(DWORD dwQuestID)
 {
-    return AnswerAndRaise(dwQuestID, 0xB0DB, IsActiveStatus, 23);
+    return (int)AnswerAndRaise(dwQuestID, 0xB0DB, IsActiveStatus, 23);
 }
 
 // sub_571A80 (no callers): 0xB0D8, a quest of status 2 raises event 7.
 int CGObjPC_QuestManager::RequestB0D8(DWORD dwQuestID)
 {
-    return AnswerAndRaise(dwQuestID, 0xB0D8, IsStatus2, 7);
+    return (int)AnswerAndRaise(dwQuestID, 0xB0D8, IsStatus2, 7);
 }
 
 // sub_571B80 (sub_5167D0): the time limit of the quest goes; event 18 of kind 0 to the global
 // handlers with (owner, ID) (3: taken, 3 returned). Then 0xB0D9: {2, 2}
 // for a quest that is not active, {2, 5} while the owner talks (the send result), else {1, ID},
 // event 18 of kind 2 (3: 3 returned) and event 8 raised (its result). 0 without the quest.
-int CGObjPC_QuestManager::Sub571B80(DWORD dwQuestID)
+INT_PTR CGObjPC_QuestManager::Sub571B80(DWORD dwQuestID)
 {
     sQuestManagerData* pData = (sQuestManagerData*)FindQuestData(dwQuestID);
     if (!pData)
@@ -1009,7 +1009,7 @@ int CGObjPC_QuestManager::Sub571B80(DWORD dwQuestID)
 
     {
         CGameEventArg arg;
-        arg.WriteDWORD((DWORD)m_pOwner);
+        arg.WritePtr(m_pOwner);
         arg.WriteDWORD(dwQuestID);
         int nResult = g_pGlobalEventHandlers->FireChecked(0, 18, &arg);
         if (nResult == 3)
@@ -1023,7 +1023,7 @@ int CGObjPC_QuestManager::Sub571B80(DWORD dwQuestID)
         return SendAnswer(pMsg, 2, 5);
 
     QuestRefMap& refs = GameRef_QuestMap();
-    refs.find(dwQuestID);                                           // sub_5793B0, unused
+    (void)refs.find(dwQuestID);                                     // sub_5793B0, unused
     BYTE byOK = 1;
     pMsg->WriteBytes(&byOK, 1);
     pMsg->WriteBytes(&dwQuestID, 4);
@@ -1031,7 +1031,7 @@ int CGObjPC_QuestManager::Sub571B80(DWORD dwQuestID)
 
     // memset_wrap: the argument made again in place.
     CGameEventArg arg;
-    arg.WriteDWORD((DWORD)m_pOwner);
+    arg.WritePtr(m_pOwner);
     arg.WriteDWORD(dwQuestID);
     int nResult = g_pGlobalEventHandlers->FireChecked(2, 18, &arg);
     if (nResult == 3)
@@ -1055,7 +1055,7 @@ void CGObjPC_QuestManager::ResetQuestBlock()
 
 // sub_571FB0 (CGObjPC slot 166): the block of the name (a
 // std::string) with its value; asserted and 0 when it is there already, else 1.
-BYTE CGObjPC_QuestManager::RegisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2)
+BYTE CGObjPC_QuestManager::RegisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     const std::string& strName = *(const std::string*)dwArg1;
     if (m_mapNpcBlock.find(strName) != m_mapNpcBlock.end())
@@ -1069,7 +1069,7 @@ BYTE CGObjPC_QuestManager::RegisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg
 
 // sub_572080 (CGObjPC slot 167): the block of the name goes
 // (another value is asserted); asserted and 0 without it, else 1.
-BYTE CGObjPC_QuestManager::UnregisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2)
+BYTE CGObjPC_QuestManager::UnregisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     const std::string& strName = *(const std::string*)dwArg1;
     NpcBlockMap::iterator it = m_mapNpcBlock.find(strName);
@@ -1085,7 +1085,7 @@ BYTE CGObjPC_QuestManager::UnregisterNPCInteractionBlock(DWORD dwArg1, DWORD dwA
 }
 
 // sub_572100 (CGObjPC slot 168): 1 when the name has no block.
-int CGObjPC_QuestManager::IsInteractionAble(DWORD dwArg1)
+int CGObjPC_QuestManager::IsInteractionAble(DWORD_PTR dwArg1)
 {
     const std::string& strName = *(const std::string*)dwArg1;
     return m_mapNpcBlock.find(strName) == m_mapNpcBlock.end();

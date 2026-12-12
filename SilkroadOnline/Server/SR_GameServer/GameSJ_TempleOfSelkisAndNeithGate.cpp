@@ -904,7 +904,7 @@ int CGame_ScheduleExecutor::OnMsg34FE(CMsg* pMsg)
         // CMassiveMsg::Read (sub_956160) on a NULL object, which crashes. The only caller
         // passes the packet.
         ServerFramework::CMassiveMsg* pNoMsg = NULL;
-        pNoMsg->Read(&info, sizeof(info));
+        pNoMsg->Read((void*)&info, sizeof(info));
     }
     switch (info.bBegin)
     {

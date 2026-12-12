@@ -32,7 +32,7 @@ public:
     // CGStorageOP::vf01 (0x4B9BE0): the item goes into the empty slot and gets the owner.
     virtual BOOL SetItem(CGStorage* pStorage, int nSlot, CGItem* pItem);          // 1
     // 0x559000 (ReturnConst_0): CGMagicCubeStorageOP pops its items through this slot.
-    virtual CGItem* PopItemByUpdate(CGStorage* pStorage, int nSlot) { return NULL; } // 2
+    virtual CGItem* PopItemByUpdate(CGStorage* pStorage, INT_PTR nSlot) { return NULL; } // 2
     // CGStorageOP::vf03 (0x4B9B50): the item leaves the slot.
     virtual CGItem* PopItem(CGStorage* pStorage, int nSlot);                      // 3
     // CGStorageOP::vf04 (0x4B9AC0): the item moves into an empty slot.
@@ -124,11 +124,11 @@ public:
                                                      const __int64* pMagParams);  // 36
     // CGStorageOP::vf37 .. vf43 (0x4BAEA0 .. 0x4BAFC0): illegal here.
     virtual void CheckRentalItemValidity(CGStorage* pStorage);                    // 37
-    virtual BOOL PushItem(CGStorage* pStorage, DWORD dwArg1, DWORD dwArg2);       // 38
-    virtual BOOL AttachLinkedStorageToItem(CGStorage* pStorage, DWORD dwArg);     // 39
-    virtual BOOL CanPushItem(CGStorage* pStorage, DWORD dwArg);                   // 40
+    virtual BOOL PushItem(CGStorage* pStorage, DWORD_PTR dwArg1, DWORD_PTR dwArg2);       // 38
+    virtual BOOL AttachLinkedStorageToItem(CGStorage* pStorage, DWORD_PTR dwArg);     // 39
+    virtual BOOL CanPushItem(CGStorage* pStorage, DWORD_PTR dwArg);                   // 40
     virtual BYTE GetLatestAvailableSlot(CGStorage* pStorage);                     // 41
-    virtual void ApplySetItemOptLevel2ThisGroup(CGStorage* pStorage, DWORD dwArg1, 
+    virtual void ApplySetItemOptLevel2ThisGroup(CGStorage* pStorage, DWORD_PTR dwArg1, 
                                                 DWORD dwArg2);                  // 42
     virtual void UpdateRentItemInEquipSlot(CGStorage* pStorage);                  // 43
     // CGStorageOP::vf44 (0x4B9A80): back to the pool.

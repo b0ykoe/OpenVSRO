@@ -115,7 +115,7 @@ void CGObjMobile::Update(float fElapsed)
 }
 
 BOOL CGObjMobile::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                             DWORD dwArg4, DWORD dwArg5)
+                             DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     return CGObj::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5) != 0;
 }

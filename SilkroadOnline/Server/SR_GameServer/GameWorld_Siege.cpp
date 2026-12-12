@@ -90,7 +90,7 @@ CGameWorld_Siege::~CGameWorld_Siege()
 }
 
 // CGameWorld_Siege::vf10
-int CGameWorld_Siege::Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2)
+INT_PTR CGameWorld_Siege::Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2)
 {
     if (*pwWorldID != (WORD)m_pRef->ID)
         BSAssertFail();
@@ -218,9 +218,9 @@ int CGameWorld_Siege::Slot37()
 }
 
 // CGameWorld_Siege::vf38
-void CGameWorld_Siege::Slot38(DWORD dwPC)
+void CGameWorld_Siege::Slot38(DWORD_PTR dwPC)
 {
-    CGObjPC* pPC = (CGObjPC*)(DWORD_PTR)dwPC;
+    CGObjPC* pPC = (CGObjPC*)dwPC;
     CSiegeFortress* pFortress = GetFortress();
     if (!pFortress)
     {
@@ -293,7 +293,7 @@ int CGameWorld_Siege::GetFortressGatePos(WORD* pwWorld, WORD* pwRegion, Vector3*
     {
         DWORD dwPointID = pFortress->GetGatePointID();
         const AJ_POINT_RECORD* pPoint = (const AJ_POINT_RECORD*)DwordPtrMap_Find(
-            (DwordPtrMap*)((BYTE*)GetSingleton_CGameReferenceData() + 0xB8), dwPointID);
+            (DwordPtrMap*)&GetSingleton_CGameReferenceData()->m_mapTeleport, dwPointID);
         if (pPoint)
         {
             pPoint->Get48(pPos, pwRegion, pwWorld);
@@ -311,19 +311,19 @@ int CGameWorld_Siege::Slot44()
 }
 
 // CGameWorld_Siege::vf55
-int CGameWorld_Siege::Slot55(const WORD* /*pwWorldID*/, DWORD /*dwArg1*/, DWORD /*dwArg2*/)
+int CGameWorld_Siege::Slot55(const WORD* /*pwWorldID*/, DWORD_PTR /*dwArg1*/, DWORD /*dwArg2*/)
 {
     return Slot61(0);
 }
 
 // CGameWorld_Siege::vf56
-int CGameWorld_Siege::Slot56(const WORD* /*pwWorldID*/, DWORD /*dwArg1*/, DWORD /*dwArg2*/)
+int CGameWorld_Siege::Slot56(const WORD* /*pwWorldID*/, DWORD_PTR /*dwArg1*/, DWORD /*dwArg2*/)
 {
     return Slot61(2);
 }
 
 // CGameWorld_Siege::vf57
-int CGameWorld_Siege::Slot57(const WORD* /*pwWorldID*/, DWORD /*dwArg1*/, DWORD /*dwArg2*/)
+int CGameWorld_Siege::Slot57(const WORD* /*pwWorldID*/, DWORD_PTR /*dwArg1*/, DWORD /*dwArg2*/)
 {
     SetDword8C(180);
     DWORD dwTick = GetTickCount();
@@ -338,7 +338,7 @@ int CGameWorld_Siege::Slot57(const WORD* /*pwWorldID*/, DWORD /*dwArg1*/, DWORD 
 }
 
 // CGameWorld_Siege::vf58
-int CGameWorld_Siege::Slot58(const WORD* /*pwWorldID*/, DWORD /*dwArg1*/, DWORD /*dwArg2*/)
+int CGameWorld_Siege::Slot58(const WORD* /*pwWorldID*/, DWORD_PTR /*dwArg1*/, DWORD /*dwArg2*/)
 {
     return Slot61(1);
 }
@@ -599,7 +599,7 @@ void CGameWorld_Siege::Update()
 // CGameWorld_RocFront (chunk 80)
 
 // sub_5EE6B0 (shared with CGameWorld_RocTop::Slot10)
-int CGameWorld_RocFront::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD /*dwArg1*/,
+INT_PTR CGameWorld_RocFront::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD_PTR /*dwArg1*/,
                                 DWORD /*dwArg2*/)
 {
     if ((DWORD)*pwWorldID != (DWORD)m_pRef->ID)
@@ -607,7 +607,7 @@ int CGameWorld_RocFront::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD /*d
         BSAssertFail();
         return 0;
     }
-    return (int)(INT_PTR)m_pRef;
+    return (INT_PTR)m_pRef;
 }
 
 // CGameWorld_RocFront::vf13
@@ -734,7 +734,7 @@ int SpawnRocQuestTeleport(CGObj* pVictim, CGObj* pKiller, GOBJ_PLACE place,
         if (!pUser)
             continue;
         info.x.setID.insert((DWORD)pUser->GetID64());
-        if (!pStruct->AttachCustomTeleportCapability((DWORD)(DWORD_PTR)&info))
+        if (!pStruct->AttachCustomTeleportCapability((DWORD_PTR)&info))
             return 9999;
     }
     return -1;
@@ -778,8 +778,8 @@ namespace ROCFRONT_WORLD_EVENT_HANDLERS
 // binary (the player's place WORD here).
 int OnUpdate_InitialSpawn::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj || !pObj->IsPC())
         return 2;
@@ -825,8 +825,8 @@ int OnUpdate_InitialSpawn::Handle(CGameEventArg* pArg)
 // without an initialised world or for a step other than 0 / 1 (asserted), else 0.
 int OnUpdate::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj || !*GetRocData(pObj, "RocWorld_Front_Initialized"))
         return 2;
@@ -877,16 +877,16 @@ int OnUpdate::Handle(CGameEventArg* pArg)
 // BanToDefaultWorld 5) and unlinks the handler. 0.
 int OnPartyStatusChanged::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
+    DWORD_PTR dwObj = 0;
     BYTE byKind = 0;
     DWORD dwJID = 0;
-    pArg->Read(&dwObj, 4);
+    pArg->Read(&dwObj, sizeof(dwObj));
     pArg->Read(&byKind, 1);
     pArg->Read(&dwJID, 4);
     CGObj* pObj = (CGObj*)dwObj;
     if (byKind == 1 || (byKind == 3 && dwJID == pObj->GetJID()))
     {
-        pObj->SendQuestEventMessage((DWORD)(DWORD_PTR)"UIIT_MSG_QUEST_INS_CONDITION", 1, 0);
+        pObj->SendQuestEventMessage((DWORD_PTR)"UIIT_MSG_QUEST_INS_CONDITION", 1, 0);
         pObj->BanToDefaultWorld(5);
         Unlink();
     }
@@ -900,10 +900,10 @@ int OnPartyStatusChanged::Handle(CGameEventArg* pArg)
 // monster or without a killer; else SpawnRocQuestTeleport's 0 / 9999.
 int OnDead::Handle(CGameEventArg* pArg)
 {
-    DWORD dwVictim = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwVictim, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwVictim = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwVictim, sizeof(dwVictim));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     CGObj* pVictim = (CGObj*)dwVictim;
     CGObj* pKiller = (CGObj*)dwKiller;
     if (!IsRocCodeName(pVictim, "MOB_RM_TAHOMET_ROC") || !pKiller)
@@ -925,8 +925,8 @@ int OnDead::Handle(CGameEventArg* pArg)
 // handler unlinks itself. 2 when the world is past step 2, else 0.
 int OnLeaveWorld::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     m_pHandlers->RemoveHandler(m_pPartyHandler, 1);
     CGObj* pObj = (CGObj*)dwObj;
     if (*GetRocData(pObj, "RocWorld_Front_Step") > 2)
@@ -993,14 +993,15 @@ CGameWorld_RocTop::~CGameWorld_RocTop()
 }
 
 // sub_5EE6B0 (shared slot 10)
-int CGameWorld_RocTop::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD /*dwArg1*/, DWORD /*dwArg2*/)
+INT_PTR CGameWorld_RocTop::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD_PTR /*dwArg1*/,
+                                  DWORD /*dwArg2*/)
 {
     if ((DWORD)*pwWorldID != (DWORD)m_pRef->ID)
     {
         BSAssertFail();
         return 0;
     }
-    return (int)(INT_PTR)m_pRef;
+    return (INT_PTR)m_pRef;
 }
 
 // CGameWorld_RocTop::vf13
@@ -1067,7 +1068,7 @@ BYTE CGameWorld_RocTop::OnObjectEnter(WORD wLayerID, CGObj* pObj)
                 pObj->GetEventHandlers()->AddHandler(1, 31, pHandler, NULL);
             }
             __int64* pnRoc = pObj->GetWorldLayerData("RocTop_pRocObject");
-            *(DWORD*)pnRoc = (DWORD)(DWORD_PTR)pObj;
+            *(DWORD_PTR*)pnRoc = (DWORD_PTR)pObj;
             pObj->SetWorldLayerData("RocTop_pRocObject", pnRoc);
         }
         else if (IsCodeName(pObj, "MOB_RM_TAHOMET_ROC")
@@ -1217,8 +1218,8 @@ namespace ROCTOP_WORLD_EVENT_HANDLERS
 // send a byte of the stack beyond it (0 here).
 int OnTimer_Second_SendMessageTimeRemaining::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1242,8 +1243,8 @@ int OnTimer_Second_SendMessageTimeRemaining::Handle(CGameEventArg* pArg)
 // gate or its teleport; else 4 (once).
 int OnTimer_Second_WorldClosed::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1280,10 +1281,10 @@ int OnTimer_Second_WorldClosed::Handle(CGameEventArg* pArg)
 // array and reads the zeroed format buffer behind it as a string: the value goes to "RocTop_".
 int OnSoulDead::Handle(CGameEventArg* pArg)
 {
-    DWORD dwVictim = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwVictim, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwVictim = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwVictim, sizeof(dwVictim));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     CGObj* pVictim = (CGObj*)dwVictim;
     CGObj* pKiller = (CGObj*)dwKiller;
     if (!pVictim || !pKiller)
@@ -1319,8 +1320,8 @@ int OnSoulDead::Handle(CGameEventArg* pArg)
 // 2 without the object or a Roc object (asserted), else 4 (once).
 int OnTimer_Second::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1329,7 +1330,7 @@ int OnTimer_Second::Handle(CGameEventArg* pArg)
         const RefSkill* pSkill = GetSingleton_CGameReferenceData()->FindSkillByCodeName(std::string("MSKILL_RM_ROC_ATTACK10"));
         if (!pSkill)
             BSAssertFail();
-        CGObjChar* pRoc = (CGObjChar*)(DWORD_PTR)*GetRocData(pObj, "RocTop_pRocObject");
+        CGObjChar* pRoc = (CGObjChar*)*(DWORD_PTR*)GetRocData(pObj, "RocTop_pRocObject");
         if (!pRoc)
         {
             BSAssertFail();
@@ -1347,10 +1348,10 @@ int OnTimer_Second::Handle(CGameEventArg* pArg)
 // else SpawnRocQuestTeleport's 0 / 9999.
 int OnRocDead::Handle(CGameEventArg* pArg)
 {
-    DWORD dwVictim = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwVictim, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwVictim = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwVictim, sizeof(dwVictim));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     CGObj* pVictim = (CGObj*)dwVictim;
     CGObj* pKiller = (CGObj*)dwKiller;
     if (!pVictim || !pKiller)
@@ -1376,8 +1377,8 @@ int OnRocDead::Handle(CGameEventArg* pArg)
 // without an object, else 4 (once).
 int OnUpdate_InitialSpawn::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1410,10 +1411,10 @@ int OnUpdate_InitialSpawn::Handle(CGameEventArg* pArg)
 // unlinks itself. 2 without both objects, else 4.
 int OnSealStoneDead::Handle(CGameEventArg* pArg)
 {
-    DWORD dwVictim = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwVictim, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwVictim = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwVictim, sizeof(dwVictim));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     CGObj* pVictim = (CGObj*)dwVictim;
     CGObj* pKiller = (CGObj*)dwKiller;
     if (!pVictim || !pKiller)
@@ -1464,8 +1465,8 @@ namespace ROCTOP_WORLD_EVENT_HANDLERS
 // Spawn Filaed !!") or the list runs out ("Spirits List is Worng !!"), both asserted.
 int OnTimer::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1537,10 +1538,10 @@ int OnTimer::Handle(CGameEventArg* pArg)
 // 2. 2 without both objects.
 int OnSealStoneSpawnMonsterDead::Handle(CGameEventArg* pArg)
 {
-    DWORD dwVictim = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwVictim, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwVictim = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwVictim, sizeof(dwVictim));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     CGObj* pVictim = (CGObj*)dwVictim;
     if (!pVictim)
         return 2;
@@ -1611,8 +1612,8 @@ static const DWORD s_adwRocTopCrazyDelay[8] =
 // Steps 0, 4 and 6 do nothing; another step is asserted. Always 2.
 int OnUpdate::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj || !*GetRocData(pObj, "RocTop_Initialstage"))
         return 2;

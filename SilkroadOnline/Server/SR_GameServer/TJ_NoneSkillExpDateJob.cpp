@@ -100,7 +100,7 @@ void CTJ_NoneSkillExpDateJob::ReturnToPool()
 }
 
 // CTJ_NoneSkillExpDateJob::vf12
-BOOL CTJ_NoneSkillExpDateJob::Start()
+INT_PTR CTJ_NoneSkillExpDateJob::Start()
 {
     m_fTick = 0.0f;
     unsigned int nNow = (unsigned int)time(NULL);

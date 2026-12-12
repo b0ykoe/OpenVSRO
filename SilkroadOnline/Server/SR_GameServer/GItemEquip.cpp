@@ -220,7 +220,7 @@ void CGItemEquip::Release()
 // maximum durability 1, any other gets the broken flag (durability 0, not for accessories) and
 // its stats.
 BOOL CGItemEquip::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                             DWORD dwArg4, DWORD dwArg5)
+                             DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     if (!CGItem::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5))
         return FALSE;
@@ -382,17 +382,17 @@ void CGItemEquip::ApplyMagParams()
 
         WORD wHigh = 0;
         int nValue = 0;
-        const BYTE* pParam =
-            (const BYTE*)GetMagParamDesc(i, &wHigh, (DWORD*)&nValue, NULL);
+        const mfunc_desc* pParam =
+            GetMagParamDesc(i, &wHigh, (DWORD*)&nValue, NULL);
         if (!pParam)
             continue;
-        switch (*(const DWORD*)(pParam + 4))
+        switch (pParam->m_dwCode)
         {
         case MAGPARAM_DURU:
             nDurPercent += nValue;
             break;
         case MAGPARAM_NREP:
-            nDurPercent += *(const int*)(pParam + 0x10);
+            nDurPercent += (int)static_cast<const mfunc_single_value*>(pParam)->m_dwValue;
             break;
         case MAGPARAM_ER:
             m_fER = (float)((double)(DWORD)nValue / 100.0 * m_fER + m_fER);
@@ -759,7 +759,7 @@ BOOL CGItemEquip::CheckEquip(WORD* pwResult)
 // CGItemEquip::vf306 (0x497F20): the use of an avatar item (TypeID3 14) by its owner: TypeID4 1
 // runs slot 325, another TypeID4 is asserted and logged. *pnCount becomes 1; 2 (asserted)
 // without a player owner.
-WORD CGItemEquip::DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3)
+WORD CGItemEquip::DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR nArg3)
 {
     if (!m_pOwner || !GObj_Cast(m_pOwner)->IsPC())
     {
@@ -778,7 +778,7 @@ WORD CGItemEquip::DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3)
             *pnCount = 1;
             return wResult;
         }
-        ActivateAvatarItem((DWORD)pMsg, &wResult, nArg3);
+        ActivateAvatarItem((DWORD_PTR)pMsg, &wResult, nArg3);
     }
     *pnCount = 1;
     return wResult;
@@ -787,7 +787,7 @@ WORD CGItemEquip::DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3)
 // CGItemEquip::vf325 (0x498060): an unused avatar item of a player in state 0x11 == 1 gets its
 // end time (now + the first parameter of the reference item in seconds) in Data, written by an
 // AQ_AvatarSpecial job (0x1811 when it cannot be filled or posted).
-void CGItemEquip::ActivateAvatarItem(DWORD nArg1, WORD* pwResult, DWORD nArg3)
+void CGItemEquip::ActivateAvatarItem(DWORD_PTR nArg1, WORD* pwResult, DWORD_PTR nArg3)
 {
     *pwResult = 2;
     CGObjPC* pPC = (CGObjPC*)m_pOwner;
@@ -899,7 +899,7 @@ WORD CGItemEquip::AttachMagicOptByItemOptLevel()
                   pRecord->RefItemID, pRecord->OptLevel);
         return 2;
     }
-    CGCharSkillBlock* pBlock = (CGCharSkillBlock*)((BYTE*)m_pOwner + 0xA30);
+    CGCharSkillBlock* pBlock = &static_cast<CGObjChar*>(m_pOwner)->m_SkillBlock;
     if (!pBlock)
         return 0x1811;
     for (size_t i = 0; i < vecRow.size(); ++i)
@@ -922,7 +922,7 @@ WORD CGItemEquip::DetachMagicOptByItemOptLevel()
                   pRecord->RefItemID, pRecord->OptLevel);
         return 2;
     }
-    CGCharSkillBlock* pBlock = (CGCharSkillBlock*)((BYTE*)m_pOwner + 0xA30);
+    CGCharSkillBlock* pBlock = &static_cast<CGObjChar*>(m_pOwner)->m_SkillBlock;
     if (!pBlock)
         return 0x1811;
     for (size_t i = 0; i < vecRow.size(); ++i)
@@ -953,7 +953,7 @@ BOOL CGItem::IsAvatarPeriodValid()
 void CGItemEquip::ApplyMagicOptParam(DWORD dwCode, int nValue, DWORD dwMLevel, void* pTarget)
 {
     CParamKeeper* pKeeper = &static_cast<CGObjChar*>(m_pOwner)->m_Param;
-    BYTE* pBlock = (BYTE*)m_pOwner + 0xA30;
+    CGCharSkillBlock* pBlock = &static_cast<CGObjChar*>(m_pOwner)->m_SkillBlock;
     if (!pKeeper || !pBlock)
     {
         BSAssertFail();
@@ -999,112 +999,112 @@ void CGItemEquip::ApplyMagicOptParam(DWORD dwCode, int nValue, DWORD dwMLevel, v
         else
             nID = 29;
         fValue = (float)(DWORD)nValue;
-        pKeeper->Set(nID, 0, (DWORD)this, fValue);
+        pKeeper->Set(nID, 0, (DWORD_PTR)this, fValue);
         if (nSecond != -1)
-            pKeeper->Set(nSecond, 0, (DWORD)this, fValue);
+            pKeeper->Set(nSecond, 0, (DWORD_PTR)this, fValue);
         return;
     }
 
     case 0x6870:        // "hp"
     case 0x687061:      // "hpa"
-        pKeeper->Set(3, 0, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(3, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x6D70:        // "mp"
     case 0x6D7061:      // "mpa"
-        pKeeper->Set(4, 0, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(4, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x627269:      // "bri"
     case 0x62726E61:    // "brna"
     {
         int nBR = (int)(__int64)(m_bBroken == TRUE ? 0.0f : m_fBR);
-        pKeeper->Set(10, 0, (DWORD)this, (float)(DWORD)(nBR + nValue));
+        pKeeper->Set(10, 0, (DWORD_PTR)this, (float)(DWORD)(nBR + nValue));
         return;
     }
     case 0x637269:      // "cri"
     {
         int nCHR = (int)(__int64)(m_bBroken == TRUE ? 0.0f : m_fCHR);
-        pKeeper->Set(12, 0, (DWORD)this, (float)(DWORD)(nCHR + nValue));
+        pKeeper->Set(12, 0, (DWORD_PTR)this, (float)(DWORD)(nCHR + nValue));
         return;
     }
     case 0x657261:      // "era"
-        pKeeper->Set(9, 1, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(9, 1, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x687261:      // "hra"
-        pKeeper->Set(11, 1, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(11, 1, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x6576626C:    // "evbl"
-        pKeeper->Set(56, 0, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(56, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x65766372:    // "evcr"
-        pKeeper->Set(57, 0, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(57, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x68706E61:    // "hpna"
-        pKeeper->Set(52, 1, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(52, 1, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x6D706E61:    // "mpna"
-        pKeeper->Set(53, 1, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(53, 1, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x68707267:    // "hprg"
-        pKeeper->Set(25, 1, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(25, 1, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x6D707267:    // "mprg"
-        pKeeper->Set(26, 1, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(26, 1, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x68706D70:    // "hpmp"
         fValue = (float)(DWORD)nValue;
-        pKeeper->Set(25, 1, (DWORD)this, fValue);
-        pKeeper->Set(26, 1, (DWORD)this, fValue);
+        pKeeper->Set(25, 1, (DWORD_PTR)this, fValue);
+        pKeeper->Set(26, 1, (DWORD_PTR)this, fValue);
         return;
     case 0x64727561:    // "drua": entries 128 .. 131
         fValue = (float)(DWORD)nValue;
-        pKeeper->Set(128, 0, (DWORD)this, fValue);
-        pKeeper->Set(129, 0, (DWORD)this, fValue);
-        pKeeper->Set(130, 0, (DWORD)this, fValue);
-        pKeeper->Set(131, 0, (DWORD)this, fValue);
+        pKeeper->Set(128, 0, (DWORD_PTR)this, fValue);
+        pKeeper->Set(129, 0, (DWORD_PTR)this, fValue);
+        pKeeper->Set(130, 0, (DWORD_PTR)this, fValue);
+        pKeeper->Set(131, 0, (DWORD_PTR)this, fValue);
         return;
     case 0x64617261:    // "dara": entries 174 .. 177, negative, mode 2
         fValue = -(float)(DWORD)nValue;
-        pKeeper->Set(174, 2, (DWORD)this, fValue);
-        pKeeper->Set(175, 2, (DWORD)this, fValue);
-        pKeeper->Set(176, 2, (DWORD)this, fValue);
-        pKeeper->Set(177, 2, (DWORD)this, fValue);
+        pKeeper->Set(174, 2, (DWORD_PTR)this, fValue);
+        pKeeper->Set(175, 2, (DWORD_PTR)this, fValue);
+        pKeeper->Set(176, 2, (DWORD_PTR)this, fValue);
+        pKeeper->Set(177, 2, (DWORD_PTR)this, fValue);
         return;
 
     // strength (entry 1) and intellect (entry 2)
     case 0x737472:      // "str"
         fValue = nValue ? (float)(DWORD)nValue : (float)(int)dwMLevel;
-        pKeeper->Set(1, 0, (DWORD)this, fValue);
+        pKeeper->Set(1, 0, (DWORD_PTR)this, fValue);
         return;
     case 0x7374726A:    // "strj"
     case 0x73747276:    // "strv"
-        pKeeper->Set(1, 0, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(1, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x73747261:    // "stra"
-        nValue += (int)(__int64)pKeeper->GetBaseModifier(1, (DWORD)this);
-        pKeeper->Set(1, 0, (DWORD)this, (float)(DWORD)nValue);
+        nValue += (int)(__int64)pKeeper->GetBaseModifier(1, (DWORD_PTR)this);
+        pKeeper->Set(1, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x696E74:      // "int"
         fValue = nValue ? (float)(DWORD)nValue : (float)(int)dwMLevel;
-        pKeeper->Set(2, 0, (DWORD)this, fValue);
+        pKeeper->Set(2, 0, (DWORD_PTR)this, fValue);
         return;
     case 0x696E746A:    // "intj"
     case 0x696E7476:    // "intv"
-        pKeeper->Set(2, 0, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(2, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x696E7461:    // "inta"
-        nValue += (int)(__int64)pKeeper->GetBaseModifier(2, (DWORD)this);
-        pKeeper->Set(2, 0, (DWORD)this, (float)(DWORD)nValue);
+        nValue += (int)(__int64)pKeeper->GetBaseModifier(2, (DWORD_PTR)this);
+        pKeeper->Set(2, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x6C756361:    // "luca"
-        nValue += (int)(__int64)pKeeper->GetBaseModifier(173, (DWORD)this);
-        pKeeper->Set(173, 0, (DWORD)this, (float)(DWORD)nValue);
+        nValue += (int)(__int64)pKeeper->GetBaseModifier(173, (DWORD_PTR)this);
+        pKeeper->Set(173, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x6D646961:    // "mdia"
-        nValue += (int)(__int64)pKeeper->GetBaseModifier(188, (DWORD)this);
-        pKeeper->Set(188, 0, (DWORD)this, (float)(DWORD)nValue);
+        nValue += (int)(__int64)pKeeper->GetBaseModifier(188, (DWORD_PTR)this);
+        pKeeper->Set(188, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
     case 0x756D6475:    // "umdu"
-        pKeeper->Set(259, 0, (DWORD)this, (float)(DWORD)nValue);
+        pKeeper->Set(259, 0, (DWORD_PTR)this, (float)(DWORD)nValue);
         return;
 
     // the lists of the parameter block (source: the item)
@@ -1129,12 +1129,12 @@ void CGItemEquip::ApplyMagicOptParam(DWORD dwCode, int nValue, DWORD dwMLevel, v
         if (pTarget)
         {
             fValue = (float)(DWORD)nValue;
-            pKeeper->Set(27, 0, (DWORD)pTarget, fValue);
-            pKeeper->Set(28, 0, (DWORD)pTarget, fValue);
-            pKeeper->Set(29, 0, (DWORD)pTarget, fValue);
-            pKeeper->Set(30, 0, (DWORD)pTarget, fValue);
-            pKeeper->Set(31, 0, (DWORD)pTarget, fValue);
-            pKeeper->Set(32, 0, (DWORD)pTarget, fValue);
+            pKeeper->Set(27, 0, (DWORD_PTR)pTarget, fValue);
+            pKeeper->Set(28, 0, (DWORD_PTR)pTarget, fValue);
+            pKeeper->Set(29, 0, (DWORD_PTR)pTarget, fValue);
+            pKeeper->Set(30, 0, (DWORD_PTR)pTarget, fValue);
+            pKeeper->Set(31, 0, (DWORD_PTR)pTarget, fValue);
+            pKeeper->Set(32, 0, (DWORD_PTR)pTarget, fValue);
             ((CGCharSkillBlock*)pBlock)->AddItemResist(15, (DWORD)nValue, pTarget);
             ((CGCharSkillBlock*)pBlock)->AddItemResist(8, (DWORD)nValue, pTarget);
             ((CGCharSkillBlock*)pBlock)->AddItemResist(0, (DWORD)nValue, pTarget);
@@ -1200,21 +1200,21 @@ BOOL RemoveParamKeeperItemEntry(CGItemEquip* pItem, CGObjPC* pPC)
 
     CParamKeeper* pKeeper = &pPC->m_Param;
 #define EQUIP_STAT(member) (pItem->m_bBroken == TRUE ? 0.0f : pItem->member)
-    pKeeper->Set(5, 0, (DWORD)pItem, pItem->m_fPD);
-    pKeeper->Set(6, 0, (DWORD)pItem, EQUIP_STAT(m_fMD));
-    pKeeper->Set(7, 0, (DWORD)pItem, EQUIP_STAT(m_fPAR));
-    pKeeper->Set(8, 0, (DWORD)pItem, EQUIP_STAT(m_fMAR));
-    pKeeper->Set(9, 0, (DWORD)pItem, EQUIP_STAT(m_fER));
-    pKeeper->Set(10, 0, (DWORD)pItem, EQUIP_STAT(m_fBR));
-    pKeeper->Set(13, 0, (DWORD)pItem, EQUIP_STAT(m_fPAttackMin));
-    pKeeper->Set(14, 0, (DWORD)pItem, EQUIP_STAT(m_fPAttackMax));
-    pKeeper->Set(191, 0, (DWORD)pItem, EQUIP_STAT(m_fPAttackMin));
-    pKeeper->Set(190, 0, (DWORD)pItem, EQUIP_STAT(m_fPAttackMax));
-    pKeeper->Set(193, 0, (DWORD)pItem, EQUIP_STAT(m_fMAttackMin));
-    pKeeper->Set(192, 0, (DWORD)pItem, EQUIP_STAT(m_fMAttackMax));
-    pKeeper->Set(15, 0, (DWORD)pItem, EQUIP_STAT(m_fMAttackMin));
-    pKeeper->Set(16, 0, (DWORD)pItem, EQUIP_STAT(m_fMAttackMax));
-    pKeeper->Set(11, 0, (DWORD)pItem, EQUIP_STAT(m_fHR));
+    pKeeper->Set(5, 0, (DWORD_PTR)pItem, pItem->m_fPD);
+    pKeeper->Set(6, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fMD));
+    pKeeper->Set(7, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fPAR));
+    pKeeper->Set(8, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fMAR));
+    pKeeper->Set(9, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fER));
+    pKeeper->Set(10, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fBR));
+    pKeeper->Set(13, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fPAttackMin));
+    pKeeper->Set(14, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fPAttackMax));
+    pKeeper->Set(191, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fPAttackMin));
+    pKeeper->Set(190, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fPAttackMax));
+    pKeeper->Set(193, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fMAttackMin));
+    pKeeper->Set(192, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fMAttackMax));
+    pKeeper->Set(15, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fMAttackMin));
+    pKeeper->Set(16, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fMAttackMax));
+    pKeeper->Set(11, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fHR));
 
     WORD wTypeID;
     if (pItem->IsWeapon())
@@ -1228,7 +1228,7 @@ BOOL RemoveParamKeeperItemEntry(CGItemEquip* pItem, CGObjPC* pPC)
         pKeeper->Set(36, 0, 0, (float)(EQUIP_STAT(m_fPAStrMax) * 100.0));
         pKeeper->Set(37, 0, 0, (float)(EQUIP_STAT(m_fMAIntMax) * 100.0));
         if ((*pItem->GetTID(&wTypeID) & 0xF800) == 0x7000)
-            pKeeper->Set(4, 1, (DWORD)pItem, 50.0f);
+            pKeeper->Set(4, 1, (DWORD_PTR)pItem, 50.0f);
     }
     else if (pItem->IsArmor())
     {
@@ -1275,7 +1275,7 @@ BOOL RemoveParamKeeperItemEntry(CGItemEquip* pItem, CGObjPC* pPC)
         pKeeper->Set(58, 0, 0, (float)(EQUIP_STAT(m_fPDStr) * 100.0));
         pKeeper->Set(59, 0, 0, (float)(EQUIP_STAT(m_fMDInt) * 100.0));
     }
-    pKeeper->Set(12, 0, (DWORD)pItem, EQUIP_STAT(m_fCHR));
+    pKeeper->Set(12, 0, (DWORD_PTR)pItem, EQUIP_STAT(m_fCHR));
 #undef EQUIP_STAT
     return TRUE;
 }

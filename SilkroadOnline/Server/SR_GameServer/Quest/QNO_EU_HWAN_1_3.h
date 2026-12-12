@@ -10,9 +10,9 @@
 
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_HWAN_1_3)
     // 22 (vf22 0x8FB230, Q091): the talk of both NPCs.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 70 (sub_8F4770, folded; C135, QNO_CH_HWAN_1_4.cpp): CBasicQuest::UpdateHwanSpots.
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC)                   // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC)                   // 70
     {
         return UpdateHwanSpots(pPlayer, pNPC);
     }

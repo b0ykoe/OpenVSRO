@@ -25,7 +25,7 @@ public:
     }
 
     // 22: the talk of the quest's NPC (repeatable: the pay sets the status back to 4).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 63 (sub_9108B0, folded): CBasicQuest::DropGatherQuest.
-    virtual int DropQuest(IGObj* pPlayer, int nArg);                        // 63
+    virtual INT_PTR DropQuest(IGObj* pPlayer, int nArg);                        // 63
 };

@@ -434,7 +434,7 @@ int CGameTrigger::LoadTriggers(std::map<DWORD, CGameTrigger*>* pMap, DWORD dwWor
 }
 
 // sub_67EAA0
-int CGameTrigger::Init(const RefTrigger* pRef, DWORD dwWorldLayer)
+int CGameTrigger::Init(const RefTrigger* pRef, DWORD_PTR dwWorldLayer)
 {
     if (!pRef)
     {
@@ -444,7 +444,7 @@ int CGameTrigger::Init(const RefTrigger* pRef, DWORD dwWorldLayer)
     m_nRefTriggerID = pRef->ID;
     m_dwIsActive = pRef->IsActive;
     m_dwIsRepeat = pRef->IsRepeat;
-    m_dwWorldLayer = dwWorldLayer;
+    m_dwWorldLayer = (DWORD)dwWorldLayer;
     m_strCodeName.assign(pRef->CodeName128, 0, std::string::npos);
     return 1;
 }
@@ -472,7 +472,7 @@ BOOL CGameTrigger::TestConditions(CGameEventArg* pArg, const DWORD* pdwType)
 }
 
 // sub_67EA80
-int CGameTrigger::RunActions(CGameEventArg* pArg, const DWORD* pdwType)
+INT_PTR CGameTrigger::RunActions(CGameEventArg* pArg, const DWORD* pdwType)
 {
     return m_Actions.Execute(pdwType, pArg);
 }
@@ -641,7 +641,7 @@ void CGameTriggerAction_MONSTER_ACTIVE_NEST::Clear()
 
 // CGameTriggerAction_MONSTER_ACTIVE_NEST::vf03: eax is the last lookup's result (the callers
 // ignore it); 0 here.
-int CGameTriggerAction_MONSTER_ACTIVE_NEST::Execute(const DWORD* /*pdwType*/,
+INT_PTR CGameTriggerAction_MONSTER_ACTIVE_NEST::Execute(const DWORD* /*pdwType*/,
                                                     CGameEventArg* pArg)
 {
     WORD awWorldLayer[2] = { 1, 1 };
@@ -713,7 +713,7 @@ void CGameTriggerAction_CREATEOBJECT_TELEPORT::Clear()
 // used) come from the argument; the gate is at the place +0x90 of that world / layer, its one
 // point (kind 2) is the place +0xA0 there, anybody may use it (condition kind 1, empty set). A
 // failed teleport asserts.
-int CGameTriggerAction_CREATEOBJECT_TELEPORT::Execute(const DWORD* /*pdwType*/,
+INT_PTR CGameTriggerAction_CREATEOBJECT_TELEPORT::Execute(const DWORD* /*pdwType*/,
                                                       CGameEventArg* pArg)
 {
     DWORD dwWorldLayer = MAKELONG(1, 1);
@@ -797,9 +797,9 @@ int CGameTriggerActionComposite::ClearActions()
 }
 
 // CGameTriggerActionComposite::vf03 (the checked access STL_vector_Xran_194)
-int CGameTriggerActionComposite::Execute(const DWORD* pdwType, CGameEventArg* pArg)
+INT_PTR CGameTriggerActionComposite::Execute(const DWORD* pdwType, CGameEventArg* pArg)
 {
-    int nResult = 0;
+    INT_PTR nResult = 0;
     unsigned int i;
     for (i = 0; i < m_vecAction.size(); ++i)
     {
@@ -1070,7 +1070,7 @@ int CGameTriggerAction_SWITCH_EVENTZONE::Init(const RefTriggerAction* pRef,
 // come from the argument; the event zone object of the zone ID there gets slot 306
 // (CGObjEventZone::SetZoneState) 2 for "ON", 1 for "OFF" (CompareStringA locale 0x400, flags
 // 0); another text or a missing object asserts. eax: the slot's or the assert's result.
-int CGameTriggerAction_SWITCH_EVENTZONE::Execute(const DWORD* /*pdwType*/, CGameEventArg* pArg)
+INT_PTR CGameTriggerAction_SWITCH_EVENTZONE::Execute(const DWORD* /*pdwType*/, CGameEventArg* pArg)
 {
     DWORD dwWorldLayer = MAKELONG(1, 1);
     pArg->Read(&dwWorldLayer, 4);
@@ -1123,7 +1123,7 @@ void CGameTriggerAction_SWITCH_TRIGGER::Clear()
 }
 
 // CGameTriggerAction_SWITCH_TRIGGER::vf03
-int CGameTriggerAction_SWITCH_TRIGGER::Execute(const DWORD* /*pdwType*/, CGameEventArg* pArg)
+INT_PTR CGameTriggerAction_SWITCH_TRIGGER::Execute(const DWORD* /*pdwType*/, CGameEventArg* pArg)
 {
     DWORD dwWorldLayer = MAKELONG(1, 1);
     pArg->Read(&dwWorldLayer, 4);
@@ -1186,7 +1186,7 @@ void CGameTriggerAction_VARIABLE_VALUE::Clear()
 }
 
 // CGameTriggerAction_VARIABLE_VALUE::vf03
-int CGameTriggerAction_VARIABLE_VALUE::Execute(const DWORD* /*pdwType*/, CGameEventArg* pArg)
+INT_PTR CGameTriggerAction_VARIABLE_VALUE::Execute(const DWORD* /*pdwType*/, CGameEventArg* pArg)
 {
     DWORD dwWorldLayer = MAKELONG(1, 1);
     pArg->Read(&dwWorldLayer, 4);
@@ -1204,7 +1204,7 @@ int CGameTriggerAction_VARIABLE_VALUE::Execute(const DWORD* /*pdwType*/, CGameEv
         (DWORD)m_pTrigger->m_nRefTriggerID);
     if (pVariable)
         pVariable->m_nValue = m_nValue;
-    return (int)(INT_PTR)pVariable;
+    return (INT_PTR)pVariable;
 }
 
 // CGameTriggerAction_VARIABLE_VALUE::vf04: the in-use byte goes, slot 1, the pool;
@@ -1246,7 +1246,7 @@ void CGameTriggerAction_VARIABLE_VALUE::Release()
         return pTextParam && pTargetParam && pTextParam->GetString(&m_strText)              \
                && pTargetParam->GetString(&m_strTarget);                                    \
     }                                                                                       \
-    int Class::Execute(const DWORD* /*pdwType*/, CGameEventArg* pArg)                       \
+    INT_PTR Class::Execute(const DWORD* /*pdwType*/, CGameEventArg* pArg)                       \
     {                                                                                       \
         WORD awWorldLayer[2] = { 1, 1 };                                                    \
         pArg->Read(awWorldLayer, 4);                                                        \
@@ -1297,7 +1297,7 @@ void CGameTriggerAction_VARIABLE_ADDITION::Clear()
 }
 
 // CGameTriggerAction_VARIABLE_ADDITION::vf03
-int CGameTriggerAction_VARIABLE_ADDITION::Execute(const DWORD* /*pdwType*/, CGameEventArg* pArg)
+INT_PTR CGameTriggerAction_VARIABLE_ADDITION::Execute(const DWORD* /*pdwType*/, CGameEventArg* pArg)
 {
     DWORD dwWorldLayer = MAKELONG(1, 1);
     pArg->Read(&dwWorldLayer, 4);
@@ -1315,7 +1315,7 @@ int CGameTriggerAction_VARIABLE_ADDITION::Execute(const DWORD* /*pdwType*/, CGam
         (DWORD)m_pTrigger->m_nRefTriggerID);
     if (pVariable)
         pVariable->m_nValue += m_nValue;
-    return (int)(INT_PTR)pVariable;
+    return (INT_PTR)pVariable;
 }
 
 // CGameTriggerAction_VARIABLE_ADDITION::vf04: the in-use byte goes, slot 1, the pool;
@@ -1381,7 +1381,7 @@ int CGameTriggerAction_MONSTER_LOAD_MONSTER::Init(const RefTriggerAction* pRef,
 }
 
 // CGameTriggerAction_MONSTER_LOAD_MONSTER::vf03
-int CGameTriggerAction_MONSTER_LOAD_MONSTER::Execute(const DWORD* /*pdwType*/,
+INT_PTR CGameTriggerAction_MONSTER_LOAD_MONSTER::Execute(const DWORD* /*pdwType*/,
                                                     CGameEventArg* pArg)
 {
     DWORD dwWorldLayer = MAKELONG(1, 1);
@@ -1512,7 +1512,7 @@ GAME_TRIGGER_ACTION_VARIABLE_INIT(CGameTriggerAction_VARIABLE_SUBTRACTION)
 
 // CGameTriggerAction_VARIABLE_SUBTRACTION::vf03: as VARIABLE_ADDITION, but the variable's
 // m_nValue loses m_nValue. eax: the variable, or NULL.
-int CGameTriggerAction_VARIABLE_SUBTRACTION::Execute(const DWORD* /*pdwType*/,
+INT_PTR CGameTriggerAction_VARIABLE_SUBTRACTION::Execute(const DWORD* /*pdwType*/,
                                                     CGameEventArg* pArg)
 {
     DWORD dwWorldLayer = MAKELONG(1, 1);
@@ -1531,7 +1531,7 @@ int CGameTriggerAction_VARIABLE_SUBTRACTION::Execute(const DWORD* /*pdwType*/,
         (DWORD)m_pTrigger->m_nRefTriggerID);
     if (pVariable)
         pVariable->m_nValue -= m_nValue;
-    return (int)(INT_PTR)pVariable;
+    return (INT_PTR)pVariable;
 }
 
 // ---------------------------------------------------------------------------------------------

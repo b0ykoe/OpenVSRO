@@ -27,7 +27,7 @@ void CTJ_CoolTimeKeeper::ReturnToPool()
 }
 
 // CTJ_CoolTimeKeeper::vf12
-BOOL CTJ_CoolTimeKeeper::Start()
+INT_PTR CTJ_CoolTimeKeeper::Start()
 {
     return GetCoolTimeBlock()->RestoreFromRecord((CInstanceTimedJob*)GetRecord());
 }

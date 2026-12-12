@@ -5,6 +5,7 @@
 #include <list>
 #include <string>
 
+#include "ServerCommon/InstanceRecords.h"
 #include "SR_GameServer/GameServerExtern.h"
 #include "BSLib/SingletonT.h"
 
@@ -71,7 +72,7 @@ inline GOBJ_PLACE& CGObj::GetPlace()
 // The item data of an object (+0x34, then +0x18) and its float +0x84.
 inline const BYTE* CGObj::Field34_18()
 {
-    return *(const BYTE**)((BYTE*)m_pRecord + 0x18);
+    return (const BYTE*)((const CInstanceObj*)m_pRecord)->m_pRefObj;
 }
 
 // GObjChar_UseTeleport: CGObjChar::UseTeleport (slot 309; CGObjPC 0x4EF480; LINKGAP pass 3).

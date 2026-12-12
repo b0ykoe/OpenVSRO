@@ -290,22 +290,22 @@ void CBattleArenaInfoFlag::Initialize()
         LogPrintf(0x2000000, "Invalid RefGameWorld in Battle Arena %d!!", *pwWorld);
         BSAssertFail();
     }
-    GetSingleton_CGameReferenceData()->GetParamFloat("BATTLE_ARENA_REWARD_WIN", pRefWorld + 0x34,
-                                                     &m_afRate[0]);
-    GetSingleton_CGameReferenceData()->GetParamFloat("BATTLE_ARENA_REWARD_LOSE", pRefWorld + 0x34,
-                                                     &m_afRate[1]);
-    GetSingleton_CGameReferenceData()->GetParamFloat("BATTLE_ARENA_REWARD_DRAW", pRefWorld + 0x34,
-                                                     &m_afRate[2]);
+    CReferenceData* pRefData = GetSingleton_CGameReferenceData();
+    const BYTE* pConfig =
+        (const BYTE*)&((const RefGameWorld*)pRefWorld)->ConfigGroupCodeName128;
+    pRefData->GetParamFloat("BATTLE_ARENA_REWARD_WIN", pConfig, &m_afRate[0]);
+    pRefData->GetParamFloat("BATTLE_ARENA_REWARD_LOSE", pConfig, &m_afRate[1]);
+    pRefData->GetParamFloat("BATTLE_ARENA_REWARD_DRAW", pConfig, &m_afRate[2]);
     int nDropRate;
-    GetSingleton_CGameReferenceData()->GetParamInt("BATTLE_ARENA_TICKET_DROP_RATE",
-                                                   pRefWorld + 0x34, &nDropRate);
+    pRefData->GetParamInt("BATTLE_ARENA_TICKET_DROP_RATE", pConfig, &nDropRate);
     m_byTicketDropRate = (BYTE)nDropRate;
     const std::vector<SBattleArenaNPCData>* pNPCs =
-        (const std::vector<SBattleArenaNPCData>*)GetSingleton_CGameReferenceData()->FindAA4ByName(*(const std::string*)(pRefWorld + 4));
+        (const std::vector<SBattleArenaNPCData>*)GetSingleton_CGameReferenceData()->FindAA4ByName(
+            ((const RefGameWorld*)pRefWorld)->WorldCodeName128);
     if (!pNPCs)
     {
         LogPrintf(0x2000000, "No NPC Data in Battle Arena %s!!",
-                  ((const std::string*)(pRefWorld + 4))->c_str());
+                  ((const RefGameWorld*)pRefWorld)->WorldCodeName128.c_str());
         BSAssertFail();
     }
     for (std::vector<SBattleArenaNPCData>::const_iterator it = pNPCs->begin();
@@ -818,7 +818,7 @@ CGObj* CBattleArenaManager::SpawnArenaMonster(const char* pszCodeName, GOBJ_PLAC
         return NULL;
     }
     const BYTE* pRegion = GameWorld_FindRegion(pWorld->GetWorldMap(), pPlace->wRegionID);
-    if (!pRegion || !*(const DWORD*)(pRegion + 0x0C))
+    if (!pRegion || !((const CRegion*)pRegion)->m_dw0C)
         return NULL;
     if (!pPlace->dw00)
     {
@@ -828,14 +828,14 @@ CGObj* CBattleArenaManager::SpawnArenaMonster(const char* pszCodeName, GOBJ_PLAC
     }
     float fRandom = (float)((double)rand() / 32767.0);
     double dDegrees = fRandom * 360.0;
-    BYTE byKindFlags = pRefObj[0x89];
+    BYTE byKindFlags = ((const RefObjCommon*)pRefObj)->Rarity;
     if (byFlags != 0xFF)
         byKindFlags = byFlags;
     void* pAI = GetSingleton_CGameAI()->FindForRef(
         reinterpret_cast<const RefObjCommon*>(pRefObj), byKindFlags);
     float fAngle = (float)((dDegrees + 0.0) * 0.01745329238474369);
     return (CGObj*)GetSingleton_CGameWorldMgr()->SpawnMonster(
-        pPlace, *(const DWORD*)pwWorldID, 0, pRefObj, 0, (int)(INT_PTR)pAI, fAngle, fRadius,
+        pPlace, *(const DWORD*)pwWorldID, 0, pRefObj, 0, (INT_PTR)pAI, fAngle, fRadius,
         (BYTE)(byKindFlags & 0x0F), 0, 0, 0.0f, 1);
 }
 
@@ -1279,7 +1279,8 @@ void CBattleArenaInfo::GiveReward(CGObj* pPC, BYTE byResult, CMsg* pMsg)
         // x87: the float rate times the unsigned GUST_Mob_Exp, stored with truncation as a
         // 64-bit integer whose low DWORD is the reward.
         float fRate = GetRate(byResult);
-        double dExp = (double)*(const DWORD*)(pLevelData + 0x1C);     // GUST_Mob_Exp
+        // GUST_Mob_Exp
+        double dExp = (double)(DWORD)((const RefLevelData*)pLevelData)->GUST_Mob_Exp;
         dwReward = (DWORD)(__int64)(fRate * dExp);
     }
 
@@ -1469,7 +1470,7 @@ BYTE CBattleArenaManager::CanJoin(DWORD dwJID, BYTE byKind)
         BSAssertFail();
         return 9;
     }
-    if (((const BYTE*)pRegion->m_pRef)[2] == 1)
+    if (((const RefRegionRow*)pRegion->m_pRef)->IsBattleField == 1)
         return 9;
     BYTE byJobState = pObj->GetJobState();
     if (byKind == 3)
@@ -1877,11 +1878,11 @@ WORD CSetMagicOptionOP::GetSetMagicOptGroup(DWORD dwSetID, BYTE byCount, DWORD* 
 
 // sub_66C6F0: the SetID is the key of the entries (the set item option level gets the value 0;
 // sub_4AB370 only reads al).
-void CSetMagicOptionOP::RemoveSetOptions(CGObjPC* pOwner, DWORD dwSetID)
+void CSetMagicOptionOP::RemoveSetOptions(CGObjPC* pOwner, DWORD_PTR dwSetID)
 {
-    pOwner->ApplySetItemOptLevel2ThisGroup(0, (void*)(DWORD_PTR)dwSetID);
+    pOwner->ApplySetItemOptLevel2ThisGroup(0, (void*)dwSetID);
     pOwner->m_Param.RemoveFromAllAndNotify(dwSetID);
-    pOwner->m_SkillBlock.RemoveItemResists((CGItem*)(DWORD_PTR)dwSetID);
+    pOwner->m_SkillBlock.RemoveItemResists((CGItem*)dwSetID);
 }
 
 // CSetMagicOptionOP::vf03: every changed set gets the group of its count; a new group takes the

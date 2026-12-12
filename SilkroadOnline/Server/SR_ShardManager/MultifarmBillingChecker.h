@@ -14,5 +14,5 @@ public:
 
     // vf03 (0x41c720): asks the billing web every 60 s; a dead billing server stops the
     // process on purpose (write to address 0).
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
 };

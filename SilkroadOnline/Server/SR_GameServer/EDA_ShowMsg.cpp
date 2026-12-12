@@ -83,7 +83,7 @@ BOOL EDA_SpawnGObj::Write(CMsg* pMsg)
     BYTE by270 = (BYTE)m_dw270;
     pMsg->WriteBytes(&by270, 1);
     pMsg->WriteBytes(&m_by274, 1);
-    pMsg->WriteBytes(&m_dw278, 4);
+    pMsg->WriteDword(m_dw278);
     return TRUE;
 }
 
@@ -137,7 +137,7 @@ BOOL EDA_SpawnGObj::Read(CMsg* pMsg)
     *pMsg >> m_w26E;
     *pMsg >> m_dw270;
     *pMsg >> m_by274;
-    *pMsg >> m_dw278;
+    pMsg->ReadDword(m_dw278);
     return TRUE;
 }
 

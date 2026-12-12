@@ -13,6 +13,7 @@
 #include "SR_GameServer/GCharAbnormalStatusMgr.h"  // GObjChar_Slot304
 #include "SR_GameServer/GObjChar.h"
 #include "SR_GameServer/GObjMob.h"                 // CGObjMob::GetSummonedValue
+#include "SR_GameServer/GObjPC.h"
 #include "SR_GameServer/SkillData.h"               // Skill::sSkillPreEngageData
 
 // AISkill.cpp: AI::CAIExecConditioner and AI::CAISkill with its kinds (0x5610B0 .. 0x562DE0).
@@ -33,53 +34,51 @@ namespace
 // The fields of a skill (RefSkill) the AI reads.
 inline DWORD Skill_GetID(const RefSkill* p)                  // +04
 {
-    return *(const DWORD*)((const BYTE*)p + 0x04);
+    return (DWORD)p->ID;
 }
 inline DWORD Skill_GetDelay(const RefSkill* p)               // +7C
 {
-    return *(const DWORD*)((const BYTE*)p + 0x7C);
+    return (DWORD)p->Action_ReuseDelay;
 }
 inline WORD Skill_GetRange(const RefSkill* p)                // +92
 {
-    return *(const WORD*)((const BYTE*)p + 0x92);
+    return (WORD)p->Action_Range;
 }
 inline BYTE Skill_HasTarget(const RefSkill* p)               // +9C
 {
-    return *((const BYTE*)p + 0x9C);
+    return p->TargetGroup_Enemy_P;
 }
 inline WORD Skill_GetWeight(const RefSkill* p)               // +164
 {
-    return *(const WORD*)((const BYTE*)p + 0x164);
+    return (WORD)p->AI_AttackChance;
 }
 inline BYTE Skill_GetAIType(const RefSkill* p)               // +166 'D', 'S', 'X', 'Y'
 {
-    return *((const BYTE*)p + 0x166);
+    return p->AI_SkillType;
 }
 inline DWORD Skill_GetSummon(const RefSkill* p)              // +354
 {
-    return *(const DWORD*)((const BYTE*)p + 0x354);
+    return p->ParamValueAt(0x354) != NULL;
 }
 inline DWORD Skill_Get4A4(const RefSkill* p)                 // +4A4
 {
-    return *(const DWORD*)((const BYTE*)p + 0x4A4);
+    return p->ParamValueAt(0x4A4) != NULL;
 }
 inline DWORD Skill_GetWait(const RefSkill* p)                // +578
 {
-    return *(const DWORD*)((const BYTE*)p + 0x578);
+    return p->ParamValueAt(0x578) != NULL;
 }
 
-inline const RefSkill* ToSkill(DWORD dwSkill)
+inline const RefSkill* ToSkill(DWORD_PTR dwSkill)
 {
-    return (const RefSkill*)(DWORD_PTR)dwSkill;
+    return (const RefSkill*)dwSkill;
 }
 
 // The code name of the reference object of an object (the record +0x34, its reference +0x18,
 // the std::string +0x10).
 inline const char* GObj_RefCodeName(CGObjChar* pObj)
 {
-    const BYTE* pRecord = *(const BYTE* const*)((const BYTE*)pObj + 0x34);
-    const BYTE* pRef = *(const BYTE* const*)(pRecord + 0x18);
-    return ((const std::string*)(pRef + 0x10))->c_str();
+    return ((const CInstanceObj*)pObj->m_pRecord)->m_pRefObj->CodeName128.c_str();
 }
 
 // The attack range of a skill against the target from the owner's battle radius (+158): the
@@ -232,7 +231,7 @@ int AI::CAISkill::Slot11()
     for (CondVector::iterator it = m_vecCond.begin(); it != m_vecCond.end(); ++it)
         it->Unsync();
     // The original leaves the end of the vector in eax (0 here for an empty one).
-    return m_vecCond.empty() ? 0 : (int)(INT_PTR)(&m_vecCond.front() + m_vecCond.size());
+    return m_vecCond.empty() ? 0 : 1;
 }
 
 void AI::CAISkill::SendSkillCmds(CTactics* pTactics)
@@ -242,7 +241,7 @@ void AI::CAISkill::SendSkillCmds(CTactics* pTactics)
         const RefSkill* pSkill = *it;
         CMsg* pMsg = pTactics->AllocCmdMsg(0x7070);
         BYTE byZero = 0;
-        pMsg->WriteBytes((const BYTE*)pSkill + 0x04, 4);
+        pMsg->WriteBytes(&pSkill->ID, 4);
         pMsg->WriteBytes(&byZero, 1);
         pTactics->PushCmd(pMsg);
     }
@@ -327,7 +326,7 @@ int AI::CAISkill_Basic::Clear()
     return Slot09(0);
 }
 
-void AI::CAISkill_Basic::SetSkill(DWORD dwSkill)
+void AI::CAISkill_Basic::SetSkill(DWORD_PTR dwSkill)
 {
     if (!dwSkill)
         return;
@@ -364,7 +363,7 @@ BYTE AI::CAISkill_Basic::Slot10()
 }
 
 BYTE AI::CAISkill_Basic::ChooseCondSkill(CTactics* pTactics, CGObjChar* pTarget,
-                                         DWORD* pdwSkill)
+                                         DWORD_PTR* pdwSkill)
 {
     if (m_vecCond.empty())
         return 0;
@@ -372,15 +371,15 @@ BYTE AI::CAISkill_Basic::ChooseCondSkill(CTactics* pTactics, CGObjChar* pTarget,
     {
         if (it->Check(pTactics) == 1)
         {
-            *pdwSkill = (DWORD)(DWORD_PTR)it->m_pSkill;
-            SetSkill((DWORD)(DWORD_PTR)it->m_pSkill);
+            *pdwSkill = (DWORD_PTR)it->m_pSkill;
+            SetSkill((DWORD_PTR)it->m_pSkill);
             return 1;
         }
     }
     return 0;
 }
 
-BYTE AI::CAISkill_Basic::ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD* pdwSkill)
+BYTE AI::CAISkill_Basic::ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR* pdwSkill)
 {
     if (!pTactics || !pTarget)
         return 0;
@@ -420,7 +419,7 @@ BYTE AI::CAISkill_Basic::ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWO
     {
         if (vecWeight.at(i).dwSum >= dwPick)
         {
-            *pdwSkill = (DWORD)(DWORD_PTR)vecWeight.at(i).pSkill;
+            *pdwSkill = (DWORD_PTR)vecWeight.at(i).pSkill;
             break;
         }
     }
@@ -428,7 +427,7 @@ BYTE AI::CAISkill_Basic::ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWO
     return m_dwTarget != 0;
 }
 
-BYTE AI::CAISkill_Basic::CanUseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD dwSkill)
+BYTE AI::CAISkill_Basic::CanUseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR dwSkill)
 {
     if (dwSkill && (Skill_GetSummon(ToSkill(dwSkill)) || Skill_Get4A4(ToSkill(dwSkill))))
         return 1;
@@ -443,13 +442,13 @@ BYTE AI::CAISkill_Basic::CanUseSkill(CTactics* pTactics, CGObjChar* pTarget, DWO
     return (this->*m_apfnCheck[byCheck])(pTactics, pTarget, dwSkill);
 }
 
-BYTE AI::CAISkill_Basic::CheckRange(CTactics* pTactics, CGObjChar* pTarget, DWORD dwSkill)
+BYTE AI::CAISkill_Basic::CheckRange(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR dwSkill)
 {
     int nDist = (int)((CGObj*)pTactics->m_pOwner)->GetPlaceDistance((CGObj*)pTarget);
     return nDist <= (int)pTactics->m_fBattleRange;
 }
 
-BYTE AI::CAISkill_Basic::CheckAhead(CTactics* pTactics, CGObjChar* pTarget, DWORD dwSkill)
+BYTE AI::CAISkill_Basic::CheckAhead(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR dwSkill)
 {
     GOBJ_PLACE place;
     place.x = 0.0f;
@@ -463,10 +462,10 @@ BYTE AI::CAISkill_Basic::CheckAhead(CTactics* pTactics, CGObjChar* pTarget, DWOR
     // The move target of the owner (CGObjChar +156 the region, +158 .. +160 the integer
     // position).
     const BYTE* pOwner = (const BYTE*)pTactics->m_pOwner;
-    place.wRegionID = *(const WORD*)(pOwner + 0x156);
-    place.x = (float)*(const int*)(pOwner + 0x158);
-    place.y = (float)*(const int*)(pOwner + 0x15C);
-    place.z = (float)*(const int*)(pOwner + 0x160);
+    place.wRegionID = ((const CGObjPC*)pOwner)->m_Move.wRegionID;
+    place.x = (float)((const CGObjPC*)pOwner)->m_Move.x;
+    place.y = (float)((const CGObjPC*)pOwner)->m_Move.y;
+    place.z = (float)((const CGObjPC*)pOwner)->m_Move.z;
     return pTactics->IsAhead(&place);
 }
 
@@ -481,15 +480,15 @@ inline void Summon_OnClear(DWORD* pdwSummonTime)
     *pdwSummonTime = 0;
 }
 
-inline int Summon_Slot06(DWORD* pdwTarget, DWORD* pdwSummonTime, CTactics* pTactics)
+inline INT_PTR Summon_Slot06(DWORD_PTR* pdwTarget, DWORD* pdwSummonTime, CTactics* pTactics)
 {
-    int nResult = (int)*pdwTarget;
+    INT_PTR nResult = (INT_PTR)*pdwTarget;
     if (nResult)
     {
         if (Skill_GetSummon(ToSkill(*pdwTarget)))
         {
             *pdwSummonTime = g_dwAITick;
-            nResult = (int)(INT_PTR)pTactics;
+            nResult = (INT_PTR)pTactics;
             pTactics->m_dwB0 = 0;
         }
         *pdwTarget = 0;
@@ -554,11 +553,11 @@ void AI::CAISkill_Unique_Summon_A::AddSkill(const RefSkill* pSkill,
 
 int AI::CAISkill_Unique_Summon_A::Slot06(CTactics* pTactics)
 {
-    return Summon_Slot06(&m_dwTarget, &m_dwSummonTime, pTactics);
+    return (int)Summon_Slot06(&m_dwTarget, &m_dwSummonTime, pTactics);
 }
 
 BYTE AI::CAISkill_Unique_Summon_A::ChooseSkill(CTactics* pTactics, CGObjChar* pTarget,
-                                               DWORD* pdwSkill)
+                                               DWORD_PTR* pdwSkill)
 {
     if (!pTactics || !pTarget || m_vecSkill.empty())
         return 0;
@@ -571,16 +570,16 @@ BYTE AI::CAISkill_Unique_Summon_A::ChooseSkill(CTactics* pTactics, CGObjChar* pT
     {
     case 0:
     case 1:
-        *pdwSkill = (DWORD)(DWORD_PTR)m_vecSummonSkill.at(3);
+        *pdwSkill = (DWORD_PTR)m_vecSummonSkill.at(3);
         break;
     case 2:
-        *pdwSkill = (DWORD)(DWORD_PTR)m_vecSummonSkill.at(2);
+        *pdwSkill = (DWORD_PTR)m_vecSummonSkill.at(2);
         break;
     case 3:
-        *pdwSkill = (DWORD)(DWORD_PTR)m_vecSummonSkill.at(1);
+        *pdwSkill = (DWORD_PTR)m_vecSummonSkill.at(1);
         break;
     case 4:
-        *pdwSkill = (DWORD)(DWORD_PTR)m_vecSummonSkill.at(0);
+        *pdwSkill = (DWORD_PTR)m_vecSummonSkill.at(0);
         break;
     default:
         BSAssertFail();
@@ -620,11 +619,11 @@ void AI::CAISkill_Unique_Summon_B::AddSkill(const RefSkill* pSkill,
 
 int AI::CAISkill_Unique_Summon_B::Slot06(CTactics* pTactics)
 {
-    return Summon_Slot06(&m_dwTarget, &m_dwSummonTime, pTactics);
+    return (int)Summon_Slot06(&m_dwTarget, &m_dwSummonTime, pTactics);
 }
 
 BYTE AI::CAISkill_Unique_Summon_B::ChooseSkill(CTactics* pTactics, CGObjChar* pTarget,
-                                               DWORD* pdwSkill)
+                                               DWORD_PTR* pdwSkill)
 {
     if (!pTactics || !pTarget || m_vecSkill.empty())
         return 0;
@@ -638,16 +637,16 @@ BYTE AI::CAISkill_Unique_Summon_B::ChooseSkill(CTactics* pTactics, CGObjChar* pT
     {
     case 0:
     case 1:
-        *pdwSkill = (DWORD)(DWORD_PTR)m_vecSummonSkill.at(dwBase + 2);
+        *pdwSkill = (DWORD_PTR)m_vecSummonSkill.at(dwBase + 2);
         break;
     case 2:
-        *pdwSkill = (DWORD)(DWORD_PTR)m_vecSummonSkill.at(dwBase + 1);
+        *pdwSkill = (DWORD_PTR)m_vecSummonSkill.at(dwBase + 1);
         break;
     case 3:
-        *pdwSkill = (DWORD)(DWORD_PTR)m_vecSummonSkill.at(dwBase);
+        *pdwSkill = (DWORD_PTR)m_vecSummonSkill.at(dwBase);
         break;
     case 4:
-        *pdwSkill = (DWORD)(DWORD_PTR)m_vecSummonSkill.at(3);
+        *pdwSkill = (DWORD_PTR)m_vecSummonSkill.at(3);
         break;
     default:
         BSAssertFail();
@@ -701,7 +700,7 @@ void AI::CAISkill_Unique_Summon_C::AddSkill(const RefSkill* pSkill,
 }
 
 BYTE AI::CAISkill_Unique_Summon_C::ChooseCondSkill(CTactics* pTactics, CGObjChar* pTarget,
-                                                   DWORD* pdwSkill)
+                                                   DWORD_PTR* pdwSkill)
 {
     CGObjChar* pOwner = pTactics->m_pOwner;
     if (!pOwner)
@@ -713,8 +712,8 @@ BYTE AI::CAISkill_Unique_Summon_C::ChooseCondSkill(CTactics* pTactics, CGObjChar
     {
         if (it->Check(pTactics) == 1)
         {
-            *pdwSkill = (DWORD)(DWORD_PTR)it->m_pSkill;
-            SetSkill((DWORD)(DWORD_PTR)it->m_pSkill);
+            *pdwSkill = (DWORD_PTR)it->m_pSkill;
+            SetSkill((DWORD_PTR)it->m_pSkill);
             return 1;
         }
     }
@@ -722,7 +721,7 @@ BYTE AI::CAISkill_Unique_Summon_C::ChooseCondSkill(CTactics* pTactics, CGObjChar
 }
 
 BYTE AI::CAISkill_Unique_Summon_C::ChooseSkill(CTactics* pTactics, CGObjChar* pTarget,
-                                               DWORD* pdwSkill)
+                                               DWORD_PTR* pdwSkill)
 {
     if (!pTactics || !pTarget || m_vecSkill.empty())
         return 0;
@@ -748,14 +747,14 @@ BYTE AI::CAISkill_Unique_Summon_C::ChooseSkill(CTactics* pTactics, CGObjChar* pT
     {
         DWORD dwPick = (DWORD)abs(rand()) % (DWORD)vecReach.size();
         const RefSkill* pSkill = vecReach.at(dwPick);
-        *pdwSkill = (DWORD)(DWORD_PTR)pSkill;
-        SetSkill((DWORD)(DWORD_PTR)pSkill);
+        *pdwSkill = (DWORD_PTR)pSkill;
+        SetSkill((DWORD_PTR)pSkill);
     }
     return m_dwTarget != 0;
 }
 
 BYTE AI::CAISkill_Unique_Summon_C::CanUseSkill(CTactics* pTactics, CGObjChar* pTarget,
-                                               DWORD dwSkill)
+                                               DWORD_PTR dwSkill)
 {
     if (m_dwTarget && (Skill_GetSummon(ToSkill(m_dwTarget)) || Skill_Get4A4(ToSkill(m_dwTarget))))
         return 1;

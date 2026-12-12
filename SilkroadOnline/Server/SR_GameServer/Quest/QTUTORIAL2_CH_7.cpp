@@ -34,17 +34,17 @@ int CQTUTORIAL2_CH_7::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_GENARAL"));
     m_dw484 = 1;
     sQuestMission6* pMission = new sQuestMission6;
-    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pMission->m_dw04 = m_dwID;
     pMission->m_by08 = 0;
     pMission->m_dw09 = QUEST_MISSION_DIALOG;
-    pMission->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QTUTORIAL2_CH_1";
-    pMission->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_SOLDIER_SO1";
+    pMission->m_dw0D = (DWORD_PTR)"SN_CON_QTUTORIAL2_CH_1";
+    pMission->m_dw15 = (DWORD_PTR)"NPC_CH_SOLDIER_SO1";
     pMission->m_by6A = 1;
-    pMission->m_adw1E[0] = (DWORD)(DWORD_PTR)"SN_TALK_QTUTORIAL2_CH_1_05";
-    pMission->m_adw1E[1] = (DWORD)(DWORD_PTR)"SN_TALK_QTUTORIAL2_CH_1_06";
+    pMission->m_adw1E[0] = (DWORD_PTR)"SN_TALK_QTUTORIAL2_CH_1_05";
+    pMission->m_adw1E[1] = (DWORD_PTR)"SN_TALK_QTUTORIAL2_CH_1_06";
     m_vecMission.push_back(pMission);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_GENARAL_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_GENARAL_QS";
     m_pszTalkProgress = "SN_TALK_QTUTORIAL2_CH_7_01";
     m_byRewardIndexCount = 0;
     sQuestReward* pReward = new sQuestReward;
@@ -58,7 +58,7 @@ int CQTUTORIAL2_CH_7::SetupConfig()
 // list's (as CBasicQuest::OnEvent01); the menu context and the quest data are read and not
 // used. eax: the last call's result; 0 when the quest is not ready (the binary leaves the
 // caller's eax).
-int CQTutorial2Step7::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQTutorial2Step7::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
@@ -78,12 +78,12 @@ int CQTutorial2Step7::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }
-    return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkProgress,
-                             (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[nNPC], 0, 0);
+    return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkProgress,
+                             (DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[nNPC], 0, 0);
 }
 
 // sub_888620. eax: UnregisterSpotByQuest's; 0 when not ready (the binary: the caller's eax).
-int CQTutorial2Step7::UpdateSpots(IGObj* pPlayer, IGObj* /*pNPC*/)
+INT_PTR CQTutorial2Step7::UpdateSpots(IGObj* pPlayer, IGObj* /*pNPC*/)
 {
     if (!m_bReady)
         return 0;

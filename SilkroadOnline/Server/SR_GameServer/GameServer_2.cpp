@@ -40,9 +40,9 @@ BYTE Quest::CQuestManager::Initialize()
     return 1;
 }
 
-void Quest::CQuestManager::RegisterQuest(DWORD dwQuestID, DWORD dwQuest)
+void Quest::CQuestManager::RegisterQuest(DWORD dwQuestID, DWORD_PTR dwQuest)
 {
-    CQuestBase* pQuest = (CQuestBase*)(DWORD_PTR)dwQuest;
+    CQuestBase* pQuest = (CQuestBase*)dwQuest;
     if (pQuest->IsEvent())
     {
         g_vecEventObject.push_back(pQuest);
@@ -69,7 +69,7 @@ void Quest::CQuestManager::RegisterQuest(DWORD dwQuestID, DWORD dwQuest)
         g_vecGlobalEventID.push_back(dwQuestID);
 }
 
-int Quest::CQuestManager::CheckEventSlot0(DWORD dwID, DWORD dwArg)
+int Quest::CQuestManager::CheckEventSlot0(DWORD dwID, DWORD_PTR dwArg)
 {
     return m_pEventHandler->CheckEvent0(dwID, dwArg);
 }
@@ -84,7 +84,7 @@ int Quest::CQuestManager::CheckEventSlot2(DWORD dwID, CGObj* pObj)
     return m_pEventHandler->CheckEvent2(dwID, pObj);
 }
 
-int Quest::CQuestManager::CheckEventSlot3(DWORD dwID, int nEvent, DWORD dwArg)
+int Quest::CQuestManager::CheckEventSlot3(DWORD dwID, int nEvent, DWORD_PTR dwArg)
 {
     return m_pEventHandler->CheckEvent3(dwID, nEvent, dwArg);
 }
@@ -175,7 +175,7 @@ BOOL Quest::CQuestManager::RaiseUseItemEvent(CGObjPC* pPC, CGItem* pItem)
          it != m_mapQuest.end(); ++it)
     {
         DWORD dwID = it->first;
-        if (!CheckEventSlot3(dwID, 22, (DWORD)(DWORD_PTR)pItem))
+        if (!CheckEventSlot3(dwID, 22, (DWORD_PTR)pItem))
             continue;
         CQuestBase* pQuest = it->second;
         if (!pQuest)
@@ -187,7 +187,7 @@ BOOL Quest::CQuestManager::RaiseUseItemEvent(CGObjPC* pPC, CGItem* pItem)
                       dwID);
             return FALSE;
         }
-        if (pQuest->CheckRaise((DWORD)(DWORD_PTR)pPC, (DWORD)(DWORD_PTR)pItem))
+        if (pQuest->CheckRaise((DWORD_PTR)pPC, (DWORD_PTR)pItem))
             return TRUE;
     }
     for (std::vector<CQuestBase*>::iterator it = g_vecEventObject.begin();
@@ -196,18 +196,19 @@ BOOL Quest::CQuestManager::RaiseUseItemEvent(CGObjPC* pPC, CGItem* pItem)
         CQuestBase* pEvent = *it;
         if (!pEvent)
             return FALSE;
-        if (CheckEventSlot3(pEvent->GetID(), 22, (DWORD)(DWORD_PTR)pItem) &&
-            pEvent->CheckRaise((DWORD)(DWORD_PTR)pPC, (DWORD)(DWORD_PTR)pItem))
+        if (CheckEventSlot3(pEvent->GetID(), 22, (DWORD_PTR)pItem) &&
+            pEvent->CheckRaise((DWORD_PTR)pPC, (DWORD_PTR)pItem))
             return TRUE;
     }
     return FALSE;
 }
 
-int Quest::CQuestManager::OnQuestDataJob(DWORD dwQuestID, CGObjPC* pPC, int nKind, CGObjPC* pPC2,
+INT_PTR Quest::CQuestManager::OnQuestDataJob(DWORD dwQuestID, CGObjPC* pPC, int nKind,
+                                             CGObjPC* pPC2,
                                          int nFive, int nZero)
 {
-    DWORD dwArg1 = (DWORD)(DWORD_PTR)pPC2;
-    DWORD dwPlayer = (DWORD)(DWORD_PTR)pPC;
+    DWORD_PTR dwArg1 = (DWORD_PTR)pPC2;
+    DWORD_PTR dwPlayer = (DWORD_PTR)pPC;
     if (!nZero)
     {
         CQuestBase* pObj;
@@ -274,7 +275,7 @@ int Quest::CQuestManager::OnQuestAdded(DWORD dwQuestID, CGObjPC* pPC)
     int nResult;
     {
         CGameEventArg arg;
-        arg.WriteDWORD((DWORD)(DWORD_PTR)pPC);
+        arg.WritePtr(pPC);
         arg.WriteDWORD(dwQuestID);
         nResult = g_pGlobalEventHandlers->FireChecked(0, 17, &arg);
     }
@@ -285,7 +286,7 @@ int Quest::CQuestManager::OnQuestAdded(DWORD dwQuestID, CGObjPC* pPC)
         return 0;
     pQuest->OnAccepted(pPC);
     CGameEventArg arg;
-    arg.WriteDWORD((DWORD)(DWORD_PTR)pPC);
+    arg.WritePtr(pPC);
     arg.WriteDWORD(dwQuestID);
     return g_pGlobalEventHandlers->FireChecked(2, 17, &arg);
 }
@@ -318,7 +319,7 @@ CQuestBase* __stdcall Quest::CQuestManager::FindEventObject(DWORD dwEventID)
     return NULL;
 }
 
-int Quest::CQuestManager::OnEventAdded(DWORD dwEventID, CGObjPC* pPC)
+INT_PTR Quest::CQuestManager::OnEventAdded(DWORD dwEventID, CGObjPC* pPC)
 {
     CQuestBase* pEvent = Quest::CQuestManager::FindEventObject(dwEventID);
     if (!pEvent)

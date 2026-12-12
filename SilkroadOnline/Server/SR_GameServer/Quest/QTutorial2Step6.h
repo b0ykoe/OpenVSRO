@@ -43,10 +43,10 @@ public:
     // 22 (CH 0x889730 / EU 0x88A970, group Q061): the talk; CBasicQuest::OnEvent01's pages
     // without the script function (as CQTUTORIAL2_CH_2's); the accept needs a free slot and an
     // equipped weapon and gives TQuest::GiveWeapon's weapon; the reward page needs armour worn.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 51 (CH 0x889690 / EU 0x88A690, group Q060): event 40, armour worn: the dialog mission is
     // marked done and the contents updated; the spots of the first NPC.
-    virtual int OnEvent40(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 51
+    virtual INT_PTR OnEvent40(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 51
     // 55 (CH 0x888F40 / EU 0x889E30): the configuration (level 1; one NPC; one dialog mission;
     // the talk texts), then its own reward (1100 exp).
     virtual int SetupConfig();                                              // 55
@@ -59,7 +59,7 @@ public:
     virtual int CloseQuest(IGObj* pPlayer);                                 // 62
     // 63 (sub_88A5C0, both quests): a ready quest unregisters the event 40 handler, then
     // CBasicQuest::DropQuest.
-    virtual int DropQuest(IGObj* pPlayer, int nArg);                        // 63
+    virtual INT_PTR DropQuest(IGObj* pPlayer, int nArg);                        // 63
     // 66 (sub_88A490, both quests): QuestScript::CanPaySlotReward with the two armour items.
     virtual int CanPayQuest(IGObj* pPlayer);                                // 66
     // 67 (CH 0x8891D0 / EU 0x88A0D0, group Q016): QuestScript::GiveSlotReward with GiveArmor.

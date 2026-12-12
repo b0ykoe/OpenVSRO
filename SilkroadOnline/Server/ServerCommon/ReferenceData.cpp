@@ -392,7 +392,7 @@ int CRefRow::Read(RefOptionalTeleport& r)
         return 0;
 #endif
     }
-    r.dwRegion = (DWORD)(DWORD_PTR)pRegion;
+    r.dwRegion = (DWORD_PTR)pRegion;
     r.w24 = 0;
     *this >> r.Pos_X >> r.Pos_Y >> r.Pos_Z >> r.WorldID;
     Skip().Skip() >> r.LevelMin >> r.LevelMax;
@@ -1543,7 +1543,7 @@ void RefMagicOpt::ParseAvailItemType(const char* pszName,
     item.nKind = RefMagicOptAvailItem::KIND_OBJECT;
     RefObjCommonRow* pObj =
         CReferenceData::GetInstance()->FindRefObjByCodeName(std::string(pszName));
-    item.dwValue = (DWORD)(DWORD_PTR)pObj;
+    item.dwValue = (DWORD_PTR)pObj;
     vecItem.push_back(item);
     if (!pObj)
         BSAssertFail();
@@ -1559,7 +1559,7 @@ BOOL RefMagicOptAvailItem::IsApplicableToItem(const RefObjCommonRow* pObj) const
     if ((wObjType & 2) || (wObjType & 0x1C) != 0xC || (wObjType & 0x60) != 0x20)
         BSAssertFail();
     if (this->nKind == RefMagicOptAvailItem::KIND_OBJECT)
-        return this->dwValue == (DWORD)(DWORD_PTR)pObj;
+        return this->dwValue == (DWORD_PTR)pObj;
     if (this->nKind != RefMagicOptAvailItem::KIND_TYPE_ID)
     {
         BSAssertFail();
@@ -1980,7 +1980,7 @@ CDBRecStream* CReferenceData::FindRowInTable(unsigned int nSlot, DWORD dwKey)
         {
         case 3:
         case 17:
-            if (*(const DWORD*)((const BYTE*)pRow + 0x30) == dwKey)
+            if (*(const DWORD*)(pRow + 1) == dwKey)
                 return pRow;
             break;
         case 12:
@@ -2318,9 +2318,9 @@ int CRefInstanceGenerator::BuildFromTable(RefTableEntry* pTable, unsigned int nS
     return (this->*s_apfnBuild[nSlot])(pTable, nSlot);
 }
 
-RefObjCommonRow* CReferenceData::FindRefObj(int nRefObjID)
+RefObjCommonRow* CReferenceData::FindRefObj(INT_PTR nRefObjID)
 {
-    RefObjHashMap::iterator it = m_hashRefObj.find(nRefObjID);
+    RefObjHashMap::iterator it = m_hashRefObj.find((int)nRefObjID);
     if (it == m_hashRefObj.end())
         return NULL;
     return it->second;

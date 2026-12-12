@@ -74,7 +74,7 @@ struct sQuestReward
     BYTE        m_byType;           // +052 b04: 1 the player's choice (event 60)
     ItemMap     m_mapItem;          // +053
     GroupMap    m_mapGroup;         // +05F element type from the destructor sub_871CF0
-    DWORD       m_aadwSlotItem[10][20]; // +06B the item code names of the 10 reward slots
+    DWORD_PTR   m_aadwSlotItem[10][20]; // +06B the item code names of the 10 reward slots
     DWORD       m_adw38B[10];       // +38B the counts of the reward slots
     DWORD       m_adw3B3[10];       // +3B3 the slot kinds: 1 entry 0, 2 by the weapon type
     BYTE        m_by3DB;            // +3DB b39
@@ -108,7 +108,7 @@ public:
     virtual BOOL HasQuestID(DWORD dwQuestID, IGObj* pObj);
     // 3 (vf03 0x872830): as slot 0 with g_mapRefObjItemQuestIDs (0xD26274); for event 21 the
     // third argument is the code name itself, else an object (its code name).
-    virtual BOOL HasItemQuestID(DWORD dwQuestID, int nEvent, DWORD dwSource);
+    virtual BOOL HasItemQuestID(DWORD dwQuestID, int nEvent, DWORD_PTR dwSource);
     // 4 (vf04 0x872A40): every quest ID of g_setQuestID7F4 (0xD267F4, the kill-player quests)
     // pushed to pOut; TRUE when pOut is not empty.
     virtual BOOL GetKillPlayerQuestIDs(std::vector<DWORD>* pOut);

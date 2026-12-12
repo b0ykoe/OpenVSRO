@@ -13,15 +13,15 @@ namespace Quest { class CGameServer; }
 // 2) and the key _03 brought back (kind 4); CQNO_EU_EASTEU_21's shape with its own talk.
 BASIC_QUEST_CLASS_BEGIN(CQNO_CA_GORIA_7)
     // 1 (vf01 0x8C47E0; player, item): the raise of _03 at the gate.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x8C3F20): the talk of NPC_CA_HUNTER.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8B5F90, folded; QNO_EU_EASTEU_21.cpp): QuestScript::StampDayThenEvent05.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 24 (vf24 0x8C3DA0): the kill missions; a counted kill removes _03.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8C4510, group Q042): QuestScript::CreatePartyInstance.
     virtual BOOL CreateInstance(IGObj* pLeader);                            // 103
 BASIC_QUEST_CLASS_END()
@@ -34,18 +34,18 @@ extern CQNO_CA_GORIA_7 g_QNO_CA_GORIA_7;
 // MOB_QT_01_HUNARCHER_CLON drops ITEM_QNO_CA_GORIA_6_02 (20 seconds to bring it).
 BASIC_QUEST_CLASS_BEGIN(CQNO_CA_GORIA_6)
     // 22 (vf22 0x8C1410): the talk of NPC_CA_HUNTER.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8AEC40, folded; QNO_EU_EASTEU_12.cpp): the game day saved, then
     // CBasicQuest::OnEvent05.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 32 (vf32 0x8C1220, group Q079): QuestScript::TimedItemTick.
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 39 (vf39 0x8C1330, group Q041): QuestScript::HandInTimedItem (m_w0A 0, 5 seconds).
     virtual int OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 39
     // 41 (vf41 0x8C19E0, group Q077): QuestScript::TryTimedItemDrop.
-    virtual int OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 41
+    virtual INT_PTR OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 41
     // 42 (sub_8BA940, folded; QNO_EU_IVY_1.cpp): QuestScript::ResendCatchTime.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD47030; dynamic initializer sub_8C0E90, template Q001).
@@ -57,9 +57,9 @@ extern CQNO_CA_GORIA_6 g_QNO_CA_GORIA_6;
 // ITEM_QNO_CA_THIEF_2_01), then the item paid at the hunter.
 BASIC_QUEST_CLASS_BEGIN(CQNO_CA_THIEF_2)
     // 22 (vf22 0x8C5480): QuestScript::DialogChainTalk with the proof item _01.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 29 (vf29 0x8C59A0, group Q069): QuestScript::ResetDialogQuest with _01.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 85 (vf85 0x8C50F0): the dialog missions of the five NPCs in order; the fifth gives _01.
     // 1 when no dialog mission of the NPC exists (or no quest data), else 0.
     virtual int OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 85

@@ -66,10 +66,10 @@ public:
     // AQ_COSManipulator (FALSE when it cannot be posted, the entry stays), other kinds assert.
     // Then the COS leaves (OnCOSLeave with bKeepCOS) and the entry is destroyed; TRUE.
     // dwUnused is not read.
-    BOOL ReleaseCOS(COSData* pData, BOOL bKeepCOS, BYTE byKind, DWORD dwUnused);
+    BOOL ReleaseCOS(COSData* pData, BOOL bKeepCOS, BYTE byKind, DWORD_PTR dwUnused);
     // sub_4FAA60 (__stdcall; CGObjPC::vf330): an AQ_COSManipulator of kind 3 (load) for the
     // target and the subject; FALSE when it cannot be posted.
-    BOOL PostLoadJob(DWORD dwTarget, DWORD dwSubject);
+    BOOL PostLoadJob(DWORD dwTarget, DWORD_PTR dwSubject);
     // sub_4FAAB0 (__fastcall; CGObjPC::vf330, sub_511A60): the pet goes back into its item:
     // state bit 1 cleared (its dirty bit too), a job of kind 4, the COS leaves, the entry is
     // removed and destroyed, the job posted and logged (0xD4). FALSE when the job fails.
@@ -86,7 +86,7 @@ public:
     WORD OnCOSJob(AQ_COSManipulator* pJob);
     // sub_4FB2C0 (__thiscall; sub_4FAF60): a new COS of the record next to the summon item;
     // FALSE on failure.
-    BOOL SpawnNewCOS(CDBRecord* pRecord, DWORD dwItemID);
+    BOOL SpawnNewCOS(CDBRecord* pRecord, DWORD_PTR dwItemID);
     // sub_4FB490 (__stdcall; sub_4FAF60): the pet of the loaded data next to its item; FALSE on
     // failure.
     BOOL SpawnLoadedPet(CharData* pData, DWORD dwItemID);
@@ -105,7 +105,7 @@ public:
     BYTE OnCOSLeave(COSData* pData, BOOL bKeepCOS);
     // sub_4FBE20 (manager in edi; PC::RelaseCOS, sub_4EC750, sub_511E00): the entry of the ID
     // (+4C first) is removed and released (ReleaseCOS); FALSE without one.
-    BOOL ReleaseCOSByID(DWORD dwGameID, BOOL bKeepCOS, BYTE byKind, DWORD dwUnused);
+    BOOL ReleaseCOSByID(DWORD_PTR dwGameID, BOOL bKeepCOS, BYTE byKind, DWORD_PTR dwUnused);
     // sub_4FBED0 (data in edi, manager in ecx; NoOp_4): the pet data goes to +40 (asserted and
     // FALSE when its ID is there already).
     BOOL AddPetData(CharData* pData);
@@ -136,7 +136,7 @@ public:
     BOOL Dismount(WORD* pwError);
     // sub_4FC770 (manager in eax; CGObjPC::vf320): slot 320 of the COS of +58 and +4C
     // (asserted without one), of all or of the one with the game ID dwGameID.
-    void BackupDB(int nArg1, BYTE byArg2, DWORD dwGameID);
+    void BackupDB(INT_PTR nArg1, BYTE byArg2, DWORD dwGameID);
     // sub_4FC880 (manager in eax; sub_4E0B20, sub_4E2940, sub_523810): slot 402 of every COS
     // of +58 and +4C.
     void SendOwnerState(BYTE byMask);

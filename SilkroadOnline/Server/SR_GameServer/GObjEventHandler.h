@@ -43,7 +43,7 @@ struct sEventHandler
     // quest manager for the handler ID. 0 for a player whose drop rate is not 1.0 (except event 1
     // and argument 1); 1 for event IDs from 10000 and the events without a check; otherwise the
     // quest manager's check of the event.
-    static int CanRaise(int nEvent, CGObj* pObj, DWORD dwID, DWORD dwArg); // 0x56AD90
+    static int CanRaise(int nEvent, CGObj* pObj, DWORD_PTR dwID, DWORD_PTR dwArg); // 0x56AD90
 
     // 0xCE2268 (NULL, 0, 500, "sEventHandler"; AllocItemBlock 0x56D430).
     static CChunkAllocatorST<sEventHandler> s_Pool;
@@ -86,8 +86,9 @@ public:
     // sub_56AC70 (the pointer in edi): a list in use is emptied and goes back to the pool;
     // *ppList = NULL.
     static void Delete(CEventHandlerList** ppList);         // 0x56AC70
-    int RaiseAll(CGObj* pObj, int nEvent, DWORD dwFilterID, DWORD dwArg); // 0x56AFB0
-    int RaiseOne(CGObj* pObj, sEventHandler* pTarget, DWORD dwArg2, DWORD dwArg3); // 0x56B0D0
+    int RaiseAll(CGObj* pObj, int nEvent, DWORD dwFilterID, DWORD_PTR dwArg); // 0x56AFB0
+    // 0x56B0D0
+    INT_PTR RaiseOne(CGObj* pObj, sEventHandler* pTarget, DWORD dwArg2, DWORD_PTR dwArg3);
 };
 
 C_ASSERT(FIELD_OFFSET(CEventHandlerList, m_bInUse) == 0x10);
@@ -131,10 +132,10 @@ public:
 
     // The handlers of CGObj slots 78 .. 83 (CGObj +0x144 is the list).
     void* Register(DWORD dwType, DWORD dwID, DWORD dwEvent);                // 0x56B440
-    int Unregister(DWORD dwHandler);                                        // 0x56B4B0
-    int RaiseEvent(DWORD dwID, DWORD dwEvent, DWORD dwArg3, DWORD dwArg4);  // 0x56B570
+    int Unregister(DWORD_PTR dwHandler);                                        // 0x56B4B0
+    INT_PTR RaiseEvent(DWORD_PTR dwID, DWORD dwEvent, DWORD dwArg3, DWORD_PTR dwArg4);  // 0x56B570
     int RaiseEvent2(int nEvent, int nArg2, void* pParam);                   // 0x56B540
-    void* RaiseEventSingle(DWORD dwHandler, DWORD dwArg2, DWORD dwArg3);    // 0x56B5A0
+    void* RaiseEventSingle(DWORD_PTR dwHandler, DWORD dwArg2, DWORD_PTR dwArg3);    // 0x56B5A0
 
     typedef std::set<sEventHandler*>                HandlerSet;
     typedef std::map<DWORD, CEventHandlerList*>     ListMap;

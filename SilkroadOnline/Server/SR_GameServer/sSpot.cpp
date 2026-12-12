@@ -38,7 +38,13 @@ void sSpot::Release()
 // sub_579690
 sSpot* sSpot::New()
 {
-    return PoolObject_Alloc<sSpot>();
+    sSpot* pSpot = PoolObject_Alloc<sSpot>();
+#ifdef _WIN64
+    static volatile LONG s_nLastID;
+    if (pSpot)
+        pSpot->m_dwID = (DWORD)InterlockedIncrement(&s_nLastID);
+#endif
+    return pSpot;
 }
 
 // sub_5796A0

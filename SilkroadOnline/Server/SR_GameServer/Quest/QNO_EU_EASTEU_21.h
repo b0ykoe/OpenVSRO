@@ -24,15 +24,15 @@ BASIC_QUEST_CLASS_BEGIN(CQNO_EU_EASTEU_21)
     // 1 (vf01 0x8B5D40; player, item): the use of _01 at the gate in a shared party: the
     // leader opens the instance (slot 103); _09 for a member, _08 without a shared party, _10
     // out of range. Always 0.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x8B53D0): the talk of NPC_EU_WITCH (QuestScript::TombTalk).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8B5F90, folded): QuestScript::StampDayThenEvent05.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 24 (vf24 0x8B5220): the kill missions; a counted kill removes _01.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 43 (sub_8E3FB0, folded; QNO_TQ_BAEKRYOUNG_10.cpp): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8B5A70, group Q042): QuestScript::CreatePartyInstance (21 minutes).
     virtual BOOL CreateInstance(IGObj* pLeader);                            // 103
 BASIC_QUEST_CLASS_END()
@@ -49,13 +49,13 @@ extern CQNO_EU_EASTEU_21 g_QNO_EU_EASTEU_21;
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_EASTEU_19)
     // 1 (vf01 0x8B2AB0; player, item): the use of _03 (the time bar) or _01 (the spawn).
     // TRUE when the time bar started or the monster was spawned.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 3 (sub_8C8620, folded): QuestScript::ResumeWithoutTimeBar.
-    virtual int OnAccepted(CGObjPC* pPC);                                   // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);                                   // 3
     // 22 (vf22 0x8B2420): the talk of NPC_EU_WITCH.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8AEC40, folded; QNO_EU_EASTEU_12.cpp).
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 37 (sub_8C8770, folded): QuestScript::ClearTimeBar.
     virtual int OnEvent23(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 37
     // 38 (vf38 0x8B2A10): QuestScript::TimeBarItemRoll without a roll (_01 always).

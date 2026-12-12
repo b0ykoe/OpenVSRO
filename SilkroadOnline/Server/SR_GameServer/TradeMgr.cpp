@@ -288,7 +288,7 @@ WORD CTradeMgr::FindTrade(CGObjPC* pPC, TRADE_INFO** ppTrade)
     DWORD dwTradeID = pPC->m_dwTradeID;
     if (!dwTradeID)
         return 0x181B;
-    TradeMap::iterator it = m_mapTrade.find(dwTradeID);
+    TradeMap::iterator it = m_mapTrade.find((DWORD)dwTradeID);
     if (it == m_mapTrade.end())
         return 0x181B;
     TRADE_INFO* pTrade = it->second;
@@ -301,7 +301,7 @@ WORD CTradeMgr::FindTrade(CGObjPC* pPC, TRADE_INFO** ppTrade)
 
 BOOL CTradeMgr::IsParticipant(DWORD dwTradeID, DWORD dwObjectID)
 {
-    TradeMap::iterator it = m_mapTrade.find(dwTradeID);
+    TradeMap::iterator it = m_mapTrade.find((DWORD)dwTradeID);
     if (it == m_mapTrade.end())
         return FALSE;
     TRADE_INFO* pTrade = it->second;
@@ -364,11 +364,11 @@ WORD CTradeMgr::OpenTradeSession(CGObjPC* pRequester, DWORD dwTargetID, DWORD* p
     return 1;
 }
 
-void CTradeMgr::EstablishTradeSession(DWORD dwTargetID, DWORD dwTradeID)
+void CTradeMgr::EstablishTradeSession(DWORD dwTargetID, DWORD_PTR dwTradeID)
 {
     CGObjPC* apPC[2] = { NULL, NULL };
     WORD wError;
-    TradeMap::iterator it = m_mapTrade.find(dwTradeID);
+    TradeMap::iterator it = m_mapTrade.find((DWORD)dwTradeID);
     if (it == m_mapTrade.end())
     {
         wError = 0x181B;
@@ -434,7 +434,7 @@ void CTradeMgr::EstablishTradeSession(DWORD dwTargetID, DWORD dwTradeID)
                         }
                         pPC->vf426();
                         pState[6] = 2;
-                        pPC->SetTradeID(dwTradeID);
+                        pPC->SetTradeID((DWORD)dwTradeID);
                         CMsg* pMsg;
                         if (i == 0)
                         {
@@ -657,7 +657,7 @@ BOOL CTradeMgr::DealIt(TRADE_INFO* pTrade)
         }
 
         // Slot 7 of the receiver inventory's owner (+0x14); the result is not used.
-        GObj_Cast(*(CGObjChar**)((BYTE*)pReceiverInventory + 0x14))->IsPC();
+        GObj_Cast(pReceiverInventory->m_pOwner)->IsPC();
 
         for (TRADE_SIDE::ItemList::iterator it = side.listItem.begin();
              it != side.listItem.end(); ++it)
@@ -709,11 +709,11 @@ WORD CTradeMgr::OnExchanged(DWORD dwTradeID)
 {
     if (!dwTradeID)
         BSAssertFail();
-    TradeMap::iterator it = m_mapTrade.find(dwTradeID);
+    TradeMap::iterator it = m_mapTrade.find((DWORD)dwTradeID);
     if (it != m_mapTrade.end())
         it->second->dwStep = 6;
 
-    it = m_mapTrade.find(dwTradeID);
+    it = m_mapTrade.find((DWORD)dwTradeID);
     if (it != m_mapTrade.end())
     {
         TRADE_INFO* pTrade = it->second;
@@ -743,9 +743,9 @@ WORD CTradeMgr::OnExchanged(DWORD dwTradeID)
     return CloseTradeSession(0, dwTradeID, 1);
 }
 
-WORD CTradeMgr::CloseTradeSession(DWORD dwObjectID, DWORD dwTradeID, WORD wError)
+WORD CTradeMgr::CloseTradeSession(DWORD dwObjectID, DWORD_PTR dwTradeID, WORD wError)
 {
-    TradeMap::iterator it = m_mapTrade.find(dwTradeID);
+    TradeMap::iterator it = m_mapTrade.find((DWORD)dwTradeID);
     if (it == m_mapTrade.end())
         return 0x181B;
     WORD wResult = 1;

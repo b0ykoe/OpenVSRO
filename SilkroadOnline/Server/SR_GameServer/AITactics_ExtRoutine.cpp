@@ -36,6 +36,7 @@
 #include "SR_GameServer/GameEventArg.h"
 #include "SR_GameServer/Region.h"
 #include "SR_GameServer/AISquad.h"
+#include "SR_GameServer/Party.h"
 
 // AITacticsExtRoutine.cpp (the original AITactics_ExtRoutine.cpp): the actions of AI::CTactics
 // (the member pointers +E8 that SetupActions and slots 18 .. 21 choose) and the slots that
@@ -296,20 +297,20 @@ bool AI_GetFleeWay(AI::CTactics* pTactics, const GOBJ_PLACE* pOwnerPlace,
 WORD CGObjChar::GetRefRunSpeed()
 {
     const RefObjChar* pRef =
-        *(const RefObjChar* const*)((const BYTE*)m_pRecord + 0x18);
+        (const RefObjChar*)((const CInstanceObj*)m_pRecord)->m_pRefObj;
     return pRef->Speed2;
 }
 
 namespace
 {
 
-typedef std::vector<DWORD> AIFoundVector;
+typedef std::vector<DWORD_PTR> AIFoundVector;
 
 // The object and its distance (truncated) become the result.
 inline void AI_SetFound(AIFoundVector* pvecFound, DWORD* pdwBest, CGObj* pObj, float fDist)
 {
     *pdwBest = (DWORD)(__int64)fDist;
-    pvecFound->at(0) = (DWORD)(DWORD_PTR)pObj;
+    pvecFound->at(0) = (DWORD_PTR)pObj;
 }
 
 // FALSE when the object is beyond the range.
@@ -351,7 +352,7 @@ typedef int (CGObjChar::*PFN_SIDEJOB)();
 inline void AI_TakeBySideJob(AIFoundVector* pvecFound, DWORD* pdwBest, CGObjChar* pObj,
                              float fDist, PFN_SIDEJOB pfnSideJob)
 {
-    CGObjChar* pCur = (CGObjChar*)(DWORD_PTR)pvecFound->at(0);
+    CGObjChar* pCur = (CGObjChar*)pvecFound->at(0);
     if (!pCur)
     {
         AI_SetFound(pvecFound, pdwBest, pObj, fDist);
@@ -785,17 +786,18 @@ bool AI::CTactics::IsInHomeRadius(const GOBJ_PLACE* pPlace)
 
 // sub_546330 (handler 0): the nearest object of the kinds (its distance measured again when it
 // is the first one).
-int AI::CTactics::Handler_546330(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWORD dwRange,
-                                 DWORD dwBest)
+int AI::CTactics::Handler_546330(DWORD dwFlags, DWORD_PTR dwFound, DWORD_PTR dwObj,
+                                 DWORD_PTR dwRange,
+                                 DWORD_PTR dwBest)
 {
-    AIFoundVector* pvecFound = (AIFoundVector*)(DWORD_PTR)dwFound;
-    CGObjChar* pObj = (CGObjChar*)(DWORD_PTR)dwObj;
-    DWORD* pdwBest = (DWORD*)(DWORD_PTR)dwBest;
+    AIFoundVector* pvecFound = (AIFoundVector*)dwFound;
+    CGObjChar* pObj = (CGObjChar*)dwObj;
+    DWORD* pdwBest = (DWORD*)dwBest;
     if (!pObj->IsObjKind((BYTE)dwFlags))
         return 0;
     CGObjChar* pOwner = m_pOwner;
     float fDist = pOwner->GetPlaceDistance(pObj);
-    if (!AI_IsInRange((const DWORD*)(DWORD_PTR)dwRange, fDist))
+    if (!AI_IsInRange((const DWORD*)dwRange, fDist))
         return 0;
     if (!pvecFound->at(0))
     {
@@ -809,15 +811,16 @@ int AI::CTactics::Handler_546330(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
 }
 
 // sub_546460 (handler 1): every object of the kinds within the range.
-int AI::CTactics::Handler_546460(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWORD dwRange,
-                                 DWORD dwBest)
+int AI::CTactics::Handler_546460(DWORD dwFlags, DWORD_PTR dwFound, DWORD_PTR dwObj,
+                                 DWORD_PTR dwRange,
+                                 DWORD_PTR dwBest)
 {
-    AIFoundVector* pvecFound = (AIFoundVector*)(DWORD_PTR)dwFound;
-    CGObjChar* pObj = (CGObjChar*)(DWORD_PTR)dwObj;
+    AIFoundVector* pvecFound = (AIFoundVector*)dwFound;
+    CGObjChar* pObj = (CGObjChar*)dwObj;
     if (!pObj->IsObjKind((BYTE)dwFlags))
         return 0;
     float fDist = m_pOwner->GetPlaceDistance(pObj);
-    if (!AI_IsInRange((const DWORD*)(DWORD_PTR)dwRange, fDist))
+    if (!AI_IsInRange((const DWORD*)dwRange, fDist))
         return 0;
     if (pvecFound->at(0))
         pvecFound->push_back(dwObj);
@@ -828,12 +831,13 @@ int AI::CTactics::Handler_546460(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
 
 // sub_5464E0 (handler 2): the nearest enemy; for a player the nearer of the player and its
 // COS the owner is hostile to (assert on a COS or an item).
-int AI::CTactics::Handler_5464E0(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWORD dwRange,
-                                 DWORD dwBest)
+int AI::CTactics::Handler_5464E0(DWORD dwFlags, DWORD_PTR dwFound, DWORD_PTR dwObj,
+                                 DWORD_PTR dwRange,
+                                 DWORD_PTR dwBest)
 {
-    AIFoundVector* pvecFound = (AIFoundVector*)(DWORD_PTR)dwFound;
-    CGObjChar* pObj = (CGObjChar*)(DWORD_PTR)dwObj;
-    DWORD* pdwBest = (DWORD*)(DWORD_PTR)dwBest;
+    AIFoundVector* pvecFound = (AIFoundVector*)dwFound;
+    CGObjChar* pObj = (CGObjChar*)dwObj;
+    DWORD* pdwBest = (DWORD*)dwBest;
     if (!pObj->IsObjKind((BYTE)dwFlags))
         return 0;
     if (pObj->IsCOS() || pObj->IsItem())
@@ -846,7 +850,7 @@ int AI::CTactics::Handler_5464E0(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
         int nCount = CGObjPC_COSManager::CollectCOS(
             &vecCOS, &static_cast<CGObjPC*>(pObj)->m_COSManager);
         CGObjChar* pBest = CheckValidTarget(pObj);
-        if (pBest && !m_pOwner->IsEnemy((int)(DWORD_PTR)pBest, 1))
+        if (pBest && !m_pOwner->IsEnemy((INT_PTR)pBest, 1))
             pBest = NULL;
         if (nCount > 0)
         {
@@ -857,7 +861,7 @@ int AI::CTactics::Handler_5464E0(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
                     continue;
                 float fCur = 1000000.0f;
                 float fCOS = 1000000.0f;
-                if (!m_pOwner->IsEnemy((int)(DWORD_PTR)pCOS, 1))
+                if (!m_pOwner->IsEnemy((INT_PTR)pCOS, 1))
                     pCOS = NULL;
                 if (pBest)
                     fCur = fBest;
@@ -872,7 +876,7 @@ int AI::CTactics::Handler_5464E0(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
         }
         pFound = pBest;
     }
-    if (!AI_IsInRange((const DWORD*)(DWORD_PTR)dwRange, fBest))
+    if (!AI_IsInRange((const DWORD*)dwRange, fBest))
         return 0;
     AI_TakeNearest(pvecFound, pdwBest, pFound, fBest);
     return 0;
@@ -880,17 +884,18 @@ int AI::CTactics::Handler_5464E0(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
 
 // sub_546790 (handler 3, tactics flag 4): the nearest hostile character, traders first (no
 // player or COS owner in job state 2 or 4; assert on a monster or an item).
-int AI::CTactics::Handler_546790(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWORD dwRange,
-                                 DWORD dwBest)
+int AI::CTactics::Handler_546790(DWORD dwFlags, DWORD_PTR dwFound, DWORD_PTR dwObj,
+                                 DWORD_PTR dwRange,
+                                 DWORD_PTR dwBest)
 {
-    AIFoundVector* pvecFound = (AIFoundVector*)(DWORD_PTR)dwFound;
-    CGObjChar* pObj = (CGObjChar*)(DWORD_PTR)dwObj;
-    DWORD* pdwBest = (DWORD*)(DWORD_PTR)dwBest;
+    AIFoundVector* pvecFound = (AIFoundVector*)dwFound;
+    CGObjChar* pObj = (CGObjChar*)dwObj;
+    DWORD* pdwBest = (DWORD*)dwBest;
     if (!pObj->IsObjKind((BYTE)dwFlags))
         return 0;
     if (pObj->IsMonster() || pObj->IsItem())
         BSAssertFail();
-    if (!m_pOwner->IsEnemy((int)(DWORD_PTR)pObj, 1))
+    if (!m_pOwner->IsEnemy((INT_PTR)pObj, 1))
         return 0;
     if (pObj->IsPC())
     {
@@ -904,7 +909,7 @@ int AI::CTactics::Handler_546790(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
             return 0;
     }
     float fDist = m_pOwner->GetPlaceDistance(pObj);
-    if (!AI_IsInRange((const DWORD*)(DWORD_PTR)dwRange, fDist))
+    if (!AI_IsInRange((const DWORD*)dwRange, fDist))
         return 0;
     AI_TakeBySideJob(pvecFound, pdwBest, pObj, fDist, &CGObjChar::IsTraderSideJob);
     return 0;
@@ -912,17 +917,18 @@ int AI::CTactics::Handler_546790(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
 
 // sub_546A30 (handler 4, tactics flag 0x80): the nearest hostile character, thieves first
 // (players and COS owners only in job state 2; assert on a monster or an item).
-int AI::CTactics::Handler_546A30(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWORD dwRange,
-                                 DWORD dwBest)
+int AI::CTactics::Handler_546A30(DWORD dwFlags, DWORD_PTR dwFound, DWORD_PTR dwObj,
+                                 DWORD_PTR dwRange,
+                                 DWORD_PTR dwBest)
 {
-    AIFoundVector* pvecFound = (AIFoundVector*)(DWORD_PTR)dwFound;
-    CGObjChar* pObj = (CGObjChar*)(DWORD_PTR)dwObj;
-    DWORD* pdwBest = (DWORD*)(DWORD_PTR)dwBest;
+    AIFoundVector* pvecFound = (AIFoundVector*)dwFound;
+    CGObjChar* pObj = (CGObjChar*)dwObj;
+    DWORD* pdwBest = (DWORD*)dwBest;
     if (!pObj->IsObjKind((BYTE)dwFlags))
         return 0;
     if (pObj->IsMonster() || pObj->IsItem())
         BSAssertFail();
-    if (!m_pOwner->IsEnemy((int)(DWORD_PTR)pObj, 1))
+    if (!m_pOwner->IsEnemy((INT_PTR)pObj, 1))
         return 0;
     if (pObj->IsPC())
     {
@@ -936,27 +942,28 @@ int AI::CTactics::Handler_546A30(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
             return 0;
     }
     float fDist = m_pOwner->GetPlaceDistance(pObj);
-    if (!AI_IsInRange((const DWORD*)(DWORD_PTR)dwRange, fDist))
+    if (!AI_IsInRange((const DWORD*)dwRange, fDist))
         return 0;
     AI_TakeBySideJob(pvecFound, pdwBest, pObj, fDist, &CGObjChar::IsThiefSideJob);
     return 0;
 }
 
 // sub_547070 (handler 5, a siege object owner): the nearest hostile object.
-int AI::CTactics::Handler_547070(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWORD dwRange,
-                                 DWORD dwBest)
+int AI::CTactics::Handler_547070(DWORD dwFlags, DWORD_PTR dwFound, DWORD_PTR dwObj,
+                                 DWORD_PTR dwRange,
+                                 DWORD_PTR dwBest)
 {
-    AIFoundVector* pvecFound = (AIFoundVector*)(DWORD_PTR)dwFound;
-    CGObjChar* pObj = (CGObjChar*)(DWORD_PTR)dwObj;
-    DWORD* pdwBest = (DWORD*)(DWORD_PTR)dwBest;
+    AIFoundVector* pvecFound = (AIFoundVector*)dwFound;
+    CGObjChar* pObj = (CGObjChar*)dwObj;
+    DWORD* pdwBest = (DWORD*)dwBest;
     if (m_pOwner->IsSiegeObject() != 1)
         BSAssertFail();
     if (!pObj->IsObjKind((BYTE)dwFlags))
         return 0;
-    if (!m_pOwner->IsEnemy((int)(DWORD_PTR)pObj, 1))
+    if (!m_pOwner->IsEnemy((INT_PTR)pObj, 1))
         return 0;
     float fDist = m_pOwner->GetPlaceDistance(pObj);
-    if (!AI_IsInRange((const DWORD*)(DWORD_PTR)dwRange, fDist))
+    if (!AI_IsInRange((const DWORD*)dwRange, fDist))
         return 0;
     AI_TakeNearest(pvecFound, pdwBest, pObj, fDist);
     return 0;
@@ -964,18 +971,19 @@ int AI::CTactics::Handler_547070(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
 
 // sub_546CA0 (handler 6, a mercenary owner): the nearest valid enemy that the master's world
 // controller accepts (a player, or the owner of a COS that is not a mercenary in state 9).
-int AI::CTactics::Handler_546CA0(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWORD dwRange,
-                                 DWORD dwBest)
+int AI::CTactics::Handler_546CA0(DWORD dwFlags, DWORD_PTR dwFound, DWORD_PTR dwObj,
+                                 DWORD_PTR dwRange,
+                                 DWORD_PTR dwBest)
 {
-    AIFoundVector* pvecFound = (AIFoundVector*)(DWORD_PTR)dwFound;
-    CGObjChar* pObj = (CGObjChar*)(DWORD_PTR)dwObj;
-    DWORD* pdwBest = (DWORD*)(DWORD_PTR)dwBest;
+    AIFoundVector* pvecFound = (AIFoundVector*)dwFound;
+    CGObjChar* pObj = (CGObjChar*)dwObj;
+    DWORD* pdwBest = (DWORD*)dwBest;
     if (m_pOwner->IsMercenary() != 1)
         BSAssertFail();
     if (!pObj->IsObjKind((BYTE)dwFlags))
         return 0;
     CGObjChar* pTarget = CheckValidTarget(pObj);
-    if (!pTarget || !m_pOwner->IsEnemy((int)(DWORD_PTR)pTarget, 1))
+    if (!pTarget || !m_pOwner->IsEnemy((INT_PTR)pTarget, 1))
         return 0;
     CGObjPC* pMaster = (CGObjPC*)static_cast<CGObjCOS*>(m_pOwner)->m_pOwner;
     if (!pMaster)
@@ -993,10 +1001,10 @@ int AI::CTactics::Handler_546CA0(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
         if (!pChecked)
             return 0;
     }
-    if (pChecked && !pMaster->CallController8((int)(DWORD_PTR)pChecked))
+    if (pChecked && !pMaster->CallController8((INT_PTR)pChecked))
         return 0;
     float fDist = m_pOwner->GetPlaceDistance(pTarget);
-    if (!AI_IsInRange((const DWORD*)(DWORD_PTR)dwRange, fDist))
+    if (!AI_IsInRange((const DWORD*)dwRange, fDist))
         return 0;
     AI_TakeNearer(pvecFound, pdwBest, pTarget, fDist);
     return 0;
@@ -1004,12 +1012,13 @@ int AI::CTactics::Handler_546CA0(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
 
 // sub_546E60 (handler 7, a COS of TypeID 1-2-3-8 that is asserted to be 2-1-2-3-8): as handler
 // 6 (a COS of TypeID 1-2-3-8 instead of a mercenary), and only the last attacker of the master.
-int AI::CTactics::Handler_546E60(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWORD dwRange,
-                                 DWORD dwBest)
+int AI::CTactics::Handler_546E60(DWORD dwFlags, DWORD_PTR dwFound, DWORD_PTR dwObj,
+                                 DWORD_PTR dwRange,
+                                 DWORD_PTR dwBest)
 {
-    AIFoundVector* pvecFound = (AIFoundVector*)(DWORD_PTR)dwFound;
-    CGObjChar* pObj = (CGObjChar*)(DWORD_PTR)dwObj;
-    DWORD* pdwBest = (DWORD*)(DWORD_PTR)dwBest;
+    AIFoundVector* pvecFound = (AIFoundVector*)dwFound;
+    CGObjChar* pObj = (CGObjChar*)dwObj;
+    DWORD* pdwBest = (DWORD*)dwBest;
     WORD wTypeID;
     WORD wOwnerType = *m_pOwner->GetTID(&wTypeID);
     if (!(wOwnerType & 2) || (wOwnerType & 0x1C) != 4 || (wOwnerType & 0x60) != 0x40
@@ -1020,7 +1029,7 @@ int AI::CTactics::Handler_546E60(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
     if (!pObj->IsObjKind((BYTE)dwFlags))
         return 0;
     CGObjChar* pTarget = CheckValidTarget(pObj);
-    if (!pTarget || !m_pOwner->IsEnemy((int)(DWORD_PTR)pTarget, 1))
+    if (!pTarget || !m_pOwner->IsEnemy((INT_PTR)pTarget, 1))
         return 0;
     CGObjPC* pMaster = (CGObjPC*)static_cast<CGObjCOS*>(m_pOwner)->m_pOwner;
     if (!pMaster)
@@ -1042,12 +1051,12 @@ int AI::CTactics::Handler_546E60(DWORD dwFlags, DWORD dwFound, DWORD dwObj, DWOR
         if (!pChecked)
             return 0;
     }
-    if (pChecked && !pMaster->CallController8((int)(DWORD_PTR)pChecked))
+    if (pChecked && !pMaster->CallController8((INT_PTR)pChecked))
         return 0;
     if (pMaster->m_dwLastAttackerID != pTarget->m_dwGameID)
         return 0;
     float fDist = m_pOwner->GetPlaceDistance(pTarget);
-    if (!AI_IsInRange((const DWORD*)(DWORD_PTR)dwRange, fDist))
+    if (!AI_IsInRange((const DWORD*)dwRange, fDist))
         return 0;
     AI_TakeNearer(pvecFound, pdwBest, pTarget, fDist);
     return 0;
@@ -1111,19 +1120,19 @@ BOOL AI::CTactics::Slot21(DWORD dwParam1, DWORD dwParam2)
 // ---------------------------------------------------------------------------------------------
 // Action 0: the skill attack
 
-int AI::CTactics::Act_5472A0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5472A0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
     if (m_TimeManager.CheckTimer(5, g_dwAITick) <= 0)
         return 2;
-    DWORD dwSkill = m_pSkill->GetCurrentSkill();
+    DWORD_PTR dwSkill = m_pSkill->GetCurrentSkill();
     if (!dwSkill)
     {
         m_pSkill->ChooseSkill(this, pTarget, &dwSkill);
         if (!dwSkill)
             return 1;
     }
-    const RefSkill* pSkill = (const RefSkill*)(DWORD_PTR)dwSkill;
+    const RefSkill* pSkill = (const RefSkill*)dwSkill;
     m_pSkill->SetCurrentSkill(pSkill);
     SetSkillBattleRange(pTarget, pSkill);
     m_TimeManager.SetTimer(m_pSkill->m_dw48, 5, 0, g_dwAITick, 0);
@@ -1134,7 +1143,7 @@ int AI::CTactics::Act_5472A0(DWORD dwParam1, DWORD dwParam2)
         return 1;
     }
     m_aTarget[0].dwTime = g_dwAITick;
-    SendSkillCmd(*(const DWORD*)((const BYTE*)pSkill + 0x04), pTarget->m_dwGameID);
+    SendSkillCmd((DWORD)pSkill->ID, pTarget->m_dwGameID);
     if ((int)m_dwSquadSlot <= 0)
         m_dwSquadSlot = 0;
     return 0;
@@ -1144,10 +1153,10 @@ int AI::CTactics::Act_5472A0(DWORD dwParam1, DWORD dwParam2)
 // Action 1: the aggro of an attack. dwParam1 points to the attack (attacker ID, damage, aggro
 // bonus, aggro percent); dwParam2 receives the target slot (0 current, 1 reserve, 2 none).
 
-int AI::CTactics::Act_5473C0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5473C0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    const int* pnAttack = (const int*)(DWORD_PTR)dwParam1;
-    DWORD* pdwSlot = (DWORD*)(DWORD_PTR)dwParam2;
+    const int* pnAttack = (const int*)dwParam1;
+    DWORD* pdwSlot = (DWORD*)dwParam2;
 
     DWORD dwCurID = m_aTarget[0].dwID;
     DWORD dwID = (DWORD)pnAttack[0];
@@ -1216,26 +1225,26 @@ int AI::CTactics::Act_5473C0(DWORD dwParam1, DWORD dwParam2)
 // Action 2: the aggro of the party of an attacking player goes to the nearest monsters.
 // dwParam1 points to the attack (attacker ID, a value set to 0, the aggro).
 
-int AI::CTactics::Act_547570(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_547570(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    int* pnAttack = (int*)(DWORD_PTR)dwParam1;
+    int* pnAttack = (int*)dwParam1;
     if (!pnAttack || !pnAttack[2])
         return 1;
     CGObjChar* pAttacker = CGame::FindObjectByID((DWORD)pnAttack[0]);
     if (!pAttacker || !pAttacker->IsPC())
         return 1;
     BYTE* pParty = static_cast<CGObjPC*>(pAttacker)->GetParty();
-    if (!pParty || !(pParty[0x10] & 1))
+    if (!pParty || !(((const CParty*)pParty)->m_byType & 1))
         return 0;
 
     CollectNearMonsters(pAttacker);
 
     // The members of the party (the list +14; a member's JID at +4).
-    std::list<const BYTE*>* pMembers = (std::list<const BYTE*>*)(pParty + 0x14);
+    PartyMemberList* pMembers = &((CParty*)pParty)->m_listMember;
     int nCount = 0;
-    for (std::list<const BYTE*>::iterator it = pMembers->begin(); it != pMembers->end(); ++it)
+    for (PartyMemberList::iterator it = pMembers->begin(); it != pMembers->end(); ++it)
     {
-        CGObjChar* pMember = CGame::FindPCByJID(*(const DWORD*)(*it + 4));
+        CGObjChar* pMember = CGame::FindPCByJID((*it)->m_Info.m_dwID);
         if (!pMember)
             continue;
         if (pMember == pAttacker)
@@ -1300,7 +1309,7 @@ int AI::CTactics::Act_547570(DWORD dwParam1, DWORD dwParam2)
                 CCmdSource* pSource = pMonster->m_pCmdSource;
                 if (pSource)
                 {
-                    pSource->OnEvent(14, (DWORD)(DWORD_PTR)pnAttack, 0);
+                    pSource->OnEvent(14, (DWORD_PTR)pnAttack, 0);
                     pnAttack[2] = (int)((double)pnAttack[2] * g_fMonsterAggroLinkDecreaseRatio);
                 }
             }
@@ -1314,7 +1323,7 @@ int AI::CTactics::Act_547570(DWORD dwParam1, DWORD dwParam2)
 // ---------------------------------------------------------------------------------------------
 // Action 3: a running owner whose run speed differs from the reference gets 100 % speed.
 
-int AI::CTactics::Act_547860(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_547860(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CGObjChar* pOwner = m_pOwner;
     if (pOwner->m_Move.bySpeedMode == 1)
@@ -1333,12 +1342,12 @@ int AI::CTactics::Act_547860(DWORD dwParam1, DWORD dwParam2)
 // ---------------------------------------------------------------------------------------------
 // Action 4: the target scans (dwParam1 nonzero: scan whatever m_b168 says)
 
-int AI::CTactics::Act_5478F0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5478F0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     if (m_pOwner->IsCOS() != 1 && m_TimeManager.CheckTimer(1, g_dwAITick) > 0
         && (dwParam1 || !m_b168 || m_b168 == 3))
     {
-        std::vector<DWORD> vecFound;
+        std::vector<DWORD_PTR> vecFound;
         DWORD dwRange = (DWORD)(__int64)m_fHomeRange;
         BYTE byFlags = 1;
         BYTE byHandler = 2;
@@ -1363,7 +1372,7 @@ int AI::CTactics::Act_5478F0(DWORD dwParam1, DWORD dwParam2)
         }
         if (bFound == 1)
         {
-            CGObjChar* pFound = (CGObjChar*)(DWORD_PTR)vecFound.at(0);
+            CGObjChar* pFound = (CGObjChar*)vecFound.at(0);
             if (pFound && SetTarget(AI_RiderOf(pFound)->m_dwGameID, 0))
                 return 2;
         }
@@ -1371,15 +1380,15 @@ int AI::CTactics::Act_5478F0(DWORD dwParam1, DWORD dwParam2)
     return 0;
 }
 
-int AI::CTactics::Act_547AD0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_547AD0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     if (m_TimeManager.CheckTimer(1, g_dwAITick) > 0 && (dwParam1 || !m_b168 || m_b168 == 3))
     {
-        std::vector<DWORD> vecFound;
+        std::vector<DWORD_PTR> vecFound;
         DWORD dwRange = (DWORD)(__int64)m_fHomeRange;
         if (ScanCells(1, 2, &vecFound, &dwRange))
         {
-            CGObjChar* pFound = (CGObjChar*)(DWORD_PTR)vecFound.at(0);
+            CGObjChar* pFound = (CGObjChar*)vecFound.at(0);
             if (pFound && SetTarget(AI_RiderOf(pFound)->m_dwGameID, 1))
                 return 2;
         }
@@ -1389,11 +1398,11 @@ int AI::CTactics::Act_547AD0(DWORD dwParam1, DWORD dwParam2)
 
 // The scan of a COS or mercenary owner (slot 19): its enemies, else the nearer target of the
 // leader +14C.
-int AI::CTactics::Act_547C70(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_547C70(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     if (m_TimeManager.CheckTimer(1, g_dwAITick) <= 0)
         return 0;
-    std::vector<DWORD> vecFound;
+    std::vector<DWORD_PTR> vecFound;
     DWORD dwRange = (DWORD)(__int64)m_fHomeRange;
     BYTE byFlags = 1;
     BYTE byHandler = 2;
@@ -1414,7 +1423,7 @@ int AI::CTactics::Act_547C70(DWORD dwParam1, DWORD dwParam2)
     CGObjChar* pFound;
     if (ScanCells(byFlags, byHandler, &vecFound, &dwRange))
     {
-        pFound = (CGObjChar*)(DWORD_PTR)vecFound.at(0);
+        pFound = (CGObjChar*)vecFound.at(0);
     }
     else
     {
@@ -1447,15 +1456,15 @@ int AI::CTactics::Act_547C70(DWORD dwParam1, DWORD dwParam2)
 }
 
 // The scan of slot 21: the monsters around.
-int AI::CTactics::Act_547F40(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_547F40(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     if (m_TimeManager.CheckTimer(1, g_dwAITick) > 0)
     {
-        std::vector<DWORD> vecFound;
+        std::vector<DWORD_PTR> vecFound;
         DWORD dwRange = (DWORD)(__int64)m_fHomeRange;
         if (ScanCells(2, 0, &vecFound, &dwRange) == 1)
         {
-            CGObjChar* pFound = (CGObjChar*)(DWORD_PTR)vecFound.at(0);
+            CGObjChar* pFound = (CGObjChar*)vecFound.at(0);
             if (pFound && SetTarget(pFound->m_dwGameID, 0))
                 return 2;
         }
@@ -1467,15 +1476,15 @@ int AI::CTactics::Act_547F40(DWORD dwParam1, DWORD dwParam2)
 // Action 5: an attack (dwParam1 as for action 1) goes to action 1, then the target may change
 // (reference b20: 1 the attacker, 2 SelectTarget with the slot action 1 gave).
 
-int AI::CTactics::Act_548090(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_548090(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    const int* pnAttack = (const int*)(DWORD_PTR)dwParam1;
+    const int* pnAttack = (const int*)dwParam1;
     DWORD dwID = (DWORD)pnAttack[0];
     UpdateRunMode(0.0f);
     // The slot is written over the parameter (an action 1 that does not write it leaves the
     // pointer).
-    DWORD dwSlot = dwParam1;
-    if ((this->*m_apfnAction[1])(dwParam1, (DWORD)(DWORD_PTR)&dwSlot))
+    DWORD_PTR dwSlot = dwParam1;
+    if ((this->*m_apfnAction[1])(dwParam1, (DWORD_PTR)&dwSlot))
         return 1;
     DWORD dwCurID = m_aTarget[0].dwID;
     BYTE byMode = m_pRef->ab20[0];
@@ -1501,9 +1510,9 @@ int AI::CTactics::Act_548090(DWORD dwParam1, DWORD dwParam2)
 
 // 1 for the reference modes b89 1 and 2 (and 3 below HP grade 2), else 1 when the target is
 // out of the pursuit range.
-int AI::CTactics::Act_548120(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_548120(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
     if (m_pRef->dw90 & 4)
         BSAssertFail();
     if (m_pRef->dw90 & 0x80)
@@ -1517,9 +1526,9 @@ int AI::CTactics::Act_548120(DWORD dwParam1, DWORD dwParam2)
 
 // Tactics flag 4: a player with a trader's cart (a COS's owner) 15 nearer than the target
 // becomes the target.
-int AI::CTactics::Act_5481A0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5481A0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
     if (!(m_pRef->dw90 & 4))
         BSAssertFail();
     float fDist = m_pOwner->GetPlaceDistance(pTarget);
@@ -1544,9 +1553,9 @@ int AI::CTactics::Act_5481A0(DWORD dwParam1, DWORD dwParam2)
 }
 
 // Tactics flag 0x80: the same with a thief.
-int AI::CTactics::Act_548270(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_548270(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
     if (!(m_pRef->dw90 & 0x80))
         BSAssertFail();
     float fDist = m_pOwner->GetPlaceDistance(pTarget);
@@ -1572,9 +1581,9 @@ int AI::CTactics::Act_548270(DWORD dwParam1, DWORD dwParam2)
 
 // Both flags: a target beyond the battle range is swapped for a reserve within it; 1 when the
 // squad refused it.
-int AI::CTactics::Act_548340(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_548340(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
     if (m_fBattleRange < m_pOwner->GetPlaceDistance(pTarget) && m_aTarget[1].dwID)
     {
         CGObjChar* pReserve = IsValidTarget(CGame::FindObjectByID(m_aTarget[1].dwID));
@@ -1591,10 +1600,10 @@ int AI::CTactics::Act_548340(DWORD dwParam1, DWORD dwParam2)
 // Action 7: the run mode against the target (dwParam1 the target, dwParam2 the BYTE mode: 0xFF
 // none, 1 beyond the reference range, 2 / 3 near / far after 5 s on the target)
 
-int AI::CTactics::Act_5483C0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5483C0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
-    BYTE* pbyMode = (BYTE*)(DWORD_PTR)dwParam2;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
+    BYTE* pbyMode = (BYTE*)dwParam2;
     DWORD dwKind = m_pRef->dw90;
     if ((dwKind & 4) || (dwKind & 0x80) || !m_pRef->b79 || m_pRef->b79 == 2)
         return 0;
@@ -1616,10 +1625,10 @@ int AI::CTactics::Act_5483C0(DWORD dwParam1, DWORD dwParam2)
     return 2;
 }
 
-int AI::CTactics::Act_5484B0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5484B0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
-    BYTE* pbyMode = (BYTE*)(DWORD_PTR)dwParam2;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
+    BYTE* pbyMode = (BYTE*)dwParam2;
     DWORD dwKind = m_pRef->dw90;
     if ((dwKind & 4) || (dwKind & 0x80) || !m_pRef->b79 || m_pRef->b79 == 2)
         return 0;
@@ -1646,9 +1655,9 @@ int AI::CTactics::Act_5484B0(DWORD dwParam1, DWORD dwParam2)
 
 // A monster follows its leader: 65 or more away it gives up; within its BC radius (and not
 // moving) it steps to a random place around the leader.
-int AI::CTactics::Act_5485B0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5485B0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    BYTE* pbyResult = (BYTE*)(DWORD_PTR)dwParam2;
+    BYTE* pbyResult = (BYTE*)dwParam2;
     if (!m_dw14C || m_TimeManager.CheckTimer(7, g_dwAITick) <= 0)
         return 0;
     CGObjChar* pLeader = IsValidTarget(CGame::FindObjectByID(m_dw14C));
@@ -1692,9 +1701,9 @@ int AI::CTactics::Act_5485B0(DWORD dwParam1, DWORD dwParam2)
 
 // A COS or mercenary (slot 19): gives up a living leader near enough in the regions once it
 // is 200 (a monster leader: its largest skill range + 200) or more away.
-int AI::CTactics::Act_5487B0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5487B0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    BYTE* pbyResult = (BYTE*)(DWORD_PTR)dwParam2;
+    BYTE* pbyResult = (BYTE*)dwParam2;
     if (!m_dw14C || m_TimeManager.CheckTimer(7, g_dwAITick) <= 0)
         return 0;
     CGObjChar* pLeader = CGame::FindObjectByID(m_dw14C);
@@ -1716,9 +1725,9 @@ int AI::CTactics::Act_5487B0(DWORD dwParam1, DWORD dwParam2)
 }
 
 // A pet (slot 18): gives up a living leader more than 66 away unless it is in state 3.
-int AI::CTactics::Act_5488B0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5488B0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    BYTE* pbyResult = (BYTE*)(DWORD_PTR)dwParam2;
+    BYTE* pbyResult = (BYTE*)dwParam2;
     if (!m_dw14C || m_TimeManager.CheckTimer(7, g_dwAITick) <= 0)
         return 0;
     CGObjChar* pLeader = CGame::FindObjectByID(m_dw14C);
@@ -1733,7 +1742,7 @@ int AI::CTactics::Act_5488B0(DWORD dwParam1, DWORD dwParam2)
 // ---------------------------------------------------------------------------------------------
 // Action 9: the call for help (once)
 
-int AI::CTactics::Act_548950(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_548950(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     DWORD dwKind = m_pRef->dw90;
     // BUG(GS-991): the HP grade is never negative, so the call for help never happens.
@@ -1750,9 +1759,9 @@ int AI::CTactics::Act_548950(DWORD dwParam1, DWORD dwParam2)
 // ---------------------------------------------------------------------------------------------
 // Action 10: the run mode (dwParam2 the BYTE result: 1 run, 0 walk)
 
-int AI::CTactics::Act_5489B0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5489B0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    BYTE* pbyRun = (BYTE*)(DWORD_PTR)dwParam2;
+    BYTE* pbyRun = (BYTE*)dwParam2;
     CGObjChar* pOwner = m_pOwner;
     if (pOwner->m_fRunSpeed <= 0.000001f)
     {
@@ -1783,10 +1792,10 @@ int AI::CTactics::Act_5489B0(DWORD dwParam1, DWORD dwParam2)
 
 // A pet or mercenary (slots 18 / 19): runs, at the speed of its owner (dwParam1 points to the
 // float distance to the owner: from 80 on the owner's run speed, x 1.25 while it runs).
-int AI::CTactics::Act_548A30(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_548A30(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    float fDist = *(const float*)(DWORD_PTR)dwParam1;
-    BYTE* pbyRun = (BYTE*)(DWORD_PTR)dwParam2;
+    float fDist = *(const float*)dwParam1;
+    BYTE* pbyRun = (BYTE*)dwParam2;
     WORD wState = m_pCurState->GetStateID();
     if (wState == 3 || wState == 13)
     {
@@ -1832,22 +1841,22 @@ int AI::CTactics::Act_548A30(DWORD dwParam1, DWORD dwParam2)
 // ---------------------------------------------------------------------------------------------
 // Action 11: the chase (dwParam1 the target)
 
-int AI::CTactics::Act_548BE0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_548BE0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    return AI_ChaseToSquadPlace(this, (CGObjChar*)(DWORD_PTR)dwParam1, true);
+    return AI_ChaseToSquadPlace(this, (CGObjChar*)dwParam1, true);
 }
 
 // A pet (slot 18): the same without the detour.
-int AI::CTactics::Act_549040(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_549040(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    return AI_ChaseToSquadPlace(this, (CGObjChar*)(DWORD_PTR)dwParam1, false);
+    return AI_ChaseToSquadPlace(this, (CGObjChar*)dwParam1, false);
 }
 
 // Tactics flags 4 / 0x80: straight to the squad place in the same world; elsewhere through
 // the dungeon portals when the navigation reports a collision.
-int AI::CTactics::Act_549460(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_549460(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
     if (!(0.0f < m_pOwner->m_fRunSpeed))
         return 2;
     if (m_TimeManager.CheckTimer(3, g_dwAITick) <= 0)
@@ -1878,7 +1887,7 @@ int AI::CTactics::Act_549460(DWORD dwParam1, DWORD dwParam2)
 
 // 2 when the place is reached or lies farther from home than the owner; outside the home
 // radius the owner's heading is mixed in (50 .. 150 %); a free step of 3 tries.
-int AI::CTactics::Act_5496C0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_5496C0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     if (m_TimeManager.CheckTimer(0, g_dwAITick) <= 0)
         return 0;
@@ -1923,7 +1932,7 @@ int AI::CTactics::Act_5496C0(DWORD dwParam1, DWORD dwParam2)
 
 // Tactics flags 4 / 0x80: straight to the place in the same world, else through the dungeon
 // portals (1 when that fails).
-int AI::CTactics::Act_549970(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_549970(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     if (m_TimeManager.CheckTimer(0, g_dwAITick) <= 0)
         return 0;
@@ -1950,9 +1959,9 @@ int AI::CTactics::Act_549970(DWORD dwParam1, DWORD dwParam2)
 // 1 within the BC radius + 50 of the target; else to a random distance beside the target, on
 // the side the owner stands (the obstacle direction of the target's heading turned by 90
 // degrees).
-int AI::CTactics::Act_549AC0(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_549AC0(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
     GOBJ_PLACE place = pTarget->GetPlace();
     GOBJ_PLACE ownerPlace = m_pOwner->GetPlace();
     Vector3 vOffset;
@@ -2012,9 +2021,9 @@ int AI::CTactics::Act_549AC0(DWORD dwParam1, DWORD dwParam2)
 // A pet or mercenary (slots 18 / 19): far from its master's region it warps to the master;
 // within 60 it stays; else it runs to its slot of the master's positioner (the master's own
 // way added when the master moves farther than the way).
-int AI::CTactics::Act_549F80(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_549F80(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
     if (!(m_pOwner->m_fRunSpeed > 0.0f))
         return 2;
     if (m_TimeManager.CheckTimer(3, g_dwAITick) <= 0)
@@ -2073,9 +2082,9 @@ int AI::CTactics::Act_549F80(DWORD dwParam1, DWORD dwParam2)
     return AI_FinishChase(this, &vDir, fLen, fAngle, &ownerPlace, true, AI_MOVE_CHECK_NEAR_XZ);
 }
 
-int AI::CTactics::Act_54A440(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_54A440(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    CGObjChar* pTarget = (CGObjChar*)(DWORD_PTR)dwParam1;
+    CGObjChar* pTarget = (CGObjChar*)dwParam1;
     if (!pTarget || m_pOwner->m_fRunSpeed <= 0.0f)
         return 1;
     if (m_TimeManager.CheckTimer(4, g_dwAITick) <= 0)
@@ -2096,9 +2105,9 @@ int AI::CTactics::Act_54A440(DWORD dwParam1, DWORD dwParam2)
 // ---------------------------------------------------------------------------------------------
 // Action 15: to a place (dwParam1 the GOBJ_PLACE); 2 when it is reached
 
-int AI::CTactics::Act_54A570(DWORD dwParam1, DWORD dwParam2)
+int AI::CTactics::Act_54A570(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    const GOBJ_PLACE* pPlace = (const GOBJ_PLACE*)(DWORD_PTR)dwParam1;
+    const GOBJ_PLACE* pPlace = (const GOBJ_PLACE*)dwParam1;
     if (m_TimeManager.CheckTimer(0, g_dwAITick) > 0)
     {
         GOBJ_PLACE ownerPlace = m_pOwner->GetPlace();

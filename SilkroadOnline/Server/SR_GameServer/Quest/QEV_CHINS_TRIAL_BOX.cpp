@@ -61,7 +61,7 @@ int CQEVChinsBox::SpawnGuards(IGObj* pPlayer)
                 break;
             if (++byCount >= 2)
             {
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QET_TQ_TREASUREBOX_03", 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QET_TQ_TREASUREBOX_03", 1, 0);
                 return 1;
             }
         }
@@ -90,7 +90,7 @@ int CQEVChinsBox::HurtPlayer(IGObj* pPlayer, float fPercent)
     }
     int nCur = pPlayer->GetCurHP();
     pPlayer->ConsumeHpMp((DWORD)(nCur - (int)dHP), 0, 1);
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QET_TQ_TREASUREBOX_02", 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QET_TQ_TREASUREBOX_02", 1, 0);
     return 1;
 }
 

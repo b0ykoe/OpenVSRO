@@ -32,38 +32,38 @@ int CQNO_RM_MEETROC_2::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_RM_VILLAGECHIEF"));
     m_dw484 = 2;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 20.0f;
     pGather->m_nMonsterCount = 2;
     pGather->m_afDropRatio[1] = 20.0f;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_RM_VILLAGECHIEF";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_RM_MEETROC_2_01";
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_RM_WINGTRIBE_CLON";
-    pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_RM_WINGTRIBE";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_RM_VILLAGECHIEF";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_RM_MEETROC_2_01";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_RM_WINGTRIBE_CLON";
+    pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_RM_WINGTRIBE";
     pGather->m_nItemNeed = 5;
     pGather->m_byPayKind = 0;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_RM_MEETROC_2_01";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_RM_MEETROC_2_01";
     m_vecMission.push_back(pGather);
     pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 15.0f;
     pGather->m_afDropRatio[1] = 15.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 1;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_RM_VILLAGECHIEF";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_RM_MEETROC_2_02";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_RM_VILLAGECHIEF";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_RM_MEETROC_2_02";
     pGather->m_nMonsterCount = 2;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_RM_WINGTRIBESPEAR_CLON";
-    pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_RM_WINGTRIBESPEAR";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_RM_WINGTRIBESPEAR_CLON";
+    pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_RM_WINGTRIBESPEAR";
     pGather->m_nItemNeed = 7;
     pGather->m_byPayKind = 0;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_RM_MEETROC_2_02";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_RM_MEETROC_2_02";
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_RM_VILLAGECHIEF_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_RM_VILLAGECHIEF_QS";
     m_pszTalkProgress = "SN_TALK_QNO_RM_MEETROC_2_01";
     m_pszTalkAccept = "SN_TALK_QNO_RM_MEETROC_2_02";
     m_pszTalkNoReward = "SN_TALK_QNO_RM_MEETROC_2_03";
@@ -78,7 +78,8 @@ int CQNO_RM_MEETROC_2::SetupConfig()
 // the assert's eax) gets the dialog count, the started flag and the reward key cleared and the
 // mission mask 0xFF, its achievement count 0 (slot 109), saved, and its event 8 raised (the
 // result). CQNO_RM_MEETROC_6::OnEvent08's reset of QNO_RM_MEETROC_2 in the other direction.
-int CQNO_RM_MEETROC_2::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
+INT_PTR CQNO_RM_MEETROC_2::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
+                                     IGObj* /*pOther*/)
 {
     pPlayer->GetQuestData(m_dwID);
     DropQuest(pPlayer, 1);
@@ -90,7 +91,7 @@ int CQNO_RM_MEETROC_2::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, 
             ++pCond->m_nRepeatLeft;
     }
     DWORD dwQuest1 = g_pEventGameServer->GetQuestIDByCodeName("QNO_RM_MEETROC_1");
-    sBasicQuestData* pData1 = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(dwQuest1);
+    sBasicQuestData* pData1 = (sBasicQuestData*)pPlayer->GetQuestData(dwQuest1);
     if (!pData1)
     {
         BSAssertFail();

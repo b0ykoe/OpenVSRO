@@ -38,9 +38,9 @@ inline const RefSkill* SkillRow(const RefSkill* pSkill)
 }
 
 // A parameter pointer (RefSkill::m_apParamValue, SKILLPTR_* place nOffset) as a DWORD.
-inline DWORD SkillExt(const RefSkill* pSkill, int nOffset)
+inline DWORD_PTR SkillExt(const RefSkill* pSkill, int nOffset)
 {
-    return (DWORD)SkillRow(pSkill)->ParamValueAt(nOffset);
+    return (DWORD_PTR)SkillRow(pSkill)->ParamValueAt(nOffset);
 }
 
 // +0x250 / +0x4E8 / +0x50C: a pointer to a DWORD (a parameter ID or a range bonus), NULL without.
@@ -145,15 +145,15 @@ BOOL PushCast(CGObjChar* pOwner, Skill::sSkillPreEngageData* pTarget)
 }
 
 // +0xC44 of a character (the skill block +0x214): set while a cast keeps the character in place.
-inline DWORD CastLock(CGObjChar* pChar)
+inline BOOL CastLock(CGObjChar* pChar)
 {
-    return *(const DWORD*)((const BYTE*)pChar + 0xC44);
+    return pChar->m_SkillBlock.m_pStoneBuff != NULL;
 }
 
 // +0x1D18 of a player: the vehicle it rides (+8 its game ID).
-inline BYTE* RiddenCOS(CGObjChar* pPC)
+inline CGObj* RiddenCOS(CGObjChar* pPC)
 {
-    return *(BYTE**)((BYTE*)pPC + 0x1D18);
+    return GObj_Cast(((const CGObjPC*)pPC)->m_COSManager.m_pRide);
 }
 
 // Queues the move to the destination: 0x70C5 (the vehicle and 1) for a player on a vehicle
@@ -166,7 +166,7 @@ CMsg* AllocMoveCmd(CGObjChar* pOwner, BOOL bAssertCOS)
         pMsg = pOwner->m_pCmdSource->AllocCmdMsg(0x70C5);
         if (bAssertCOS && !RiddenCOS(pOwner))
             BSAssertFail();
-        DWORD dwCOSID = *(DWORD*)(RiddenCOS(pOwner) + 8);
+        DWORD dwCOSID = RiddenCOS(pOwner)->m_dwGameID;
         pMsg->WriteBytes(&dwCOSID, 4);
         BYTE byOne = 1;
         pMsg->WriteBytes(&byOne, 1);
@@ -300,7 +300,7 @@ void CGCharAutoCommandActor::Release()
 
 CGCharAutoCommandActor::PFN_HANDLER& CGCharAutoCommandActor::HandlerAt(BYTE byType)
 {
-    return *(PFN_HANDLER*)((BYTE*)this + 0x18 + 4 * byType);
+    return m_apfnHandler[byType - 1];
 }
 
 void CGCharAutoCommandActor::ClearCommands()
@@ -673,7 +673,7 @@ BOOL CGCharAutoCommandActor::CheckTarget(sAutoCommand* pCmd)
             return FALSE;
         CGObj* pObj = (CGObj*)CGame::FindObjectByID(pTarget->vecTargets.at(0).dwGameID);
         // +0x14C of an item: its owner (being picked up).
-        if (!pObj || !pObj->IsItem() || *(CGObj**)((BYTE*)pObj + 0x14C))
+        if (!pObj || !pObj->IsItem() || ((const CGItem*)pObj)->m_pOwner)
             return FALSE;
         WORD wObjRegion;
         WORD wOwnerRegion;
@@ -967,7 +967,7 @@ BOOL CGCharAutoCommandActor::HandlePickup(sAutoCommand* pCmd, WORD* pwError)
         *pwError = wResult;
         if (wResult != 1 && wResult != 4)
         {
-            m_pOwner->m_pCmdSource->OnEvent(0x10, (DWORD)pCmd, wResult);
+            m_pOwner->m_pCmdSource->OnEvent(0x10, (DWORD_PTR)pCmd, wResult);
             if (m_pOwner->IsPC() == 1)
             {
                 ((CGObjPC*)m_pOwner)->SendError(0xB034, *pwError);
@@ -989,7 +989,7 @@ BOOL CGCharAutoCommandActor::HandlePickup(sAutoCommand* pCmd, WORD* pwError)
             return FALSE;
         }
         // +0x14C of an item: its owner (being picked up).
-        if (*(CGObj**)((BYTE*)pItem + 0x14C))
+        if (((const CGItem*)pItem)->m_pOwner)
         {
             *pwError = 0x1812;
             return FALSE;
@@ -1041,7 +1041,7 @@ BOOL CGCharAutoCommandActor::HandlePickup(sAutoCommand* pCmd, WORD* pwError)
             m_pOwner->m_pCmdSource->ReleaseCmdMsg(pMsg);
             return FALSE;
         }
-        m_pOwner->m_pCmdSource->OnEvent(0x11, (DWORD)&pCmd, 0);
+        m_pOwner->m_pCmdSource->OnEvent(0x11, (DWORD_PTR)&pCmd, 0);
         pCmd->SetState(AUTO_CMD_STATE_WAIT);
         return TRUE;
     }

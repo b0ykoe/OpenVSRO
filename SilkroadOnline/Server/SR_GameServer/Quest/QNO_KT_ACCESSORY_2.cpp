@@ -34,21 +34,21 @@ int CQNO_KT_ACCESSORY_2::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_KT_ACCESSORY"));
     m_dw484 = 1;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 20.0f;
     pGather->m_afDropRatio[1] = 20.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_KT_ACCESSORY";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_KT_ACCESSORY_2";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_KT_ACCESSORY";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_KT_ACCESSORY_2";
     pGather->m_nMonsterCount = 2;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_TK_DEVILEYE_CLON";
-    pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_TK_DEVILEYE";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_TK_DEVILEYE_CLON";
+    pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_TK_DEVILEYE";
     pGather->m_nItemNeed = 100;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_KT_SMITH_2_01";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_KT_SMITH_2_01";
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_KT_ACCESSORY_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_KT_ACCESSORY_QS";
     m_pszTalkProgress = "SN_TALK_QNO_KT_ACCESSORY_2_01";
     m_pszTalkAccept = "SN_TALK_QNO_KT_ACCESSORY_2_02";
     m_pszTalkNoReward = "SN_TALK_QNO_KT_ACCESSORY_2_03";
@@ -59,7 +59,7 @@ int CQNO_KT_ACCESSORY_2::SetupConfig()
 }
 
 // sub_8A5CA0 (slot 22).
-int CQNO_KT_ACCESSORY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_KT_ACCESSORY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     return QuestScript::PlainTalk(this, pNPC, nKind, pPlayer);
 }
@@ -77,14 +77,14 @@ int CQNO_KT_ACCESSORY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj
 // QuestScript::PayAndTakeItems); then the menu closed, COMMON_END after a pay (m_dw48C) and the
 // spots. The binary keeps the pay flag in the player argument's slot. It returns void: eax is
 // the last call's result here (0 otherwise).
-int QuestScript::PlainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* pPlayer)
+INT_PTR QuestScript::PlainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* pPlayer)
 {
     if (!pQuest->m_bReady)
         return 0;
     DWORD dwID = pQuest->m_dwID;
     sQuestMenuContext* pMenu = GetMenuContext(pPlayer);
     sBasicQuestData* pData = GetQuestData<sBasicQuestData>(pPlayer, dwID);
-    DWORD dwHandler = pQuest->m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = pQuest->m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(dwID) == 4)
@@ -122,7 +122,7 @@ int QuestScript::PlainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* p
                 return ShowMenu(pPlayer, dwID, pQuest->m_pszTalkFail, &pQuest->m_apszAnswer[0], 1,
                                 dwHandler);
             }
-            int nResult = pPlayer->ShowRewardWindow(dwID, 4, (DWORD)(DWORD_PTR)pQuest->m_pszTalkReward,
+            int nResult = pPlayer->ShowRewardWindow(dwID, 4, (DWORD_PTR)pQuest->m_pszTalkReward,
                                                     dwHandler);
             pMenu->m_dwPage = 3;
             return nResult;
@@ -130,7 +130,7 @@ int QuestScript::PlainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* p
         if (pPlayer->GetQuestStatus(dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(dwID, 4, (DWORD)(DWORD_PTR)pQuest->m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(dwID, 4, (DWORD_PTR)pQuest->m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return pQuest->UpdateSpots(pPlayer, pNPC);
@@ -179,6 +179,6 @@ int QuestScript::PlainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* p
     }
     pPlayer->TerminateMenu();
     if (bPaid && pQuest->m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return pQuest->UpdateSpots(pPlayer, pNPC);
 }

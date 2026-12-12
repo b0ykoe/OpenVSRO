@@ -44,15 +44,15 @@ int CQNO_CH_LOTTERY_2::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_LOTTERY"));
     m_dw484 = 1;
     sQuestMission9* pMission = new sQuestMission9;
-    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pMission->m_dw15 = 1;
     pMission->m_dw04 = m_dwID;
     pMission->m_by08 = 0;
     pMission->m_dw09 = QUEST_MISSION_DIFFERENT_QUEST_CLEAR;
-    pMission->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CH_LOTTERY_2";
+    pMission->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CH_LOTTERY_2";
     pMission->m_pszQuestCodeName = "QNO_CH_BIGMAN_1";
     m_vecMission.push_back(pMission);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_LOTTERY_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_LOTTERY_QS";
     m_pszTalkAccept = "SN_TALK_QNO_CH_LOTTERY_2_02";
     return LoadReward(m_dwID, 0) != 0;
 }
@@ -71,13 +71,13 @@ int CQNO_CH_LOTTERY_2::SetupConfig()
 // The binary keeps the pay flag in the kind argument's slot and the deletion result in the
 // player argument's slot (0 once before the loop). It returns void: eax is the last call's
 // result here (0 otherwise).
-int CQNO_CH_LOTTERY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_CH_LOTTERY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -109,7 +109,7 @@ int CQNO_CH_LOTTERY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
                                              &m_apszAnswer[0], 1, dwHandler);
             }
             int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
-                                                    (DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_LOTTERY_2_06",
+                                                    (DWORD_PTR)"SN_TALK_QNO_CH_LOTTERY_2_06",
                                                     dwHandler);
             pMenu->m_dwPage = 3;
             return nResult;
@@ -117,7 +117,7 @@ int CQNO_CH_LOTTERY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_LOTTERY_2_06",
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_CH_LOTTERY_2_06",
                                          dwHandler);
     }
     if (nKind == 1)
@@ -180,7 +180,8 @@ int CQNO_CH_LOTTERY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
                     if (!nCount)
                         break;
                     int nSlot = QuestScript::InquireItem(pPlayer, s_pszLottery2Ticket, 0, (DWORD)-1);
-                    pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+                    pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, (DWORD_PTR)&dwResult, 0,
+                                         0);
                     if ((WORD)dwResult != 1)
                     {
                         BSAssertFail();
@@ -193,6 +194,6 @@ int CQNO_CH_LOTTERY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }

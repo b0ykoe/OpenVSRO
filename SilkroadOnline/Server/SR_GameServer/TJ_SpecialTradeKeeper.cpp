@@ -94,7 +94,7 @@ void CTJ_SpecialTradeKeeper::ReturnToPool()
 }
 
 // CTJ_SpecialTradeKeeper::vf12
-BOOL CTJ_SpecialTradeKeeper::Start()
+INT_PTR CTJ_SpecialTradeKeeper::Start()
 {
     switch (GetRecord()->GetJobID())
     {

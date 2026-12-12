@@ -74,8 +74,8 @@ public:
     {
         struct
         {
-            DWORD   m_dw08;             // +08
-            DWORD   m_dw0C;             // +0C
+            DWORD_PTR m_dw08;           // +08
+            DWORD_PTR m_dw0C;           // +0C
             WORD    m_wRegionID;        // +10
             WORD    m_w12;              // +12
             union

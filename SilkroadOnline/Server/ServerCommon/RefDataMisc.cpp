@@ -645,7 +645,7 @@ int sDataStream_ExtractToken(const std::string& strData, int nPos, const char* p
     unsigned int nPrefix = 0;
     if (pszPrefix)
     {
-        strData.find(pszPrefix, nStart);
+        (void)strData.find(pszPrefix, nStart);
         nPrefix = lstrlenA(pszPrefix);
     }
     std::string::size_type nDelim = strData.find(pszDelim, nStart + nPrefix);
@@ -774,7 +774,7 @@ DWORD Util_PackFourCC(const std::string& str)
     if (!str.size() || str.size() > 4)
         BSAssertFail();
     BYTE ab[4] = { 0, 0, 0, 0 };
-    unsigned int nOffset = 4 - str.size();
+    unsigned int nOffset = 4 - (unsigned int)str.size();
     for (unsigned int i = 0; i < str.size(); ++i)
         ab[nOffset + i] = (BYTE)str.at(i);
     return (DWORD)ab[0] << 24 | (DWORD)ab[1] << 16 | (DWORD)ab[2] << 8 | ab[3];

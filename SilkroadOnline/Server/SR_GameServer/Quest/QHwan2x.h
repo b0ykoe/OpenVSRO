@@ -56,9 +56,9 @@ public:
     }
 
     // 1 (player, item): the item _01 used at the target.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 27 (event 9, player, item): the deleted _01 sends _07, then the base.
-    virtual int OnEvent09(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem); // 27
+    virtual INT_PTR OnEvent09(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem); // 27
     // 55: the configuration.
     virtual int SetupConfig();                                              // 55
 
@@ -83,7 +83,7 @@ public:
     }
 
     // 1 (player, item): the item _01 used near the spot: the time bar.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 37 (sub_8C8770, folded): QuestScript::ClearTimeBar.
     virtual int OnEvent23(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 37
     // 38 (event 24, the player first): the time bar counted down; at 0 the roll.

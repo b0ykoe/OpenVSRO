@@ -230,9 +230,10 @@ void CDataDrivenGameWorld::Release()
 }
 
 // CDataDrivenGameWorld::vf06
-void* CDataDrivenGameWorld::SpawnObject(DWORD dwWorldRegion, int nOwner, const BYTE* pRefObj,
-                                        int nArg6, int nAI, GOBJ_PLACE* pPlace, float fAngle,
-                                        DWORD dwFlags, int nArg11, float f3)
+void* CDataDrivenGameWorld::SpawnObject(DWORD dwWorldRegion, INT_PTR nOwner, const BYTE* pRefObj,
+                                        INT_PTR nArg6, INT_PTR nAI, GOBJ_PLACE* pPlace,
+                                            float fAngle,
+                                        DWORD dwFlags, INT_PTR nArg11, float f3)
 {
     if (!m_bPartyMonsterSpawn)
     {
@@ -245,7 +246,8 @@ void* CDataDrivenGameWorld::SpawnObject(DWORD dwWorldRegion, int nOwner, const B
 }
 
 // CDataDrivenGameWorld::vf10
-int CDataDrivenGameWorld::Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2)
+INT_PTR CDataDrivenGameWorld::Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1,
+                                     DWORD dwArg2)
 {
     if (*pwWorldID != (WORD)m_pRef->ID)
         BSAssertFail();
@@ -701,7 +703,7 @@ void CDataDrivenGameWorld::LoadParams(const RefGameWorld* pRef)
     const BYTE* pWorld = GetSingleton_CGameReferenceData()->FindWorld((WORD)pRef->ID);
     if (pWorld)
     {
-        int nGroupID = *(const int*)(pWorld + 8);
+        int nGroupID = ((const RefTriggerBind*)pWorld)->ID2;
         if (nGroupID)
         {
             RefGameWorldGroup* pGroup = GameRefData()->FindGameWorldGroup(nGroupID);
@@ -766,7 +768,7 @@ int CDataDrivenGameWorld::SpawnWorldNPCs(const DWORD* pdwWorldLayer,
         place.y = (float)(short)it->aw1C[2];
         place.z = (float)(short)it->aw1C[3];
         GetSingleton_CGameWorldMgr()->SpawnMonster(&place, *pdwWorldLayer, 0,
-                                                   (const BYTE*)pRefObj, 0, (int)pTactics,
+                                                   (const BYTE*)pRefObj, 0, (INT_PTR)pTactics,
                                                    0.0f, 0.0f, (BYTE)(pRefObj->Rarity & 0x0F),
                                                    0, 0, 0.0f, 1);
     }

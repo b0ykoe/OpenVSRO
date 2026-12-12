@@ -21,13 +21,13 @@ public:
     // 1 (vf01 0x8AA700): the use of ITEM_QNO_EU_EASTEU_3_02 (player, item): within 200 of the
     // place (region 0x6A4B, 249 / 24 / 759), below 5 made items, with a free slot: the time bar
     // of 10 (data +4). TRUE when it started.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 3 (sub_8C8620, QNO_CA_WAREHOUSE_1.cpp by address; identical code folding with slot 3 of
     // CQNO_CA_WAREHOUSE_1 / 3, CQNO_EU_EASTEU_19, CQNO_EU_IVY_2, CQNO_TQ_ORNAMENT_3): a running
     // quest clears the data +4, then slot 58.
-    virtual int OnAccepted(CGObjPC* pPC);                                   // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);                                   // 3
     // 22 (vf22 0x8AA0C0): the talk (the pay page deletes the source items, slot 103).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 37 (sub_8C8770, folded; QNO_CA_WAREHOUSE_1.cpp; C131: the slot was missing):
     // QuestScript::ClearTimeBar.
     virtual int OnEvent23(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 37

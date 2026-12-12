@@ -10,7 +10,7 @@ class IGObj;
 // MOB_EU_KYKLOPES_CLON2 (25 %). The offer starts with an intro page ("_01").
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_EASTEU_4)
     // 22 (vf22 0x8AB930): the talk of NPC_EU_WITCH.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD3E200; dynamic initializer sub_8AB6A0, template Q001).

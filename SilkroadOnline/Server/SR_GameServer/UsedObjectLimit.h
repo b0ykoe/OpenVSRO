@@ -51,7 +51,7 @@ public:
     // sub_6538D0 (__usercall: work in esi; RenewPeriod, CUsedItemLimit::vf07): the item log 122
     // of the use through the timed job manager (slot 5) when the owner is a player (slot 7),
     // else asserted. Class fix (chunk 110): a member of CUsedObjectLimit (RenewPeriod calls it).
-    void LogUse(BYTE byFrom, BYTE byTo, int nJobID, int nData1, int nData2,
+    void LogUse(BYTE byFrom, BYTE byTo, int nJobID, int nData1, INT_PTR nData2,
                 ITimedJobCommonData* pRecord);                              // 0x6538D0
     // sub_654790 (work in eax; CGObjPC::OnServiceUse2Req, chunk 110): the owner must be a player
     // and Data2 of the record the ID of an item 3-3-3-4 without the bionic bit (asserted, 2

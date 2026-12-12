@@ -238,7 +238,7 @@ struct RefOptionalTeleport
 
     int              ID;                         // +0
     std::string      ObjName128;                 // +4
-    DWORD            dwRegion;                   // +20  region value looked up by RegionID
+    DWORD_PTR        dwRegion;                   // +20  region value looked up by RegionID
     WORD             w24;                        // +24
     WORD             Pos_X;                      // +26
     WORD             Pos_Y;                      // +28
@@ -567,7 +567,7 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefRegion) - FIELD_OFFSET(CRefRegion, m_adw30) - sizeof(RefRegionData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefRegion) - FIELD_OFFSET(CRefRegion, m_adw30) - sizeof(RefRegionData) < 8);
 
 C_ASSERT(sizeof(CRefRegion) == 0x38);
 
@@ -608,7 +608,7 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefLevel) - FIELD_OFFSET(CRefLevel, Lvl) - sizeof(RefLevelData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefLevel) - FIELD_OFFSET(CRefLevel, Lvl) - sizeof(RefLevelData) < 8);
 
 C_ASSERT(sizeof(CRefLevel) == 0x48);
 C_ASSERT(FIELD_OFFSET(CRefLevel, Lvl) == 24);
@@ -662,7 +662,7 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefClimate) - FIELD_OFFSET(CRefClimate, ID) - sizeof(RefClimateData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefClimate) - FIELD_OFFSET(CRefClimate, ID) - sizeof(RefClimateData) < 8);
 
 C_ASSERT(sizeof(CRefClimate) == 0x30);
 C_ASSERT(FIELD_OFFSET(CRefClimate, ID) == 24);
@@ -690,7 +690,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefRegionBindAssocServer) - FIELD_OFFSET(CRefRegionBindAssocServer, AreaName) - sizeof(RefRegionBindAssocServerData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefRegionBindAssocServer) - FIELD_OFFSET(
+    CRefRegionBindAssocServer, AreaName) - sizeof(RefRegionBindAssocServerData) < 8);
 
 C_ASSERT(sizeof(CRefRegionBindAssocServer) == 0x38);
 C_ASSERT(FIELD_OFFSET(CRefRegionBindAssocServer, AreaName) == 24);
@@ -764,7 +765,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefSkillMastery) - FIELD_OFFSET(CRefSkillMastery, ID) - sizeof(RefSkillMasteryData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefSkillMastery) - FIELD_OFFSET(CRefSkillMastery,
+                                                       ID) - sizeof(RefSkillMasteryData) < 8);
 
 C_ASSERT(sizeof(CRefSkillMastery) == 0x40);
 C_ASSERT(FIELD_OFFSET(CRefSkillMastery, ID) == 24);
@@ -790,7 +792,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefMagicOpt) - FIELD_OFFSET(CRefMagicOpt, m_Data) - sizeof(RefMagicOptData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefMagicOpt) - FIELD_OFFSET(CRefMagicOpt,
+                                                   m_Data) - sizeof(RefMagicOptData) < 8);
 
 C_ASSERT(sizeof(CRefMagicOpt) == 0x200);
 C_ASSERT(FIELD_OFFSET(CRefMagicOpt, m_Data) == 24);
@@ -995,7 +998,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefInstanceWorldRegion) - FIELD_OFFSET(CRefInstanceWorldRegion, WorldID) - sizeof(RefInstanceWorldRegionData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefInstanceWorldRegion) - FIELD_OFFSET(
+    CRefInstanceWorldRegion, WorldID) - sizeof(RefInstanceWorldRegionData) < 8);
 
 C_ASSERT(sizeof(CRefInstanceWorldRegion) == 0x20);
 C_ASSERT(FIELD_OFFSET(CRefInstanceWorldRegion, WorldID) == 24);
@@ -1031,7 +1035,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefInstanceWorldStartPos) - FIELD_OFFSET(CRefInstanceWorldStartPos, WorldID) - sizeof(RefInstanceWorldStartPosData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefInstanceWorldStartPos) - FIELD_OFFSET(
+    CRefInstanceWorldStartPos, WorldID) - sizeof(RefInstanceWorldStartPosData) < 8);
 
 C_ASSERT(sizeof(CRefInstanceWorldStartPos) == 0x30);
 C_ASSERT(FIELD_OFFSET(CRefInstanceWorldStartPos, WorldID) == 24);
@@ -1179,7 +1184,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefGachaNpcMap) - FIELD_OFFSET(CRefGachaNpcMap, Service) - sizeof(RefGachaNpcMapData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefGachaNpcMap) - FIELD_OFFSET(CRefGachaNpcMap,
+                                                      Service) - sizeof(RefGachaNpcMapData) < 8);
 
 C_ASSERT(sizeof(CRefGachaNpcMap) == 0x28);
 C_ASSERT(FIELD_OFFSET(CRefGachaNpcMap, Service) == 24);
@@ -1421,7 +1427,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefSiegeFortressGuard) - FIELD_OFFSET(CRefSiegeFortressGuard, Service) - sizeof(RefSiegeFortressGuardData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefSiegeFortressGuard) - FIELD_OFFSET(
+    CRefSiegeFortressGuard, Service) - sizeof(RefSiegeFortressGuardData) < 8);
 
 C_ASSERT(sizeof(CRefSiegeFortressGuard) == 0x28);
 C_ASSERT(FIELD_OFFSET(CRefSiegeFortressGuard, Service) == 24);
@@ -1461,7 +1468,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefSiegeFortressItemForge) - FIELD_OFFSET(CRefSiegeFortressItemForge, Service) - sizeof(RefSiegeFortressItemForgeData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefSiegeFortressItemForge) - FIELD_OFFSET(
+    CRefSiegeFortressItemForge, Service) - sizeof(RefSiegeFortressItemForgeData) < 8);
 
 C_ASSERT(sizeof(CRefSiegeFortressItemForge) == 0x30);
 C_ASSERT(FIELD_OFFSET(CRefSiegeFortressItemForge, Service) == 24);
@@ -1523,7 +1531,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefSiegeLvlSummonMonster) - FIELD_OFFSET(CRefSiegeLvlSummonMonster, Service) - sizeof(RefSiegeLvlSummonMonsterData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefSiegeLvlSummonMonster) - FIELD_OFFSET(
+    CRefSiegeLvlSummonMonster, Service) - sizeof(RefSiegeLvlSummonMonsterData) < 8);
 
 C_ASSERT(sizeof(CRefSiegeLvlSummonMonster) == 0x28);
 C_ASSERT(FIELD_OFFSET(CRefSiegeLvlSummonMonster, Service) == 24);
@@ -1561,7 +1570,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefSiegeFortressRewards) - FIELD_OFFSET(CRefSiegeFortressRewards, Service) - sizeof(RefSiegeFortressRewardsData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefSiegeFortressRewards) - FIELD_OFFSET(
+    CRefSiegeFortressRewards, Service) - sizeof(RefSiegeFortressRewardsData) < 8);
 
 C_ASSERT(sizeof(CRefSiegeFortressRewards) == 0x30);
 C_ASSERT(FIELD_OFFSET(CRefSiegeFortressRewards, Service) == 24);
@@ -1601,7 +1611,9 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefSiegeBlessBuff) - FIELD_OFFSET(CRefSiegeBlessBuff, Service) - sizeof(RefSiegeBlessBuffData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefSiegeBlessBuff) - FIELD_OFFSET(CRefSiegeBlessBuff,
+                                                         Service) - sizeof(
+                                                             RefSiegeBlessBuffData) < 8);
 
 C_ASSERT(sizeof(CRefSiegeBlessBuff) == 0x38);
 C_ASSERT(FIELD_OFFSET(CRefSiegeBlessBuff, Service) == 24);
@@ -1641,7 +1653,8 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefSiegeDungeon) - FIELD_OFFSET(CRefSiegeDungeon, Service) - sizeof(RefSiegeDungeonData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefSiegeDungeon) - FIELD_OFFSET(CRefSiegeDungeon,
+                                                       Service) - sizeof(RefSiegeDungeonData) < 8);
 
 C_ASSERT(sizeof(CRefSiegeDungeon) == 0x38);
 C_ASSERT(FIELD_OFFSET(CRefSiegeDungeon, Service) == 24);
@@ -1693,7 +1706,9 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CRefSiegeQuestReward) - FIELD_OFFSET(CRefSiegeQuestReward, Service) - sizeof(RefSiegeQuestRewardData) < 8);
+BS_WIRE_ASSERT(sizeof(CRefSiegeQuestReward) - FIELD_OFFSET(CRefSiegeQuestReward,
+                                                           Service) - sizeof(
+                                                               RefSiegeQuestRewardData) < 8);
 
 C_ASSERT(sizeof(CRefSiegeQuestReward) == 0x30);
 C_ASSERT(FIELD_OFFSET(CRefSiegeQuestReward, Service) == 24);

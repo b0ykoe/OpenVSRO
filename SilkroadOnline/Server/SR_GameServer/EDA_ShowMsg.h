@@ -36,7 +36,7 @@ public:
     WORD    m_w26E;                     // +26E
     DWORD   m_dw270;                    // +270 read as DWORD, written as BYTE
     BYTE    m_by274;                    // +274
-    DWORD   m_dw278;                    // +278
+    DWORD_PTR   m_dw278;                    // +278
     DWORD   m_dw27C;                    // +27C kind 1
     BYTE    m_by280;                    // +280 kind 1
     WORD    m_w282;                     // +282 kind 1

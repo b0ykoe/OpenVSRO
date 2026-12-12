@@ -173,8 +173,8 @@ BOOL IsSummonerCOSOut(CGItem* pItem)
     CharData* pData = pItem->GetCharData();
     if (!pData)
         return FALSE;
-    const BYTE* pRecord = (const BYTE*)pData->m_pRecord;
-    return pRecord && (pRecord[0x38] & 2);
+    const CInstanceCOS* pRecord = (const CInstanceCOS*)pData->m_pRecord;
+    return pRecord && (pRecord->State & 2);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1821,9 +1821,9 @@ WORD CGObjPC::StorageOp_PushToLinkedStorage(STORAGE_UPDATE* pUpdate)
     }
     if (!pItem->HasID64())
         return 3;
-    if (!pLinked->CanPushItem((DWORD)pItem))
+    if (!pLinked->CanPushItem((DWORD_PTR)pItem))
         return 0x188A;
-    return pLinked->PushItem((DWORD)pUpdate, (DWORD)pInventory) ? 1 : 2;
+    return pLinked->PushItem((DWORD_PTR)pUpdate, (DWORD_PTR)pInventory) ? 1 : 2;
 }
 
 // Operation 0x28: a count of the storage of the item of slot +3 (TypeID 3-2-3-1) into the first
@@ -1845,11 +1845,11 @@ WORD CGObjPC::StorageOp_PopFromLinkedStorage(STORAGE_UPDATE* pUpdate)
     CGStorage* pLinked = pHolder->GetLinkedStorage();
     if (!pLinked)
         return 0x188B;
-    pUpdate->m_adwParam[2] = (DWORD)pHolder;
-    CGItem* pItem = pLinked->PopItemByUpdate((int)pUpdate);
+    pUpdate->m_adwParam[2] = (DWORD_PTR)pHolder;
+    CGItem* pItem = pLinked->PopItemByUpdate((INT_PTR)pUpdate);
     if (!pItem || !pInventory->SetItem(pUpdate->m_bySlot, pItem))
         return 2;
-    pUpdate->m_adwParam[1] = (DWORD)pItem;
+    pUpdate->m_adwParam[1] = (DWORD_PTR)pItem;
     pUpdate->m_adwParam[3] = pItem->GetRefObjID();
     return 1;
 }

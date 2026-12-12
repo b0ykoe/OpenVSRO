@@ -29,11 +29,12 @@ public:
     virtual ~CSummonScrollEvent();                                          // 20
 
     // 1 (vf01 0x933B90): the player (dwArg1) uses the item (dwArg2).
-    virtual int CheckRaise(DWORD dwArg1, DWORD dwArg2);                     // 1
+    virtual int CheckRaise(DWORD_PTR dwArg1, DWORD_PTR dwArg2);                     // 1
     // 2 (vf02 0x933880): the events 4, 6, 9, 15, 20, 21 and 28 go to slots 27 .. 33.
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer); // 2
+    // 2
+    virtual INT_PTR RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x934A20): the handlers of the events 4 and 21 into the volatile event data.
-    virtual int OnAccepted(CGObjPC* pPC);                                   // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);                                   // 3
     // 4 (vf04 0x933860): the log line only.
     virtual int Slot04();                                                   // 4
     // 17 (vf17 0x933640): the set-up (slot 21), the item code names checked, the drop items
@@ -67,15 +68,15 @@ public:
     // name in g_mapRefObjEventIDs (once).
     virtual int RegisterAtMob(const char* pszCodeName);                     // 26
     // 27 / 28 (vf27 0x9348B0 / vf28 0x9348F0): the events 4 and 6.
-    virtual int OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 27
-    virtual int OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 28
+    virtual INT_PTR OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 27
+    virtual INT_PTR OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 28
     // 29 .. 33 (nullsub_6 0x92F270, ret 0x10): the events 9, 15, 21, 20 and 28; eax is not
     // set; 0 here.
-    virtual int OnEvent09(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)   // 29
+    virtual INT_PTR OnEvent09(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)   // 29
     {
         return 0;
     }
-    virtual int OnEvent15(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)   // 30
+    virtual INT_PTR OnEvent15(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)   // 30
     {
         return 0;
     }

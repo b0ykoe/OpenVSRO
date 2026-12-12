@@ -44,7 +44,7 @@ void AQ_WhisperBlockingJob::ReleaseId()
     m_strQuery.clear();
 }
 
-BOOL AQ_WhisperBlockingJob::Init(int nKind, const char* pszName, CGObjPC* pPC)
+BOOL AQ_WhisperBlockingJob::Init(INT_PTR nKind, const char* pszName, CGObjPC* pPC)
 {
     // The procedure name buffer is not set for an unknown kind (asserted only).
     char szProc[0xC00];
@@ -59,7 +59,7 @@ BOOL AQ_WhisperBlockingJob::Init(int nKind, const char* pszName, CGObjPC* pPC)
     }
     InitOwner();
     DWORD dwCharID = pPC->GetCharID();
-    m_nKind = nKind;
+    m_nKind = (int)nKind;
     if (nKind == 1)
         strcpy_s(szProc, sizeof(szProc), "_BlockedWhisperer_Add");
     else if (nKind == 2)
@@ -102,7 +102,7 @@ bool AQ_AvatarSpecial::OnComplete()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, TRUE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -110,7 +110,7 @@ bool AQ_AvatarSpecial::OnFail()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, FALSE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }
 
@@ -118,7 +118,7 @@ bool AQ_WhisperBlockingJob::OnComplete()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, TRUE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -126,7 +126,7 @@ bool AQ_WhisperBlockingJob::OnFail()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, FALSE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }
 

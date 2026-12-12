@@ -153,18 +153,18 @@ void LogClamp(int nMax, int nLine)
 
 // sub_520D10 (reference object in eax): for a TypeID 1-2-1-2 monster one of the AI entries 2001
 // .. 2004 (2004 for an even random value) of the reference data's map +0x238, else 0.
-DWORD PickUniqueAI(const BYTE* pRefObj)
+DWORD_PTR PickUniqueAI(const BYTE* pRefObj)
 {
     if (!pRefObj)
         return 0;
-    WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+    WORD wTypeID = ((const RefObjCommon*)pRefObj)->TypeID;
     if (!TypeID_Is1_2_1_2(&wTypeID))
         return 0;
     int nRandom = rand() % 2;
     int nIndex = nRandom == 0 ? 3 : rand() % 4;
     if (!g_pGameReferenceData)
         BSAssertFail();
-    return (DWORD)g_pGameReferenceData->FindTactics(nIndex + 2001);
+    return (DWORD_PTR)g_pGameReferenceData->FindTactics(nIndex + 2001);
 }
 
 // sub_520D90 (flags in eax, reference object in esi): the low nibble of the spawn flags takes the
@@ -174,7 +174,7 @@ void AdjustSpawnFlags(BYTE* pbyFlags, const BYTE* pRefObj)
 {
     if (!pRefObj)
         return;
-    BYTE byRarity = pRefObj[0x89];
+    BYTE byRarity = ((const RefObjCommon*)pRefObj)->Rarity;
     if (byRarity == 3 || byRarity == 8)
     {
         *pbyFlags &= 0x0F;
@@ -213,14 +213,14 @@ void GMSummonMonster(CMsg* pMsg, CGObjPC* pPC, CMsg* pAck, WORD wCommand, char* 
         BSAssertFail();
     const BYTE* pRefObj = (const BYTE*)((CReferenceData*)(g_pGameReferenceData))->FindRefObj(dwRefObjID);
     WORD wTypeID;
-    if (!pRefObj || ((wTypeID = *(const WORD*)(pRefObj + 0x80)), (wTypeID & 2) == 0) ||
+    if (!pRefObj || ((wTypeID = ((const RefObjCommon*)pRefObj)->TypeID), (wTypeID & 2) == 0) ||
         (wTypeID & 0x1C) != 4 || (wTypeID & 0x60) != 0x40 ||
-        (*(const WORD*)(pRefObj + 0x80) & 0x780) != 0x80)
+        (((const RefObjCommon*)pRefObj)->TypeID & 0x780) != 0x80)
     {
         WriteResult(pAck, 2, wCommand);
         return;
     }
-    DWORD dwAI = PickUniqueAI(pRefObj);
+    DWORD_PTR dwAI = PickUniqueAI(pRefObj);
     AdjustSpawnFlags(&byFlags, pRefObj);
     GOBJ_PLACE place = pPC->GetPlace();
     CGObjChar* pMob = NULL;
@@ -234,7 +234,7 @@ void GMSummonMonster(CMsg* pMsg, CGObjPC* pPC, CMsg* pAck, WORD wCommand, char* 
         GOBJ_POSITION pos;
         DWORD dwWorldLayer = *(const DWORD*)pPC->GetWorldID(&pos);
         pMob = (CGObjChar*)pWorldMgr->SpawnMonster(&place, dwWorldLayer, 0, pRefObj,
-                                                   0, (int)dwAI, fAngle, 0.0f, byFlags, 0, 0,
+                                                   0, (INT_PTR)dwAI, fAngle, 0.0f, byFlags, 0, 0,
                                                    0.0f, 1);
         if (!pMob)
         {
@@ -242,7 +242,7 @@ void GMSummonMonster(CMsg* pMsg, CGObjPC* pPC, CMsg* pAck, WORD wCommand, char* 
             return;
         }
         if (byKill)
-            pMob->TakeDamage((int)pPC, pMob->GetMaxHP(), 0, 1, 0);
+            pMob->TakeDamage((INT_PTR)pPC, pMob->GetMaxHP(), 0, 1, 0);
     }
     const char* pszCodeName = pMob->GetCodeName() ? pMob->GetCodeName() : NULL;
     WriteResult(pAck, 1, wCommand);
@@ -417,7 +417,7 @@ BOOL GMMoveToNPC(CMsg* pMsg, CMsg* pAck, CGObjPC* pPC, WORD wCommand, BOOL* pbAn
     }
     WORD wWorldID;
     DWORD dwRegion;
-    BYTE byRarity = pRefObj[0x89];
+    BYTE byRarity = ((const RefObjCommon*)pRefObj)->Rarity;
     if (byRarity == 3 || byRarity == 8)
     {
         CGObj* pNPC = GetSingleton_CGame()->FindObjectByCodeName(strCodeName);
@@ -476,7 +476,7 @@ BOOL GMMoveToNPC(CMsg* pMsg, CMsg* pAck, CGObjPC* pPC, WORD wCommand, BOOL* pbAn
     }
     // The world is not tested for NULL.
     CGameWorld* pWorld = GetSingleton_CGameWorldMgr()->FindWorld(wWorldID);
-    if (pWorld->GetRef()[0x20])
+    if (pWorld->GetRefRow()->Type)
     {
         WriteResult(pAck, 2, wCommand);
         return TRUE;
@@ -531,7 +531,7 @@ void GMQuestCommand(CGObjPC* pPC, CMsg* pMsg, CMsg* pAck, const GM_QUEST_COMMAND
 BOOL GMDropItem(CGObjPC* pPC, const BYTE* pRefObj, BYTE byCount, BYTE* pbyPlus, void* pRent,
                 BOOL bClampCount, int nClampLine)
 {
-    WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+    WORD wTypeID = ((const RefObjCommon*)pRefObj)->TypeID;
     BYTE byQuantity = byCount;
     *pbyPlus = 0;
     if (InstanceItem_IsTypeID(wTypeID, 1))
@@ -544,7 +544,7 @@ BOOL GMDropItem(CGObjPC* pPC, const BYTE* pRefObj, BYTE byCount, BYTE* pbyPlus, 
     }
     else
     {
-        BYTE byMaxStack = pRefObj[0x198];
+        BYTE byMaxStack = (BYTE)((const RefObjItem*)pRefObj)->MaxStack;
         if (byMaxStack < 1)
         {
             LogClamp(byMaxStack, nClampLine);
@@ -556,12 +556,12 @@ BOOL GMDropItem(CGObjPC* pPC, const BYTE* pRefObj, BYTE byCount, BYTE* pbyPlus, 
             byQuantity = 1;
             bClampCount = FALSE;
         }
-        if (bClampCount && byQuantity >= pRefObj[0x198])
-            byQuantity = pRefObj[0x198];
+        if (bClampCount && byQuantity >= (BYTE)((const RefObjItem*)pRefObj)->MaxStack)
+            byQuantity = (BYTE)((const RefObjItem*)pRefObj)->MaxStack;
     }
-    const char* pszCodeName = ((const std::string*)(pRefObj + 0x10))->c_str();
-    return pPC->ForceDropItem((DWORD)pszCodeName, byQuantity, 0, (DWORD)pbyPlus, 0, 1, 0,
-                              (DWORD)pRent);
+    const char* pszCodeName = ((const RefObjCommon*)pRefObj)->CodeName128.c_str();
+    return pPC->ForceDropItem((DWORD_PTR)pszCodeName, byQuantity, 0, (DWORD_PTR)pbyPlus, 0, 1, 0,
+                              (DWORD_PTR)pRent);
 }
 
 const DWORD ED_JOB_VERSION = 100;
@@ -702,7 +702,7 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
             (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(dwRefItemID);
         if (pRefObj)
         {
-            WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+            WORD wTypeID = ((const RefObjCommon*)pRefObj)->TypeID;
             if (RefObj_TypeIdIsClass0C(wTypeID))
             {
                 BYTE byPlus;
@@ -712,7 +712,7 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         WriteResult(pAck, 1, wCommand);
         if (pRefObj)
             GMFormat(szLog, GM_LOG_SIZE, "DropItem: [%d of %s]", byCount,
-                     ((const std::string*)(pRefObj + 0x10))->c_str());
+                     ((const RefObjCommon*)pRefObj)->CodeName128.c_str());
         break;
     }
     case 8:
@@ -923,7 +923,7 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         if (pMsg->ReadForwardOnly<BYTE>())
             pMob->SetLifeState(3, 0xFF, 0.0f);
         else
-            pMob->TakeDamage((int)this, pMob->GetMaxHP(), 0, 1, 0);
+            pMob->TakeDamage((INT_PTR)this, pMob->GetMaxHP(), 0, 1, 0);
         GMFormat(szLog, GM_LOG_SIZE, "KillMob: [%s]", strCodeName.c_str());
         break;
     }
@@ -1007,7 +1007,7 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         }
         const BYTE* pRefObj =
             (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(*pRent);
-        if (!pRefObj || !RefObj_TypeIdIsClass0C(*(const WORD*)(pRefObj + 0x80)))
+        if (!pRefObj || !RefObj_TypeIdIsClass0C(((const RefObjCommon*)pRefObj)->TypeID))
         {
             WriteResult(pAck, 2, wCommand);
             break;
@@ -1020,7 +1020,7 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         }
         WriteResult(pAck, 1, wCommand);
         GMFormat(szLog, GM_LOG_SIZE, "DropRentItem: [%s] [RentCode:%s]",
-                 ((const std::string*)(pRefObj + 0x10))->c_str(), strRentCode.c_str());
+                 ((const RefObjCommon*)pRefObj)->CodeName128.c_str(), strRentCode.c_str());
         break;
     }
     case 42:

@@ -62,7 +62,7 @@ int CRegion::Activate(const WORD* pwWorldLayer)
     return 0;
 }
 
-DWORD CRegion::CollectBlocks(const DWORD* /*pdwWorldLayer*/, const GOBJ_PLACE* /*pPlace*/,
+DWORD_PTR CRegion::CollectBlocks(const DWORD* /*pdwWorldLayer*/, const GOBJ_PLACE* /*pPlace*/,
                              float /*fRadius*/, MsgBlockVector* /*pOut*/)
 {
     // An empty function: eax stays what the caller loaded (0 here).

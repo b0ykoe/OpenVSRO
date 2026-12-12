@@ -35,7 +35,7 @@ public:
     virtual ~CWhisperManager() {}                                           // 0
 
     // sub_435690 (manager in eax, owner in ecx, value in edx): 0.
-    int Init(CGObjPC* pOwner, DWORD dwValue)
+    int Init(CGObjPC* pOwner, DWORD_PTR dwValue)
     {
         m_pOwner = pOwner;
         m_dw10 = dwValue;
@@ -66,7 +66,7 @@ public:
 
 public:
     NameSet         m_setName;      // +04
-    DWORD           m_dw10;         // +10
+    DWORD_PTR       m_dw10;         // +10
     CGObjPC*        m_pOwner;       // +14
 };
 

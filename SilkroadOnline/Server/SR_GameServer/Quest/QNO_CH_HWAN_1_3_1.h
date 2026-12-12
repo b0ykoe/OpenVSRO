@@ -19,7 +19,7 @@ public:
     }
 
     // 29 (sub_8F45A0, template Q012; one body for both quests).
-    virtual int OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther); // 29
 
     // The texts of the quest (QNO_CH_HWAN_1_3_1.cpp).
     static const sQHwan131Text s_Text;

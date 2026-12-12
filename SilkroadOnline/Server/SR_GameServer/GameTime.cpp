@@ -85,17 +85,17 @@ typedef std::multimap<std::string, const BYTE*> RefParamMap;
 
 inline const std::string& RefParam_Name(const BYTE* pParam)
 {
-    return *(const std::string*)(pParam + 0x20);
+    return ((const RefGameWorldConfig*)pParam)->ValueCodeName128;
 }
 
 inline const std::string& RefParam_Value(const BYTE* pParam)
 {
-    return *(const std::string*)(pParam + 0x3C);
+    return ((const RefGameWorldConfig*)pParam)->Value;
 }
 
 inline const std::string& RefParam_Type(const BYTE* pParam)
 {
-    return *(const std::string*)(pParam + 0x58);
+    return ((const RefGameWorldConfig*)pParam)->Type;
 }
 
 // CompareStringA(0x400, 0) == CSTR_EQUAL, the length of psz2 taken first.
@@ -180,7 +180,7 @@ DWORD CReferenceData::GetWorldRefID(WORD wWorldID)
     const BYTE* pWorld = FindWorld(wWorldID);
     if (!pWorld)
         return 0;
-    return *(const DWORD*)(pWorld + 8);
+    return (DWORD)((const RefTriggerBind*)pWorld)->ID2;
 }
 
 // sub_426690: the members in their order, then the three counters.
@@ -368,7 +368,7 @@ CGameTime::CGameTime()
 }
 
 // GetTickCount_wrap_3 (0x427660)
-BOOL CGameTime::Start()
+INT_PTR CGameTime::Start()
 {
     m_dwStartTick = GetTickCount();
     m_dwLastTick = 0;

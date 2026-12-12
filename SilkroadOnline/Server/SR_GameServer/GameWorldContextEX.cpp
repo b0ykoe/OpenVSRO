@@ -39,6 +39,7 @@
 #include <strsafe.h>
 #include "BSLib/DB/Database.h"
 #include "SR_GameServer/EventArg.h"
+#include "SR_GameServer/Region.h"
 
 // ---------------------------------------------------------------------------------------------
 // The lookups of the game world (CGame, g_pGame) and of the object factory
@@ -112,9 +113,9 @@ const unsigned int GOBJ_CHAR_INSTANCE_WORLD_TABLE = 0x1A;
 // sub_4840B0 (region in edi, buffer in esi): the region ID (+0x10 points to it, asserted).
 WORD* GameRegion_GetID(void* pRegion, WORD* pwRegionID)
 {
-    if (!*(const WORD* const*)((const BYTE*)pRegion + 0x10))
+    if (!(const WORD*)((const CRegion*)pRegion)->m_pRef)
         BSAssertFail();
-    *pwRegionID = **(const WORD* const*)((const BYTE*)pRegion + 0x10);
+    *pwRegionID = *(const WORD*)((const CRegion*)pRegion)->m_pRef;
     return pwRegionID;
 }
 

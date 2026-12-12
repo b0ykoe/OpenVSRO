@@ -41,16 +41,16 @@ public:
     }
 
     // 1 (CH vf01 0x8F61C0 / EU 0x8FDA40; player, item): the fetch item _04 used.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (CH 0x8F5810 / EU 0x8FD090): the talk of both NPCs.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 41 (CH 0x8F5F80 / EU 0x8FD800, group Q098; event 29): the bone general caught.
-    virtual int OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 41
+    virtual INT_PTR OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 41
     // 55 (CH 0x8F53E0 / EU 0x8FCC60): the configuration.
     virtual int SetupConfig();                                              // 55
     // 70 (sub_8F4770, one body for CQNO_CH_HWAN_1_3 and the 1_3_1 / 1_4_1 quests; C135: the
     // forwarder to CBasicQuest::UpdateHwanSpots in QHwan141.inl): the spots.
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
 
 protected:
     static const sQHwan141Text& Text()

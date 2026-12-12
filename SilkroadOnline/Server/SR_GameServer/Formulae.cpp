@@ -9,6 +9,7 @@
 #include "SR_GameServer/GObjExtern.h"
 #include "SR_GameServer/GObjPC.h"
 #include "SR_GameServer/GObjMob.h"               // CGObjMob::m_byRarity
+#include "SR_GameServer/Party.h"
 
 
 // 0xCC3F8C
@@ -906,7 +907,7 @@ float CFormulae::GetExpBonusRate(CGObjChar* pSource, CGObjChar* pReceiver) const
     if (GObj_Cast(pReceiver)->IsPC())
     {
         const BYTE* pObject = static_cast<CGObjPC*>(pReceiver)->GetParty();
-        if (pObject && (pObject[0x10] & 1))
+        if (pObject && (((const CParty*)pObject)->m_byType & 1))
         {
             int nDiff = nSource - nReceiver;
             if (pReceiver->m_pRecord->m_pRefObj->Country == 1)   // the larger bonus table
@@ -1070,7 +1071,7 @@ int CFormulae::CalcPCExp(CGObjChar* pA, CGObjChar* pB) const
     if (!pLevelData)
         return 0;
 
-    float fExp = (float)(double)*(const DWORD*)(pLevelData + 0x1C);
+    float fExp = (float)(double)(DWORD)((const RefLevelData*)pLevelData)->GUST_Mob_Exp;
     float fLevelRate = GetExpLevelRate(pB, pA);
     float fExpRate = static_cast<CGObjPC*>(pB)->m_fExpRate;
     float fBonus = GetExpBonusRate(pA, pB);
@@ -1101,7 +1102,7 @@ int CFormulae::CalcSkillExp(CGObjChar* pReceiver, CGObjChar* pSource, float fDam
     const BYTE* pLevelData = pRef->GetLevelData(GObj_Cast(pReceiver)->GetLevel());
     float fRate = (float)(pSource->vf359() * 100.0);
     float fResult = (float)((double)(DWORD)pSource->GetRefObjDword250() * fRate
-                            / (double)*(const DWORD*)(pLevelData + 0x1C)
+                            / (double)(DWORD)((const RefLevelData*)pLevelData)->GUST_Mob_Exp
                             * fDamage * fLevelRate * fSpRate * fBonus);
     if (!(fResult < 1.0))
         return (int)fResult;
@@ -1360,7 +1361,7 @@ int __stdcall CFormulae::SumLevelDataValue(BYTE byFrom, BYTE byTo, BOOL bFull)
             // address 0x10).
             const BYTE* pLevelData = pRef->GetLevelData(nLevel - 1);
             if (pLevelData)
-                nSum += *(const DWORD*)(pLevelData + 0x10);
+                nSum += (DWORD)((const RefLevelData*)pLevelData)->Exp_M;
             --nLevel;
         }
         while (nLevel > byTo);

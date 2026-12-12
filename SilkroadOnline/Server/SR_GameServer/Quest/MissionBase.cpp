@@ -65,7 +65,7 @@ static const std::vector<DWORD>* FindMobEventIDs(IGObj* pMonster)
         BSAssertFail();
         return NULL;
     }
-    const DWORD* pdwRefObjID = (const DWORD*)((const BYTE*)pRef + 8);
+    const DWORD* pdwRefObjID = (const DWORD*)&pRef->ID;
     if (!*pdwRefObjID)
     {
         BSAssertFail();
@@ -91,7 +91,7 @@ int CMissionBase::CheckMobEvents(sQuestMissionHead* pMission, IGObj* pPlayer, IG
         DWORD dwID = (*pvecID)[i];
         if (pPlayer->GetQuestStatus(dwID) == 8)
         {
-            sBasicQuestData* pData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(dwID);
+            sBasicQuestData* pData = (sBasicQuestData*)pPlayer->GetQuestData(dwID);
             pData->m_by08 = (pData->m_by08 == 2) ? 3 : 0;
             pPlayer->SaveQuestNow(dwID);
         }
@@ -114,7 +114,7 @@ int CMissionBase::CheckMobEventsPaid(sQuestMissionHead* pMission, IGObj* pPlayer
     {
         DWORD dwID = (*pvecID)[i];
         if (pPlayer->GetQuestStatus(dwID) == 8 &&
-            ((sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(dwID))->m_by08 == 3)
+            ((sBasicQuestData*)pPlayer->GetQuestData(dwID))->m_by08 == 3)
         {
             return 0;
         }

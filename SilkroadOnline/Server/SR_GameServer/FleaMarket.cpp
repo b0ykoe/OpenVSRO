@@ -103,8 +103,8 @@ BOOL IsSlot303Flag2(CGItem* pItem)
     void* pObject = pItem->GetCharData();
     if (!pObject)
         return FALSE;
-    BYTE* pBlock = *(BYTE**)((BYTE*)pObject + 4);
-    return pBlock && (pBlock[0x38] & 2);
+    const CInstanceCOS* pCOS = (const CInstanceCOS*)((const CharData*)pObject)->m_pRecord;
+    return pCOS && (pCOS->State & 2);
 }
 
 // The stream 0xCD3A80 is the game server's 0x18-byte CMsgStream (+14 the source, 0xCD3A94).

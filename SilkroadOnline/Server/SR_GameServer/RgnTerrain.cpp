@@ -1,4 +1,9 @@
 #include "SR_GameServer/RgnTerrain.h"
+#include "ServerCommon/RefDataObj.h"
+#include "NavMesh_new/MapLoader.h"
+#include "ServerCommon/ReferenceData.h"
+#include "NavMesh_new/RTNavMeshDungeon.h"
+#include "ServerCommon/InstanceRecords.h"
 
 #include <algorithm>
 
@@ -83,7 +88,7 @@ CMsgBlock* CRgnObject::FindBlock(GOBJ_PLACE place)
 {
     if (!(place.wRegionID & 0x8000))
         BSAssertFail();
-    int nCell = (int)((CRTNavCell*)(DWORD_PTR)place.dw00)->GetDungeonCellIndex(&place);
+    int nCell = (int)((CRTNavCell*)place.dw00)->GetDungeonCellIndex(&place);
     if (nCell < 0 || (UINT)nCell >= m_vecBlock.size())
         return NULL;
     return &m_vecBlock[nCell];
@@ -98,14 +103,14 @@ int CRgnObject::SendToLayer(WORD wLayerID, CMsg* pMsg)
     return 0;
 }
 
-DWORD CRgnObject::CollectBlocks(const DWORD* /*pdwWorldLayer*/, const GOBJ_PLACE* pPlace,
+DWORD_PTR CRgnObject::CollectBlocks(const DWORD* /*pdwWorldLayer*/, const GOBJ_PLACE* pPlace,
                                 float /*fRadius*/, MsgBlockVector* pOut)
 {
     if (!pPlace->dw00)
         BSAssertFail();
     if ((short)pPlace->wRegionID >= 0)
         BSAssertFail();
-    DWORD dwCell = ((CRTNavCell*)(DWORD_PTR)pPlace->dw00)->GetDungeonCellIndex(pPlace);
+    DWORD dwCell = ((CRTNavCell*)pPlace->dw00)->GetDungeonCellIndex(pPlace);
     if (dwCell & 0x80000000)
         return dwCell;
     DWORD dwCount = (DWORD)m_vecBlock.size();
@@ -163,7 +168,7 @@ int CRgnObject::LinkRegion(CRegion* pRegion)
     return pRegion->m_nType;
 }
 
-DWORD CRgnObject::LinkNeighbours(const WORD* pwWorldLayer)
+DWORD_PTR CRgnObject::LinkNeighbours(const WORD* pwWorldLayer)
 {
     if (!m_pRef || !m_pNav)
         BSAssertFail();
@@ -171,12 +176,12 @@ DWORD CRgnObject::LinkNeighbours(const WORD* pwWorldLayer)
     {
         if (!static_cast<IDungeon*>(m_pNav)->Slot08((int)i))
             continue;
-        const BYTE* pLink = (const BYTE*)static_cast<IDungeon*>(m_pNav)->GetBlockEnterPos(i);
+        const SDungeonEnterPos* pLink = static_cast<IDungeon*>(m_pNav)->GetBlockEnterPos(i);
         if (!pLink)
             continue;
         if (!g_pMap)
             BSAssertFail();
-        CRegion* pRegion = (CRegion*)CMap::FindRegion((DWORD*)pwWorldLayer, *(const WORD*)pLink);
+        CRegion* pRegion = (CRegion*)CMap::FindRegion((DWORD*)pwWorldLayer, pLink->wRegionID);
         if (pRegion)
             LinkRegion(pRegion);
         else if (*pwWorldLayer == 1)
@@ -206,24 +211,24 @@ void CRgnObject::BuildBlocks()
 
     for (std::vector<UINT>::iterator it = vecLinkedCell.begin(); it != vecLinkedCell.end(); ++it)
     {
-        const BYTE* pLink = (const BYTE*)static_cast<IDungeon*>(m_pNav)->GetBlockEnterPos(*it);
+        const SDungeonEnterPos* pLink = static_cast<IDungeon*>(m_pNav)->GetBlockEnterPos(*it);
         if (!pLink)
             continue;
         DWORD dwWorldLayer = 0x00010001;
         if (!g_pMap)
             BSAssertFail();
-        CRegion* pTerrain = (CRegion*)CMap::FindRegion(&dwWorldLayer, *(const WORD*)pLink);
+        CRegion* pTerrain = (CRegion*)CMap::FindRegion(&dwWorldLayer, pLink->wRegionID);
         // A missing region is used after the assert like in the original.
         if (!pTerrain || pTerrain->m_nType)
             BSAssertFail();
         GOBJ_PLACE place;
         place.dw00 = 0;
         place.dw04 = 0;
-        place.wRegionID = *(const WORD*)pLink;
+        place.wRegionID = pLink->wRegionID;
         place.w0A = 0;          // the original leaves the stack's high WORD here
-        place.x = *(const float*)(pLink + 8);
-        place.y = *(const float*)(pLink + 12);
-        place.z = *(const float*)(pLink + 16);
+        place.x = pLink->vPos.x;
+        place.y = pLink->vPos.y;
+        place.z = pLink->vPos.z;
         CMsgBlockTerrain* pTerrainBlock = static_cast<CMsgBlockTerrain*>(
             pTerrain->FindBlock(place));
         if (!pTerrainBlock)
@@ -262,16 +267,15 @@ BOOL CRegion::CreateRefNPCs(WORD wWorldLayer)
         return FALSE;
 
     // The spawn entries of the reference region (+0x90; each entry +8 the ID of the record).
-    const std::vector<const BYTE*>& vecSpawn =
-        *(const std::vector<const BYTE*>*)((const BYTE*)m_pRef + 0x90);
+    const std::vector<RefObjCommon*>& vecSpawn = m_pRef->vecStruct;
     for (UINT i = 0; i < vecSpawn.size(); ++i)
     {
-        const BYTE* pSpawn = vecSpawn[i];
+        const RefObjCommon* pSpawn = vecSpawn[i];
         if (!pSpawn)
             BSAssertFail();
         CDBRecord* pRecord = ((CDBTable*)pTable)->CreateRecord();
-        DWORD dwID = *(const DWORD*)(pSpawn + 8);
-        *(DWORD*)((BYTE*)pRecord + 0x20) = dwID;
+        DWORD dwID = (DWORD)pSpawn->ID;
+        static_cast<CInstanceStruct*>(pRecord)->m_nRefObjID = (int)dwID;
         if (!dwID)
             BSAssertFail();
         if (wWorldLayer == 0xFFFF)
@@ -285,20 +289,19 @@ BOOL CRegion::CreateRefNPCs(WORD wWorldLayer)
 
         // The position block +0xD8 of the NPC's reference object: +0 the region (through a
         // pointer), +4 the angle in degrees, +6 / +8 / +A x, y, z.
-        const BYTE* pRefObj = *(const BYTE* const*)((const BYTE*)pNPC->m_pRecord + 0x18);
-        const BYTE* pPos = pRefObj + 0xD8;
+        const RefObjCommon* pPos = ((const CInstanceObj*)pNPC->m_pRecord)->m_pRefObj;
         if (pPos == NULL)
             BSAssertFail();
         GOBJ_PLACE place;
         place.dw00 = 0;
         place.dw04 = 0;
-        place.wRegionID = **(const WORD* const*)pPos;
+        place.wRegionID = *(const WORD*)pPos->pRegion;
         place.w0A = 0;          // the original leaves the stack's high WORD here
 
-        place.x = (float)*(const short*)(pPos + 6);
-        place.y = (float)*(const short*)(pPos + 8);
-        place.z = (float)*(const short*)(pPos + 10);
-        float fAngle = (float)((double)*(const WORD*)(pPos + 4) * 0.01745329238474369);
+        place.x = (float)(short)pPos->OffsetX;
+        place.y = (float)(short)pPos->OffsetY;
+        place.z = (float)(short)pPos->OffsetZ;
+        float fAngle = (float)((double)(WORD)pPos->Dir * 0.01745329238474369);
         if (!pNPC->EnterWorld(wWorldLayer, place, place, fAngle, 1))
         {
             if (!g_pGame)
@@ -402,7 +405,7 @@ int CRgnTerrain::SendToLayer(WORD wLayerID, CMsg* pMsg)
     return 0;
 }
 
-DWORD CRgnTerrain::CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
+DWORD_PTR CRgnTerrain::CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
                                  float fRadius, MsgBlockVector* pOut)
 {
     if (fRadius < 1.0f)
@@ -518,22 +521,22 @@ int CRgnTerrain::LinkRegion(CRegion* pRegion)
     return (int)m_vecLinked.size();
 }
 
-DWORD CRgnTerrain::LinkNeighbours(const WORD* pwWorldLayer)
+DWORD_PTR CRgnTerrain::LinkNeighbours(const WORD* pwWorldLayer)
 {
     // The result is what the last entry leaves in eax: the reference region for an empty one,
     // else the link's, the log's or the missing region's (NULL) value.
-    DWORD dwResult = 0;
+    DWORD_PTR dwResult = 0;
     for (int i = 0; i < 10; ++i)
     {
         const RefRegionRow* pRef = m_pRef;
-        dwResult = (DWORD)(DWORD_PTR)pRef;
+        dwResult = (DWORD_PTR)pRef;
         const RefRegionRow* pLinked = pRef->apLinkedRegion[i];
         if (!pLinked)
             continue;
         if (!g_pMap)
             BSAssertFail();
         CRegion* pRegion = (CRegion*)CMap::FindRegion((DWORD*)pwWorldLayer, pLinked->wRegionID);
-        dwResult = (DWORD)(DWORD_PTR)pRegion;
+        dwResult = (DWORD_PTR)pRegion;
         if (pRegion)
         {
             dwResult = (DWORD)LinkRegion(pRegion);

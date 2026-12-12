@@ -106,28 +106,28 @@ int CQNO_EU_HWAN_2_5::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_WITCH"));
     m_dw484 = 2;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_HWAN_2_5";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_HWAN_2_5";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_CH_CHARGHOST_02";
+    pKill->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_CH_CHARGHOST_02";
     pKill->m_dw149 = 1;
     m_vecMission.push_back(pKill);
     sQuestMission4* pBring = new sQuestMission4;
-    pBring->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pBring->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pBring->m_dw04 = m_dwID;
     pBring->m_by08 = 1;
     pBring->m_dw09 = QUEST_MISSION_GATHER_FROM_NPC;
-    pBring->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_HWAN_2_5";
+    pBring->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_HWAN_2_5";
     pBring->m_adw19[0] = 1;
-    pBring->m_dw15 = (DWORD)(DWORD_PTR)"NPC_EU_WITCH";
-    pBring->m_adw45[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_EU_HWAN_2_5_01";
+    pBring->m_dw15 = (DWORD_PTR)"NPC_EU_WITCH";
+    pBring->m_adw45[0] = (DWORD_PTR)"ITEM_QNO_EU_HWAN_2_5_01";
     pBring->m_adw19[1] = 1;
     pBring->m_dw6D = 0;
     m_vecMission.push_back(pBring);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_WITCH_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_WITCH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_HWAN_2_5_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_HWAN_2_5_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_HWAN_2_5_05";
@@ -140,7 +140,7 @@ int CQNO_EU_HWAN_2_5::SetupConfig()
 
 // vf22 (0x90ACD0, group Q028): one _01 given at the accept; the "cannot" text is the literal
 // "_03" with the answer "_04"; the pay removes ITEM_QNO_CH_HWAN_2_5_02 (the CH item, as the binary).
-int CQNO_EU_HWAN_2_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_EU_HWAN_2_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     return QuestScript::HwanItemTalk(this, pNPC, nKind, pPlayer, "ITEM_QNO_EU_HWAN_2_5_01", 1,
                                      "SN_TALK_QNO_EU_HWAN_2_5_04", "SN_TALK_QNO_EU_HWAN_2_5_03",
@@ -148,7 +148,7 @@ int CQNO_EU_HWAN_2_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
 }
 
 // sub_8F7E70 (slot 24, folded).
-int CQNO_EU_HWAN_2_5::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
+INT_PTR CQNO_EU_HWAN_2_5::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
 {
     return QuestScript::HwanKillMissions(this, pPlayer, nEvent, nKind, pMob);
 }
@@ -167,13 +167,14 @@ int CQNO_EU_HWAN_2_5::EnterInstance(IGObj* pPlayer)
 }
 
 // sub_90B300 (this .obj) (slot 32, folded).
-int CQNO_EU_HWAN_2_5::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
+INT_PTR CQNO_EU_HWAN_2_5::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
+                                    IGObj* /*pOther*/)
 {
     return QuestScript::CountDownInWorld(this, pPlayer);
 }
 
 // sub_8E3FB0 (slot 43, folded).
-int CQNO_EU_HWAN_2_5::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
+INT_PTR CQNO_EU_HWAN_2_5::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
 {
     return QuestScript::KeepEvent26Value(this, pPlayer, pOther);
 }

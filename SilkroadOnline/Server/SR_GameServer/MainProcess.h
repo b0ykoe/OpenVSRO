@@ -54,7 +54,7 @@ enum
 };
 
 #define GS_MSG_HANDLER(name) \
-    void name(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext, \
+    void name(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext, \
               ServerFramework::CMassiveMsg* pMassive)
 
 class CMainProcess;
@@ -80,11 +80,11 @@ public:
 
     // vf03 (0x402870): the message loop; after every round the game world pass while this
     // server is up (state 4 or 5).
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
     // vf06 (0x402a20)
     virtual void InitMsgHandlers();                                             // 6
     // vf09 (0x402c20): every other packet goes to the game.
-    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                 ServerFramework::CMassiveMsg* pMassive);        // 9
     // vf41 (0x402c50), vf42 (0x402c70), vf43 (0x402af0)
     // sub_416E90 (Game.cpp)

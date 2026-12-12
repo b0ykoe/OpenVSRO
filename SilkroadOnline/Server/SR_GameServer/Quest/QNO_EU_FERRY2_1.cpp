@@ -32,19 +32,19 @@ int CQNO_EU_FERRY2_1::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_FERRY2"));
     m_dw484 = 1;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 50.0f;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
     pGather->m_nMonsterCount = 1;
     pGather->m_nItemNeed = 1;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_EU_FERRY2";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_FERRY2_1";
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_01_CRAB_CLON";
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_EU_FERRY2_1_01";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_EU_FERRY2";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_FERRY2_1";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_01_CRAB_CLON";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_EU_FERRY2_1_01";
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_FERRY2_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_FERRY2_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_FERRY2_1_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_FERRY2_1_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_FERRY2_1_03";
@@ -69,7 +69,7 @@ int CQNO_EU_FERRY2_1::SetupConfig()
 // stays; 4 closes, updates the spots, sends COMMON_END, then closes and updates again; another
 // page (and a failed pay) closes and updates. The binary returns void: eax is the last call's
 // result here.
-int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;   // eax not set
@@ -101,9 +101,9 @@ int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
             pData->m_byPayStep = 1;
             pPlayer->SaveQuestNow(m_dwID);
             DWORD dwSlot;
-            if (pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+            if (pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwSlot))
             {
-                int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward,
+                int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
                                                         m_adwNPCHandler01[0]);
                 pMenu->m_dwPage = 3;
                 return nResult;
@@ -115,7 +115,7 @@ int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;       // eax: the status (its low byte)
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward,
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
                                          m_adwNPCHandler01[0]);
     }
     if (nKind == 1)
@@ -175,7 +175,7 @@ int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
                                               : "ITEM_QNO_EU_FERRY2_1_03";
         DWORD dwResult = 0;
         const char* pszExit = "SN_TALK_COMMON_EXIT";
-        int nResult = pPlayer->AddItem_EXT(0, pszItem, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
+        INT_PTR nResult = pPlayer->AddItem_EXT(0, pszItem, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
         if ((WORD)dwResult == 1)
         {
             pMenu->m_dwPage = 2;
@@ -190,7 +190,7 @@ int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
     case 4:
         pPlayer->TerminateMenu();
         UpdateSpots(pPlayer, pNPC);
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
         break;
     default:
         break;
@@ -200,7 +200,7 @@ int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
 }
 
 // sub_8B73B0 (slot 24, folded with CQNO_EU_GENERAL_2).
-int CQNO_EU_FERRY2_1::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
+INT_PTR CQNO_EU_FERRY2_1::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
 {
     return QuestScript::PartyGatherMissions(this, pPlayer, nEvent, nKind, pMob);
 }

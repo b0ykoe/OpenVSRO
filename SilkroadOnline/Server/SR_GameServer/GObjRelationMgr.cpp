@@ -239,18 +239,18 @@ const BYTE* CReferenceData::FindNearestStruct(const WORD* pRegion)
     RefByIDMap& map = reinterpret_cast<RefByIDMap&>(m_mapTeleport);
     float fBest = REGION_FAR_DISTANCE;
     const BYTE* pBest = NULL;
-    unsigned int nCount = map.size();
+    unsigned int nCount = (unsigned int)map.size();
     RefByIDMap::iterator it = map.begin();
     for (unsigned int i = 0; i < nCount; ++i, ++it)
     {
         const BYTE* pEntry = it->second;
-        const WORD* pEntryRegion = *(const WORD* const*)(pEntry + 0x20);
+        const WORD* pEntryRegion = (const WORD*)((const RefTeleportRow*)pEntry)->pGenRegion;
         if (!pEntryRegion || !*pEntryRegion)
             continue;
-        const BYTE* pRefObj = *(const BYTE* const*)(pEntry + 0x30);
+        const BYTE* pRefObj = (const BYTE*)((const RefTeleportRow*)pEntry)->pAssocRefObj;
         if (!pRefObj)
             continue;
-        WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+        WORD wTypeID = ((const RefObjCommon*)pRefObj)->TypeID;
         if ((wTypeID & 2) != 0 || (wTypeID & 0x1C) != 0x10)
             continue;
         WORD wEntryRegion = *pEntryRegion;
@@ -301,7 +301,7 @@ CChunkAllocatorST<CGObjRelation> CGObjRelation::s_Pool(NULL, 0, 500, "CGObjRelat
 void CGObjRelation::Detach(DWORD dwArg)
 {
     if (m_pPublisher && m_pPublisher->m_pOwner)
-        m_pPublisher->m_pOwner->OnRelationDetached((DWORD)m_pOwner, dwArg);
+        m_pPublisher->m_pOwner->OnRelationDetached((DWORD_PTR)m_pOwner, dwArg);
     CObserver::Detach(dwArg);
 }
 

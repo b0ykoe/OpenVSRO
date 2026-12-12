@@ -12,9 +12,10 @@ class __declspec(novtable) IQuest
 {
 public:
     virtual int Slot00(DWORD dwArg1, DWORD dwArg2) = 0;                     // 0
-    virtual int CheckRaise(DWORD dwArg1, DWORD dwArg2) = 0;                 // 1
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer) = 0; // 2
-    virtual int OnAccepted(CGObjPC* pPC) = 0;                               // 3
+    virtual int CheckRaise(DWORD_PTR dwArg1, DWORD_PTR dwArg2) = 0;                 // 1
+    virtual INT_PTR RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer) =
+        0;  // 2
+    virtual INT_PTR OnAccepted(CGObjPC* pPC) = 0;                               // 3
     virtual int Slot04() = 0;                                               // 4
     virtual const char* GetName() = 0;                                      // 5
     virtual DWORD GetID() = 0;                                              // 6

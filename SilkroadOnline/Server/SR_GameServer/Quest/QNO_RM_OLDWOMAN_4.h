@@ -16,7 +16,7 @@ struct sQuestMission6;
 // CMissionDialog::OnEvent01 without the NPC list and the reward window of the last page).
 BASIC_QUEST_CLASS_BEGIN(CQNO_RM_OLDWOMAN_4)
     // 22 (vf22 0x89F470): the talk of the four NPCs.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 36 (nullsub_6 0x92F270, ret 0x10): eax is not set; 0 here.
     virtual int OnEvent20(IGObj* /*pObj*/, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/) // 36
     {

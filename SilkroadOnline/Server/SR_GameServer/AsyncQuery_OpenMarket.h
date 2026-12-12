@@ -64,7 +64,7 @@ public:
     // COpenMarketMgr::PostAsyncQeury sub_47B230): the owner task, the kind, the CharID, then
     // the fill of the kind. FALSE without the player (not asserted), for an unknown kind
     // (asserted) or when the fill fails.
-    BOOL Init(GoodsList* pGoods, int nKind, DWORD dwCharID, DWORD dwArg);
+    BOOL Init(GoodsList* pGoods, int nKind, DWORD dwCharID, DWORD_PTR dwArg);
 
 private:
     // The fills (the goods in edx / ecx, the job in ecx / pushed). Each appends the goods to
@@ -91,7 +91,7 @@ private:
     // sub_453E60 (job in ecx; goods, argument): the select of the group of the only goods
     // (with its item class when set) into m_listQuery; the goods are released (all of them,
     // FALSE, when there is more than one or the statement does not fit).
-    BOOL FillSearch(GoodsList* pGoods, DWORD dwArg);
+    BOOL FillSearch(GoodsList* pGoods, DWORD_PTR dwArg);
     // sub_454070 (player in ecx, job pushed): the clause of the player's own goods.
     BOOL FillSelect(CGObjPC* pPC);
     // sub_4541D0 (__stdcall): the only goods into m_listGoods; FALSE for none or several.
@@ -134,7 +134,7 @@ public:
     DWORD           m_dw2C;         // +2C not set by this part
     __int64         m_nResult;      // +30 the return value of a failed purchase
     StringList      m_listQuery;    // +38
-    DWORD           m_dwSearchArg;  // +44 the argument of kind 4
+    DWORD_PTR       m_dwSearchArg;  // +44 the argument of kind 4
     BYTE            m_bySelectArg;  // +48 the argument of kind 7
     DWORD           m_dwCharID;     // +4C the player
     GoodsList       m_listGoods;    // +50 the goods of the statements (not owned)

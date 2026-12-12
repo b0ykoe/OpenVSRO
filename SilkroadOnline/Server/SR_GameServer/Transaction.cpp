@@ -636,8 +636,8 @@ void CLogBuilder::LogSchedule(std::string str08, DWORD dw24, std::string str28, 
 // ---------------------------------------------------------------------------------------------
 // Char logs
 
-void CLogBuilder::LogChar(const char* pszDesc, CGObjPC* pPC, BYTE byOperation, DWORD dw10,
-                          DWORD dw14)
+void CLogBuilder::LogChar(const char* pszDesc, CGObjPC* pPC, BYTE byOperation, DWORD_PTR dw10,
+                          DWORD_PTR dw14)
 {
     if (!pPC)
         return;
@@ -650,15 +650,16 @@ void CLogBuilder::LogChar(const char* pszDesc, CGObjPC* pPC, BYTE byOperation, D
     PostCharLog(&log);
 }
 
-void CLogBuilder::LogCharByID(const char* pszDesc, DWORD dwCharID, BYTE byOperation, DWORD dw10,
-                              DWORD dw14)
+void CLogBuilder::LogCharByID(const char* pszDesc, DWORD_PTR dwCharID, BYTE byOperation,
+                              DWORD_PTR dw10,
+                              DWORD_PTR dw14)
 {
     if (!dwCharID)
         return;
     _LogChar log;
     log.m_byOperation = byOperation;
     log.m_dwData1 = dw10;
-    log.m_dwCharID = dwCharID;
+    log.m_dwCharID = (DWORD)dwCharID;
     log.m_dwData2 = dw14;
     FillCharLog(&log, pszDesc, NULL);
     PostCharLog(&log);
@@ -716,7 +717,7 @@ void CLogBuilder::FillCharLog(_LogChar* pLog, const char* pszDesc, CGObjPC* pPC)
     case 20:
     case 101:
     {
-        CGObjChar* pObj = CGame::FindObjectByID(pLog->m_dwData1);
+        CGObjChar* pObj = CGame::FindObjectByID((DWORD)pLog->m_dwData1);
         if (!pObj || !GObj_Cast((CGObj*)pObj)->IsChar())
         {
             pLog->m_strDesc = "By Unknown Object";
@@ -760,7 +761,7 @@ void CLogBuilder::FillCharLog(_LogChar* pLog, const char* pszDesc, CGObjPC* pPC)
         if (pLog->m_dwData1 == 3 && pLog->m_dwData2)
         {
             pLog->m_strDesc = "Unknown(^^;)";
-            CGObjChar* pObj = CGame::FindObjectByID(pLog->m_dwData2);
+            CGObjChar* pObj = CGame::FindObjectByID((DWORD)pLog->m_dwData2);
             if (pObj)
                 pLog->m_strDesc = ((CGObj*)pObj)->GetName();
         }
@@ -918,7 +919,7 @@ void CLogBuilder::FillCharLog(_LogChar* pLog, const char* pszDesc, CGObjPC* pPC)
     {
         // A pet (+14, the object) was killed by the object +10; both values are cleared.
         CGObjChar* pPet = (CGObjChar*)pLog->m_dwData2;
-        CGObjChar* pKiller = CGame::FindObjectByID(pLog->m_dwData1);
+        CGObjChar* pKiller = CGame::FindObjectByID((DWORD)pLog->m_dwData1);
         pLog->m_dwData2 = 0;
         pLog->m_dwData1 = 0;
         if (!pPet || GObj_Cast(pPet)->IsSilkPet() == 1)
@@ -1090,7 +1091,7 @@ void CLogBuilder::LogStorageUpdate(STORAGE_UPDATE* pUpdate)
     log.m_dw64 = (int)(short)pUpdate->m_wCount;
     log.m_n68 = pUpdate->m_List.anValue[0];
     log.m_n70 = *(const __int64*)&pUpdate->m_adwParam[4];
-    log.m_dwData = (DWORD)(DWORD_PTR)pUpdate;
+    log.m_dwData = (DWORD_PTR)pUpdate;
     log.m_dw78 = pUpdate->m_by08;
     log.m_dwSerialLow = (DWORD)pUpdate->m_nItemSerial;
     log.m_dwSerialHigh = (DWORD)(pUpdate->m_nItemSerial >> 32);
@@ -1100,7 +1101,8 @@ void CLogBuilder::LogStorageUpdate(STORAGE_UPDATE* pUpdate)
     try
     {
         bFilled = FillItemLog((CGItem*)pUpdate->m_adwParam[1], (const void*)pUpdate->m_adwParam[2],
-                              &log, (CGObjChar*)pPC, (CGObj*)pPC2, NULL, pUpdate->m_adwParam[3]);
+                              &log, (CGObjChar*)pPC, (CGObj*)pPC2, NULL,
+                                  (DWORD)pUpdate->m_adwParam[3]);
     }
     catch (...)
     {
@@ -1147,7 +1149,7 @@ void CLogBuilder::LogOpenMarketGoods(BYTE byOperation, CGObjPC* pPC, openmarket_
         dwCharID = pPC->GetCharID();
         break;
     }
-    log.m_dwCharID = dwCharID;
+    log.m_dwCharID = (DWORD)dwCharID;
     BOOL bFilled;
     try
     {
@@ -1169,7 +1171,7 @@ void CLogBuilder::LogOpenMarketGoods(BYTE byOperation, CGObjPC* pPC, openmarket_
 
 BOOL CGStorage::IsValid()
 {
-    return (DWORD)m_pOwner != 0 && m_nType != -1;
+    return (DWORD_PTR)m_pOwner != 0 && m_nType != -1;
 }
 
 void CLogBuilder::FillItemSerial(_LogItem* pLog, CGItem* pItem, CGItem* pFrom, CGItem* pTo,
@@ -1603,7 +1605,7 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
             if (pLog->m_dw78 == 8 && dwValue == 2)
             {
                 // The parameter is the token kind (low WORD) and the old count (high WORD).
-                DWORD dwToken = (DWORD)(DWORD_PTR)pParam;
+                DWORD_PTR dwToken = (DWORD_PTR)pParam;
                 WORD wKind = LOWORD(dwToken);
                 if (wKind >= 6 && wKind <= 10)
                 {
@@ -1800,7 +1802,7 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
     case 123:
         pLog->m_dwRefItemID = pLog->m_dw64;
         pLog->m_dwData = (DWORD)pLog->m_n68;
-        if (StringCchPrintfA(szText, sizeof(szText), "%d", (DWORD)(DWORD_PTR)pItem) != S_OK)
+        if (StringCchPrintfA(szText, sizeof(szText), "%d", (DWORD_PTR)pItem) != S_OK)
             return AssertFalse();
         break;
 
@@ -1883,13 +1885,13 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
             break;
         if (pFrom)
             pLog->m_dwRefItemID = GObj_Cast(pFrom)->GetRefObjID();
-        DWORD dwKind = (DWORD)(DWORD_PTR)pParam;
+        DWORD_PTR dwKind = (DWORD_PTR)pParam;
         pLog->m_dwData = dwKind;
         HRESULT hr;
         if (dwKind == 1)
         {
             const BYTE* pRef = ((CGObj*)pTo)->Field34_18();
-            DWORD dwMax = pRef ? *(const DWORD*)(pRef + 0x500) : 0;
+            DWORD dwMax = pRef ? (DWORD)((const RefObjItem*)pRef)->Params[19].Param : 0;
             hr = StringCchPrintfA(szText, sizeof(szText), "Remain hole :(%d/%d)",
                                   pTo->GetBindingOption1(), dwMax);
         }
@@ -1933,7 +1935,7 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
             return AssertFalse();
         pTo->GetText(8, &pLog->m_strDesc);
         pLog->m_dwRefItemID = GObj_Cast(pTo)->GetRefObjID();
-        pLog->m_dwData = (DWORD)(DWORD_PTR)pItem;
+        pLog->m_dwData = (DWORD_PTR)pItem;
         break;
 
     case 169:
@@ -1974,7 +1976,7 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
             dwPacked = MakeLong((WORD)GObj_Cast(pItem)->IsElixir(), 0);
         else
             dwPacked = MakeLong((WORD)GObj_Cast(pItem)->IsElixir(),
-                                (WORD)(*(const int*)(pRefObj + 0x2E0) / 1000));
+                                (WORD)(((const RefObjItem*)pRefObj)->Params[2].Param / 1000));
         if ((int)pLog->m_abyStorageOpFromTo[2] > (int)pLog->m_dw64)
             pLog->m_abyStorageOpFromTo[3] = (BYTE)(pLog->m_abyStorageOpFromTo[2] - (BYTE)pLog->m_dw64);
         else
@@ -2352,7 +2354,7 @@ void trs_wait_response::OnSuccess(CMsg* pMsg)
                 const CReferenceData::RefSkillMap& skills =
                     GetSingleton_CGameReferenceData()
                         ->m_mapSkill;
-                CReferenceData::RefSkillMap::const_iterator it = skills.find(m_dwParam4);
+                CReferenceData::RefSkillMap::const_iterator it = skills.find((DWORD)m_dwParam4);
                 const RefSkill* pSkill = it == skills.end() ? NULL : it->second;
                 if (pSkill)
                     pTarget->m_SkillBlock.UseSkill(pSkill, 0, 0);
@@ -2401,7 +2403,7 @@ int trs_wait_response::Request()
         break;
     case 2:
     case 3:
-        WriteBYTE(pMsg, m_dwParam1);
+        WriteBYTE(pMsg, (DWORD)m_dwParam1);
         break;
     case 4:
     case 8:
@@ -2426,7 +2428,7 @@ int trs_wait_response::Request()
     case 10:
     {
         std::string strName;
-        CGuild* pGuild = GetSingleton_CGuildManager()->FindGuild(m_dwSubjectID);
+        CGuild* pGuild = GetSingleton_CGuildManager()->FindGuild((DWORD)m_dwSubjectID);
         if (pGuild)
             pGuild->GetName(strName);
         *pMsg << strName.c_str();
@@ -2496,7 +2498,7 @@ void trs_sm_partyjob::OnSuccess(CMsg* pMsg)
     switch (m_byQueryType)
     {
     case 0:
-        *pMsg >> m_dwSubjectID;
+        pMsg->ReadDword(m_dwSubjectID);
         break;
     case 2:
         break;
@@ -2529,7 +2531,7 @@ int trs_sm_partyjob::Request()
     switch (m_byQueryType)
     {
     case 0:
-        WriteBYTE(pMsg, m_dwParam1);
+        WriteBYTE(pMsg, (DWORD)m_dwParam1);
         if (!m_dwParam2 || !m_dwParam3)
             BSAssertFail();
         if (!m_dwParam2)
@@ -2539,7 +2541,7 @@ int trs_sm_partyjob::Request()
         break;
     case 2:
     {
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         if (m_dwParam2 || m_dwParam3)
             BSAssertFail();
         CGObjPC* pPC = CGame::FindPCByJID(m_dwTarget);
@@ -2561,11 +2563,11 @@ int trs_sm_partyjob::Request()
         break;
     case 12:
         WriteDWORD(pMsg, m_dwRequester);
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         break;
     case 13:
         WriteDWORD(pMsg, m_dwRequester);
-        WriteBYTE(pMsg, m_dwParam1);
+        WriteBYTE(pMsg, (DWORD)m_dwParam1);
         break;
     default:
         BSAssertFail();
@@ -2664,7 +2666,7 @@ void trs_sm_trainingcampjob::OnSuccess(CMsg* pMsg)
     switch (m_byQueryType)
     {
     case 0:
-        *pMsg >> m_dwParam2;
+        pMsg->ReadDword(m_dwParam2);
         break;
     case 16:
         *pMsg >> m_RegInfo.m_dwID;
@@ -2695,26 +2697,26 @@ int trs_sm_trainingcampjob::Request()
         if (!m_dwParam1)
             BSAssertFail();
         WriteDWORD(pMsg, m_dwRequester);
-        WriteDWORD(pMsg, m_dwParam1);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
         break;
     case 1:
-        WriteDWORD(pMsg, m_dwSubjectID);
-        WriteDWORD(pMsg, m_dwParam1);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
         break;
     case 2:
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         WriteDWORD(pMsg, m_dwTarget);
         break;
     case 3:
     case 4:
-        WriteDWORD(pMsg, m_dwSubjectID);
-        WriteDWORD(pMsg, m_dwParam1);
-        WriteBYTE(pMsg, m_dwParam2);
-        WriteDWORD(pMsg, m_dwParam3);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
+        WriteBYTE(pMsg, (DWORD)m_dwParam2);
+        WriteDWORD(pMsg, (DWORD)m_dwParam3);
         break;
     case 7:
         // Two strings of the caller; the pointers are dropped after the request.
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         *pMsg << (const char*)m_dwParam1;
         *pMsg << (const char*)m_dwParam2;
         m_dwParam2 = 0;
@@ -2727,11 +2729,11 @@ int trs_sm_trainingcampjob::Request()
         break;
     case 18:
         WriteDWORD(pMsg, m_dwRequester);
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         break;
     case 19:
         WriteDWORD(pMsg, m_dwRequester);
-        WriteBYTE(pMsg, m_dwParam1);
+        WriteBYTE(pMsg, (DWORD)m_dwParam1);
         break;
     default:
         BSAssertFail();
@@ -2832,9 +2834,9 @@ void trs_sm_guildjob::OnFailure(WORD wError)
 void trs_sm_guildjob::OnSuccess(CMsg* pMsg)
 {
     if (m_byQueryType == 0)
-        *pMsg >> m_dwParam2;
+        pMsg->ReadDword(m_dwParam2);
     else if (m_byQueryType == 43)
-        *pMsg >> m_dwParam1;
+        pMsg->ReadDword(m_dwParam1);
     GetSingleton_CGuildManager()->OnJobResult(this);
 }
 
@@ -2848,36 +2850,36 @@ int trs_sm_guildjob::Request()
             BSAssertFail();
         WriteDWORD(pMsg, m_dwRequester);
         *pMsg << m_strName.c_str();
-        WriteDWORD(pMsg, m_dwParam1);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
         break;
     case 1:
     case 16:
     case 19:
     case 30:
-        WriteDWORD(pMsg, m_dwSubjectID);
-        WriteDWORD(pMsg, m_dwParam1);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
         break;
     case 2:
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         WriteDWORD(pMsg, m_dwTarget);
         break;
     case 3:
     case 36:
     case 43:
     case 46:
-        WriteDWORD(pMsg, m_dwSubjectID);
-        WriteDWORD(pMsg, m_dwParam1);
-        WriteBYTE(pMsg, m_dwParam2);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
+        WriteBYTE(pMsg, (DWORD)m_dwParam2);
         break;
     case 9:
     case 21:
     case 39:
     case 41:
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         break;
     case 10:
         // Two strings of the caller; the pointers are dropped after the request.
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         *pMsg << (const char*)m_dwParam1;
         *pMsg << (const char*)m_dwParam2;
         m_dwParam2 = 0;
@@ -2886,15 +2888,15 @@ int trs_sm_guildjob::Request()
     case 11:
     case 17:
     case 42:
-        WriteDWORD(pMsg, m_dwSubjectID);
-        WriteDWORD(pMsg, m_dwParam1);
-        WriteDWORD(pMsg, m_dwParam2);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
+        WriteDWORD(pMsg, (DWORD)m_dwParam2);
         break;
     case 20:
     {
         // The pairs of the vector of the caller (+34), at most 255.
         const GuildJobPairVector* pVec = (const GuildJobPairVector*)m_dwParam1;
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         if (pVec->size() > 0xFF)
             BSAssertFail();
         WriteBYTE(pMsg, (DWORD)pVec->size());
@@ -2906,26 +2908,26 @@ int trs_sm_guildjob::Request()
         break;
     }
     case 33:
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         *pMsg << (const char*)m_dwParam1;
         break;
     case 37:
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         WriteDWORD(pMsg, m_dwTarget);
         *pMsg << m_strText.c_str();
         break;
     case 38:
     case 40:
-        WriteDWORD(pMsg, m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
         pMsg->WriteBytes(m_abData, sizeof(m_abData));
         break;
     case 44:
-        WriteDWORD(pMsg, m_dwSubjectID);
-        WriteDWORD(pMsg, m_dwParam2);
+        WriteDWORD(pMsg, (DWORD)m_dwSubjectID);
+        WriteDWORD(pMsg, (DWORD)m_dwParam2);
         break;
     case 50:
-        WriteDWORD(pMsg, m_dwParam1);
-        WriteDWORD(pMsg, m_dwParam2);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
+        WriteDWORD(pMsg, (DWORD)m_dwParam2);
         m_WarData.Write(pMsg);
         break;
     default:
@@ -3027,11 +3029,11 @@ int trs_sm_messengerjob::Request()
     {
     case 2:
         WriteDWORD(pMsg, m_dwRequester);
-        WriteDWORD(pMsg, m_dwParam1);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
         break;
     case 3:
         WriteDWORD(pMsg, m_dwRequester);
-        WriteDWORD(pMsg, m_dwParam1);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
         *pMsg << m_strTo.c_str();
         *pMsg << m_strText.c_str();
         break;
@@ -3039,7 +3041,7 @@ int trs_sm_messengerjob::Request()
     {
         BYTE byCount = (BYTE)m_vecName.size();
         WriteDWORD(pMsg, m_dwRequester);
-        WriteDWORD(pMsg, m_dwParam1);
+        WriteDWORD(pMsg, (DWORD)m_dwParam1);
         pMsg->WriteBytes(&byCount, 1);
         for (size_t i = 0; i < m_vecName.size(); ++i)
             *pMsg << m_vecName.at(i).c_str();

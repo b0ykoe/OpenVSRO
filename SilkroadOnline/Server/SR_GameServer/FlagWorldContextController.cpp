@@ -13,8 +13,8 @@ int CFlagWorldContextController::Slot04(CGObjChar* pChar, DWORD dwArg1, DWORD dw
 }
 
 // CFlagWorldContextController::vf05
-int CFlagWorldContextController::CheckAttackable(CGObjChar* pChar, int nArg1, int nArg2,
-                                                 int nArg3)
+int CFlagWorldContextController::CheckAttackable(CGObjChar* pChar, INT_PTR nArg1, int nArg2,
+                                                 INT_PTR nArg3)
 {
     if (pChar->IsPC() == 1)
         return static_cast<CGObjPC*>(pChar)->vf406((DWORD)nArg1, (DWORD)nArg2, (DWORD)nArg3);
@@ -25,7 +25,7 @@ int CFlagWorldContextController::CheckAttackable(CGObjChar* pChar, int nArg1, in
 int CFlagWorldContextController::CanEnterJobMode(CGObjChar* pChar, DWORD dwKind,
                                                  WORD* pwResult)
 {
-    return static_cast<CGObjPC*>(pChar)->vf409(dwKind, (DWORD)pwResult);
+    return static_cast<CGObjPC*>(pChar)->vf409(dwKind, (DWORD_PTR)pwResult);
 }
 
 // CFlagWorldContextController::vf07
@@ -35,7 +35,7 @@ int CFlagWorldContextController::IsFreeForJobMode(CGObjChar* pChar)
 }
 
 // CFlagWorldContextController::vf08
-int CFlagWorldContextController::Slot08(CGObjChar* pChar, int nValue)
+int CFlagWorldContextController::Slot08(CGObjChar* pChar, INT_PTR nValue)
 {
     return static_cast<CGObjPC*>(pChar)->vf405((DWORD)nValue);
 }

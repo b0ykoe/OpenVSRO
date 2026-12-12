@@ -120,9 +120,10 @@ public:
     // monster with bNotify 1 is announced to the shard manager (0x7808: 0x300C, 0x0C05, the
     // reference ID, region, position). Two monsters are traced in the log. The new object, NULL
     // on failure.
-    void* SpawnMonster(GOBJ_PLACE* pPlace, DWORD dwWorldRegion, int nOwner, const BYTE* pRefObj,
-                       int nArg6, int nAI, float fAngle, float fRadius, BYTE byFlags, int nArg11,
-                       int nResultPtr, float f3, int bNotify);
+    void* SpawnMonster(GOBJ_PLACE* pPlace, DWORD dwWorldRegion, INT_PTR nOwner, const BYTE* pRefObj,
+                       INT_PTR nArg6, INT_PTR nAI, float fAngle, float fRadius, BYTE byFlags,
+                           INT_PTR nArg11,
+                       INT_PTR nResultPtr, float f3, int bNotify);
     // sub_5F7330 (CGObj::vf172): slot 14 (OnObjectEnter) of the world of the low WORD with the
     // high WORD as the layer; 2 without the world, else the slot's al.
     BYTE EnterInstanceWorld(DWORD dwWorldLayer, CGObj* pObj);
@@ -205,12 +206,12 @@ public:
     DWORD GetLayerUserCount(DWORD dwWorldLayer);
     // sub_5F7400 (world pushed; sub_5BDF90, sub_5BE1A0, sub_61F130 .. sub_61F260): slot 10 of
     // the game world with the world DWORD's address, the kind, the value and 0; its result.
-    int Sub5F7400(DWORD dwWorld, WORD wKind, DWORD dwValue);
+    INT_PTR Sub5F7400(DWORD dwWorld, WORD wKind, DWORD_PTR dwValue);
     // sub_5F8700 / sub_5F8740 (world / layer pushed; CSiegeFortress::CallWorldSlot33 / 34):
     // slot 33 / 34 of the game world; the first argument is the DWORD at the key's byte 2 (the
     // layer, the low WORD of dwArg1 above it). TRUE when the slot returned non-zero.
-    BOOL Sub5F8700(DWORD dwWorldLayer, DWORD dwArg1, DWORD dwArg2);
-    BOOL Sub5F8740(DWORD dwWorldLayer, DWORD dwArg1, DWORD dwArg2);
+    BOOL Sub5F8700(DWORD dwWorldLayer, DWORD dwArg1, DWORD_PTR dwArg2);
+    BOOL Sub5F8740(DWORD dwWorldLayer, DWORD dwArg1, DWORD_PTR dwArg2);
     // sub_5F8780 / sub_5F87B0 (world / layer pushed; CSiegeFortress::GiveExpToOwnerGuild /
     // ...Alliance): CGameWorld::GiveExpToGuildMembers / ...AllianceMembers in the layer.
     void GiveExpToGuildMembers(DWORD dwWorldLayer, DWORD dwGuildID, __int64 nMultiplier);

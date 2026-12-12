@@ -45,7 +45,7 @@ public:
     // 212 (0x52EDF0): CGObj's; the teleport flags of the reference object become available
     // interactions; linked.
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);
     virtual void FreeToPool(CGObj** ppObj);                 // 213 (0x52EB60)
     virtual void Release();                                 // 214 (0x52EDA0)
     virtual void SetID64(__int64 nID64) {}                  // 223 0x9371F0
@@ -57,7 +57,7 @@ public:
     // 298 (0x52F0E0): a changed value is sent (slot 305, kind 16), then CGObj's (its result);
     // an unchanged value returns slot 232's eax (the high bytes of the life state pointer and
     // the value).
-    virtual int vf298(BYTE byValue);
+    virtual INT_PTR vf298(BYTE byValue);
 
     // The slots of CGObjStruct
     // CGObjStruct::vf300 (0x52DAE0): the four values and the name.
@@ -142,7 +142,7 @@ public:
                             DWORD dwFlag);
     // 212 (0x52DD40): dwArg5 is the zone reference (asserted when NULL).
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);
     virtual void FreeToPool(CGObj** ppObj);                 // 213 (0x52DBC0)
     virtual void Release();                                 // 214 (0x52DD20)
     virtual int GetEventZoneID();                           // 233 (0x52DEB0)
@@ -150,7 +150,7 @@ public:
     virtual void WriteToStream(CByteStream* pStream, int nMode);
     // 306 (0x52DE60): 1 / 2 is slot 298 with 0 / 1 (another state is asserted); the result of
     // slot 298 or of the assert.
-    virtual int SetZoneState(int nState);
+    virtual INT_PTR SetZoneState(int nState);
     virtual int GetZoneState();                             // 307 (0x52DEA0)
 
     static CChunkAllocatorST<CGObjEventZone> s_Pool;        // 0xCD7D30

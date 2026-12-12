@@ -60,7 +60,7 @@ void CGItemContainer::Reset()
 }
 
 BOOL CGItemContainer::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                                 DWORD dwArg4, DWORD dwArg5)
+                                 DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     return CGItem::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5) != 0;
 }
@@ -283,7 +283,7 @@ void CGItemCOSSummoner::ReleaseCharData()
 // CGItemCOSSummoner::vf306 (0x493070): the use of the item by its owner (a player): *pnCount
 // becomes 1; 2 without a player owner, otherwise the result of slot 307 (0x183E when TypeID3 is
 // not 1, asserted).
-WORD CGItemCOSSummoner::DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3)
+WORD CGItemCOSSummoner::DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR nArg3)
 {
     if (*pnCount != 1)
         *pnCount = 1;
@@ -301,7 +301,7 @@ WORD CGItemCOSSummoner::DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3)
 // CGItemCOSSummoner::vf307 (0x493100): the checks of the summon and the summon by the owner.
 // Without an engaged COS (item Data 0) a new COS of the code name in the first parameter of the
 // reference item is summoned (slot 329), otherwise the COS of the character data (slot 330).
-void CGItemCOSSummoner::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD nArg3)
+void CGItemCOSSummoner::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR nArg3)
 {
     CGObjPC* pPC = (CGObjPC*)m_pOwner;
     CGObj* pOwner = GObj_Cast(pPC);

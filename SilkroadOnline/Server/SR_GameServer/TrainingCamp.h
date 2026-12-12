@@ -296,8 +296,8 @@ public:
     // player, 3 / 4: pArg the member, 7 leave), started in the overlapped job manager. 1 when
     // started; 0 for another type, a missing camp or member (logged) or a failed start (the
     // job's OnFailure(2)); the job is deleted then.
-    static int SendJobReq(BYTE byQueryType, CGObjPC* pPC, void* pArg, DWORD dwValue1,
-                          DWORD dwValue2, DWORD dwValue3);                  // 0x5DF5C0
+    static int SendJobReq(BYTE byQueryType, CGObjPC* pPC, void* pArg, DWORD_PTR dwValue1,
+                          DWORD_PTR dwValue2, DWORD dwValue3);                  // 0x5DF5C0
     // sub_5DF8B0 (target in eax, player in ecx, camp pushed; the camp invitation): the char log
     // (107, the target's name), then the question of query type 9 (the camp ID) to the target.
     // 1, 2 when the question was not posted.

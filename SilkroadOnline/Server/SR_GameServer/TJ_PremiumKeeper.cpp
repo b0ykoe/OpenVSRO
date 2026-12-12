@@ -194,7 +194,7 @@ void CTJ_PremiumKeeper::ReturnToPool()
 
 // CTJ_PremiumKeeper::vf12. The seconds behind are the ticket's time (days + 1 minus the seconds
 // of the day) beyond the time since Data1 within Params[0] + 86400 * (Data3 + 1) seconds.
-BOOL CTJ_PremiumKeeper::Start()
+INT_PTR CTJ_PremiumKeeper::Start()
 {
     ITimedJobCommonData* pRecord = GetRecord();
     const RefObjItem* pRef = FindTicketItem(pRecord->GetJobID());

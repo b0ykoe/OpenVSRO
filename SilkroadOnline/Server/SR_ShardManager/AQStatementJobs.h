@@ -55,7 +55,7 @@ public:
     // 0x481470: "Querying Statistics (<target>)".
     void BuildDescription();
     // AQ_Statistics_TriggerWriteRow (0x4813c0).
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
     // Before the first row: {BYTE 1, BYTE target}.
     void WriteRowHeader(ServerFramework::CMassiveMsg* pMsg);
 };
@@ -81,7 +81,7 @@ public:
     // 0x482a70: "Querying Trijob Ranking (<job>) (<kind>)".
     void BuildDescription();
     // AQ_TrijobRanking_TriggerWriteRow (0x4829b0).
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
     // Before the first row: {BYTE 1, BYTE job, BYTE kind}.
     void WriteRowHeader(ServerFramework::CMassiveMsg* pMsg);
 };
@@ -102,7 +102,7 @@ public:
     virtual bool ReadRequest(CMsg* pMsg, DWORD dwRelayID);              // 9 (0x483a10)
 
     // AQ_UserDataSelector_TriggerWriteRow (0x483e10).
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
     // Before the first row: {BYTE 1, BYTE target, WORD shard ID}.
     void WriteRowHeader(ServerFramework::CMassiveMsg* pMsg);
 };

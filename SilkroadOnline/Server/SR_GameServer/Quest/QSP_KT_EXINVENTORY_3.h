@@ -9,7 +9,7 @@
 // the reward costs 10000 gold.
 BASIC_QUEST_CLASS_BEGIN(CQSP_KT_EXINVENTORY_3)
     // 22 (vf22 0x8CF8F0): the talk (CBasicQuest::OnEvent01 without a script, with the gold).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD4D818; dynamic initializer sub_8CF5A0).

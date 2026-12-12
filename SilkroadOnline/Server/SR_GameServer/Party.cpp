@@ -163,7 +163,7 @@ void StartTeleport(CGObjPC* pPC, AJ_TELEPORT_POINT* pPoint, float fTimer)
 {
     pPC->SaveCurPosAsLastTelPosition();
     pPC->StopMove(pPC->GetMoveAngle(), 1);
-    ((CGObjChar*)pPC)->SetTeleportState((DWORD)pPoint, 1, 3, fTimer, AJ_TARGET_POINT);
+    ((CGObjChar*)pPC)->SetTeleportState((DWORD_PTR)pPoint, 1, 3, fTimer, AJ_TARGET_POINT);
 }
 
 const WORD MSG_TELEPORT_3833_ACK    = 0xB51C;
@@ -274,7 +274,7 @@ void __stdcall GameMsg_5BA170(CMsg* pMsg)
     }
 
     // The answer byte is read into the low byte of the DWORD that held the packet pointer.
-    DWORD dwAnswer = (DWORD)(UINT_PTR)pMsg;
+    DWORD dwAnswer = (DWORD)(DWORD_PTR)pMsg;
     DWORD dwWorldRegion = 0x10001;
     WORD wError = 2;
     DWORD dwJID;
@@ -351,7 +351,7 @@ BYTE sPartyMember::ReadInfo(CMsg* pMsg)
 // sub_5BAE20
 void sPartyMember::SetParty(CParty* pParty)
 {
-    m_dw00 = (DWORD)pParty;
+    m_dw00 = (DWORD_PTR)pParty;
     CGObjPC* pPC = CGame::FindPCByJID(m_Info.m_dwID);
     if (pPC)
         pPC->SetParty(pParty);
@@ -393,8 +393,8 @@ void CParty::CallMembersSlot419(DWORD dwArg1, DWORD dwArg2)
 void CParty::SendChat(const std::string& strText, const std::string& strName, void* pParty)
 {
     CMsg* pMsg = CPartyManager::NewShardMsg(7);
-    DWORD dwPartyID = *(DWORD*)((BYTE*)pParty + 8);
-    pMsg->WriteBytes(&dwPartyID, 4);
+    DWORD dwPartyID = ((const CParty*)pParty)->m_dwID;
+    pMsg->WriteDword(dwPartyID);
     *pMsg << strName.c_str();
     *pMsg << strText.c_str();
     CMainProcess::SendToShardManager(pMsg);
@@ -567,7 +567,7 @@ CPartyManager::~CPartyManager()
 // sub_5BACD0
 CParty* CPartyManager::FindParty(DWORD dwPartyID)
 {
-    PartyHashMap::iterator it = m_hashParty.find(dwPartyID);
+    PartyHashMap::iterator it = m_hashParty.find((DWORD)dwPartyID);
     if (it == m_hashParty.end())
         return NULL;
     return it->second;
@@ -785,7 +785,7 @@ void CParty::UpdateMemberInfo(CMsg* pMsg)
 // 0x200).
 void CPartyManager::DismissParty(DWORD dwPartyID, WORD wReason)
 {
-    PartyHashMap::iterator itParty = m_hashParty.find(dwPartyID);
+    PartyHashMap::iterator itParty = m_hashParty.find((DWORD)dwPartyID);
     if (itParty == m_hashParty.end())
         return;
     CParty* pParty = itParty->second;
@@ -1382,10 +1382,10 @@ void CParty::NotifyPickedItem(STORAGE_UPDATE* pUpdate)
     WORD wTypeID = (WORD)pUpdate->m_adwParam[2];
     CMsg* pMsg = GameMsg_Alloc(0x3068);
     pMsg->WriteBytes(&dwJID, 4);
-    pMsg->WriteBytes(&pUpdate->m_adwParam[1], 4);
+    pMsg->WriteDword(pUpdate->m_adwParam[1]);
     if (InstanceItem_IsTypeID_3_3_5_Not1(wTypeID))
     {
-        pMsg->WriteBytes(&pUpdate->m_adwParam[3], 4);
+        pMsg->WriteDword(pUpdate->m_adwParam[3]);
     }
     else if (InstanceItem_IsTypeID(wTypeID, 3))
     {
@@ -1471,7 +1471,7 @@ int CPartyManager::SendLeaveRequest(CParty* pParty, DWORD dwJID, BYTE byReason)
 {
     CMsg* pMsg = NewShardMsg(3);
     DWORD dwPartyID = pParty->m_dwID;
-    pMsg->WriteBytes(&dwPartyID, 4);
+    pMsg->WriteDword(dwPartyID);
     pMsg->WriteBytes(&dwJID, 4);
     pMsg->WriteBytes(&byReason, 1);
     return CMainProcess::SendToShardManager(pMsg);
@@ -1517,7 +1517,7 @@ void CPartyManager::RemoveMember(DWORD dwJID, CParty* pParty, BYTE byMode)
     {
         CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
         GOBJ_POSITION pos;
-        pWorldMgr->Sub5F7400(*(DWORD*)pPC->GetWorldID(&pos), 1, (DWORD)(DWORD_PTR)pPC);
+        pWorldMgr->Sub5F7400(*(DWORD*)pPC->GetWorldID(&pos), 1, (DWORD_PTR)pPC);
     }
 }
 
@@ -1588,10 +1588,10 @@ int CPartyManager::PostPartyJob(BYTE byKind, CGObjPC* pRequester, trs_wait_respo
     {
         sPartyMember* pMember = new sPartyMember;
         pMember->FillFromPC(pRequester);
-        pJob->m_dwParam2 = (DWORD)pMember;
+        pJob->m_dwParam2 = (DWORD_PTR)pMember;
         pMember = new sPartyMember;
         pMember->FillFromPC(pTarget);
-        pJob->m_dwParam3 = (DWORD)pMember;
+        pJob->m_dwParam3 = (DWORD_PTR)pMember;
         break;
     }
     case 2:
@@ -1804,7 +1804,7 @@ CMsg* NewMatchingAnswer(CGObjPC* pPC, WORD wOpcode)
 void SendMatchingAbort(trs_sm_partyjob* pJob)
 {
     CMsg* pMsg = CPartyManager::NewShardMsg(PARTY_SHARD_MATCHING_ABORT);
-    pMsg->WriteBytes(&pJob->m_dwSubjectID, 4);
+    pMsg->WriteDword(pJob->m_dwSubjectID);
     CMainProcess::SendToShardManager(pMsg);
 }
 
@@ -1877,9 +1877,9 @@ void sPartyMember::FillFromPC(CGObjPC* pPC)
 }
 
 // sub_5BB340
-int CParty::Init(DWORD dwID, BYTE byType, DWORD dwMasterJID)
+int CParty::Init(DWORD_PTR dwID, BYTE byType, DWORD dwMasterJID)
 {
-    m_dwID = dwID;
+    m_dwID = (DWORD)dwID;
     m_byType = byType;
     m_dwMasterJID = dwMasterJID;
     return 1;
@@ -1888,7 +1888,7 @@ int CParty::Init(DWORD dwID, BYTE byType, DWORD dwMasterJID)
 // sub_5BB360. The member allocation is not checked (a NULL member would be read into).
 int CParty::LoadFromMsg(CMsg* pMsg, DWORD dwID)
 {
-    m_dwID = dwID;
+    m_dwID = (DWORD)dwID;
     *pMsg >> m_dwMasterJID;
     *pMsg >> m_byType;
     int nCount = pMsg->ReadForwardOnly<BYTE>();
@@ -1909,7 +1909,7 @@ int CParty::LoadFromMsg(CMsg* pMsg, DWORD dwID)
 // sub_5BB460
 int CParty::LoadFromMatchingMsg(CMsg* pMsg, DWORD dwID)
 {
-    m_dwID = dwID;
+    m_dwID = (DWORD)dwID;
     *pMsg >> m_dwMasterJID;
     *pMsg >> m_byType;
     int nCount = pMsg->ReadForwardOnly<BYTE>();
@@ -2009,7 +2009,7 @@ void CParty::SendMemberInfoToShard(CGObjPC* pPC, BYTE byFlags)
     CMsg* pMsg = CPartyManager::NewShardMsg(PARTY_SHARD_MEMBER_INFO);
     DWORD dwJID = pPC->GetJID();
     DWORD dwPartyID = m_dwID;
-    pMsg->WriteBytes(&dwPartyID, 4);
+    pMsg->WriteDword(dwPartyID);
     pMsg->WriteBytes(&dwJID, 4);
     pMember->m_Info.Write(pMsg, byMask);
     CMainProcess::SendToShardManager(pMsg);
@@ -2056,8 +2056,8 @@ void CPartyManager::OnJobResult(trs_sm_partyjob* pJob)
 // sub_5BE710
 void CPartyManager::OnCreateJobResult(trs_sm_partyjob* pJob)
 {
-    DWORD dwPartyID = pJob->m_dwSubjectID;
-    if (!dwPartyID || m_hashParty.find(dwPartyID) != m_hashParty.end())
+    DWORD_PTR dwPartyID = pJob->m_dwSubjectID;
+    if (!dwPartyID || m_hashParty.find((DWORD)dwPartyID) != m_hashParty.end())
         BSAssertFail();
     CGObjPC* pRequester = CGame::FindPCByJID(pJob->m_dwRequester);
     CGObjPC* pTarget = CGame::FindPCByJID(pJob->m_dwTarget);
@@ -2082,7 +2082,7 @@ void CPartyManager::OnCreateJobResult(trs_sm_partyjob* pJob)
     }
     CMsg* pMsg = NewShardMsg(PARTY_SHARD_ABORT_CREATE);
     BYTE byOne = 1;
-    pMsg->WriteBytes(&dwPartyID, 4);
+    pMsg->WriteDword(dwPartyID);
     pMsg->WriteBytes(&pJob->m_dwRequester, 4);
     pMsg->WriteBytes(&byOne, 1);
     CMainProcess::SendToShardManager(pMsg);
@@ -2134,7 +2134,7 @@ void CPartyManager::OnMatchingDeleted(trs_sm_partyjob* pJob)
     if (!pPC)
         return;
     CMsg* pMsg = NewMatchingAnswer(pPC, 0xB06B);
-    pMsg->WriteBytes(&pJob->m_dwSubjectID, 4);
+    pMsg->WriteDword(pJob->m_dwSubjectID);
     pPC->SendMsgToPeer(pMsg);
     if (!pPC->m_pParty)
         GObj_Cast(pPC)->m_pLifeState[PC_STATE_PARTY] = 0;
@@ -2329,7 +2329,7 @@ WORD CPartyManager::SendMatchingJob(CMsg* pMsg, CGObjPC* pPC, BYTE byQueryType)
         }
         break;
     case 12:
-        *pMsg >> pJob->m_dwSubjectID;
+        pMsg->ReadDword(pJob->m_dwSubjectID);
         break;
     case 13:
         // The page byte is read into the query type parameter, as in the binary.

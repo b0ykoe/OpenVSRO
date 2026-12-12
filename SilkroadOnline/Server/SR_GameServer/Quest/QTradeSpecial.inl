@@ -31,36 +31,36 @@ int CQTradeSpecial<TQuest>::SetupConfig()
     m_vecNPC2.push_back(std::string(t.pszFirstNPC));
     m_dw484 = 2;
     sQuestMission3* pDeliver = new sQuestMission3;
-    pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDeliver->m_dw04 = m_dwID;
     pDeliver->m_by08 = 0;
     pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
-    pDeliver->m_dw15 = (DWORD)(DWORD_PTR)t.pszSecondNPC;
-    pDeliver->m_dw0D = (DWORD)(DWORD_PTR)t.apszContents[0];
+    pDeliver->m_dw15 = (DWORD_PTR)t.pszSecondNPC;
+    pDeliver->m_dw0D = (DWORD_PTR)t.apszContents[0];
     pDeliver->m_by19 = 1;
     pDeliver->m_adw1A[0] = 1;
-    pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)t.apszItem[0];
+    pDeliver->m_adw42[0] = (DWORD_PTR)t.apszItem[0];
     pDeliver->m_by6A = 1;
     pDeliver->m_adw6B[0] = 1;
-    pDeliver->m_adw93[0] = (DWORD)(DWORD_PTR)t.apszItem[1];
-    pDeliver->m_adwC0[0] = (DWORD)(DWORD_PTR)t.apszTalk[9];
-    pDeliver->m_adwC0[1] = (DWORD)(DWORD_PTR)t.apszTalk[10];
-    pDeliver->m_adwC0[2] = (DWORD)(DWORD_PTR)t.apszTalk[11];
+    pDeliver->m_adw93[0] = (DWORD_PTR)t.apszItem[1];
+    pDeliver->m_adwC0[0] = (DWORD_PTR)t.apszTalk[9];
+    pDeliver->m_adwC0[1] = (DWORD_PTR)t.apszTalk[10];
+    pDeliver->m_adwC0[2] = (DWORD_PTR)t.apszTalk[11];
     m_vecMission.push_back(pDeliver);
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 1;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)t.apszContents[1];
+    pKill->m_dw0D = (DWORD_PTR)t.apszContents[1];
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)t.pszMob;
+    pKill->m_adwMonster[0] = (DWORD_PTR)t.pszMob;
     pKill->m_dw149 = 20;
     m_vecMission.push_back(pKill);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)t.pszFirstTitle;
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)t.pszFirstTitle;
     if (t.bAM)
-        m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)t.pszFirstTitle;
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)t.pszSecondTitle;
+        m_dwTalkMenuTitle = (DWORD_PTR)t.pszFirstTitle;
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)t.pszSecondTitle;
     m_pszTalkProgress = t.apszTalk[1];
     m_pszTalkAccept = t.apszTalk[2];
     m_pszTalkNoReward = t.apszTalk[3];
@@ -82,7 +82,7 @@ int CQTradeSpecial<TQuest>::SetupConfig()
 // spots removed. Not ready: eax is not set (0 here). eax: the last call's, the first NPC when
 // pNPC is NULL or the first NPC, HasReward's 0, or CompareText's result at another NPC.
 template <class TQuest>
-int CQTradeSpecial<TQuest>::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
+INT_PTR CQTradeSpecial<TQuest>::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
 {
     if (!m_bReady)
         return 0;   // eax not set
@@ -96,7 +96,7 @@ int CQTradeSpecial<TQuest>::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
         if (pFirst && pFirst == pNPC)
             return pPlayer->RegisterSpot_Object(m_dwID, pFirst->GetGameID(), 1, 1, 1);
         if (!pNPC || pFirst == pNPC)
-            return (int)(DWORD_PTR)pFirst;
+            return (INT_PTR)pFirst;
         if (!HasReward(pPlayer))
             return 0;
         return pPlayer->RegisterSpot_Object(m_dwID, pNPC->GetGameID(), 1, 3, 1);
@@ -133,7 +133,7 @@ int CQTradeSpecial<TQuest>::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
     if (nResult)
         return nResult;
     // The first argument is CompareText's 0 (eax, pushed by the binary).
-    int nItems = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)Text().apszItem[0], 2, (DWORD)-1, 1);
+    int nItems = pPlayer->InquireSameItem(0, (DWORD_PTR)Text().apszItem[0], 2, (DWORD)-1, 1);
     IGObj* pSecond = m_apNPC[1];
     return pPlayer->RegisterSpot_Object(m_dwID, pSecond->GetGameID(), 1,
                                         (unsigned int)nItems > 0 ? 1 : 2, 1);
@@ -152,7 +152,7 @@ int CQTradeSpecial<TQuest>::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
 // spots. The binary returns int: eax is the last call's result (the status / kind / page
 // values it leaves otherwise, with comments).
 template <class TQuest>
-int CQTradeSpecial<TQuest>::TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nKind)
+INT_PTR CQTradeSpecial<TQuest>::TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nKind)
 {
     const sQTradeSpecialText& t = Text();
     sQuestMenuContext* pContext = QuestScript::GetMenuContext(pPlayer);
@@ -162,8 +162,8 @@ int CQTradeSpecial<TQuest>::TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nKind)
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
         {
             pContext->m_dwPage = 1;
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkProgress,
-                                     (DWORD)(DWORD_PTR)&m_apszAnswer[1], 2, m_adwNPCHandler01[0], 0, 0);
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkProgress,
+                                     (DWORD_PTR)&m_apszAnswer[1], 2, m_adwNPCHandler01[0], 0, 0);
         }
         if (pPlayer->GetQuestStatus(m_dwID) == 1 || pPlayer->GetQuestStatus(m_dwID) == 7 ||
             pPlayer->GetQuestStatus(m_dwID) == 8)
@@ -180,14 +180,14 @@ int CQTradeSpecial<TQuest>::TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nKind)
                 pPlayer->SaveQuestNow(m_dwID);
                 if (CanPayQuest(pPlayer))
                 {
-                    int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward,
+                    int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
                                                             m_adwNPCHandler01[0]);
                     pContext->m_dwPage = 3;
                     return nResult;
                 }
                 pContext->m_dwPage = 0;
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)t.apszTalk[8],
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[0], 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)t.apszTalk[8],
+                                         (DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[0], 0, 0);
             }
             const char* pszText;
             if (pData->m_byRewardKey & 1)
@@ -197,13 +197,13 @@ int CQTradeSpecial<TQuest>::TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nKind)
             else
                 pszText = t.apszTalk[6];
             pContext->m_dwPage = 0;
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)pszText,
-                                     (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[0], 0, 0);
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)pszText,
+                                     (DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[0], 0, 0);
         }
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;       // eax: the status (its low byte)
         pContext->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward,
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
                                          m_adwNPCHandler01[0]);
     }
     if (nKind == 1)
@@ -217,26 +217,26 @@ int CQTradeSpecial<TQuest>::TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nKind)
             int nAnswer = (int)pContext->m_dwResponse - 5;
             pContext->m_dwPage = 2;
             if (nAnswer)
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkNoReward,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[0],
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkNoReward,
+                                         (DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[0],
                                          0, 0);
             if (t.bAM)
             {
                 DWORD dwSlot = 0;
-                if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
-                    return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)t.apszTalk[11],
-                                             (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1,
+                if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwSlot))
+                    return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)t.apszTalk[11],
+                                             (DWORD_PTR)&m_apszAnswer[0], 1,
                                              m_adwNPCHandler01[0], 0, 0);
             }
-            BYTE byGiven = GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)m_adwNPCHandler01[0], 1);
+            BYTE byGiven = GiveMissionItems(pPlayer, (IGObj*)m_adwNPCHandler01[0], 1);
             if (byGiven != 1)
                 return byGiven;     // eax: GiveMissionItems' (its low byte)
             int nResult = pPlayer->PrepareQuestData(m_dwID, 0, 0);
             if (nResult != 1)
                 return nResult;
             StartQuest(pPlayer);
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkAccept,
-                                     (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[0], 0, 0);
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_pszTalkAccept,
+                                     (DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[0], 0, 0);
         }
         if (pContext->m_dwPage != 2)
             return (int)pContext->m_dwPage - 2;
@@ -266,6 +266,6 @@ int CQTradeSpecial<TQuest>::TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nKind)
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }

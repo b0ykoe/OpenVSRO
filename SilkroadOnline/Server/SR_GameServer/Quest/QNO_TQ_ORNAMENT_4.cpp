@@ -106,17 +106,17 @@ int CQNO_TQ_ORNAMENT_3::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_ACCESSORY"));
     m_dw484 = 1;
     sQuestMission10* pChange = new sQuestMission10;
-    pChange->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pChange->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pChange->m_dw04 = m_dwID;
     pChange->m_by08 = 0;
     pChange->m_dw09 = QUEST_MISSION_CHANGE_ITEM;
-    pChange->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_TQ_ORNAMENT_3_01";
-    pChange->m_dwItem2CodeName = (DWORD)(DWORD_PTR)s_pszOrn3Source;
+    pChange->m_dw0D = (DWORD_PTR)"SN_CON_QNO_TQ_ORNAMENT_3_01";
+    pChange->m_dwItem2CodeName = (DWORD_PTR)s_pszOrn3Source;
     pChange->m_dw19 = 10;
-    pChange->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszOrn3Item;
+    pChange->m_dwItemCodeName = (DWORD_PTR)s_pszOrn3Item;
     m_vecMission.push_back(pChange);
     // The talk menu title is NPC_CA_WAREHOUSE's (as the binary).
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CA_WAREHOUSE_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CA_WAREHOUSE_QS";
     m_pszTalkProgress = "SN_TALK_QNO_TQ_ORNAMENT_3_01";
     m_pszTalkAccept = "SN_TALK_QNO_TQ_ORNAMENT_3_02";
     m_pszTalkNoReward = "SN_TALK_QNO_TQ_ORNAMENT_3_03";
@@ -138,13 +138,13 @@ int CQNO_TQ_ORNAMENT_3::SetupConfig()
 // 10 gives 30 _01 again ("_07", the BYTE of the game day in m_w06), pages 0 / 2 close and update
 // the spots twice; then the menu closed, COMMON_END after a pay and the spots. The binary returns
 // void: eax is the last call's result here (0 otherwise).
-int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -178,7 +178,7 @@ int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
             if (CanPayQuest(pPlayer))
             {
                 int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
-                                                        (DWORD)(DWORD_PTR)m_pszTalkReward,
+                                                        (DWORD_PTR)m_pszTalkReward,
                                                         dwHandler);
                 pMenu->m_dwPage = 3;
                 return nResult;
@@ -190,7 +190,7 @@ int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
@@ -212,7 +212,7 @@ int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1,
                                          dwHandler);
         DWORD dwResult = 0;
-        if ((BYTE)pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) < 1)
+        if ((BYTE)pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult) < 1)
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
                                          dwHandler);
         pPlayer->AddItem_EXT(0, s_pszOrn3Source, 30, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
@@ -249,15 +249,15 @@ int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
             break;
         }
         bPaid = TRUE;
-        QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszOrn3Source, pPlayer);
-        QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszOrn3Item, pPlayer);
+        QuestScript_RemoveItems((DWORD_PTR)s_pszOrn3Source, pPlayer);
+        QuestScript_RemoveItems((DWORD_PTR)s_pszOrn3Item, pPlayer);
         break;
     }
     case 10:
     {
         pMenu->m_dwPage = 2;
         DWORD dwResult = 0;
-        if (!(BYTE)pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+        if (!(BYTE)pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult))
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
                                          dwHandler);
         pPlayer->AddItem_EXT(0, s_pszOrn3Source, 30, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
@@ -278,7 +278,7 @@ int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }
 
@@ -291,10 +291,10 @@ int CQNO_TQ_ORNAMENT_3::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
 
 // vf01 (0x8D6BE0; player, item). The places' WORD +0x0A is not set by the binary (a stack value;
 // 0 here); the range tests stop at the first place in range (300).
-int CQNO_TQ_ORNAMENT_3::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQNO_TQ_ORNAMENT_3::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
+    IGObj* pItem = (IGObj*)dwItem;
     if (g_pEventGameServer->CompareText(s_pszOrn3Source, pItem->GetCodeName()))
         return 0;
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
@@ -303,7 +303,7 @@ int CQNO_TQ_ORNAMENT_3::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     if ((pPlayer->GetQuestStatus(m_dwID) != 7 && pPlayer->GetQuestStatus(m_dwID) != 1) ||
         pPlayer->GetQuestAchievementCount(m_dwID))
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"UIIT_MSG_QUEST_ERR_CANNOT_USE_ITEM", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"UIIT_MSG_QUEST_ERR_CANNOT_USE_ITEM", 1, 0);
         return 0;
     }
     if ((unsigned int)QuestScript::InquireItem(pPlayer, s_pszOrn3Item, 2, (DWORD)-1) >= 10)
@@ -326,15 +326,15 @@ int CQNO_TQ_ORNAMENT_3::CheckRaise(DWORD dwPlayer, DWORD dwItem)
         bNear = g_pEventGameServer->IsInRange(&placePlayer, &aPlace[i], 300);
     if (!bNear)
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_3_12", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_3_12", 1, 0);
         return 0;
     }
     if ((unsigned int)QuestScript::InquireItem(pPlayer, s_pszOrn3Item, 2, (DWORD)-1) >= 10)
         return 0;
     DWORD dwSlots = 0;
-    if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlots))
+    if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwSlots))
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_3_14", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_3_14", 1, 0);
         return 0;
     }
     pPlayer->SendQuestStartTimeBar(m_dwID, 10);
@@ -396,16 +396,16 @@ int CQNO_TQ_ORNAMENT_4::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_ACCESSORY"));
     m_dw484 = 1;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_TQ_ORNAMENT_4_01";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_TQ_ORNAMENT_4_01";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_TQ_SNAKEGENERAL4";
+    pKill->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_TQ_SNAKEGENERAL4";
     pKill->m_dw149 = 1;
     m_vecMission.push_back(pKill);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_ACCESSORY_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_ACCESSORY_QS";
     m_pszTalkProgress = "SN_TALK_QNO_TQ_ORNAMENT_4_01";
     m_pszTalkAccept = "SN_TALK_QNO_TQ_ORNAMENT_4_02";
     m_pszTalkNoReward = "SN_TALK_QNO_TQ_ORNAMENT_4_03";
@@ -419,13 +419,13 @@ int CQNO_TQ_ORNAMENT_4::SetupConfig()
 }
 
 // vf24 (0x8DA060; group Q083).
-int CQNO_TQ_ORNAMENT_4::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
+INT_PTR CQNO_TQ_ORNAMENT_4::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
 {
     return QuestScript::TombKill(this, pPlayer, nEvent, nKind, pMob, s_Orn4Texts);
 }
 
 // vf22 (0x8DA2A0): STONEBOARD_4's talk without the page 30 (the accept page keeps page 2).
-int CQNO_TQ_ORNAMENT_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_TQ_ORNAMENT_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     return QuestScript::TombTalk(this, pNPC, nKind, pPlayer, s_Orn4Texts);
 }
@@ -440,10 +440,10 @@ BOOL CQNO_TQ_ORNAMENT_4::CreateInstance(IGObj* pLeader)
 
 // vf01 (0x8DAD20; player, item). One place (range 2000 and the same region, & 0x7FFF); the
 // shared party test after the range test. The leader's slot 103 result is not read. Always 0.
-int CQNO_TQ_ORNAMENT_4::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQNO_TQ_ORNAMENT_4::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
+    IGObj* pItem = (IGObj*)dwItem;
     if (g_pEventGameServer->CompareText(s_pszOrn4Item4, pItem->GetCodeName()))
         return 0;
     if (!pPlayer->GetQuestData(m_dwID) || !QuestScript::IsInProgress(pPlayer, m_dwID) ||
@@ -467,20 +467,20 @@ int CQNO_TQ_ORNAMENT_4::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     if (!g_pEventGameServer->IsInRange(&placePlayer, &placeSnake, 2000) ||
         ((placeSnake.wRegionID ^ placePlayer.wRegionID) & 0x7FFF) != 0)
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_4_23", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_4_23", 1, 0);
         return 0;
     }
     if (!IsInSharedParty(pPlayer))
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_4_21", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_4_21", 1, 0);
         return 0;
     }
     GOBJ_PARTY_INFO info;
-    if (pPlayer->GetPartyInfo((DWORD)(DWORD_PTR)&info))
+    if (pPlayer->GetPartyInfo((DWORD_PTR)&info))
     {
         if (*(const DWORD*)info.ab0D != pPlayer->GetJID())
         {
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_4_22", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_4_22", 1, 0);
             return 0;
         }
         CreateInstance(pPlayer);
@@ -489,7 +489,8 @@ int CQNO_TQ_ORNAMENT_4::CheckRaise(DWORD dwPlayer, DWORD dwItem)
 }
 
 // vf29 (0x8DAFE0, event 8; group Q084): the items removed in the order _01, _04, _02.
-int CQNO_TQ_ORNAMENT_4::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
+INT_PTR CQNO_TQ_ORNAMENT_4::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
+                                      IGObj* /*pOther*/)
 {
     return QuestScript::TombDropReset(this, pPlayer, s_pszOrn4Item1, s_pszOrn4Item4, s_pszOrn4Item2);
 }

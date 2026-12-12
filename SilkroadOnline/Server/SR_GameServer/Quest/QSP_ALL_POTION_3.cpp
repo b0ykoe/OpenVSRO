@@ -58,10 +58,10 @@ const char* const s_apszNPCTitle[QSP_POTION_NPC_COUNT] =
 // The player handlers of the events 4, 9, 15 and 21.
 void RegisterPlayerHandlers(IGObj* pObj, DWORD dwQuestID, sQuestPlayerHandlers* pHandlers)
 {
-    pHandlers->m_dwEvent04 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 4);
-    pHandlers->m_dwEvent09 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 9);
-    pHandlers->m_dwEvent15 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 15);
-    pHandlers->m_dwEvent21 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 21);
+    pHandlers->m_dwEvent04 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 4);
+    pHandlers->m_dwEvent09 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 9);
+    pHandlers->m_dwEvent15 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 15);
+    pHandlers->m_dwEvent21 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 21);
 }
 
 void UnregisterPlayerHandlers(IGObj* pObj, DWORD dwQuestID)
@@ -87,10 +87,11 @@ CQSP_ALL_POTION_3::CQSP_ALL_POTION_3(const char* pszCodeName)
 
 // vf02. The objects of the events: 1 / 11 (NPC, player), 4 (player, monster), 5 (-, player),
 // 6 (monster, player), 8 (player), 9 / 15 (player, item), 21 (player, item code name).
-int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer)
+INT_PTR CQSP_ALL_POTION_3::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind,
+                                      DWORD_PTR dwPlayer)
 {
-    IGObj* pArg1 = (IGObj*)(DWORD_PTR)dwArg1;
-    IGObj* pArg4 = (IGObj*)(DWORD_PTR)dwPlayer;
+    IGObj* pArg1 = (IGObj*)dwArg1;
+    IGObj* pArg4 = (IGObj*)dwPlayer;
     switch (dwEvent)
     {
     case 1:
@@ -122,7 +123,7 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
             pPlayer->TerminateMenu();
             return 0;
         }
-        DWORD dwHandler = m_aadwHandler[nNPC][0];
+        DWORD_PTR dwHandler = m_aadwHandler[nNPC][0];
         const char** ppszOk = &m_apszCommon[QSP_POTION3_TEXT_OK];
         if (dwKind == 0)
         {
@@ -225,7 +226,7 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
             return ShowMenu(pPlayer, m_dwID, GetTalkText(pNPC, 6), ppszOk, 1, dwHandler);
         }
         case 20:
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
             pPlayer->TerminateMenu();
             return 0;
         default:
@@ -274,7 +275,7 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         {
             return 0;
         }
-        return pMonster->ForceDropItem((DWORD)(DWORD_PTR)s_pszItem01, 1, pPlayer->GetGameID(), 0,
+        return pMonster->ForceDropItem((DWORD_PTR)s_pszItem01, 1, pPlayer->GetGameID(), 0,
                                        0, 0, 0, 0);
     }
     case 8:
@@ -307,7 +308,7 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
             }
         }
         const char* pszName = g_pEventGameServer->GetQuestName(m_dwID);
-        return pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)pszName, bEnable);
+        return pPlayer->EnableTalkMenuItem((DWORD_PTR)pszName, bEnable);
     }
     case 15:
     {
@@ -326,7 +327,7 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
     case 21:
     {
         // dwPlayer is the code name of the item here.
-        const char* pszCodeName = (const char*)(DWORD_PTR)dwPlayer;
+        const char* pszCodeName = (const char*)dwPlayer;
         if (!pszCodeName)
             return 0;
         int nResult = Util_StrCompareLocale(pszCodeName, s_pszItem01);
@@ -346,7 +347,7 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         sQuestRewardItem* pItem = it->second;
         if (pItem && m_pReward->m_byType == 1)
             pItem->m_dw08 = 1;
-        return (int)(DWORD_PTR)pItem;
+        return (INT_PTR)pItem;
     }
     default:
         // eax: dwEvent - 1 (its low byte is returned).
@@ -355,13 +356,13 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
 }
 
 // vf03
-int CQSP_ALL_POTION_3::OnAccepted(CGObjPC* pPC)
+INT_PTR CQSP_ALL_POTION_3::OnAccepted(CGObjPC* pPC)
 {
     IGObj* pObj = pPC;
     BYTE byStatus = pObj->GetQuestStatus(m_dwID);
     if (byStatus != 1)
         return byStatus;
-    int nData = pObj->GetQuestData(m_dwID);
+    INT_PTR nData = pObj->GetQuestData(m_dwID);
     if (!nData)
         return 0;
     RegisterPlayerHandlers(pObj, m_dwID, GetPlayerHandlers(pObj, m_dwID));
@@ -386,14 +387,14 @@ int CQSP_ALL_POTION_3::Slot17()
         if (!pChar)
             continue;
         IGObj* pNPC = pChar;
-        DWORD* pHandler = m_aadwHandler[i];
-        pHandler[0] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
-        pHandler[1] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 10);
-        pHandler[2] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
+        DWORD_PTR* pHandler = m_aadwHandler[i];
+        pHandler[0] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
+        pHandler[1] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 10);
+        pHandler[2] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
         pNPC->AddAvailableInteraction(2);
-        pNPC->SetTalkMenuTitle((DWORD)(DWORD_PTR)s_apszNPCTitle[i]);
+        pNPC->SetTalkMenuTitle((DWORD_PTR)s_apszNPCTitle[i]);
         const char* pszName = g_pEventGameServer->GetQuestName(m_dwID);
-        pNPC->RegisterTalkMenuItem((DWORD)(DWORD_PTR)pszName, pHandler[0], 0);
+        pNPC->RegisterTalkMenuItem((DWORD_PTR)pszName, pHandler[0], 0);
         if (!RegisterAtNPC(g_apszQSPPotionNPC[i]))
             return 0;
     }
@@ -487,7 +488,7 @@ int CQSP_ALL_POTION_3::DropQuest(IGObj* pPlayer)
 // sub_88FCE0
 int CQSP_ALL_POTION_3::UpdateContents(IGObj* pPlayer, DWORD dwArg)
 {
-    int nData = pPlayer->GetQuestData(m_dwID);
+    INT_PTR nData = pPlayer->GetQuestData(m_dwID);
     if (!nData)
         return 0;
     BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
@@ -495,9 +496,9 @@ int CQSP_ALL_POTION_3::UpdateContents(IGObj* pPlayer, DWORD dwArg)
         return byStatus;
     int nCount = InquireItem(pPlayer, s_pszItem01, 2, (DWORD)-1);
     int nResult = pPlayer->UpdateQuestContentsString(
-        m_dwID, 1, (DWORD)(DWORD_PTR)"SN_CON_QSP_ALL_POTION_3_01", 1, (DWORD)nCount, 0, 0, 1, dwArg);
+        m_dwID, 1, (DWORD_PTR)"SN_CON_QSP_ALL_POTION_3_01", 1, (DWORD)nCount, 0, 0, 1, dwArg);
     if (nCount == 500)
-        return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QSP_ALL_POTION_3_13", 1, 0);
+        return pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QSP_ALL_POTION_3_13", 1, 0);
     return nResult;
 }
 

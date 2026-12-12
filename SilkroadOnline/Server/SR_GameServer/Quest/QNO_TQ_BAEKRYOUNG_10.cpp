@@ -62,7 +62,7 @@ QUEST_ON_ENTER_WORLD_SCRIPT(QNO_TQ_BAEKRYEOUNG_10, (void)0)
 int QNO_TQ_BAEKRYEOUNG_10::OnUpdate::Handle(CGameEventArg* pArg)
 {
     IGObj* pPlayer = NULL;
-    pArg->Read(&pPlayer, 4);
+    pArg->Read(&pPlayer, sizeof(pPlayer));
     if (!pPlayer)
         return 2;
     GOBJ_POSITION pos;
@@ -80,7 +80,7 @@ int QNO_TQ_BAEKRYEOUNG_10::OnUpdate::Handle(CGameEventArg* pArg)
     if (*pStep == 0)
     {
         __int64 nStep = 1;
-        pPlayer->EnterScriptMode((DWORD)(DWORD_PTR)"QNO_TQ_BAEKRYOUNG_10", 39);
+        pPlayer->EnterScriptMode((DWORD_PTR)"QNO_TQ_BAEKRYOUNG_10", 39);
         pPlayer->SetWorldLayerData("QNO_TQ_BAEKRYEOUNG_10_Step", &nStep);
     }
     else if (*pStep == 1)
@@ -97,7 +97,7 @@ int QNO_TQ_BAEKRYEOUNG_10::OnUpdate::Handle(CGameEventArg* pArg)
             CGObj* pUser = it->second;
             if (!pUser)
                 continue;
-            sBasicQuestData* pData = (sBasicQuestData*)(DWORD_PTR)pUser->GetQuestData(
+            sBasicQuestData* pData = (sBasicQuestData*)pUser->GetQuestData(
                 QNO_TQ_BAEKRYEOUNG_10::g_dwQuestID);
             if (!pData)
             {
@@ -135,29 +135,30 @@ int QNO_TQ_BAEKRYEOUNG_10::OnUpdate::Handle(CGameEventArg* pArg)
 // when m_w0A and m_w0C are both 0: the high WORD in m_w0A, the low WORD in m_w0C, then saved.
 // The quest data is not checked for NULL. eax: the save result, else the quest data.
 // C131: the body is QuestScript::KeepEvent26Value; the other classes' slots forward there too.
-int CQNO_RM_OLDWOMAN_6::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
+INT_PTR CQNO_RM_OLDWOMAN_6::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
 {
     return QuestScript::KeepEvent26Value(this, pPlayer, pOther);
 }
 
 // sub_8E3FB0: slot 43 of CQNO_EU_EASTEU_21, CQNO_TQ_ORNAMENT_4 (C131), CQNO_EU_IVY_3 (C127) and
 // CQNO_TQ_BAEKRYOUNG_17 (C128; the class fix of C131).
-int CQNO_EU_EASTEU_21::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
+INT_PTR CQNO_EU_EASTEU_21::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
 {
     return QuestScript::KeepEvent26Value(this, pPlayer, pOther);
 }
 
-int CQNO_TQ_ORNAMENT_4::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
+INT_PTR CQNO_TQ_ORNAMENT_4::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
 {
     return QuestScript::KeepEvent26Value(this, pPlayer, pOther);
 }
 
-int CQNO_EU_IVY_3::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
+INT_PTR CQNO_EU_IVY_3::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
 {
     return QuestScript::KeepEvent26Value(this, pPlayer, pOther);
 }
 
-int CQNO_TQ_BAEKRYOUNG_17::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
+INT_PTR CQNO_TQ_BAEKRYOUNG_17::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
+                                         IGObj* pOther)
 {
     return QuestScript::KeepEvent26Value(this, pPlayer, pOther);
 }
@@ -201,15 +202,15 @@ int CQNO_TQ_BAEKRYOUNG_10::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_GENARAL_SP"));
     m_dw484 = 1;
     sQuestMission6* pDialog = new sQuestMission6;
-    pDialog->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDialog->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDialog->m_dw04 = m_dwID;
     pDialog->m_by08 = 0;
     pDialog->m_dw09 = QUEST_MISSION_DIALOG;
-    pDialog->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_SINMU";
-    pDialog->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_TQ_BAEKRYOUNG_10_01";
+    pDialog->m_dw15 = (DWORD_PTR)"NPC_CH_SINMU";
+    pDialog->m_dw0D = (DWORD_PTR)"SN_CON_QNO_TQ_BAEKRYOUNG_10_01";
     m_vecMission.push_back(pDialog);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CH_GENARAL_SP_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_CH_SINMU_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CH_GENARAL_SP_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_CH_SINMU_QS";
     m_pszTalkProgress = "SN_TALK_QNO_TQ_BAEKRYEONG_10_01";
     m_pszTalkAccept = "SN_TALK_QNO_TQ_BAEKRYEONG_10_02";
     m_pszTalkNoReward = "SN_TALK_QNO_TQ_BAEKRYEONG_10_04";
@@ -229,13 +230,13 @@ int CQNO_TQ_BAEKRYOUNG_10::SetupConfig()
 // closed, COMMON_END after a pay, and the spots. The 7-argument ShowMenu pushes the decompiler
 // cut are the usual (0, 0). The binary returns void: eax is the last call's result here (0
 // otherwise).
-int CQNO_TQ_BAEKRYOUNG_10::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_TQ_BAEKRYOUNG_10::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     pPlayer->GetQuestData(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -261,7 +262,7 @@ int CQNO_TQ_BAEKRYOUNG_10::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
@@ -334,14 +335,14 @@ int CQNO_TQ_BAEKRYOUNG_10::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
     case 30:
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4,
-                                         (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_10_13",
+                                         (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_10_13",
                                          dwHandler);
     default:
         break;
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }
 
@@ -358,13 +359,15 @@ int CQNO_TQ_BAEKRYOUNG_10::EnterInstance(IGObj* pPlayer)
 }
 
 // sub_8FA980 (slot 29, folded; QNO_EU_HWAN_1_1.cpp).
-int CQNO_TQ_BAEKRYOUNG_10::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
+INT_PTR CQNO_TQ_BAEKRYOUNG_10::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
+                                         IGObj* /*pOther*/)
 {
     return QuestScript::ResetDialogQuest(this, pPlayer, NULL);
 }
 
 // sub_8E3FB0 (slot 43, folded; this .obj).
-int CQNO_TQ_BAEKRYOUNG_10::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
+INT_PTR CQNO_TQ_BAEKRYOUNG_10::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
+                                         IGObj* pOther)
 {
     return QuestScript::KeepEvent26Value(this, pPlayer, pOther);
 }
@@ -386,29 +389,29 @@ int CQNO_TQ_BAEKRYOUNG_9::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_GENARAL_SP"));
     m_dw484 = 1;
     sQuestMission3* pDeliver = new sQuestMission3;
-    pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDeliver->m_adw1A[0] = 1;
     pDeliver->m_adw1A[1] = 1;
     pDeliver->m_adw6B[0] = 1;
     pDeliver->m_dw04 = m_dwID;
     pDeliver->m_by08 = 0;
     pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
-    pDeliver->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_MOONSHADOW";
-    pDeliver->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_TQ_BAEKRYOUNG_9_01";
+    pDeliver->m_dw15 = (DWORD_PTR)"NPC_CH_MOONSHADOW";
+    pDeliver->m_dw0D = (DWORD_PTR)"SN_CON_QNO_TQ_BAEKRYOUNG_9_01";
     pDeliver->m_by19 = 2;
-    pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_9_03";
-    pDeliver->m_adw42[1] = (DWORD)(DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_9_01";
+    pDeliver->m_adw42[0] = (DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_9_03";
+    pDeliver->m_adw42[1] = (DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_9_01";
     pDeliver->m_by6A = 1;
-    pDeliver->m_adw93[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_9_02";
-    pDeliver->m_adwC0[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_9_06";
-    pDeliver->m_adwC0[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_9_09";
-    pDeliver->m_adwC0[2] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_9_10";
-    pDeliver->m_adwC0[3] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_9_08";
+    pDeliver->m_adw93[0] = (DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_9_02";
+    pDeliver->m_adwC0[0] = (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_9_06";
+    pDeliver->m_adwC0[1] = (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_9_09";
+    pDeliver->m_adwC0[2] = (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_9_10";
+    pDeliver->m_adwC0[3] = (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_9_08";
     pDeliver->m_byBF = 1;
-    pDeliver->m_adwC0[10] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_9_07";
+    pDeliver->m_adwC0[10] = (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_9_07";
     m_vecMission.push_back(pDeliver);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CH_GENARAL_SP_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_CH_MOONSHADOW_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CH_GENARAL_SP_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_CH_MOONSHADOW_QS";
     m_pszTalkProgress = "SN_TALK_QNO_TQ_BAEKRYEONG_9_01";
     m_pszTalkAccept = "SN_TALK_QNO_TQ_BAEKRYEONG_9_02";
     m_pszTalkNoReward = "SN_TALK_QNO_TQ_BAEKRYEONG_9_03";
@@ -437,26 +440,26 @@ int CQNO_TQ_BAEKRYOUNG_11::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_GENARAL_SP"));
     m_dw484 = 1;
     sQuestMission3* pDeliver = new sQuestMission3;
-    pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDeliver->m_adw1A[0] = 1;
     pDeliver->m_adw6B[0] = 1;
     pDeliver->m_dw04 = m_dwID;
     pDeliver->m_by08 = 0;
     pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
-    pDeliver->m_dw15 = (DWORD)(DWORD_PTR)"NPC_KT_ACCESSORY";
-    pDeliver->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_TQ_BAEKRYOUNG_11_01";
+    pDeliver->m_dw15 = (DWORD_PTR)"NPC_KT_ACCESSORY";
+    pDeliver->m_dw0D = (DWORD_PTR)"SN_CON_QNO_TQ_BAEKRYOUNG_11_01";
     pDeliver->m_by19 = 1;
-    pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_11_01";
+    pDeliver->m_adw42[0] = (DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_11_01";
     pDeliver->m_by6A = 2;
-    pDeliver->m_adw93[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_11_02";
+    pDeliver->m_adw93[0] = (DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_11_02";
     pDeliver->m_adw6B[1] = 100;
-    pDeliver->m_adw93[1] = (DWORD)(DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_11_03";
-    pDeliver->m_adwC0[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_11_06";
-    pDeliver->m_adwC0[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_11_07";
-    pDeliver->m_adwC0[2] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_11_08";
+    pDeliver->m_adw93[1] = (DWORD_PTR)"ITEM_QNO_TQ_BAEKRYEONG_11_03";
+    pDeliver->m_adwC0[0] = (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_11_06";
+    pDeliver->m_adwC0[1] = (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_11_07";
+    pDeliver->m_adwC0[2] = (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_11_08";
     m_vecMission.push_back(pDeliver);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CH_GENARAL_SP_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_KT_ACCESSORY_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CH_GENARAL_SP_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_KT_ACCESSORY_QS";
     m_pszTalkProgress = "SN_TALK_QNO_TQ_BAEKRYEONG_11_01";
     m_pszTalkAccept = "SN_TALK_QNO_TQ_BAEKRYEONG_11_02";
     m_pszTalkNoReward = "SN_TALK_QNO_TQ_BAEKRYEONG_11_03";

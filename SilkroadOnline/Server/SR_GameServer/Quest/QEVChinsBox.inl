@@ -30,14 +30,14 @@ int CQEVChinsBoxT<TBox>::SetupConfig()
         m_apszPayItem[i] = "ITEM_ETC_HP_SPOTION_01";
     }
     m_dwID = cfg.dwID;
-    m_dwTalkMenuItem = (DWORD)(DWORD_PTR)cfg.pszTalkMenuItem;
+    m_dwTalkMenuItem = (DWORD_PTR)cfg.pszTalkMenuItem;
     m_byGlobalEvent = 1;
     m_apszNPCCodeName[0] = cfg.pszNPC;
     m_apszDropItem[0] = cfg.pszKey;
     m_afDropRatio[0] = cfg.fKeyDropRatio;
-    m_adw878[0] = (DWORD)(DWORD_PTR)"SN_TALK_QEV_CH_EVENT_KISAENG_070214_B";
-    m_adw878[1] = (DWORD)(DWORD_PTR)"SN_TALK_COMMON_EXIT";
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)cfg.pszTitle;
+    m_adw878[0] = (DWORD_PTR)"SN_TALK_QEV_CH_EVENT_KISAENG_070214_B";
+    m_adw878[1] = (DWORD_PTR)"SN_TALK_COMMON_EXIT";
+    m_dwTalkMenuTitle = (DWORD_PTR)cfg.pszTitle;
     m_psz854 = "SN_TALK_QET_TQ_TREASUREBOX_04";
     m_psz858 = "SN_TALK_QET_TQ_TREASUREBOX_05";
     return 1;
@@ -58,7 +58,7 @@ int CQEVChinsBoxT<TBox>::GiveEventItems(IGObj* pObj)
     // BUG(GS-3892): the key is checked only when FindEmptySlotNum gives more than 1; at 0 (no
     // free slot) or 1 the box opens without a key (the reward is given, the key deletion then
     // fails: logged, 0). Slot 30 tests the key before it calls this slot.
-    if (pObj->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) > 1 &&
+    if (pObj->FindEmptySlotNum(0, (DWORD_PTR)&dwResult) > 1 &&
         !QuestScript::InquireItem(pObj, m_apszDropItem[0], 2, (DWORD)-1))
         return 0;
     int nIndex = 0;
@@ -111,8 +111,8 @@ int CQEVChinsBoxT<TBox>::GiveEventItems(IGObj* pObj)
     // The slot is the low byte of a stack DWORD that held the event pointer (the binary keeps
     // this there); DelItem_EXT gets the whole DWORD.
     BYTE bySlot = (BYTE)QuestScript::InquireItem(pObj, m_apszDropItem[0], 0, 0);
-    DWORD dwSlot = ((DWORD)(DWORD_PTR)this & ~0xFFu) | bySlot;
-    pObj->DelItem_EXT(0, dwSlot, 1, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+    DWORD dwSlot = ((DWORD_PTR)this & ~0xFFu) | bySlot;
+    pObj->DelItem_EXT(0, dwSlot, 1, (DWORD_PTR)&dwResult, 0, 0);
     if ((WORD)dwResult != 1)
     {
         BSAssertFail();
@@ -130,7 +130,7 @@ template <class TBox>
 int CQEVChinsBoxT<TBox>::GiveEquipment(IGObj* pPlayer, BOOL bRepairable, int nArg8, BYTE byKind)
 {
     DWORD dwResult = 0;
-    if (!pPlayer->IsPC() || !pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+    if (!pPlayer->IsPC() || !pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult))
         return 0;
     sQuestParam param;
     std::list<sQuestParam> listOpt;
@@ -144,7 +144,7 @@ int CQEVChinsBoxT<TBox>::GiveEquipment(IGObj* pPlayer, BOOL bRepairable, int nAr
     if (strItem.size() == 0)
         return 0;
     pPlayer->AddItem_EXT(0, strItem.c_str(), 1, &dwResult, 0, 0, 0, nArg8,
-                         (int)(DWORD_PTR)&listOpt, 1, 0, 0);
+                         (INT_PTR)&listOpt, 1, 0, 0);
     if ((WORD)dwResult != 1)
     {
         BSAssertFail();

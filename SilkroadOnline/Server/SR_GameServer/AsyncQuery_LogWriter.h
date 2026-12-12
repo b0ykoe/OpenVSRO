@@ -172,8 +172,8 @@ public:
 public:
     DWORD           m_dwCharID;     // +08 (0: Init fails)
     BYTE            m_byOperation;  // +0C
-    DWORD           m_dwData1;      // +10
-    DWORD           m_dwData2;      // +14
+    DWORD_PTR       m_dwData1;      // +10
+    DWORD_PTR       m_dwData2;      // +14
     std::string     m_strPos;       // +18
     std::string     m_strDesc;      // +34
 };
@@ -199,7 +199,7 @@ public:
     DWORD           m_dwRefItemID;  // +0C
     DWORD           m_dwSerialLow;  // +10
     DWORD           m_dwSerialHigh; // +14
-    DWORD           m_dwData;       // +18
+    DWORD_PTR       m_dwData;       // +18
     BYTE            m_abyStorageOpFromTo[4]; // +1C
     DWORD           m_dwGoldLow;    // +20
     DWORD           m_dwGoldHigh;   // +24

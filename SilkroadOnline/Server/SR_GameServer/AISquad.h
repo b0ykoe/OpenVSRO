@@ -31,7 +31,7 @@ public:
 
     // sub_55DE20 (target ID in edi, squad in esi, manager pushed): FALSE when the target does
     // not exist; the squad is emptied.
-    BYTE Init(DWORD dwTargetID, CSquadManager* pManager);
+    BYTE Init(DWORD_PTR dwTargetID, CSquadManager* pManager);
     // sub_55DF10 (squad in eax, tactics pushed): the place (0 .. 7) of the tactics around the
     // target (+A8 of the tactics), -1 when there is none.
     int TakePlace(CTactics* pTactics);

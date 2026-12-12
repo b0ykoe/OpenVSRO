@@ -17,7 +17,7 @@ class IGObj;
 BASIC_QUEST_CLASS_BEGIN(CQNO_CH_BIGMAN_1)
     // 22 (vf22 0x893C20): the talk of NPC_CH_BIGMAN (the bet pages 10 / 20, the result pages
     // 1 / 2 / 3 / 11).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 103 (vf103 0x8937A0): the bet answers built from the lottery items the player holds
     // (bContinue 0: a new round, the sum 0 and a new target; 1: the answer "_15" appended).
     virtual int BuildBetAnswers(IGObj* pPlayer, BYTE bContinue);              // 103

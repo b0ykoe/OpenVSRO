@@ -59,7 +59,7 @@ const char* const PACKAGE_DOWORK_FAILED =
 
 inline DWORD GObj_GetObjectID(void* pObj)
 {
-    return *(DWORD*)((BYTE*)pObj + 0x08);
+    return ((const CGObjPC*)pObj)->m_dwGameID;
 }
 
 // The CDBQuery of the August 2011 framework is 0x2828 bytes: +0x2824 is a "no row yet" flag
@@ -317,7 +317,7 @@ BYTE CGItem::GetOptLevel(BOOL bTotal, BYTE byExtra)
     mfunc_desc* pDesc = NULL;
     if (FindMagParam(0x7265696E, &wHigh, &dwOut, &pDesc, &wID) == -1)
         return byLevel;
-    return (BYTE)(byLevel + ((const BYTE*)pDesc)[0x10]);
+    return (BYTE)(byLevel + static_cast<const mfunc_single_value*>(pDesc)->m_dwValue);
 }
 
 BYTE CGItem::SumBindingOptionValues2()
@@ -1738,7 +1738,7 @@ bool AQ_StorageUpdater::OnComplete()
             }
         }
         if (pPC && GObj_Cast(pPC)->GetJID() == m_dwJID)
-            pPC->OnAsyncQueryResult((DWORD)this, TRUE);
+            pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     }
     return true;
 }
@@ -1759,7 +1759,7 @@ bool AQ_StorageUpdater::OnFail()
     }
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC && GObj_Cast((CGObjChar*)pPC)->IsPC() && GObj_Cast(pPC)->GetJID() == m_dwJID)
-        pPC->OnAsyncQueryResult((DWORD)this, FALSE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }
 
@@ -1884,7 +1884,7 @@ bool AQ_SlotUpdater::OnComplete()
     m_Update.m_pPC = pPC;
     m_Update.m_pPC2 = (CGObjPC*)pOwner;
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, TRUE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -1892,7 +1892,7 @@ bool AQ_SlotUpdater::OnFail()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC && GObj_Cast((CGObjChar*)pPC)->IsPC() && GObj_Cast(pPC)->GetJID() == m_dwJID)
-        pPC->OnAsyncQueryResult((DWORD)this, FALSE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }
 
@@ -1963,7 +1963,7 @@ bool AQ_StorageExpander::OnComplete()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, TRUE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -1971,7 +1971,7 @@ bool AQ_StorageExpander::OnFail()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, FALSE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }
 
@@ -2085,7 +2085,7 @@ BOOL AQ_StorageUpdaterForPacakageItem::Init(STORAGE_UPDATE* pUpdate)
         m_dwJID = GObj_Cast(pPC)->GetJID();
         m_dwCharID = pPC->GetCharID();
         m_dwOwnerID = GObj_GetObjectID(pOwner);
-        const CPackageItem* pOrder = (const CPackageItem*)(DWORD_PTR)m_Update.m_dwPackageOrder;
+        const CPackageItem* pOrder = (const CPackageItem*)m_Update.m_dwPackageOrder;
         if (!pOrder)
             BSAssertFail();
         const RefPrice& price = m_Update.GetPrice();
@@ -2142,9 +2142,9 @@ PACKAGE_ITEM_ROW* AQ_StorageUpdaterForPacakageItem::AllocRow()
     return pRow;
 }
 
-int AQ_StorageUpdaterForPacakageItem::OnQueryRow(DWORD dwQuery, DWORD /*dwUnused*/)
+int AQ_StorageUpdaterForPacakageItem::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR /*dwUnused*/)
 {
-    PackageItemQuery* pQuery = (PackageItemQuery*)(DWORD_PTR)dwQuery;
+    PackageItemQuery* pQuery = (PackageItemQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)
     {
         // Before each row: a new row buffer.
@@ -2304,7 +2304,7 @@ bool AQ_StorageUpdaterForPacakageItem::OnComplete()
     m_Update.m_pPC2 = (CGObjPC*)pOwner;
     if (pPC)
     {
-        pPC->OnAsyncQueryResult((DWORD)this, TRUE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
         return true;
     }
     const RefPrice& price = m_Update.GetPrice();
@@ -2325,7 +2325,7 @@ bool AQ_StorageUpdaterForPacakageItem::OnFail()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, FALSE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }
 

@@ -22,13 +22,13 @@ extern CQNO_TQ_GENERALORDER_1 g_QNO_TQ_GENERALORDER_1;
 // kill of MOB_QT_TQ_EASTGUARDIAN; the party leader opens it from the talk (page 20).
 BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_GENERALORDER_4)
     // 22 (vf22 0x8D52F0): the talk of NPC_CH_GENARAL.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8B5F90, folded; QNO_EU_EASTEU_21.cpp): QuestScript::StampDayThenEvent05.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 24 (vf24 0x8D5150): the kill missions.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8D5920): QuestScript::CreatePartyInstance.
     virtual BOOL CreateInstance(IGObj* pLeader);                            // 103
     // 104 (vf104 0x8D5BB0, group Q081): QuestScript::LeaderRaiseInstance.

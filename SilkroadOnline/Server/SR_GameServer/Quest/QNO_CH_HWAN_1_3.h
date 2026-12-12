@@ -16,11 +16,11 @@ public:
     }
 
     // 22 (vf22 0x8F3460): the talk of both NPCs.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 55 (vf55 0x8F31A0): the configuration.
     virtual int SetupConfig();                                              // 55
     // 70 (sub_8F4770, folded with the 1_3_1 / 1_4_1 and EU quests; QNO_CH_HWAN_1_4.cpp).
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC)                   // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC)                   // 70
     {
         return UpdateHwanSpots(pPlayer, pNPC);
     }

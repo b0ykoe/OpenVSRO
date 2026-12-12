@@ -21,14 +21,14 @@ extern CQNO_EU_HWAN_1_2 g_QNO_EU_HWAN_1_2;
 // 4).
 BASIC_QUEST_CLASS_BEGIN(CQNO_CH_HWAN_1_5)
     // 22 (vf22 0x8F7A00, group Q028): QuestScript::HwanItemTalk.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 24 (sub_8F7E70, folded; defined here by address): QuestScript::HwanKillMissions.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
-    virtual int OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther); // 29
     // 32 (sub_9055D0, folded; QNO_EU_HWAN_2_1.cpp): QuestScript::CountDownInWorld (tick text).
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8F8010, group Q029): QuestScript::CreateJobInstance without the job test.
     virtual BOOL CreateInstance(IGObj* pPlayer);                            // 103
     // 104 (sub_902360, folded): QuestScript::RaiseInstance.
@@ -59,15 +59,15 @@ extern CQNO_CH_HWAN_1_6 g_QNO_CH_HWAN_1_6;
 // INS_QNO_EU_HWAN_1_1, MOB_QT_EU_SOLDIER_01_1 and the country 1.
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_HWAN_1_1)
     // 22 (vf22 0x8FA490, group Q088): QuestScript::HwanItemTalk without an item.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 29 (sub_8FA980, folded): QuestScript::ResetDialogQuest without an item.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 32 (vf32 0x8FAA00): QuestScript::CountDownInWorld (tick text "", no 5 s tick).
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 42 (sub_908350, folded): QuestScript::ResendInstanceTime.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8FA850, group Q026): QuestScript::CreateJobInstance (12 minutes).
     virtual BOOL CreateInstance(IGObj* pPlayer);                            // 103
     // 104 (sub_902360, folded): QuestScript::RaiseInstance.

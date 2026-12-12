@@ -282,15 +282,16 @@ void CGameWorld::ResetLayers()
 
 // CGameWorld::vf06. The spawn kind is narrowed by the level of the reference (below 40 only
 // some kinds stay; up to level 10 kind 4 becomes 1).
-void* CGameWorld::SpawnObject(DWORD dwWorldRegion, int nOwner, const BYTE* pRefObj, int nArg6,
-                              int nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
-                              int nArg11, float f3)
+void* CGameWorld::SpawnObject(DWORD dwWorldRegion, INT_PTR nOwner, const BYTE* pRefObj,
+                              INT_PTR nArg6,
+                              INT_PTR nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
+                              INT_PTR nArg11, float f3)
 {
     const RefObjChar* pRef = (const RefObjChar*)pRefObj;
-    CGObj* pOwner = (CGObj*)(DWORD_PTR)nOwner;
-    const int* pNestKey = (const int*)(DWORD_PTR)nArg6;
-    RefTacticsRow* pTacticsRef = (RefTacticsRow*)(DWORD_PTR)nAI;
-    CharData* pData = (CharData*)(DWORD_PTR)nArg11;
+    CGObj* pOwner = (CGObj*)nOwner;
+    const int* pNestKey = (const int*)nArg6;
+    RefTacticsRow* pTacticsRef = (RefTacticsRow*)nAI;
+    CharData* pData = (CharData*)nArg11;
     if (!pPlace->dw00 || !pRef)
     {
         BSAssertFail();
@@ -492,7 +493,7 @@ void CGameWorld::SetWorldMap(CWorldMap* pMap)
 }
 
 // CGameWorld::vf10. Another kind is asserted; eax is then the assert's leftover (0 here).
-int CGameWorld::Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2)
+INT_PTR CGameWorld::Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2)
 {
     if (!wKind)
         return Slot11(pwWorldID, dwArg1, dwArg2);
@@ -831,12 +832,12 @@ WORD CGameWorld::CreateRelayEntry(CGObjPC* pPC, DWORD* pdwInstance)
 // sub_5ECF80 (assert, 0), ReturnConst_1_3 0x5ECFD0 (1), ReturnConst_0 0x4A66C0 (0, ret 0xC).
 
 // Slots 11 / 12: nullsub_7. The binary leaves eax as the caller (slot 10) had it; 0 here.
-int CGameWorld::Slot11(const WORD* /*pwWorldID*/, DWORD /*dwArg1*/, DWORD /*dwArg2*/)
+int CGameWorld::Slot11(const WORD* /*pwWorldID*/, DWORD_PTR /*dwArg1*/, DWORD_PTR /*dwArg2*/)
 {
     return 0;
 }
 
-int CGameWorld::Slot12(const WORD* /*pwWorldID*/, DWORD /*dwArg1*/, DWORD /*dwArg2*/)
+int CGameWorld::Slot12(const WORD* /*pwWorldID*/, DWORD_PTR /*dwArg1*/, DWORD_PTR /*dwArg2*/)
 {
     return 0;
 }
@@ -888,7 +889,7 @@ int CGameWorld::Slot37()
 }
 
 // Slot 38: nullsub_4 (ret 4).
-void CGameWorld::Slot38(DWORD /*dwArg*/)
+void CGameWorld::Slot38(DWORD_PTR /*dwArg*/)
 {
 }
 
@@ -967,12 +968,12 @@ int CGameWorld::IsNoSpawnOverMaxLevel()
 // CGameWorld_Chins (chunk 93; the constructor 0x5EEFC0 and destructor 0x5EF040 are inline)
 
 // sub_5EE6B0 (folded with CGameWorld_RocTop::Slot10)
-int CGameWorld_Chins::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD /*dwArg1*/,
+INT_PTR CGameWorld_Chins::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD_PTR /*dwArg1*/,
                              DWORD /*dwArg2*/)
 {
     if ((DWORD)*pwWorldID != (DWORD)m_pRef->ID)
         return BSAssertFail();
-    return (int)(INT_PTR)m_pRef;
+    return (INT_PTR)m_pRef;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1242,12 +1243,12 @@ BYTE CGameWorld_Chins_Floor6::CheckWorldLayer(const WORD* pwWorldLayer)
 // CGameWorld_BattleArena (chunk 75)
 
 // sub_5EE6B0 (folded with CGameWorld_RocTop::Slot10)
-int CGameWorld_BattleArena::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD /*dwArg1*/,
+INT_PTR CGameWorld_BattleArena::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD_PTR /*dwArg1*/,
                                    DWORD /*dwArg2*/)
 {
     if ((DWORD)*pwWorldID != (DWORD)m_pRef->ID)
         return BSAssertFail();
-    return (int)(INT_PTR)m_pRef;
+    return (INT_PTR)m_pRef;
 }
 
 // CGameWorld_BattleArena::vf13
@@ -1309,11 +1310,12 @@ BYTE CGameWorld_BattleArena::OnPCLeave(CGObjPC* pPC, WORD wLayerID)
 // CGameWorld_Flag (chunk 86)
 
 // sub_5EE6B0 (folded with CGameWorld_RocTop::Slot10)
-int CGameWorld_Flag::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD /*dwArg1*/, DWORD /*dwArg2*/)
+INT_PTR CGameWorld_Flag::Slot10(const WORD* pwWorldID, WORD /*wKind*/, DWORD_PTR /*dwArg1*/,
+                                DWORD /*dwArg2*/)
 {
     if ((DWORD)*pwWorldID != (DWORD)m_pRef->ID)
         return BSAssertFail();
-    return (int)(INT_PTR)m_pRef;
+    return (INT_PTR)m_pRef;
 }
 
 // CGameWorld_Flag::vf13
@@ -1383,8 +1385,8 @@ namespace BATTLE_ARENA_EVENT_HANDLERS
 // The manager is asserted before each use; the play start goes by the arena's +2C DWORD.
 int OnUpdate_OnPlayStarted::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = (DWORD)(DWORD_PTR)pArg;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = (DWORD_PTR)pArg;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1412,8 +1414,8 @@ int OnUpdate_OnPlayStarted::Handle(CGameEventArg* pArg)
 // for the argument.
 int OnUpdate_Arena::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = (DWORD)(DWORD_PTR)pArg;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = (DWORD_PTR)pArg;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1430,10 +1432,10 @@ int OnUpdate_Arena::Handle(CGameEventArg* pArg)
 // BATTLE_ARENA_EVENT_HANDLERS::OnDead::vf01
 int OnDead::Handle(CGameEventArg* pArg)
 {
-    DWORD dwVictim = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwVictim, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwVictim = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwVictim, sizeof(dwVictim));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     CGObj* pVictim = (CGObj*)dwVictim;
     if (!pVictim || !dwKiller || !pVictim->IsPC())
         return 2;
@@ -1455,10 +1457,10 @@ int OnDead::Handle(CGameEventArg* pArg)
 // BATTLE_ARENA_EVENT_HANDLERS::OnSelectObj::vf01
 int OnSelectObj::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    DWORD dwTarget = 0;
-    pArg->Read(&dwObj, 4);
-    pArg->Read(&dwTarget, 4);
+    DWORD_PTR dwObj = 0;
+    DWORD_PTR dwTarget = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
+    pArg->Read(&dwTarget, sizeof(dwTarget));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1481,8 +1483,8 @@ int OnSelectObj::Handle(CGameEventArg* pArg)
 // BATTLE_ARENA_EVENT_HANDLERS::OnResurrectMyChar::vf01
 int OnResurrectMyChar::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj || !pObj->IsPC())
         return 2;
@@ -1502,8 +1504,8 @@ int OnDropItems::Handle(CGameEventArg* pArg)
 {
     // The binary reads into its argument slot: when nothing is read (an unwritten argument
     // asserts), the event argument itself is taken as the object.
-    DWORD dwObj = (DWORD)(DWORD_PTR)pArg;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = (DWORD_PTR)pArg;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1514,11 +1516,11 @@ int OnDropItems::Handle(CGameEventArg* pArg)
 // slot 300 call (x87).
 int OnEventZoneEntered::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    DWORD dwZone = 0;
+    DWORD_PTR dwObj = 0;
+    DWORD_PTR dwZone = 0;
     DWORD dwArg3 = 0;
-    pArg->Read(&dwObj, 4);
-    pArg->Read(&dwZone, 4);
+    pArg->Read(&dwObj, sizeof(dwObj));
+    pArg->Read(&dwZone, sizeof(dwZone));
     pArg->Read(&dwArg3, 4);
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
@@ -1558,10 +1560,10 @@ int OnEventZoneEntered::Handle(CGameEventArg* pArg)
 // for a victim that is no player.
 int OnDead::Handle(CGameEventArg* pArg)
 {
-    DWORD dwVictim = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwVictim, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwVictim = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwVictim, sizeof(dwVictim));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     CGObj* pVictim = (CGObj*)dwVictim;
     if (!pVictim)
         return 2;
@@ -1598,8 +1600,8 @@ int OnDead::Handle(CGameEventArg* pArg)
 // FLAG_WORLD_EVENT_HANDLERS::OnResurrectMyChar::vf01
 int OnResurrectMyChar::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj || !pObj->IsPC())
         return 2;
@@ -1638,10 +1640,10 @@ static void FlagWorld_WriteKind(CMsg* pMsg, BYTE byKind)
 // player or an NPC.
 int OnSelectObj::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    DWORD dwTarget = 0;
-    pArg->Read(&dwObj, 4);
-    pArg->Read(&dwTarget, 4);
+    DWORD_PTR dwObj = 0;
+    DWORD_PTR dwTarget = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
+    pArg->Read(&dwTarget, sizeof(dwTarget));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1691,8 +1693,8 @@ int OnSelectObj::Handle(CGameEventArg* pArg)
 // that or without a player. The manager is asserted before each use.
 int OnUpdate_OnPlayStarted::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1717,8 +1719,8 @@ int OnUpdate_OnPlayStarted::Handle(CGameEventArg* pArg)
 // (SpawnInitialFlagPoles) and the handler unlinks itself: 1. 2 otherwise.
 int OnUpdate_InitialSpawn::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;
@@ -1754,8 +1756,8 @@ int OnUpdate_InitialSpawn::Handle(CGameEventArg* pArg)
 // Then 2.
 int OnUpdate_FlagChecker::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
-    pArg->Read(&dwObj, 4);
+    DWORD_PTR dwObj = 0;
+    pArg->Read(&dwObj, sizeof(dwObj));
     CGObj* pObj = (CGObj*)dwObj;
     if (!pObj)
         return 2;

@@ -47,7 +47,7 @@ int QEV_AllBasicTalkMenu(CBasicQuest* pQuest, IGObj* pPlayer)
         }
     }
     const char* pszName = g_pEventGameServer->GetQuestName(dwID);
-    return pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)pszName, bEnable);
+    return pPlayer->EnableTalkMenuItem((DWORD_PTR)pszName, bEnable);
 }
 
 // CQEV_ALL_BASIC_11::vf55 (0x87BA60; template Q015, C136): SetupConfig (level 50).

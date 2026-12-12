@@ -222,7 +222,7 @@ public:
     // sub_441B40 (kind in ecx, player in edx, job on the stack): the owner task, then kind 0
     // _CharInstanceWorldDataUpdate of m_Record, kind 1 _CharInstanceWorldDataMarkUpLastWorld,
     // into m_strQuery with the player's JID. FALSE (asserted) when a statement does not fit.
-    BOOL Init(int nKind, CGObjPC* pPC);
+    BOOL Init(INT_PTR nKind, CGObjPC* pPC);
 
 public:
     int                         m_nKind;        // +28 the kind; 2

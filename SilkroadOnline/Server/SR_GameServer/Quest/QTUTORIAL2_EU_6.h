@@ -31,7 +31,7 @@ public:
     }
 
     // sub_8821A0 (QTUTORIAL2_CH_5.cpp): the weapon of the equipped weapon type.
-    static int GiveWeapon(IGObj* pPlayer)
+    static INT_PTR GiveWeapon(IGObj* pPlayer)
     {
         return QTutorial2_GiveWeapon(pPlayer);
     }
@@ -46,7 +46,7 @@ extern CQTUTORIAL2_CH_6 g_QTUTORIAL2_CH_6;
 // sub_88A730 (player in esi; C133; also called by chunk 136's code): the weapon of the player's
 // equipped weapon type (slot 154: 8 .. 15 ITEM_EU_TSWORD / AXE / DARKSTAFF / TSTAFF / CROSSBOW /
 // DAGGER / HARP / STAFF_01_C, else ITEM_EU_SWORD_01_C) given. eax is the AddItem_EXT result.
-int QTutorial2_GiveEuWeapon(IGObj* pPlayer);
+INT_PTR QTutorial2_GiveEuWeapon(IGObj* pPlayer);
 
 class CQTUTORIAL2_EU_6 : public CQTutorial2Step6<CQTUTORIAL2_EU_6>
 {
@@ -57,7 +57,7 @@ public:
     }
 
     // sub_88A730: the weapon of the equipped weapon type.
-    static int GiveWeapon(IGObj* pPlayer)
+    static INT_PTR GiveWeapon(IGObj* pPlayer)
     {
         return QTutorial2_GiveEuWeapon(pPlayer);
     }

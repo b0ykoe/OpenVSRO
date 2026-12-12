@@ -41,15 +41,15 @@ public:
     // 22: the talk; CBasicQuest::OnEvent01 without the script function: the accepted page
     // (status 4, page 3) gives the weapon of the equipped weapon type and starts the next step;
     // a paid quest shows the next step's "_01" page.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 24 (sub_8818F0, folded with EU_5): CBasicQuest::OnEvent04 that counts only in body mode 1.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 24
     // 55: the configuration: the previous step, country, level 1, the soldier NPC, the kill
     // mission (1 monster), the talk texts, the reward from the tables (LoadReward).
     virtual int SetupConfig();                                              // 55
 
     // The weapon given again after the next quest's ID lookup: none here (CH_5); EU_5 hides it.
-    static int GiveWeaponAgain(IGObj* /*pPlayer*/)
+    static INT_PTR GiveWeaponAgain(IGObj* /*pPlayer*/)
     {
         return 0;
     }

@@ -28,6 +28,7 @@
 #include <string.h>
 #include <strsafe.h>
 #include "SR_GameServer/GameExtern.h"
+#include "SR_GameServer/GObjCOS.h"
 #include "SR_GameServer/GObjPC.h"
 #include "SR_GameServer/WorldLayerObjContainer.h"
 
@@ -241,7 +242,7 @@ const ITEM_MAGTEXT* MagText_Find(const ITEM_MAGTEXT* pTable, int nCount, DWORD d
 HRESULT MagText_Format(char* pszBuffer, size_t cchBuffer, const ITEM_MAGTEXT* pText,
                        const mfunc_desc* pDesc, DWORD dwValue, DWORD dwMLevel)
 {
-    const DWORD* pdwDesc = (const DWORD*)pDesc;
+    const mfunc_single_range* pRange = (const mfunc_single_range*)pDesc;
     switch (pText->byArg)
     {
     case MAGTEXT_VALUE_MINUS_1:
@@ -250,9 +251,9 @@ HRESULT MagText_Format(char* pszBuffer, size_t cchBuffer, const ITEM_MAGTEXT* pT
         return StringCchPrintfA(pszBuffer, cchBuffer, pText->pszFormat,
                                 dwValue ? dwValue : dwMLevel);
     case MAGTEXT_DESC10:
-        return StringCchPrintfA(pszBuffer, cchBuffer, pText->pszFormat, pdwDesc[4]);
+        return StringCchPrintfA(pszBuffer, cchBuffer, pText->pszFormat, pRange->m_dwMin);
     case MAGTEXT_DESC14_VALUE:
-        return StringCchPrintfA(pszBuffer, cchBuffer, pText->pszFormat, pdwDesc[5], dwValue);
+        return StringCchPrintfA(pszBuffer, cchBuffer, pText->pszFormat, pRange->m_dwMax, dwValue);
     case MAGTEXT_NONE:
         return StringCchPrintfA(pszBuffer, cchBuffer, pText->pszFormat);
     default:
@@ -380,8 +381,8 @@ void CGItem::Update(float fElapsed)
     CGObj::Update(fElapsed);
 }
 
-BOOL CGItem::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord, DWORD dwArg4,
-                        DWORD dwArg5)
+BOOL CGItem::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord, DWORD_PTR dwArg4,
+                        DWORD_PTR dwArg5)
 {
     if (!CGObj::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5))
         return FALSE;
@@ -515,7 +516,7 @@ void CGItem::GetText(BYTE byKind, std::string* pstrText)
         else if (IsEquip())
         {
             hr = StringCchPrintfA(szText, 0x800, " [Dur: %d/%d]", GetRecord()->Data,
-                                  *(const DWORD*)((const BYTE*)this + 0x194));
+                                  (DWORD)((const CGItemEquip*)this)->m_nMaxDurability);
         }
         else if (IsContainerSummonerItem() == 1)
         {
@@ -589,23 +590,23 @@ void CGItem::GetText(BYTE byKind, std::string* pstrText)
     String_AppendIfAny(pstrText, strDetail);
 }
 
-WORD CGItem::DoJob(int* pnCount, CMsg* pMsg, DWORD dwArg3)
+WORD CGItem::DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR dwArg3)
 {
     BSAssertFail();
     return 2;
 }
 
-void CGItem::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD dwArg3)
+void CGItem::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3)
 {
     BSAssertFail();
 }
 
-void CGItem::UsePotion(CMsg* pMsg, WORD* pwResult, DWORD dwArg3)
+void CGItem::UsePotion(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3)
 {
     BSAssertFail();
 }
 
-void CGItem::UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD dwArg4)
+void CGItem::UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD_PTR dwArg4)
 {
     BSAssertFail();
 }
@@ -666,7 +667,8 @@ int CGItem::PickUp(BYTE bySlot, CGObjChar* pPicker)
 // The item lands 8 .. 20 away from the position in a random direction (a monster owner by its
 // class: 3 / 8 10 .. 30, 4 10 .. 40, 5 20 .. 100); when it cannot enter there, it enters at the
 // position itself.
-int CGItem::DropToGround(DWORD dwWorldRegion, DWORD dwPlace00, DWORD dwPlace04, WORD wRegionID,
+int CGItem::DropToGround(DWORD dwWorldRegion, DWORD_PTR dwPlace00, DWORD_PTR dwPlace04,
+                         WORD wRegionID,
                          float x, float y, float z, DWORD dwFlag)
 {
     float fMin = 8.0f;
@@ -711,7 +713,7 @@ int CGItem::DropToGround(DWORD dwWorldRegion, DWORD dwPlace00, DWORD dwPlace04, 
 
     if (m_pOwner)
     {
-        if (m_pOwner->IsCOS() && !*(DWORD*)((BYTE*)m_pOwner + 0x1CD8))
+        if (m_pOwner->IsCOS() && !((CGObjCOS*)m_pOwner)->m_pOwner)
             m_strDropper.assign("unknown pc", 10);
         else
             m_strDropper.assign(m_pOwner->GetCharName());
@@ -862,7 +864,7 @@ BOOL CGItem::GetMergeCount(CGItem* pSrc, int* pnCount)
     }
     WORD wTypeID;
     if (TypeID_Is3_3_13_15(GetTID(&wTypeID)) &&
-        (((const BYTE*)m_pRecord->m_pRefObj)[0x340] & 2))
+        (((const RefObjItem*)m_pRecord->m_pRefObj)->Params[5].Param & 2))
     {
         return FALSE;
     }

@@ -136,7 +136,8 @@ BOOL OpenMarket_SelectGoodsItems(openmarket_goods* pGoods, const OPEN_MARKET_ITE
             const BYTE* pRefObj = (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(pItem->RefItemID);
             if (!pRefObj)
                 bFailed = TRUE;
-            else if (!RefTypeID_Is(*(const WORD*)(pRefObj + 0x80), 0, 3, 2, 1) || !pItem->Data)
+            else if (!RefTypeID_Is(((const RefObjCommon*)pRefObj)->TypeID, 0, 3, 2, 1) ||
+                     !pItem->Data)
                 return TRUE;
             else if (StringCchPrintfA(szCOSSql, sizeof(szCOSSql),
                                       "SELECT * FROM _CharCOS WHERE ID = %d", pItem->Data) != S_OK)
@@ -262,7 +263,7 @@ void AQ_OpenMarket::OnUnpost()
 // ---------------------------------------------------------------------------------------------
 // Fills
 
-BOOL AQ_OpenMarket::Init(GoodsList* pGoods, int nKind, DWORD dwCharID, DWORD dwArg)
+BOOL AQ_OpenMarket::Init(GoodsList* pGoods, int nKind, DWORD dwCharID, DWORD_PTR dwArg)
 {
     InitOwner();
     m_nKind = nKind;
@@ -387,7 +388,7 @@ HRESULT AQ_OpenMarket::FormatUpdate(openmarket_goods* p, char* pszQuery)
                             p->EndDate.minute, p->EndDate.second);
 }
 
-BOOL AQ_OpenMarket::FillSearch(GoodsList* pGoods, DWORD dwArg)
+BOOL AQ_OpenMarket::FillSearch(GoodsList* pGoods, DWORD_PTR dwArg)
 {
     char szQuery[OPEN_MARKET_SQL_SIZE];
     memset(szQuery, 0, sizeof(szQuery));

@@ -377,7 +377,7 @@ public:
 
     // sub_5375D0 (block in ebx; CRgnObject::vf08): the linked blocks of regions of type 2 or
     // more into *pOut (after the navigation data's slot 7 for the block).
-    DWORD CollectObjectRegionBlocks(MsgBlockVector* pOut);
+    DWORD_PTR CollectObjectRegionBlocks(MsgBlockVector* pOut);
 };
 
 C_ASSERT(sizeof(CMsgBlockObject) == 0x58);

@@ -64,7 +64,7 @@ CGObjCOS_Mercenary::~CGObjCOS_Mercenary()
 
 // CGObjCOS::Initialize (inlined in the original) and slot 403 (0) when it succeeds.
 BOOL CGObjCOS_Mercenary::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                                    DWORD dwArg4, DWORD dwArg5)
+                                    DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     if (!CGObjCOS::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5))
         return FALSE;
@@ -155,7 +155,7 @@ void CGObjCOS_Mercenary::ApplyOwnerGuildBonus(BOOL bRemoveWithout)
     {
         if (bRemoveWithout)
         {
-            m_Param.RemoveFromAllAndNotify((DWORD)this);
+            m_Param.RemoveFromAllAndNotify((DWORD_PTR)this);
             m_Param.Update();
         }
         return;
@@ -165,7 +165,7 @@ void CGObjCOS_Mercenary::ApplyOwnerGuildBonus(BOOL bRemoveWithout)
         if (!(byFlags & s_aBonus[i].byBit))
             continue;
         for (int j = 0; j < s_aBonus[i].nCount; ++j)
-            m_Param.Set(s_aBonus[i].awID[j], s_aBonus[i].nKind, (DWORD)this,
+            m_Param.Set(s_aBonus[i].awID[j], s_aBonus[i].nKind, (DWORD_PTR)this,
                         MERCENARY_GUILD_BONUS);
     }
     m_Param.Update();
@@ -322,7 +322,7 @@ int CGObjCOS_Assaulter::DieDefault()
 
 // An enemy of the COS slot that is not another assaulter (1-2-3-8) whose command source is of
 // kind 9.
-int CGObjCOS_Assaulter::IsEnemyDefault(DWORD dwArg1)
+int CGObjCOS_Assaulter::IsEnemyDefault(DWORD_PTR dwArg1)
 {
     if (!CGObjCOS::IsEnemyDefault(dwArg1))
         return 0;

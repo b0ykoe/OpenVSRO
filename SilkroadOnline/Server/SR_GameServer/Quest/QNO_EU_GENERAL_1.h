@@ -15,12 +15,12 @@ namespace Quest { class CGameServer; }
 // four MOB_QT_01_ROGUE_CLON around the player (each with an OnTimer, 300000 ms).
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_GENERAL_2)
     // 1 (vf01 0x8B8C40; player, item; from the asm): the item _01 used.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 24 (sub_8B73B0, folded with CQNO_EU_FERRY2_1): QuestScript::PartyGatherMissions.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 27 (vf27 0x8B91C0; event 9, player, item): the deleted _01 sends _07, _03 sends _11; then
     // the base.
-    virtual int OnEvent09(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem); // 27
+    virtual INT_PTR OnEvent09(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem); // 27
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD44470; dynamic initializer sub_8B88F0, template Q001).
@@ -32,18 +32,18 @@ extern CQNO_EU_GENERAL_2 g_QNO_EU_GENERAL_2;
 // _02.
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_GENERAL_1)
     // 22 (vf22 0x8B7E30): the talk of NPC_EU_GENERAL (CQNO_EU_EASTEU_14_1's shape).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8AEC40, folded; QNO_EU_EASTEU_12.cpp): the game day saved, then
     // CBasicQuest::OnEvent05.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 32 (vf32 0x8B7C40, group Q079): QuestScript::TimedItemTick.
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 39 (vf39 0x8B7D50): QuestScript::HandInTimedItem (_13).
     virtual int OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 39
     // 41 (vf41 0x8B8520): QuestScript::TryTimedItemDrop without the running test.
-    virtual int OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 41
+    virtual INT_PTR OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 41
     // 42 (sub_8BA940, folded; QNO_EU_IVY_1.cpp): QuestScript::ResendCatchTime.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD43EF8; dynamic initializer sub_8B7920, template Q001).

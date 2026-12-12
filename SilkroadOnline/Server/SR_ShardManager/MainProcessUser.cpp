@@ -58,7 +58,7 @@ static CGameWorldMgr* GameWorldMgr()
 // ---------------------------------------------------------------------------------------------
 // Login
 
-void CMainProcess::OnMsg_6204(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_6204(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = 0;
     WORD wResult = GetSingleton_CClientManager()->OnPrepareUser(pMsg, &dwJID);
@@ -95,7 +95,7 @@ void CMainProcess::OnMsg_6204(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
     SendRelayReply(pMsg->m_dwSessionID, dwRelayID, pReply);
 }
 
-void CMainProcess::OnMsg_6205(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_6205(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = 0;
     pMsg->Read(dwJID);
@@ -140,7 +140,7 @@ WORD CMainProcess::EnterGameWorld(CUser* pUser, const char* pszCharName, BYTE by
     return SHARD_RESULT_OK;
 }
 
-void CMainProcess::OnMsg_7001(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7001(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = PopTrailingJID(pMsg);
     std::string strName;
@@ -221,7 +221,7 @@ void CMainProcess::OnMsg_7001(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     DB_AddLogChar(dwCharID, dwJID, 0, 5, wResult << 16);
 }
 
-void CMainProcess::OnMsg_B002(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_B002(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = pMsg->ReadForwardOnly<DWORD>();
     CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
@@ -267,7 +267,7 @@ void CMainProcess::OnMsg_B002(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
 }
 
-void CMainProcess::OnMsg_B003(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_B003(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = pMsg->ReadForwardOnly<DWORD>();
     CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
@@ -333,7 +333,7 @@ void CMainProcess::OnMsg_B003(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
 }
 
-void CMainProcess::OnMsg_7005(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7005(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = pMsg->ReadForwardOnly<DWORD>();
     BYTE byType = pMsg->ReadForwardOnly<BYTE>();
@@ -361,7 +361,7 @@ void CMainProcess::OnMsg_7005(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     DisconnectUser(dwJID, 0xFF);
 }
 
-void CMainProcess::OnMsg_B004(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_B004(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID;
     BYTE byResult;
@@ -369,7 +369,7 @@ void CMainProcess::OnMsg_B004(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     pMsg->Read(byResult);
 }
 
-void CMainProcess::OnMsg_231F(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_231F(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     WORD wFlag = pMsg->ReadForwardOnly<WORD>();
     GetSingleton_CClientManager()->SetPlayTimeFlag(wFlag);
@@ -398,7 +398,7 @@ void CMainProcess::SendCharLobbyAck(DWORD dwClientSession, DWORD dwAgentSession,
     g_pBSNet->ReleaseMsg(pMsg);
 }
 
-void CMainProcess::OnMsg_7007(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CMainProcess::OnMsg_7007(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwJID = PopTrailingJID(pMsg);
     BYTE byAction = 0;
@@ -537,7 +537,7 @@ WORD CMainProcess::OnCharLobbyCreate(DWORD dwJID, CMsg* pMsg)
                     pUser->m_pCreateData = pData;
                     CMsg* pReq = g_pBSNet->AllocMsg(FALSE);
                     pReq->SetOpcode(SHARD_MSG_CHAR_CREATE_REQ);
-                    pReq->WriteBytes(g_pSelfBody->pShard, 2);
+                    pReq->WriteBytes(&g_pSelfBody->pShard->wID, 2);
                     pReq->WriteBytes(&dwJID, 4);
                     Msg_WriteString(pReq, pData->GetName().c_str());
                     RelayMsgToBody_6008(this, pReq, GlobalManagerID(), 0, 0, dwJID);
@@ -602,7 +602,7 @@ WORD CMainProcess::OnCharLobbyDelete(DWORD dwJID, CMsg* pMsg)
     pReq->SetOpcode(SHARD_MSG_DELETED_CHAR);
     WORD wType = 4;
     pReq->WriteBytes(&wType, 2);
-    pReq->WriteBytes(&pRow, 4);
+    pReq->WritePointer(pRow);
     pTask->m_pQueue->Push(pReq);
     SendCharLobbyAck(pUser->m_LoginInfo.dwClientSessionID, pUser->m_LoginInfo.dwAgentSessionID,
                      3, SHARD_RESULT_OK);

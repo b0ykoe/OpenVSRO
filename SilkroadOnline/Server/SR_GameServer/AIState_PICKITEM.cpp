@@ -27,7 +27,7 @@ namespace
 {
 
 // The actions of the tactics (+E8) as the states call them.
-inline int AI_Act(AI::CTactics* pTactics, int nAction, DWORD dwParam1, DWORD dwParam2)
+inline int AI_Act(AI::CTactics* pTactics, int nAction, DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     return (pTactics->*pTactics->m_apfnAction[nAction])(dwParam1, dwParam2);
 }
@@ -42,7 +42,7 @@ inline CGObjChar* AI_FindTarget(AI::CTactics* pTactics)
 
 }  // namespace
 
-int CAIState_EMOTION::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_EMOTION::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     m_dwDuration = AI_GetRandomDelay(m_wStateID);
@@ -52,7 +52,7 @@ int CAIState_EMOTION::Enter(DWORD dwParam1, DWORD dwParam2)
 // ---------------------------------------------------------------------------------------------
 // FLEE
 
-int CAIState_FLEE::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_FLEE::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     m_dwDuration = AI_GetRandomDelay(4);
@@ -70,7 +70,7 @@ int CAIState_FLEE::Update()
     }
     CGObjChar* pTarget = AI_FindTarget(m_pTactics);
     if ((m_pTactics->CheckValidTarget(pTarget) || OnAIEvent(35, 0, 0) != 2)
-        && AI_Act(m_pTactics, 14, (DWORD)(DWORD_PTR)pTarget, 0) == 1)
+        && AI_Act(m_pTactics, 14, (DWORD_PTR)pTarget, 0) == 1)
     {
         m_dwDuration = 1;
     }
@@ -86,7 +86,7 @@ int CAIState_FLEE::Leave()
 // ---------------------------------------------------------------------------------------------
 // HOMING
 
-int CAIState_HOMING::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_HOMING::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     AI::CTactics* pTactics = m_pTactics;
@@ -141,7 +141,7 @@ bool CAIState_HOMING::IsHomingTimeOver()
 // ---------------------------------------------------------------------------------------------
 // MOVING
 
-int CAIState_MOVING::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_MOVING::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     GOBJ_PLACE dest = m_pTactics->m_Place16C;
@@ -164,7 +164,7 @@ int CAIState_MOVING::Update()
     return 0;
 }
 
-int CAIState_FOLLOW::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_FOLLOW::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     m_pTactics->SetTimer(0, 100, 0, g_dwAITick, 0);
@@ -177,7 +177,7 @@ int CAIState_FOLLOW::Update()
     {
         CGObjChar* pLeader = CGame::FindObjectByID(m_pTactics->m_dw14C);
         if (pLeader && pLeader->GetLifeState() == 1
-            && AI_Act(m_pTactics, 13, (DWORD)(DWORD_PTR)pLeader, 0))
+            && AI_Act(m_pTactics, 13, (DWORD_PTR)pLeader, 0))
         {
             OnAIEvent(36, 0, 0);
         }
@@ -185,7 +185,7 @@ int CAIState_FOLLOW::Update()
     return 0;
 }
 
-int CAIState_FOLLOW::OnCSNM28(DWORD dwParam1, DWORD dwParam2)
+int CAIState_FOLLOW::OnCSNM28(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     if (m_pTactics->m_pOwner->IsMoving())
         return 0;
@@ -193,7 +193,7 @@ int CAIState_FOLLOW::OnCSNM28(DWORD dwParam1, DWORD dwParam2)
     return 1;
 }
 
-int CAIState_WATCHOUT::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_WATCHOUT::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     m_Place = m_pTactics->m_pOwner->GetPlace();
@@ -207,7 +207,7 @@ int CAIState_WATCHOUT::Update()
     return 0;
 }
 
-int CAIState_PATROL::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_PATROL::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     AI::CTactics* pTactics = m_pTactics;
@@ -219,7 +219,7 @@ int CAIState_PATROL::Enter(DWORD dwParam1, DWORD dwParam2)
 
 int CAIState_PATROL::Update()
 {
-    if (AI_Act(m_pTactics, 15, (DWORD)(DWORD_PTR)&m_aPlace[m_byPlace], 0) == 2)
+    if (AI_Act(m_pTactics, 15, (DWORD_PTR)&m_aPlace[m_byPlace], 0) == 2)
         m_byPlace = (BYTE)((m_byPlace + 1) % 2);
     return 0;
 }
@@ -227,19 +227,19 @@ int CAIState_PATROL::Update()
 // ---------------------------------------------------------------------------------------------
 // PICKITEM
 
-int CAIState_PICKITEM::Enter(DWORD dwParam1, DWORD dwParam2)
+int CAIState_PICKITEM::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     CAIState::Enter(dwParam1, dwParam2);
     m_dwDuration = 0;
     if (m_pTactics->m_pOwner->IsPet() != 1)
         BSAssertFail();
-    WORD wResult = m_pTactics->m_pOwner->CheckPickItem(dwParam1);
+    WORD wResult = m_pTactics->m_pOwner->CheckPickItem((DWORD)dwParam1);
     if (wResult != 1)
     {
-        SendPickResult(dwParam1, wResult);
+        SendPickResult((DWORD)dwParam1, wResult);
         return -1;
     }
-    m_dwItemID = dwParam1;
+    m_dwItemID = (DWORD)dwParam1;
     m_pTactics->UpdateRunMode(0.0f);
     m_pTactics->m_pOwner->m_AutoNavigator.SetTarget(m_dwItemID, 2, 10);
     m_pTactics->SetTimer(8, 500, 0, g_dwAITick, 0);
@@ -292,7 +292,7 @@ int CAIState_PICKITEM::Leave()
     return 0;
 }
 
-int CAIState_PICKITEM::OnCSNM28(DWORD dwParam1, DWORD dwParam2)
+int CAIState_PICKITEM::OnCSNM28(DWORD_PTR dwParam1, DWORD dwParam2)
 {
     if (!m_dwDuration || m_dwItemID)
         return 0;

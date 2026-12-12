@@ -43,33 +43,33 @@ int CQNO_EU_ADVENTURER_1::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_ADVENTURER"));
     m_dw484 = 2;
     sQuestMission1* pCrab = new sQuestMission1;
-    pCrab->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pCrab->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pCrab->m_afDropRatio[0] = 50.0f;
     pCrab->m_dw04 = m_dwID;
     pCrab->m_by08 = 0;
     pCrab->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pCrab->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_EU_ADVENTURER";
-    pCrab->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_ADVENTURER_1";
+    pCrab->m_dwNPCCodeName = (DWORD_PTR)"NPC_EU_ADVENTURER";
+    pCrab->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_ADVENTURER_1";
     pCrab->m_nMonsterCount = 1;
-    pCrab->m_adwMonster[0] = (DWORD)(DWORD_PTR)s_pszAdventurerMob;
+    pCrab->m_adwMonster[0] = (DWORD_PTR)s_pszAdventurerMob;
     pCrab->m_nItemNeed = 5;
-    pCrab->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_EU_ADVENTURER_1_02";
+    pCrab->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_EU_ADVENTURER_1_02";
     m_vecMission.push_back(pCrab);
     sQuestMission1* pArcher = new sQuestMission1;
-    pArcher->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pArcher->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pArcher->m_afDropRatio[0] = 50.0f;
     pArcher->m_dw04 = m_dwID;
     pArcher->m_by08 = 1;
     pArcher->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pArcher->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_EU_ADVENTURER";
-    pArcher->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_ADVENTURER_1";
+    pArcher->m_dwNPCCodeName = (DWORD_PTR)"NPC_EU_ADVENTURER";
+    pArcher->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_ADVENTURER_1";
     pArcher->m_nMonsterCount = 1;
-    pArcher->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_AM_ARCHER_CLON";
+    pArcher->m_adwMonster[0] = (DWORD_PTR)"MOB_AM_ARCHER_CLON";
     pArcher->m_nItemNeed = 5;
-    pArcher->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszAdventurerItem;
+    pArcher->m_dwItemCodeName = (DWORD_PTR)s_pszAdventurerItem;
     pArcher->m_bTakeAll = 0;
     m_vecMission.push_back(pArcher);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_ADVENTURER_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_ADVENTURER_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_ADVENTURER_1_01";
     m_pszTalkStarted = "SN_TALK_QNO_EU_ADVENTURER_1_02";
     m_pszTalkAccept = "SN_TALK_QNO_EU_ADVENTURER_1_03";
@@ -86,16 +86,16 @@ int CQNO_EU_ADVENTURER_1::SetupConfig()
 // player's place with a random angle (rand() / 32767 * 2 pi, as a WORD) and distance (20 ..
 // 100), 1 (the monster's result is not read; a missing reference object asserts, 0); farther
 // "_08" (1, 0). Else 0.
-int CQNO_EU_ADVENTURER_1::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQNO_EU_ADVENTURER_1::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
+    IGObj* pItem = (IGObj*)dwItem;
     if (g_pEventGameServer->CompareText(s_pszAdventurerItem, pItem->GetCodeName()) ||
         !pPlayer->GetQuestData(m_dwID))
         return 0;
     if (pPlayer->GetQuestStatus(m_dwID) == 8)
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_EU_ADVENTURER_1_09", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_EU_ADVENTURER_1_09", 1, 0);
         return 0;
     }
     if (pPlayer->GetQuestStatus(m_dwID) != 7 && pPlayer->GetQuestStatus(m_dwID) != 1)
@@ -111,7 +111,7 @@ int CQNO_EU_ADVENTURER_1::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     placeTarget.wRegionID = 26714;
     if (!g_pEventGameServer->IsInRange(&placePlayer, &placeTarget, 420))
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_EU_ADVENTURER_1_08", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_EU_ADVENTURER_1_08", 1, 0);
         return 0;
     }
     const BYTE* pRefMob = GetSingleton_CGameReferenceData()->FindObjByCodeName(std::string(s_pszAdventurerMob));
@@ -126,7 +126,8 @@ int CQNO_EU_ADVENTURER_1::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     fUnit = (float)((double)rand() / 32767.0);
     float fRadius = (float)(fUnit * 80.0 + 20.0);
     DWORD dwAngle = (WORD)(int)fAngle;
-    g_pEventGameServer->SpawnMonster((const DWORD*)&m_570, 1, *(const DWORD*)(pRefMob + 0x08), dwAI,
+    g_pEventGameServer->SpawnMonster((const DWORD*)&m_570, 1,
+                                     (DWORD)((const RefObjCommon*)pRefMob)->ID, dwAI,
                                      placePlayer, dwAngle, fRadius, NULL, 0);
     return 1;
 }

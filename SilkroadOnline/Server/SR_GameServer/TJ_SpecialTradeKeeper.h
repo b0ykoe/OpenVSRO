@@ -25,7 +25,7 @@ public:
     virtual void __stdcall ReturnToPool();                                  // 10
     // CTJ_SpecialTradeKeeper::vf12 (0x651970): job ID 1 sends 0x320C {7, the seconds to the
     // TimeToKeep} to the owner (1); job ID 0 nothing (1); another asserts (0).
-    virtual BOOL Start();                                                   // 12
+    virtual INT_PTR Start();                                                   // 12
 };
 
 C_ASSERT(sizeof(CTJ_SpecialTradeKeeper) == 0x14);

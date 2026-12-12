@@ -95,7 +95,7 @@ void CGSkillObject::FreeToPool(CGObj** ppObj)
 
 // CGSkillObject::vf212 (0x48CCC0)
 BOOL CGSkillObject::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                               DWORD dwArg4, DWORD dwArg5)
+                               DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     if (!CGObj::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5))
         return FALSE;
@@ -346,12 +346,12 @@ void CGSkillObject::Update(float fElapsed)
             CGObjChar* pTarget = (CGObjChar*)itObj->second;
             BOOL bApply;
             bool bOut;
-            if (m_pSkill->IsHurting() && pCaster->IsEnemy((int)pTarget, 1))
+            if (m_pSkill->IsHurting() && pCaster->IsEnemy((INT_PTR)pTarget, 1))
             {
                 // The original calls slot 10 of a caster that is no player and drops the result.
                 if (!GObj_Cast(pCaster)->IsPC())
                     GObj_Cast(pCaster)->IsMonster();
-                bApply = pCaster->CheckAttackable((int)pTarget, 1, (int)&bOut);
+                bApply = pCaster->CheckAttackable((INT_PTR)pTarget, 1, (INT_PTR)&bOut);
             }
             else if (m_pSkill->ParamValueAt(SKILLPTR_dtnt))
             {

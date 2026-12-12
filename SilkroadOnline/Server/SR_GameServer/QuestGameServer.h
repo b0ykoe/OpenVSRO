@@ -81,7 +81,7 @@ public:
     // 4 (j__rand 0x57AD70): rand().
     virtual int Rand();                                                     // 4
     // 5 (0x57AAA0): a monster of the reference object at the place (see there).
-    virtual int SpawnMonster(const DWORD* pdwWorldInstance, BYTE byKind, DWORD dwRefObjID,
+    virtual INT_PTR SpawnMonster(const DWORD* pdwWorldInstance, BYTE byKind, DWORD dwRefObjID,
                              DWORD dwTacticsID, GOBJ_PLACE place, DWORD dwAngle,
                              float fRadius, IGObj* pOwner, BYTE byFlags);   // 5
     // 6 (0x57AC70): CGame::FindObjectByID.
@@ -113,7 +113,7 @@ public:
                          int nMode, int* pnOut1, int* pnOut2, BOOL bCheckOnly);  // 18
     // 19 .. 25 (0x57BAB0 ..): the quest manager's functions of part 59.
     // 19: CQuestManager::RegisterQuest (the quest ID, the quest object).
-    virtual void RegisterQuest(DWORD dwQuestID, DWORD dwQuest);             // 19
+    virtual void RegisterQuest(DWORD dwQuestID, DWORD_PTR dwQuest);             // 19
     // 20 (0x57BAE0): TRUE when the places are at most the distance apart.
     virtual BOOL IsInRange(const GOBJ_PLACE* pPlace1, const GOBJ_PLACE* pPlace2,
                            DWORD dwDistance);                               // 20
@@ -144,9 +144,9 @@ public:
     // from the reference object); NULL without the table, the reference or on failure.
     virtual CGObjChar* CreateNPCByCodeName(const std::string& strCodeName, DWORD dwPlace); // 32
     // 33 (0x57BD50): the event handler of the quest manager (+0x3C). Returns the manager.
-    virtual int SetQuestEventHandler(IQuestEventHandler* pHandler);         // 33
+    virtual INT_PTR SetQuestEventHandler(IQuestEventHandler* pHandler);         // 33
     // 34 (0x57BD70): an _LogChar of the object when it is a player, else a log line.
-    virtual void LogChar(IGObj* pObj, BYTE byOperation, DWORD dw10, DWORD dw14,
+    virtual void LogChar(IGObj* pObj, BYTE byOperation, DWORD dw10, DWORD_PTR dw14,
                          const char* pszDesc);                              // 34
     // 35 (0x57BDE0) / 36 (0x57BE00): CFormulae::GetLevelBand / GetLevelGrade of the second
     // level minus the first.

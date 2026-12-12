@@ -12,7 +12,7 @@
 
 // vf22 (sub_8F8610 / sub_90B7C0, folded with the HWAN_2_6 quests).
 template <class TQuest>
-int CQHwan16<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQHwan16<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     return QuestScript::DeliverTalkAt(this, Text().pszSecondNPC, pNPC, nEvent, nKind, pPlayer);
 }
@@ -40,28 +40,28 @@ int CQHwan16<TQuest>::SetupConfig()
         m_vecMissionNPC.push_back(std::string(t.pszSecondNPC));
     m_dw484 = 1;
     sQuestMission3* pDeliver = new sQuestMission3;
-    pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDeliver->m_dw04 = m_dwID;
     pDeliver->m_by08 = 0;
     pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
-    pDeliver->m_dw15 = (DWORD)(DWORD_PTR)t.pszSecondNPC;
-    pDeliver->m_dw0D = (DWORD)(DWORD_PTR)t.pszContents;
+    pDeliver->m_dw15 = (DWORD_PTR)t.pszSecondNPC;
+    pDeliver->m_dw0D = (DWORD_PTR)t.pszContents;
     pDeliver->m_by110 = 1;
     pDeliver->m_by19 = 1;
     pDeliver->m_adw1A[0] = 1;
-    pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)t.pszItem;
-    pDeliver->m_adwC0[0] = (DWORD)(DWORD_PTR)t.apszTalk[6];
-    pDeliver->m_adwC0[1] = (DWORD)(DWORD_PTR)t.apszTalk[8];
-    pDeliver->m_adwC0[2] = (DWORD)(DWORD_PTR)t.apszTalk[8];
-    pDeliver->m_adwC0[3] = (DWORD)(DWORD_PTR)t.apszTalk[8];
+    pDeliver->m_adw42[0] = (DWORD_PTR)t.pszItem;
+    pDeliver->m_adwC0[0] = (DWORD_PTR)t.apszTalk[6];
+    pDeliver->m_adwC0[1] = (DWORD_PTR)t.apszTalk[8];
+    pDeliver->m_adwC0[2] = (DWORD_PTR)t.apszTalk[8];
+    pDeliver->m_adwC0[3] = (DWORD_PTR)t.apszTalk[8];
     if (t.bFifthTalk)
-        pDeliver->m_adwC0[4] = (DWORD)(DWORD_PTR)t.apszTalk[8];
+        pDeliver->m_adwC0[4] = (DWORD_PTR)t.apszTalk[8];
     pDeliver->m_byBF = 2;
-    pDeliver->m_adwC0[10] = (DWORD)(DWORD_PTR)t.apszTalk[7];
-    pDeliver->m_adwC0[11] = (DWORD)(DWORD_PTR)t.apszTalk[9];
+    pDeliver->m_adwC0[10] = (DWORD_PTR)t.apszTalk[7];
+    pDeliver->m_adwC0[11] = (DWORD_PTR)t.apszTalk[9];
     m_vecMission.push_back(pDeliver);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)t.pszFirstTitle;
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)t.pszSecondTitle;
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)t.pszFirstTitle;
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)t.pszSecondTitle;
     m_pszTalkProgress = t.apszTalk[1];
     m_pszTalkAccept = t.apszTalk[2];
     m_pszTalkNoReward = t.apszTalk[3];
@@ -91,7 +91,7 @@ int CQHwan16<TQuest>::DeliverTalk(sQuestMission3* pMission, IGObj* pNPC, int /*n
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, p->m_dw04);
     if (!pData)
         return 0;
-    if (p->GetServer()->CompareText(pNPC->GetCodeName(), (const char*)(DWORD_PTR)p->m_dw15))
+    if (p->GetServer()->CompareText(pNPC->GetCodeName(), (const char*)p->m_dw15))
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     DWORD dwResult = 1;
@@ -115,19 +115,19 @@ int CQHwan16<TQuest>::DeliverTalk(sQuestMission3* pMission, IGObj* pNPC, int /*n
             {
                 pMenu->m_dwPage = 40;
                 pMenu->m_by00 = 1;
-                pPlayer->ShowMenu(m_dwID, 4, p->m_adwC0[0], (DWORD)(DWORD_PTR)&p->m_adwC0[10], 1,
+                pPlayer->ShowMenu(m_dwID, 4, p->m_adwC0[0], (DWORD_PTR)&p->m_adwC0[10], 1,
                                   m_adwNPCHandler01[1], 0, 0);
                 return 0;
             }
             // two answers, the count pushed is 1
-            pPlayer->ShowMenu(m_dwID, 4, p->m_adwC0[0], (DWORD)(DWORD_PTR)apszAnswer, 1,
+            pPlayer->ShowMenu(m_dwID, 4, p->m_adwC0[0], (DWORD_PTR)apszAnswer, 1,
                               m_adwNPCHandler01[1], 0, 0);
         }
         else
         {
             pMenu->m_dwPage = 9;
             const char* pszOK = "SN_TALK_COMMON_OK";
-            pPlayer->ShowMenu(m_dwID, 4, p->m_adwC0[1], (DWORD)(DWORD_PTR)&pszOK, 1,
+            pPlayer->ShowMenu(m_dwID, 4, p->m_adwC0[1], (DWORD_PTR)&pszOK, 1,
                               m_adwNPCHandler01[1], 0, 0);
         }
         return 0;
@@ -150,7 +150,7 @@ int CQHwan16<TQuest>::DeliverTalk(sQuestMission3* pMission, IGObj* pNPC, int /*n
         ++byPage;
         pMenu->m_by00 = byPage;
         pMenu->m_dwPage = 40;
-        pPlayer->ShowMenu(m_dwID, 4, p->m_adwC0[byPage], (DWORD)(DWORD_PTR)&p->m_adwC0[9 + byPage],
+        pPlayer->ShowMenu(m_dwID, 4, p->m_adwC0[byPage], (DWORD_PTR)&p->m_adwC0[9 + byPage],
                           1, m_adwNPCHandler01[1], 0, 0);
         return 0;
     }
@@ -158,14 +158,14 @@ int CQHwan16<TQuest>::DeliverTalk(sQuestMission3* pMission, IGObj* pNPC, int /*n
     if (p->m_dw10C)
     {
         dwResult = 0;
-        if ((int)pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) <
+        if ((int)pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult) <
                 (int)p->m_by6A - (int)p->m_by19 &&
             p->m_adwC0[2])
         {
             pMenu->m_dwPage = 9;
             const char* pszOK = "SN_TALK_COMMON_OK";
-            DWORD dwHandler = Text().bMissionHandler ? p->m_adw93[10] : m_adwNPCHandler01[1];
-            pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[2], (DWORD)(DWORD_PTR)&pszOK, 1, dwHandler,
+            DWORD_PTR dwHandler = Text().bMissionHandler ? p->m_adw93[10] : m_adwNPCHandler01[1];
+            pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[2], (DWORD_PTR)&pszOK, 1, dwHandler,
                               0, 0);
             return 0;
         }
@@ -176,7 +176,7 @@ int CQHwan16<TQuest>::DeliverTalk(sQuestMission3* pMission, IGObj* pNPC, int /*n
             for (int i = 0; i < p->m_by19; ++i)
             {
                 int nHave = pPlayer->InquireSameItem(0, p->m_adw42[i], 0, 0, 1);
-                pPlayer->DelItem_EXT(0, (BYTE)nHave, p->m_adw1A[i], (DWORD)(DWORD_PTR)&dwResult, 0,
+                pPlayer->DelItem_EXT(0, (BYTE)nHave, p->m_adw1A[i], (DWORD_PTR)&dwResult, 0,
                                      0);
                 if ((WORD)dwResult != 1)
                 {
@@ -192,7 +192,7 @@ int CQHwan16<TQuest>::DeliverTalk(sQuestMission3* pMission, IGObj* pNPC, int /*n
         pPlayer->SaveQuestNow(m_dwID);
         if (PayQuest(pPlayer, pNPC, 1))
         {
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
             pPlayer->TerminateMenu();
             UpdateSpots(pPlayer, pNPC);
         }

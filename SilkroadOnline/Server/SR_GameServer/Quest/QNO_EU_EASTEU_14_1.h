@@ -17,19 +17,19 @@ namespace Quest { class CGameServer; }
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_EASTEU_14_1)
     // 1 (vf01 0x8B05B0, group Q078; player, item): the fetch item used: without a free slot _10,
     // holding the made item _18. Always 0.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x8AFCE0): the talk of NPC_EU_WITCH.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8AEC40, folded): the game day saved, then CBasicQuest::OnEvent05.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 32 (vf32 0x8AFB00): event 14: the 20 seconds counted down; at 0 the item removed (_15).
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 39 (vf39 0x8AFC00, group Q041): QuestScript::HandInTimedItem (_11).
     virtual int OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 39
     // 41 (vf41 0x8B03D0, group Q077): event 29 (MOB_EU_LION_CLON killed): the chance of the item.
-    virtual int OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 41
+    virtual INT_PTR OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 41
     // 42 (sub_8BA940, folded): QuestScript::ResendCatchTime.
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD40DC0; dynamic initializer sub_8AF770, template Q001).

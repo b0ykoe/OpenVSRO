@@ -593,14 +593,14 @@ void CGStorageOP::RefreshEngagedCOSItem(CGStorage* pStorage, std::vector<CharDat
         return;
     }
     std::vector<CGItem*>& vecSlots = pStorage->GetSlots();
-    unsigned int nSize = vecSlots.size();
+    unsigned int nSize = (unsigned int)vecSlots.size();
     for (unsigned int i = (nType != 0) ? 0 : 13; i < nSize; ++i)
     {
         CGItem* pItem = vecSlots.at(i);
         if (pItem && GObj_Cast(pItem)->IsContainerItem() == 1)
             pItem->RefreshEngagedCOS(pvecData);
     }
-    unsigned int nData = pvecData->size();
+    unsigned int nData = (unsigned int)pvecData->size();
     for (unsigned int i = 0; i < nData; ++i)
     {
         CharData& data = pvecData->at(i);
@@ -609,7 +609,7 @@ void CGStorageOP::RefreshEngagedCOSItem(CGStorage* pStorage, std::vector<CharDat
         BSAssertFail();
         if (data.m_pRecord)
             LogPrintf(0x2000000, "Not Engaged COS Data is exists!! ID[%d]",
-                      *(DWORD*)((BYTE*)data.m_pRecord + 0x20));
+                      (DWORD)((CInstanceCOS*)data.m_pRecord)->ID);
         else
             LogPrintf(0x2000000, "Not Engaged COS Data is exists!! ID[Unknown]");
         data.Release();
@@ -713,7 +713,7 @@ BOOL CGStorageOP::InsertItemWithCreatedItemInDataBase(CGStorage* pStorage, DWORD
             }
             // The magic option tables of the reference data (+0x268).
             RefMagicOptTables* pMagicOpt =
-                (RefMagicOptTables*)((BYTE*)GetSingleton_CGameReferenceData() + 0x268);
+                &GetSingleton_CGameReferenceData()->m_MagicOpt;
             RefMagicOptLevel* pLevel = pMagicOpt->FindMagicOptLevelEntry(wMagicOptID);
             if (!pLevel)
                 BSAssertFail();
@@ -751,21 +751,21 @@ void CGStorageOP::CheckRentalItemValidity(CGStorage* pStorage)
 }
 
 // CGStorageOP::vf38 (0x4BAED0)
-BOOL CGStorageOP::PushItem(CGStorage* pStorage, DWORD dwArg1, DWORD dwArg2)
+BOOL CGStorageOP::PushItem(CGStorage* pStorage, DWORD_PTR dwArg1, DWORD_PTR dwArg2)
 {
     LogIllegal("CGStorageOP::PushItem", 988);
     return 0;
 }
 
 // CGStorageOP::vf39 (0x4BAF00)
-BOOL CGStorageOP::AttachLinkedStorageToItem(CGStorage* pStorage, DWORD dwArg)
+BOOL CGStorageOP::AttachLinkedStorageToItem(CGStorage* pStorage, DWORD_PTR dwArg)
 {
     LogIllegal("CGStorageOP::AttachLinkedStorageToItem", 1006);
     return 0;
 }
 
 // CGStorageOP::vf40 (0x4BAF30)
-BOOL CGStorageOP::CanPushItem(CGStorage* pStorage, DWORD dwArg)
+BOOL CGStorageOP::CanPushItem(CGStorage* pStorage, DWORD_PTR dwArg)
 {
     LogIllegal("CGStorageOP::CanPushItem", 1014);
     return 0;
@@ -779,7 +779,7 @@ BYTE CGStorageOP::GetLatestAvailableSlot(CGStorage* pStorage)
 }
 
 // CGStorageOP::vf42 (0x4BAF90)
-void CGStorageOP::ApplySetItemOptLevel2ThisGroup(CGStorage* pStorage, DWORD dwArg1, 
+void CGStorageOP::ApplySetItemOptLevel2ThisGroup(CGStorage* pStorage, DWORD_PTR dwArg1, 
                                                  DWORD dwArg2)
 {
     LogIllegal("CGStorageOP::ApplySetItemOptLevel2ThisGroup", 1030);

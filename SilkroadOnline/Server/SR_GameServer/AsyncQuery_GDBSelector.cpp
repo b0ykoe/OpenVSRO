@@ -71,7 +71,7 @@ bool AQ_GDBSelector::OnComplete()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, TRUE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -80,6 +80,6 @@ bool AQ_GDBSelector::OnFail()
     LogPrintf(0x1000000, "Silk Data Loading Failed [JID: %d]", m_dwJID);
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, FALSE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }

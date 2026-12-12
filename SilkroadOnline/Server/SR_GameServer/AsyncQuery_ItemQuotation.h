@@ -32,10 +32,10 @@ public:
 
     // sub_4510E0 (NPC in ecx, JID in eax, job in esi; sub_51A8C0): the type, the values and the
     // owner task. Always TRUE.
-    BOOL Init(DWORD dwNpcID, DWORD dwJID);
+    BOOL Init(DWORD_PTR dwNpcID, DWORD_PTR dwJID);
 
 public:
-    DWORD           m_dwNpcID;      // +28 AssocNPC
+    DWORD_PTR       m_dwNpcID;      // +28 AssocNPC
     DWORD           m_dwJID;        // +2C the player
     CDBRecordList   m_listRecord;   // +30 CInstanceQuot
 };

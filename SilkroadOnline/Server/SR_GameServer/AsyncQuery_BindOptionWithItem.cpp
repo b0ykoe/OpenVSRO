@@ -67,7 +67,7 @@ BOOL AQ_BindOptionWithItem::Init(CGObjPC* pPC, int nKind, CInstanceBindingOption
     InitOwner();
     m_nType = AQ_TYPE_BIND_OPTION_WITH_ITEM;
     memset(szSql, 0, sizeof(szSql));
-    m_dwOwnerID = *(DWORD*)((BYTE*)pPC + 0x08);
+    m_dwOwnerID = pPC->m_dwGameID;
     m_dwJID = GObj_Cast(pPC)->GetJID();
     m_nKind = nKind;
     m_listOption.push_back(pOption);
@@ -175,7 +175,7 @@ bool AQ_BindOptionWithItem::OnComplete()
 {
     CGObjChar* pChar = CGame::FindObjectByID(m_dwOwnerID);
     if (pChar)
-        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD)this, TRUE);
+        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -183,7 +183,7 @@ bool AQ_BindOptionWithItem::OnFail()
 {
     CGObjChar* pChar = CGame::FindObjectByID(m_dwOwnerID);
     if (pChar)
-        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD)this, FALSE);
+        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }
 

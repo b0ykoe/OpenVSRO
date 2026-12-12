@@ -52,7 +52,7 @@ const sQTutorial2Step5Text CQTUTORIAL2_CH_5::s_Text =
     0,
 };
 
-int CQTUTORIAL2_CH_5::GiveWeapon(IGObj* pPlayer)
+INT_PTR CQTUTORIAL2_CH_5::GiveWeapon(IGObj* pPlayer)
 {
     return QTutorial2_GiveWeapon(pPlayer);
 }
@@ -65,12 +65,12 @@ template class CQTutorial2Step5<CQTUTORIAL2_CH_5>;
 BASIC_QUEST_OBJECT(CQTUTORIAL2_CH_5, g_QTUTORIAL2_CH_5, "QTUTORIAL2_CH_5")
 
 // sub_8821A0 (player in esi): eax is the AddItem_EXT result.
-int QTutorial2_GiveWeapon(IGObj* pPlayer)
+INT_PTR QTutorial2_GiveWeapon(IGObj* pPlayer)
 {
     DWORD dwWeapon = 0;
     DWORD dwType = 0;
     DWORD dwResult = 0;
-    pPlayer->GetEquipedWeaponType((DWORD)(DWORD_PTR)&dwWeapon, (DWORD)(DWORD_PTR)&dwType);
+    pPlayer->GetEquipedWeaponType((DWORD_PTR)&dwWeapon, (DWORD_PTR)&dwType);
     const char* pszWeapon;
     switch (dwType)
     {

@@ -69,10 +69,10 @@ struct STORAGE_UPDATE
     CGObjPC*            m_pPC2;         // +2C
     DWORD               m_dw30;         // +30
     DWORD               m_dwOwnerID;    // +34
-    DWORD               m_adwParam[6];  // +38
+    DWORD_PTR           m_adwParam[6];  // +38
     __int64             m_nValue;       // +50
     __int64             m_nItemSerial;  // +58
-    DWORD               m_dwPackageOrder; // +60
+    DWORD_PTR           m_dwPackageOrder; // +60
     std::vector<BYTE>   m_vec64;        // +64
     std::vector<DWORD>  m_vec74;        // +74
     STORAGE_UPDATE_LIST m_List;         // +88

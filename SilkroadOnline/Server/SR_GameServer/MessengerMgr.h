@@ -205,7 +205,7 @@ public:
     // sub_5D77D0 (player in eax, CharID in esi; CGObjPC::OnMessengerReqB304): 2 without a player
     // or CharID, 0x6407 without a messenger, 3 for an unknown friend, else SendJob 2: 1, or 2
     // when it did not start (ax).
-    static WORD RequestRemoveFriend(CGObjPC* pPC, DWORD dwFriendCharID);       // 0x5D77D0
+    static WORD RequestRemoveFriend(CGObjPC* pPC, DWORD_PTR dwFriendCharID);       // 0x5D77D0
     // sub_5D7890 (player in ecx, the recipient in edx, the text in eax; CGObjPC::
     // OnMessengerReqB309): 2 without a player, 3 for an empty recipient, 0x6410 for a text of 0
     // or more than 1000 characters, else SendJob 3: 1 or 2.

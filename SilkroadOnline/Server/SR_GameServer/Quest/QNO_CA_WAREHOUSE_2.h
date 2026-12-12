@@ -13,13 +13,13 @@ class IGObj;
 // 103 (beyond CBasicQuest's 0 .. 102).
 BASIC_QUEST_CLASS_BEGIN(CQNO_CA_WAREHOUSE_2)
     // 22 (vf22 0x8C9300): the talk of NPC_CA_WAREHOUSE.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 31 (vf31 0x8C9710, event 11): the quest's talk menu item at the NPC enabled or not.
     virtual int OnEvent11(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 31
     // 58 (vf58 0x8C9DC0): CBasicQuest::ResumeQuest, then RefreshMissionNPC.
     virtual int ResumeQuest(IGObj* pPlayer);                                // 58
     // 70 (vf70 0x8C9B20): the spot of the NPC of the current step.
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
     // 85 (vf85 0x8C8E60): the dialog missions at NPC_CA_POTION / NPC_CA_HORSE.
     virtual int OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 85
     // 103 (vf103 0x8C96E0; retn 4, this is not read): _01 and _02 removed. 1.

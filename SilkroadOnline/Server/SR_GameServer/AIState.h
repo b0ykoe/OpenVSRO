@@ -75,7 +75,7 @@ public:
 
     // vf02 (0x558B70): the start time is now, no duration; 0. Below 0 the tactics falls back to
     // IDLE.
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);                          // 2
     // vf03 (0x558B90): -1 when the duration is over, 0 otherwise.
     virtual int Update();                                                       // 3
     // ReturnConst_0_6 (0x559C70)
@@ -85,73 +85,73 @@ public:
     }
     // vf05 (0x558BB0): the command source events 0, 2, 4 .. 6, 8 .. 31 to their handlers (the
     // others are asserted; 0).
-    virtual int OnEvent(int nEvent, DWORD dwParam1, DWORD dwParam2);            // 5
+    virtual int OnEvent(int nEvent, DWORD_PTR dwParam1, DWORD dwParam2);            // 5
 
     // The handlers of OnEvent (the CSNM event in the name). 1 when the event was taken (some
     // senders test for it).
     // vf06 (0x558EA0): attacked (param 1: the attack, game ID first, the aggro +08).
-    virtual int OnCSNM02(DWORD dwParam1, DWORD dwParam2);                       // 6
+    virtual int OnCSNM02(DWORD_PTR dwParam1, DWORD dwParam2);                       // 6
     // vf07 (0x558F20): the owner died (param 2: the kind; from 2 on the nest is told).
-    virtual int OnCSNM00(DWORD dwParam1, DWORD dwParam2);                       // 7
+    virtual int OnCSNM00(DWORD_PTR dwParam1, DWORD dwParam2);                       // 7
     // vf08 (0x558F70): the summon skill timer (param 1: the interval, -1: due now).
-    virtual int OnCSNM04(DWORD dwParam1, DWORD dwParam2);                       // 8
+    virtual int OnCSNM04(DWORD_PTR dwParam1, DWORD dwParam2);                       // 8
     // ReturnConst_0_5 (0x559000)
-    virtual int OnCSNM05(DWORD dwParam1, DWORD dwParam2)                        // 9
+    virtual int OnCSNM05(DWORD_PTR dwParam1, DWORD dwParam2)                        // 9
     {
         return 0;
     }
     // ReturnConst_0_5 (0x559000): the owner started to move.
-    virtual int OnCSNM06(DWORD dwParam1, DWORD dwParam2)                        // 10
+    virtual int OnCSNM06(DWORD_PTR dwParam1, DWORD dwParam2)                        // 10
     {
         return 0;
     }
     // vf11 (0x559010): the owner stopped; 1 when it is stuck (AI event 40 changed the state).
-    virtual int OnCSNM08(DWORD dwParam1, DWORD dwParam2);                       // 11
+    virtual int OnCSNM08(DWORD_PTR dwParam1, DWORD dwParam2);                       // 11
     // vf12 (0x559140) / vf13 (0x559190): a COS lost / got its owner.
-    virtual int OnCSNM09(DWORD dwParam1, DWORD dwParam2);                       // 12
-    virtual int OnCSNM10(DWORD dwParam1, DWORD dwParam2);                       // 13
+    virtual int OnCSNM09(DWORD_PTR dwParam1, DWORD dwParam2);                       // 12
+    virtual int OnCSNM10(DWORD_PTR dwParam1, DWORD dwParam2);                       // 13
     // vf14 (0x5591B0): a leader (param 1: kind BYTE, game ID +04).
-    virtual int OnCSNM11(DWORD dwParam1, DWORD dwParam2);                       // 14
+    virtual int OnCSNM11(DWORD_PTR dwParam1, DWORD dwParam2);                       // 14
     // vf15 (0x559260): the leader (param 1: its game ID) left.
-    virtual int OnCSNM12(DWORD dwParam1, DWORD dwParam2);                       // 15
+    virtual int OnCSNM12(DWORD_PTR dwParam1, DWORD dwParam2);                       // 15
     // vf16 (0x5592B0): the owner changed its block (param 1).
-    virtual int OnCSNM13(DWORD dwParam1, DWORD dwParam2);                       // 16
+    virtual int OnCSNM13(DWORD_PTR dwParam1, DWORD dwParam2);                       // 16
     // vf17 (0x559310): an auto command failed (param 1: sAutoCommand*, param 2: the error).
-    virtual int OnCSNM16(DWORD dwParam1, DWORD dwParam2);                       // 17
+    virtual int OnCSNM16(DWORD_PTR dwParam1, DWORD dwParam2);                       // 17
     // vf18 (0x559450): an auto command was queued.
-    virtual int OnCSNM17(DWORD dwParam1, DWORD dwParam2);                       // 18
+    virtual int OnCSNM17(DWORD_PTR dwParam1, DWORD dwParam2);                       // 18
     // vf19 (0x559470): a gold pet attacks (param 1: the target ID).
-    virtual int OnCSNM18(DWORD dwParam1, DWORD dwParam2);                       // 19
+    virtual int OnCSNM18(DWORD_PTR dwParam1, DWORD dwParam2);                       // 19
     // vf20 (0x5594F0): move to a place (param 1: GOBJ_PLACE*).
-    virtual int OnCSNM22(DWORD dwParam1, DWORD dwParam2);                       // 20
+    virtual int OnCSNM22(DWORD_PTR dwParam1, DWORD dwParam2);                       // 20
     // vf21 (0x559580) / vf22 (0x5595A0): follow / watch out.
-    virtual int OnCSNM23(DWORD dwParam1, DWORD dwParam2);                       // 21
-    virtual int OnCSNM24(DWORD dwParam1, DWORD dwParam2);                       // 22
+    virtual int OnCSNM23(DWORD_PTR dwParam1, DWORD dwParam2);                       // 21
+    virtual int OnCSNM24(DWORD_PTR dwParam1, DWORD dwParam2);                       // 22
     // vf23 (0x5595C0): attack (param 1: the target ID).
-    virtual int OnCSNM25(DWORD dwParam1, DWORD dwParam2);                       // 23
+    virtual int OnCSNM25(DWORD_PTR dwParam1, DWORD dwParam2);                       // 23
     // vf24 (0x559600): hold on.
-    virtual int OnCSNM26(DWORD dwParam1, DWORD dwParam2);                       // 24
+    virtual int OnCSNM26(DWORD_PTR dwParam1, DWORD dwParam2);                       // 24
     // vf25 (0x559620): patrol to a place (param 1: GOBJ_PLACE*).
-    virtual int OnCSNM27(DWORD dwParam1, DWORD dwParam2);                       // 25
+    virtual int OnCSNM27(DWORD_PTR dwParam1, DWORD dwParam2);                       // 25
     // vf26 (0x559670): pick an item (param 1: its game ID).
-    virtual int OnCSNM28(DWORD dwParam1, DWORD dwParam2);                       // 26
+    virtual int OnCSNM28(DWORD_PTR dwParam1, DWORD dwParam2);                       // 26
     // vf27 (0x5596A0): the 0x3091 command.
-    virtual int OnCSNM29(DWORD dwParam1, DWORD dwParam2);                       // 27
+    virtual int OnCSNM29(DWORD_PTR dwParam1, DWORD dwParam2);                       // 27
     // vf28 (0x5594C0): an attack was refused.
-    virtual int OnCSNM19(DWORD dwParam1, DWORD dwParam2);                       // 28
+    virtual int OnCSNM19(DWORD_PTR dwParam1, DWORD dwParam2);                       // 28
     // vf29 (0x559BB0): attacked, seen by the AI (param 1: the attack, game ID first).
-    virtual int OnCSNM14(DWORD dwParam1, DWORD dwParam2);                       // 29
+    virtual int OnCSNM14(DWORD_PTR dwParam1, DWORD dwParam2);                       // 29
     // vf30 (0x5592D0): "CAIState::OnCSNM_Activate_AI" in its log.
-    virtual int OnCSNM15(DWORD dwParam1, DWORD dwParam2);                       // 30
+    virtual int OnCSNM15(DWORD_PTR dwParam1, DWORD dwParam2);                       // 30
     // vf31 (0x5596F0): the target (param 1); not reached through OnEvent.
-    virtual int SetTarget(DWORD dwParam1, DWORD dwParam2);                      // 31
+    virtual int SetTarget(DWORD_PTR dwParam1, DWORD dwParam2);                      // 31
     // vf32 (0x559710) / vf33 (0x559760): an abnormal state started (param 1: its kind, param
     // 2: the caster for kind 9) / ended.
-    virtual int OnCSNM20(DWORD dwParam1, DWORD dwParam2);                       // 32
-    virtual int OnCSNM21(DWORD dwParam1, DWORD dwParam2);                       // 33
+    virtual int OnCSNM20(DWORD_PTR dwParam1, DWORD dwParam2);                       // 32
+    virtual int OnCSNM21(DWORD_PTR dwParam1, DWORD dwParam2);                       // 33
     // vf34 (0x559770) / vf35 (0x559790): the AI was switched on / off.
-    virtual int OnCSNM30(DWORD dwParam1, DWORD dwParam2);                       // 34
-    virtual int OnCSNM31(DWORD dwParam1, DWORD dwParam2);                       // 35
+    virtual int OnCSNM30(DWORD_PTR dwParam1, DWORD dwParam2);                       // 34
+    virtual int OnCSNM31(DWORD_PTR dwParam1, DWORD dwParam2);                       // 35
 
     // vf36 (0x5597B0): the AI events 33 .. 43 to slots 37 .. 47 (others asserted; 0).
     virtual int OnAIEvent(WORD wEvent, DWORD dwParam1, DWORD dwParam2);         // 36
@@ -224,7 +224,7 @@ public:
     explicit CAIState_SPAWN(AI::CTactics* pTactics);
 
     // vf02 (0x559C00): -1 without a reference tactics or with its flag 8; the skill commands.
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);                          // 2
     // vf03 (0x559C40): after 3 s the AI event 33.
     virtual int Update();                                                       // 3
 };

@@ -50,11 +50,11 @@ void CGObjMob::FireTickEvent(int nEvent)
     if (m_EventHandlers.IsEventBlocked(1, nEvent) == 1)
         return;
     CGameEventArg arg;
-    arg.WriteDWORD((DWORD)this);
+    arg.WritePtr(this);
     m_EventHandlers.Fire(1, nEvent, &arg);
 }
 
-int CGObjNPC::vf333(DWORD dwArg1)
+INT_PTR CGObjNPC::vf333(DWORD_PTR dwArg1)
 {
     GOBJNPC_INFO333* pOut = (GOBJNPC_INFO333*)dwArg1;
     pOut->f08 = 0.0f;
@@ -65,7 +65,7 @@ int CGObjNPC::vf333(DWORD dwArg1)
     for (int i = 0; i < 9; ++i)
         pOut->adw10[i] = 0;
     pOut->pRefObj = m_pRecord->m_pRefObj;
-    return (int)pOut;
+    return (INT_PTR)pOut;
 }
 
 // Record 0xADEB68: name 0xAEDD18, size 0x1D28, no factory, base CGObjNPC (0xADEB54).
@@ -144,13 +144,13 @@ void CGObjMob::InitRarityScale()
 }
 
 BOOL CGObjMob::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                          DWORD dwArg4, DWORD dwArg5)
+                          DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     BOOL bResult = CGObjNPC::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5);
     if (!bResult)
         return bResult;
 
-    m_byRarity = *((const BYTE*)dwArg5 + 0x50);
+    m_byRarity = (BYTE)((const CharData*)dwArg5)->m_dwSummonerGameID;
     InitRarityScale();
     InitParams();
     PostInitialize();
@@ -245,7 +245,7 @@ void CGObjMob::LoadRefParams(DWORD dwArg1)
     m_Param.Set(3, 3, 0, fHP);
 }
 
-int CGObjMob::CreateInventory(DWORD dwArg1)
+int CGObjMob::CreateInventory(DWORD_PTR dwArg1)
 {
     if (m_Inventory.m_pOwner && m_Inventory.m_nType != -1)
         BSAssertFail();
@@ -260,7 +260,7 @@ int CGObjMob::CreateInventory(DWORD dwArg1)
         return 1;
 
     // The original pushes the whole register of the rarity byte (the upper bytes are stale).
-    BYTE byRarity = *((const BYTE*)dwArg1 + 0x50);
+    BYTE byRarity = (BYTE)((const CharData*)dwArg1)->m_dwSummonerGameID;
     int nMinSize;
     switch (byRarity & 0x0F)
     {
@@ -385,11 +385,11 @@ void CGObjMob::SetRegion(void* pRegion)
 BOOL CGObjMob::ChangeRegionLink(void* pLink, DWORD dwArg2, BYTE byReason)
 {
     if (pLink && m_pCmdSource)
-        m_pCmdSource->OnEvent(13, (DWORD)pLink, 0);
+        m_pCmdSource->OnEvent(13, (DWORD_PTR)pLink, 0);
     return CGObjNPC::ChangeRegionLink(pLink, dwArg2, byReason);
 }
 
-void CGObjMob::OnDamageDealt(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+void CGObjMob::OnDamageDealt(DWORD_PTR dwArg1, DWORD dwArg2, DWORD_PTR dwArg3)
 {
     if (IsThiefMonster() || IsHunterMonster())
         m_dwLifeTime = 20000;
@@ -497,7 +497,7 @@ void CGObjMob::WriteToStream(CByteStream* pStream, int nMode)
         pStream->Write<BYTE>((BYTE)m_dwRandom);
 }
 
-int CGObjMob::REH_OnTrapped(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+int CGObjMob::REH_OnTrapped(DWORD dwArg1, DWORD_PTR dwArg2, DWORD_PTR dwArg3)
 {
     GOBJ_PLACE* pPlace = (GOBJ_PLACE*)dwArg2;
     if (pPlace)
@@ -647,7 +647,7 @@ void CGObjMob::UnlinkMob()
     m_pLinkedMob = NULL;
 }
 
-void CGObjMob::BreakMobLink(int nArg1)
+void CGObjMob::BreakMobLink(INT_PTR nArg1)
 {
     if (m_byLinkType == MOB_LINK_SHARE_DEATH)
     {
@@ -684,9 +684,9 @@ namespace PANDORA_BOX_100LV
 
 int OnSummonedMobDead::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
+    DWORD_PTR dwObj = 0;
     DWORD dwArg2 = 0;
-    pArg->Read(&dwObj, 4);
+    pArg->Read(&dwObj, sizeof(dwObj));
     pArg->Read(&dwArg2, 4);
     CGObj* pObj = (CGObj*)dwObj;
     if (pObj && pObj->IsMonster())
@@ -704,9 +704,9 @@ int OnSummonedMobDead::Handle(CGameEventArg* pArg)
 
 int OnPandoraDead::Handle(CGameEventArg* pArg)
 {
-    DWORD dwObj = 0;
+    DWORD_PTR dwObj = 0;
     DWORD dwArg2 = 0;
-    pArg->Read(&dwObj, 4);
+    pArg->Read(&dwObj, sizeof(dwObj));
     pArg->Read(&dwArg2, 4);
     CGObj* pObj = (CGObj*)dwObj;
     if (pObj && pObj->IsMonster())

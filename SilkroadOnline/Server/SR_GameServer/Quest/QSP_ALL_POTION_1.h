@@ -42,10 +42,10 @@ public:
     explicit CQSP_ALL_POTION_1(const char* pszCodeName);
 
     // 2 (vf02 0x88B760; C141): the event raise (the shape of CQSP_ALL_POTION_2::RaiseEvent).
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual INT_PTR RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x88C100): in progress (status 1 with quest data): the player handlers of the
     // events 4, 9 and 21 registered again, then the contents. eax: the status / data / contents.
-    virtual int OnAccepted(CGObjPC* pPC);
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);
     // 4 (vf04 0x88B630; C140 porter): the reward block deleted (sQuestReward's destructor
     // sub_871CF0) and cleared.
     virtual int Slot04();
@@ -62,7 +62,7 @@ public:
 
     // sub_88B230 (NPC in edx, quest in esi): the handler of the merchant's event 1; 0
     // (asserted) for another NPC.
-    DWORD GetTalkHandler(IGObj* pNPC);
+    DWORD_PTR GetTalkHandler(IGObj* pNPC);
     // sub_88B260 (quest in edx, NPC in esi): the talk text nIndex of the merchant; NULL
     // (asserted) for another NPC.
     const char* GetTalkText(IGObj* pNPC, int nIndex);
@@ -91,7 +91,7 @@ public:
 public:
     CGObjChar*                  m_apNPC[QSP_POTION_NPC_COUNT];              // +030
     // +044 per merchant: the handlers of the events 18, 1 and 11, then free DWORDs.
-    DWORD                       m_aadwHandler[QSP_POTION_NPC_COUNT][32];
+    DWORD_PTR                       m_aadwHandler[QSP_POTION_NPC_COUNT][32];
     const char*                 m_aapszTalk[QSP_POTION_NPC_COUNT][6];       // +2C4
     std::vector<std::string>    m_vecNPCName;       // +33C the NPCs of slot 20
     sQuestReward*               m_pReward;          // +34C

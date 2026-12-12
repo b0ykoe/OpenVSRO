@@ -130,7 +130,6 @@ struct MasteryLevelGreater
 
 typedef std::list<Skill::sTargetHitResult*> SkillHitList;
 
-typedef std::list<BYTE*> PartyMemberPtrList;     // Party.h PartyMemberList, as raw members
 
 // The roll kinds (top byte of the flags of CGCharSkillBlock::Roll).
 const DWORD SKILL_ROLL_DAMAGE_RETURN    = 70 << 24;     // 'dmgr'
@@ -741,14 +740,14 @@ inline CGObj* Obj(CGObjChar* pChar)
 inline const char* CodeNameOf(CGObjChar* pChar)
 {
     const RefObjCommon* pRef =
-        *(const RefObjCommon* const*)((const BYTE*)Obj(pChar)->m_pRecord + 0x18);
+        ((const CInstanceObj*)Obj(pChar)->m_pRecord)->m_pRefObj;
     return pRef->CodeName128.c_str();
 }
 
 // The party of a player (+0x1CB8).
 inline void* PartyOf(CGObjChar* pChar)
 {
-    return ((CGObjPC*)pChar)->m_pParty;
+    return ((CGObjPC*)pChar)->GetParty();
 }
 
 // The owner of a COS (+0x1CD8).
@@ -940,14 +939,14 @@ DWORD CalcResurrectionExp(CGObjChar* pTarget, const DWORD* pResu)
 // values are unsigned DWORDs (fild with the 2^32 fix), stored as float.
 inline void SetValue(CGObjChar* pChar, Skill::sSkillActor* pAction, WORD wID, int nKind, DWORD dwValue)
 {
-    pChar->m_Param.Set(wID, nKind, (DWORD)(DWORD_PTR)pAction, (float)(double)dwValue);
+    pChar->m_Param.Set(wID, nKind, (DWORD_PTR)pAction, (float)(double)dwValue);
 }
 
 // The same with the value negated (fchs before the float store).
 inline void SetNegValue(CGObjChar* pChar, Skill::sSkillActor* pAction, WORD wID, int nKind,
                         DWORD dwValue)
 {
-    pChar->m_Param.Set(wID, nKind, (DWORD)(DWORD_PTR)pAction, (float)-(double)dwValue);
+    pChar->m_Param.Set(wID, nKind, (DWORD_PTR)pAction, (float)-(double)dwValue);
 }
 
 // 'reat' / 'bgra': the bits 0x01 .. 0x20 of the first value's low byte give the parameters
@@ -1087,7 +1086,7 @@ BOOL ApplySelfBuffParams(CGObjChar* pChar, Skill::sSkillActor* pAction, const Re
     if (pSkc && pSkc[0])
         pBlock->AddBreakable(pAction);
     if (Ptr(pSkill, SKILLPTR_onff))
-        pChar->m_Param.Set(26, 3, (DWORD)(DWORD_PTR)pAction, 0.0f);
+        pChar->m_Param.Set(26, 3, (DWORD_PTR)pAction, 0.0f);
     if (Ptr(pSkill, SKILLPTR_rpkt))
         pBlock->m_pAction1F8 = pAction;
     if (Ptr(pSkill, SKILLPTR_dgmp))
@@ -1321,8 +1320,8 @@ void ApplySpeedParams(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSk
         Skill::sSkillActor* pOld = pBlock->m_pSpeedBuff;
         if (pOld)
         {
-            pChar->m_Param.Remove(23, (DWORD)(DWORD_PTR)pOld);
-            pChar->m_Param.Remove(24, (DWORD)(DWORD_PTR)pOld);
+            pChar->m_Param.Remove(23, (DWORD_PTR)pOld);
+            pChar->m_Param.Remove(24, (DWORD_PTR)pOld);
         }
         SetValue(pChar, pAction, 23, 2, Ptr(pSkill, SKILLPTR_hst2)[0]);
         SetValue(pChar, pAction, 24, 2, Ptr(pSkill, SKILLPTR_hst2)[0]);
@@ -1427,9 +1426,9 @@ inline RefSkill* SkillRow(RefSkill* pSkill)
 
 // The parameter pointer of the DWORD place nIndex of the skill (140 .. 358: the SKILLPTR_*
 // place nIndex * 4) as a DWORD.
-inline DWORD SkillDword(const RefSkill* pSkill, int nIndex)
+inline DWORD_PTR SkillDword(const RefSkill* pSkill, int nIndex)
 {
-    return (DWORD)SkillRow(pSkill)->ParamValueAt(nIndex * 4);
+    return (DWORD_PTR)SkillRow(pSkill)->ParamValueAt(nIndex * 4);
 }
 
 // The parameters sub_589D20 / sub_589F10 test (DWORD indices of the skill), in their order.
@@ -2145,22 +2144,9 @@ int DrainShare(DWORD dwPercent, DWORD dwDamage, CGObjChar* pTarget)
 }
 
 // The records of the map +0xAA4 (0x4C bytes, a code name at +4).
-struct REF_AA4_RECORD
-{
-    DWORD           dw00;           // +00
-    std::string     strCodeName;    // +04
-    BYTE            ab20[0x2C];     // +20
-};
-
-C_ASSERT(sizeof(REF_AA4_RECORD) == 0x4C);
+typedef RefGameWorldNPCEntry REF_AA4_RECORD;
 
 typedef std::map<std::string, std::vector<REF_AA4_RECORD> > RefAA4Map;
-
-template <class T>
-inline T& RefData_Member(CReferenceData* pRef, DWORD dwOffset)
-{
-    return *(T*)((BYTE*)pRef + dwOffset);
-}
 
 // CompareStringA(0x400, dwFlags) == CSTR_EQUAL, the length of psz2 taken first.
 inline BOOL IsSameString(const char* psz1, const char* psz2, DWORD dwFlags)
@@ -2346,11 +2332,10 @@ DWORD SkillArea_CollectParty(CGObjChar* pCaster, CGObjChar* pExcluded, const Ref
     }
     if (!static_cast<CGObjPC*>(pCasterObj)->GetPartyID())
         return 0;
-    typedef std::list<BYTE*> PartyMemberList;
-    PartyMemberList& members = *(PartyMemberList*)(static_cast<CGObjPC*>(pCaster)->GetParty() + 0x14);
+    PartyMemberList& members = ((CParty*)static_cast<CGObjPC*>(pCaster)->GetParty())->m_listMember;
     for (PartyMemberList::iterator it = members.begin(); it != members.end(); ++it)
     {
-        CGObjPC* pMember = CGame::FindPCByJID(*(DWORD*)(*it + 4));
+        CGObjPC* pMember = CGame::FindPCByJID((*it)->m_Info.m_dwID);
         if (!pMember)
             continue;
         CGObj* pMemberObj = GObj_Cast(pMember);
@@ -2387,7 +2372,8 @@ DWORD SkillArea_CollectParty(CGObjChar* pCaster, CGObjChar* pExcluded, const Ref
             vec.push_back(target);
         }
     }
-    return *(DWORD*)(static_cast<CGObjPC*>(pCaster)->GetParty() + 0x18);
+    // The original returns the head of the member list (never 0).
+    return 1;
 }
 
 // sub_58AF60: the x87 order of the original is kept (the squares, the sums, the float stores).
@@ -2533,15 +2519,13 @@ DWORD SkillArea_CollectChain(CGObjChar* pCaster, CGObjChar* pTarget, const RefSk
     {
         if (dwFlags & SKILL_AREA_CASTER)
             g_vecSkillChain.push_back(pCaster);
-        // BUG(GS-1331): the party pointer (+0x1CB8) is read for any caster.
         BYTE* pParty = static_cast<CGObjPC*>(pCaster)->GetParty();
         if (pParty)
         {
-            typedef std::list<BYTE*> PartyMemberList;
-            PartyMemberList& members = *(PartyMemberList*)(pParty + 0x14);
+            PartyMemberList& members = ((CParty*)pParty)->m_listMember;
             for (PartyMemberList::iterator it = members.begin(); it != members.end(); ++it)
             {
-                CGObjChar* pMember = (CGObjChar*)CGame::FindPCByJID(*(DWORD*)(*it + 4));
+                CGObjChar* pMember = (CGObjChar*)CGame::FindPCByJID((*it)->m_Info.m_dwID);
                 if (pMember && pMember != pCaster && pMember != pTarget
                     && GObj_Cast(pMember)->GetLifeState() == 1)
                 {
@@ -2818,8 +2802,8 @@ WORD Skill_CheckTargets(CGObjChar* pChar, Skill::sSkillPreEngageData* pBlock,
             if (pSkill->IsHurting())
             {
                 DWORD dwError = 0;
-                if (!pChar->CheckAttackable((int)(DWORD_PTR)pTargetChar, 0,
-                                            (int)(DWORD_PTR)&dwError))
+                if (!pChar->CheckAttackable((INT_PTR)pTargetChar, 0,
+                                            (INT_PTR)&dwError))
                 {
                     return (WORD)dwError;
                 }
@@ -2918,17 +2902,17 @@ NextTarget:
                     if (Obj(pTargetChar)->GetMonsterClass())
                         return 0x3033;
                     const BYTE* pRef =
-                        *(const BYTE* const*)((const BYTE*)Obj(pTargetChar)->m_pRecord + 0x18);
+                        (const BYTE*)((const CInstanceObj*)Obj(pTargetChar)->m_pRecord)->m_pRefObj;
                     if (!pRef)
                         return 0x3006;
-                    WORD wTypeID = *(const WORD*)(pRef + 0x80);
+                    WORD wTypeID = ((const RefObjCommon*)pRef)->TypeID;
                     if (AI::RefTypeID_IsMobTID4_4(&wTypeID))
                         return 0x3006;
                     if (TypeID_Is1_2_1_2(&wTypeID))
                         return 0x3006;
                     if (TypeID_Is1_2_1_3(&wTypeID))
                         return 0x3006;
-                    if (*Ptr(pSkill, SKILLPTR_mcap) < (DWORD)pRef[0x198])
+                    if (*Ptr(pSkill, SKILLPTR_mcap) < (DWORD)((const RefObjChar*)pRef)->Lvl)
                         return 0x3035;
                 }
             }
@@ -3968,7 +3952,7 @@ void Skill::sSkillActorData::ApplyHitResult(CGObjChar* pCaster,
         if (pHit->pPartySplit && GObj_Cast(pTarget)->IsPC())
         {
             BYTE* pParty = static_cast<CGObjPC*>(pTarget)->GetParty();
-            if (pParty && (pParty[0x10] & 1))
+            if (pParty && (((const CParty*)pParty)->m_byType & 1))
             {
                 // Every living member of the split gets its own copy of the block.
                 std::list<DWORD>& jids = pHit->pPartySplit->listJID;
@@ -4037,7 +4021,7 @@ void Skill::sSkillActorData::ApplyHitResult(CGObjChar* pCaster,
                         if (GObj_Cast(pTarget)->IsMonster()
                             && GObj_Cast(pTarget)->IsPartySupportMonster()
                             && (pParty = static_cast<CGObjPC*>(pCaster)->GetParty()) != NULL
-                            && (pParty[0x10] & 1))
+                            && (((const CParty*)pParty)->m_byType & 1))
                         {
                             ((CParty*)pParty)->GiveHwanPoints(pTarget, dwCount);
                         }
@@ -4050,7 +4034,7 @@ void Skill::sSkillActorData::ApplyHitResult(CGObjChar* pCaster,
                 DWORD dwAmount = pHit->dwDamage;
                 if (pHit->dw40)
                     dwAmount = (DWORD)pTarget->GetCurHP();
-                pTarget->TakeDamage((int)pCaster, (int)dwAmount, (int)pHit->dw1C, 1, 0);
+                pTarget->TakeDamage((INT_PTR)pCaster, (int)dwAmount, (int)pHit->dw1C, 1, 0);
                 if (GObj_Cast(pCaster)->IsPC() && dwAmount > 1)
                     pCaster->m_SkillBlock.RecoverLinks(dwAmount);
                 DWORD dwMask = pTarget->m_AbnormalStatus.m_dwMask;
@@ -4129,7 +4113,7 @@ void Skill::sSkillActorData::ApplyHitResult(CGObjChar* pCaster,
                     ev.dwDamage2 -= GetSingleton_CFormulae()->CalcWeaponMagValue(pCaster, *pMwdt);
             }
             if (pHit->dwDamage || ev.dwDamage2 || ev.dw0C)
-                pTarget->m_pCmdSource->OnEvent(2, (DWORD)(DWORD_PTR)&ev, 0);
+                pTarget->m_pCmdSource->OnEvent(2, (DWORD_PTR)&ev, 0);
         }
         else if (GObj_Cast(pTarget)->IsPC() == 1)
         {
@@ -4161,7 +4145,7 @@ void Skill::sSkillActor::ApplyEffects(CGObjChar* pChar)
                 {
                     DWORD dwOwnerID = Obj(pChar)->m_dwGameID;
                     const char* pszCode = pItemRef->CodeName128.c_str();
-                    pChar->ForceDropItem((DWORD)(DWORD_PTR)pszCode, 1, dwOwnerID, 0, 0, 0,
+                    pChar->ForceDropItem((DWORD_PTR)pszCode, 1, dwOwnerID, 0, 0, 0,
                                          Obj(pObj)->GetRefObjID(), 0);
                 }
             }
@@ -4446,14 +4430,14 @@ void Skill::sSkillActor::ApplyCharParams(CGObjChar* pChar, BOOL bNoStatsSend)
         {
             float fValue = CalcStatBonus(pChar, pSkill, SKILLPTR_stri,
                                          pData->dwStrBonus, 1);
-            pChar->m_Param.Set(1, 0, (DWORD)(DWORD_PTR)this, fValue);
+            pChar->m_Param.Set(1, 0, (DWORD_PTR)this, fValue);
             bChanged = TRUE;
         }
         if (Ptr(pSkill, SKILLPTR_inti))
         {
             float fValue = CalcStatBonus(pChar, pSkill, SKILLPTR_inti,
                                          pData->dwIntBonus, 2);
-            pChar->m_Param.Set(2, 0, (DWORD)(DWORD_PTR)this, fValue);
+            pChar->m_Param.Set(2, 0, (DWORD_PTR)this, fValue);
             bChanged = TRUE;
         }
     }
@@ -4470,12 +4454,12 @@ void Skill::sSkillActor::ApplyCharParams(CGObjChar* pChar, BOOL bNoStatsSend)
             int nAttack = (int)((double)Ptr(pSkill, SKILLPTR_spda)[1]
                                 * (double)pShield->m_fPD / 100.0);
             if (nDefense > 0)
-                pChar->m_Param.Set(5, 0, (DWORD)(DWORD_PTR)this, (float)-(double)nDefense);
+                pChar->m_Param.Set(5, 0, (DWORD_PTR)this, (float)-(double)nDefense);
             if (nAttack > 0)
             {
                 float fAttack = (float)nAttack;
-                pChar->m_Param.Set(13, 0, (DWORD)(DWORD_PTR)this, fAttack);
-                pChar->m_Param.Set(14, 0, (DWORD)(DWORD_PTR)this, fAttack);
+                pChar->m_Param.Set(13, 0, (DWORD_PTR)this, fAttack);
+                pChar->m_Param.Set(14, 0, (DWORD_PTR)this, fAttack);
             }
             bChanged = TRUE;
         }
@@ -4617,7 +4601,7 @@ void Skill::sSkillActor::SummonMonsters(CGObjChar* pChar)
         DWORD dwMin = pEntry->dwMin;
         int nCount = (int)((DWORD)abs(rand()) % (pEntry->dwMax - dwMin + 1) + dwMin);
         float fRadius = (float)(int)(pChar->GetBCRadius()
-                                     + *(const WORD*)((const BYTE*)pRef + 0xEE) + 30);
+                                     + pRef->BCRadius + 30);
         pChar->GetBCRadius();
 
         // The bosses of the dungeons spawn at their points (the drop monsters are linked).
@@ -4671,11 +4655,12 @@ void Skill::sSkillActor::SummonMonsters(CGObjChar* pChar)
         {
             if (pPoint)
             {
-                // The offsets (shorts +0x1E .. +0x22) and the radius (+0x24) of the point.
-                place.x = (float)((double)*(const short*)(pPoint + 0x1E) + place.x);
-                place.y = (float)((double)*(const short*)(pPoint + 0x20) + place.y);
-                place.z = (float)((double)*(const short*)(pPoint + 0x22) + place.z);
-                fRadius = (float)*(const DWORD*)(pPoint + 0x24);
+                // The offsets and the radius of the point.
+                const RefGameWorldNPCEntry* pEntry = (const RefGameWorldNPCEntry*)pPoint;
+                place.x = (float)((double)(short)pEntry->aw1C[1] + place.x);
+                place.y = (float)((double)(short)pEntry->aw1C[2] + place.y);
+                place.z = (float)((double)(short)pEntry->aw1C[3] + place.z);
+                fRadius = (float)pEntry->adw24[0];
             }
             else
             {
@@ -4706,7 +4691,7 @@ void Skill::sSkillActor::SummonMonsters(CGObjChar* pChar)
             SKILL_SUMMON_EVENT ev;
             ev.dwSummonerID = Obj(pChar)->m_dwGameID;
             ev.byKind = 2;
-            pNew->m_pCmdSource->OnEvent(11, (DWORD)(DWORD_PTR)&ev, 0);
+            pNew->m_pCmdSource->OnEvent(11, (DWORD_PTR)&ev, 0);
             if (bDrop)
             {
                 pNew->SetBodyMode(2, 0xFF, 0.0f, 0);
@@ -4736,7 +4721,7 @@ const BYTE* CReferenceData::FindAA4Record(const std::string& strGroup, const std
         return NULL;
     for (std::vector<REF_AA4_RECORD>::const_iterator it = pVec->begin(); it != pVec->end(); ++it)
     {
-        if (IsSameString(it->strCodeName.c_str(), strName.c_str(), 0x10001))
+        if (IsSameString(it->str00.c_str(), strName.c_str(), 0x10001))
             return (const BYTE*)&*it;
     }
     return NULL;
@@ -4897,7 +4882,7 @@ BOOL CGCharSkillBlock::SendLinkData(const RefSkill* pSkill, const Skill::sLinkSk
     CGObjChar* pOwner = m_pOwner;
     CMsg* pMsg = pOwner->AllocMsgForPeer(0xB0BE);
     const char* pszName = pLink->strName.c_str();
-    pMsg->WriteBytes((const BYTE*)pSkill + 4, 4);
+    pMsg->WriteBytes(&pSkill->ID, 4);
     pMsg->WriteBytes(&pLink->dwLinkActionID, 4);
     pMsg->WriteBytes(&pLink->dwPartnerID, 4);
     *pMsg << pszName;
@@ -4913,7 +4898,7 @@ void CGCharSkillBlock::OnStatus24End(sGCharAbnormalStatus* pStatus)
     if (m_pOwner->GetCurHP() > (int)pStatus->dw1C)
     {
         pAttacker = CGame::FindObjectByID(pStatus->dwCasterID);
-        m_pOwner->TakeDamage((int)pAttacker, pStatus->dw1C, pStatus->dw1C, 1, (int)pStatus);
+        m_pOwner->TakeDamage((INT_PTR)pAttacker, pStatus->dw1C, pStatus->dw1C, 1, (INT_PTR)pStatus);
         if (m_pOwner->IsMercenarySiegeOrMonster())
         {
             SKILL_DAMAGE_EVENT ev;
@@ -4931,7 +4916,7 @@ void CGCharSkillBlock::OnStatus24End(sGCharAbnormalStatus* pStatus)
                     ShareDamageWithLink(m_pOwner, (int*)&ev.dwDamage2);
                 }
             }
-            m_pOwner->m_pCmdSource->OnEvent(2, (DWORD)&ev, 0);
+            m_pOwner->m_pCmdSource->OnEvent(2, (DWORD_PTR)&ev, 0);
         }
     }
     else
@@ -4940,7 +4925,7 @@ void CGCharSkillBlock::OnStatus24End(sGCharAbnormalStatus* pStatus)
         int nHP2 = pOwner->GetCurHP();
         int nHP = pOwner->GetCurHP();
         pAttacker = CGame::FindObjectByID(pStatus->dwCasterID);
-        m_pOwner->TakeDamage((int)pAttacker, nHP, nHP2, 1, (int)pStatus);
+        m_pOwner->TakeDamage((INT_PTR)pAttacker, nHP, nHP2, 1, (INT_PTR)pStatus);
         byFlag = 0x80;
     }
 
@@ -5103,24 +5088,24 @@ void Skill::sSkillActor::End(int nReason)
 WORD CGCharSkillBlock::DeleteItems(const char* pszCodeName, int nCount, DWORD dwValue)
 {
     CGObj* pOwner = GObj_Cast(m_pOwner);
-    if (pOwner->InquireSameItem(0, (DWORD)pszCodeName, 2, (DWORD)-1, 1) < nCount)
+    if (pOwner->InquireSameItem(0, (DWORD_PTR)pszCodeName, 2, (DWORD)-1, 1) < nCount)
         return 0x7805;
     DWORD dwResult = 2;
     DWORD dwSlot = 13;
     while (nCount > 0)
     {
-        int nFound = pOwner->InquireSameItem(0, (DWORD)pszCodeName, 1, dwSlot, 1);
-        dwSlot = pOwner->InquireSameItem(0, (DWORD)pszCodeName, 0, dwSlot, 1);
+        int nFound = pOwner->InquireSameItem(0, (DWORD_PTR)pszCodeName, 1, dwSlot, 1);
+        dwSlot = pOwner->InquireSameItem(0, (DWORD_PTR)pszCodeName, 0, dwSlot, 1);
         if (nFound < nCount)
         {
-            pOwner->DelItem_EXT(0, dwSlot, nFound, (DWORD)&dwResult, 3, dwValue);
+            pOwner->DelItem_EXT(0, dwSlot, nFound, (DWORD_PTR)&dwResult, 3, dwValue);
             if ((WORD)dwResult != 1)
                 return 0x7803;
             nCount -= nFound;
         }
         else
         {
-            pOwner->DelItem_EXT(0, dwSlot, nCount, (DWORD)&dwResult, 3, dwValue);
+            pOwner->DelItem_EXT(0, dwSlot, nCount, (DWORD_PTR)&dwResult, 3, dwValue);
             if ((WORD)dwResult != 1)
                 return 0x7803;
             nCount = 0;
@@ -5135,7 +5120,7 @@ void CGCharSkillBlock::RemoveOwnerBuffs(CGObjChar* pOwner)
 {
     SkillBlockList& list = m_listBuff;
     for (SkillBlockList::iterator it = list.begin(); it != list.end(); ++it)
-        pOwner->m_Param.RemoveFromAllAndNotify((DWORD)*it);
+        pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)*it);
 }
 
 // sub_5A03A0: an active link without a partner link is switched off and logged.
@@ -5176,7 +5161,7 @@ void CGCharSkillBlock::ShareDamageWithLink(CGObjChar* pOwner, int* pnDamage)
     ev.dw10 = 0;
     ev.dwDamage = 0;
     ev.by14 = 0;
-    pOwner->m_pCmdSource->OnEvent(2, (DWORD)&ev, 0);
+    pOwner->m_pCmdSource->OnEvent(2, (DWORD_PTR)&ev, 0);
 }
 
 // sub_5A04A0: the share is amount / count of the list (a float); the two percentages of 'lkdh'
@@ -5283,7 +5268,7 @@ BOOL CGCharSkillBlock::RemoveBuff(Skill::sSkillActor* pAction)
         if (*it == pAction)
         {
             RemoveSkillParams(pAction->pData->pSkill);
-            m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD)pAction);
+            m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pAction);
             Skill::sSkillActor::Delete(&pAction);
             m_listBuff.erase(it);
             return TRUE;
@@ -5482,7 +5467,7 @@ void CGCharSkillBlock::EndBuffsByFlags(BYTE byFlags, const RefSkill* pOther)
             CGObj::SendToRegion(pOwner, pMsg);
         }
         RemoveSkillParams(pSkill);
-        pOwner->m_Param.RemoveFromAllAndNotify((DWORD)pBuff);
+        pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pBuff);
         Skill::sSkillActor* pAction = (Skill::sSkillActor*)pBuff;
         Skill::sSkillActor::Delete(&pAction);
         it = list.erase(it);
@@ -5541,7 +5526,7 @@ void CGCharSkillBlock::SendSkillResult(const Skill::sHitResult* pResult, const R
     BYTE byKind = 2;
     pMsg->WriteBytes(&byKind, 1);
     pMsg->WriteBytes(&dwGameID, 4);
-    pMsg->WriteBytes((const BYTE*)pSkill + 4, 4);
+    pMsg->WriteBytes(&pSkill->ID, 4);
     pResult->Write(pMsg);
     CGObj::SendToRegion(pOwner, pMsg);
 }
@@ -5603,18 +5588,18 @@ void CGCharSkillBlock::ApplyHeal(const RefSkill* pSkill, CGObjChar* pChar, Skill
 int CGCharSkillBlock::IsAttackableTarget(CGObjChar* pChar)
 {
     CGObjChar* pOwner = m_pOwner;
-    if (!pOwner->IsEnemy((int)(DWORD_PTR)pChar, 0))
+    if (!pOwner->IsEnemy((INT_PTR)pChar, 0))
         return 0;
     DWORD dwOut = 0;
     int nResult;
     if (GObj_Cast(pOwner)->IsPC())
     {
-        nResult = pOwner->CheckAttackable((int)(DWORD_PTR)pChar, 3, (int)(DWORD_PTR)&dwOut);
+        nResult = pOwner->CheckAttackable((INT_PTR)pChar, 3, (INT_PTR)&dwOut);
     }
     else
     {
         GObj_Cast(pOwner)->IsMonster();
-        nResult = pOwner->CheckAttackable((int)(DWORD_PTR)pChar, 1, (int)(DWORD_PTR)&dwOut);
+        nResult = pOwner->CheckAttackable((INT_PTR)pChar, 1, (INT_PTR)&dwOut);
     }
     if (nResult)
     {
@@ -5637,7 +5622,7 @@ BOOL CGCharSkillBlock::IsPartyMember(CGObjChar* pChar)
     CGObjChar* pOwner = m_pOwner;
     if (!GObj_Cast(pOwner)->IsPC())
         return FALSE;
-    // BUG(GS-1331): pChar need not be a player; its +0x1CB8 is read as a party all the same.
+    // pChar need not be a player: no party then (GetParty).
     if (!static_cast<CGObjPC*>(pOwner)->GetParty() || !static_cast<CGObjPC*>(pChar)->GetParty())
         return FALSE;
     DWORD dwPartyID = static_cast<CGObjPC*>(GObj_Cast(pOwner))->GetPartyID();
@@ -5691,7 +5676,7 @@ void CGCharSkillBlock::RemoveGrantedSkill(DWORD dwSkillID)
             CGObj::SendToRegion(m_pOwner, pMsg);
         }
         RemoveSkillParams(pAction->pData->pSkill);
-        m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD)pAction);
+        m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pAction);
         Skill::sSkillActor::Delete(&pAction);
         it = m_listBuff.erase(it);
     }
@@ -5859,19 +5844,19 @@ void CGCharSkillBlock::ApplyDefenderBuffs(CGObjChar* pAttacker, const RefSkill* 
         if (pSplitBuff)
         {
             BYTE* pParty = static_cast<CGObjPC*>(pOwner)->GetParty();
-            if (pParty && (pParty[0x10] & 1))
+            if (pParty && (((const CParty*)pParty)->m_byType & 1))
             {
                 const DWORD* pLkdd = pSplitBuff->pData->pSkill->ParamValueAt(SKILLPTR_lkdd);
                 int nKept = (int)((double)(DWORD)(100 - pLkdd[0]) / 100.0
                                   * (double)pSingle->dwDamage);
                 if (!pHit->pPartySplit)
                 {
-                    PartyMemberPtrList& members = *(PartyMemberPtrList*)(pParty + 0x14);
+                    PartyMemberList& members = ((CParty*)pParty)->m_listMember;
                     DWORD dwCount = 0;
-                    for (PartyMemberPtrList::iterator it = members.begin(); it != members.end();
+                    for (PartyMemberList::iterator it = members.begin(); it != members.end();
                          ++it)
                     {
-                        CGObjPC* pMember = CGame::FindPCByJID(*(DWORD*)(*it + 4));
+                        CGObjPC* pMember = CGame::FindPCByJID((*it)->m_Info.m_dwID);
                         if (!pMember)
                             continue;
                         CGObj* pMemberObj = GObj_Cast(pMember);
@@ -6367,8 +6352,8 @@ void CGCharSkillBlock::SendCastStart(Skill::sSkillActorData* pParams, WORD wStat
         if (!pParams->pMoveResult)
             BSAssertFail();
         Skill::sMoveResult* pPlace = pParams->pMoveResult;
-        pMsg->WriteBytes(pPlace + 6, 2);
-        pMsg->WriteBytes(pPlace + 8, 12);
+        pMsg->WriteBytes(&pPlace->wRegionID, 2);
+        pMsg->WriteBytes(&pPlace->nX, 12);
     }
     if (pTargets->byFlag & 0x40)
     {
@@ -6397,7 +6382,7 @@ void CGCharSkillBlock::ResetDefaultSkills(CGObjChar* pChar)
         Skill::sSkill::Delete(&itOld->second);
     m_mapSkill.clear();
     const RefObjChar* pRef =
-        *(const RefObjChar* const*)((const BYTE*)GObj_Cast(pChar)->m_pRecord + 0x18);
+        (const RefObjChar*)((const CInstanceObj*)GObj_Cast(pChar)->m_pRecord)->m_pRefObj;
     for (int i = 0; i < 10; ++i)
     {
         DWORD dwSkillID = (DWORD)pRef->DefaultSkill[i];
@@ -6419,7 +6404,7 @@ void CGCharSkillBlock::ResetDefaultSkills(CGObjChar* pChar)
 BOOL CGCharSkillBlock::LearnDefaultSkills(CGObjChar* pChar)
 {
     const RefObjChar* pRef =
-        *(const RefObjChar* const*)((const BYTE*)GObj_Cast(pChar)->m_pRecord + 0x18);
+        (const RefObjChar*)((const CInstanceObj*)GObj_Cast(pChar)->m_pRecord)->m_pRefObj;
     for (int i = 0; i < 10; ++i)
     {
         DWORD dwSkillID = (DWORD)pRef->DefaultSkill[i];
@@ -6548,7 +6533,7 @@ void CGCharSkillBlock::OnHeal(CGObjChar* pChar, const RefSkill* pSkill, int nAmo
         ev.dw0C = 0;
         if (GObj_Cast(pChar)->IsPC())
             ShareDamageWithLink(*itMember, (int*)&ev.dwDamage2);
-        (*itMember)->m_pCmdSource->OnEvent(2, (DWORD)&ev, 0);
+        (*itMember)->m_pCmdSource->OnEvent(2, (DWORD_PTR)&ev, 0);
     }
 }
 
@@ -6764,7 +6749,7 @@ void CGCharSkillBlock::ReapplyItemBuffs()
                                    pReal[2], 1);
             }
             RemoveSkillParams(pSkill);
-            m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD)pBuff);
+            m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pBuff);
             pBuff->dwActive = 0;
         }
     }
@@ -6934,7 +6919,7 @@ WORD CGCharSkillBlock::WithdrawSkill(const char* pszCodeName, DWORD dwSkillID, B
             CGObj::SendToRegion(m_pOwner, pMsg);
         }
         RemoveSkillParams(pAction->pData->pSkill);
-        m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD)pAction);
+        m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pAction);
         Skill::sSkillActor::Delete(&pAction);
         it = m_listBuff.erase(it);
     }
@@ -6953,7 +6938,7 @@ WORD CGCharSkillBlock::WithdrawSkill(const char* pszCodeName, DWORD dwSkillID, B
         pRecord->ClearAllDirty();
         Skill::sSkill* pNew = Skill::sSkill::New();
         pNew->byState = 0;
-        pNew->dw08 = (DWORD)pRecord;
+        pNew->dw08 = (DWORD_PTR)pRecord;
         pNew->pSkill = pNewSkill;
         m_mapSkill.insert(std::make_pair((DWORD)Row(pNewSkill)->ID, pNew));
         if (!Row(pNewSkill)->Basic_Activity)
@@ -7045,7 +7030,7 @@ WORD CGCharSkillBlock::WithdrawMastery(DWORD dwFlags, const char* pszCodeName, D
 BOOL Skill::sAfterEngageSkillActor::Update(CGObjChar* pChar)
 {
     CParamKeeper& param = pChar->m_Param;
-    DWORD dwKey = (DWORD)(DWORD_PTR)this;
+    DWORD_PTR dwKey = (DWORD_PTR)this;
     if (apParam[0])
     {
         const DWORD* p = apParam[0];
@@ -7237,7 +7222,7 @@ void CGCharSkillBlock::ApplyDamageReturn(Skill::sDamageReturnData* pData)
         }
         int nHP3 = m_pOwner->GetCurHP();
         int nHP2 = m_pOwner->GetCurHP();
-        m_pOwner->TakeDamage((int)(INT_PTR)pSource, nHP2, nHP3, 1, 0);
+        m_pOwner->TakeDamage((INT_PTR)pSource, nHP2, nHP3, 1, 0);
         byFlags = 0x80;
     }
 
@@ -7485,7 +7470,7 @@ void CGCharSkillBlock::Update()
                 ++it;
                 continue;
             }
-            m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD)(DWORD_PTR)pStatus);
+            m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pStatus);
             Skill::sAfterEngageSkillActor::Delete(&pStatus);
             it = m_listParamStatus.erase(it);
         }
@@ -7543,7 +7528,7 @@ void CGCharSkillBlock::Update()
             if (!pAction->pTargetBlock || !pParams)
             {
                 it = m_listBuff.erase(it);
-                m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD)(DWORD_PTR)pAction);
+                m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pAction);
                 Skill::sSkillActor::Delete(&pAction);
                 continue;
             }
@@ -7569,7 +7554,7 @@ void CGCharSkillBlock::Update()
             if (nResult == 3)
                 m_vecEndedActionID.push_back(pAction->pData->dwActionID);
             RemoveSkillParams(pSkill);
-            m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD)(DWORD_PTR)pAction);
+            m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pAction);
             Skill::sSkillActor::Delete(&pAction);
         }
     }
@@ -7623,7 +7608,7 @@ void CGCharSkillBlock::LearnSkill(DWORD dwSkillID)
                     CGObj::SendToRegion(m_pOwner, pMsg);
                 }
                 RemoveSkillParams(pAction->pData->pSkill);
-                m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD)(DWORD_PTR)pAction);
+                m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pAction);
                 Skill::sSkillActor::Delete(&pAction);
                 it = m_listBuff.erase(it);
             }
@@ -7640,7 +7625,7 @@ void CGCharSkillBlock::LearnSkill(DWORD dwSkillID)
         pRecord->SetColumn(&InstanceSkillData::Enable, (BYTE)1);
         pRecord->ClearAllDirty();
         Skill::sSkill* pNew = Skill::sSkill::New();
-        pNew->dw08 = (DWORD)pRecord;
+        pNew->dw08 = (DWORD_PTR)pRecord;
         pNew->pSkill = pRefSkill;
         pNew->byState = 0;
         m_mapSkill.insert(std::make_pair(dwSkillID, pNew));
@@ -7747,7 +7732,7 @@ int CGCharSkillBlock::RaiseMastery(DWORD dwMasteryID, BYTE byAmount)
                     break;
                 const BYTE* pLevelData =
                     GetSingleton_CGameReferenceData()->GetLevelData(nCur);
-                nCost += *(const int*)(pLevelData + 0x10);
+                nCost += ((const RefLevelData*)pLevelData)->Exp_M;
                 ++nCur;
             }
             while (nCur < byAmount + pEntry->pRecord->Level);
@@ -7940,7 +7925,7 @@ void CGCharSkillBlock::StopAll()
         if (SkillActionHandler(6, m_pOwner, pAction) == 3)
             m_vecEndedActionID.push_back(pAction->pData->dwActionID);
         RemoveSkillParams(pAction->pData->pSkill);
-        m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD)(DWORD_PTR)pAction);
+        m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pAction);
         Skill::sSkillActor::Delete(&pAction);
     }
     m_pCasting = NULL;
@@ -8085,7 +8070,7 @@ void CGCharSkillBlock::Stop(int bAll)
         if (SkillActionHandler(6, m_pOwner, pAction) == 3)
             m_vecEndedActionID.push_back(pAction->pData->dwActionID);
         RemoveSkillParams(pAction->pData->pSkill);
-        m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD)(DWORD_PTR)pAction);
+        m_pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)pAction);
         Skill::sSkillActor::Delete(&pAction);
     }
     if (bAll)
@@ -8102,7 +8087,7 @@ BOOL CGCharSkillBlock::LoadPCSkills(CDBRecordList* pSkillList, CGObjChar* pOwner
     {
         CInstanceSkill* pRecord = (CInstanceSkill*)pSkillList->front();
         Skill::sSkill* pSkill = Skill::sSkill::New();
-        pSkill->dw08 = (DWORD)(DWORD_PTR)pRecord;
+        pSkill->dw08 = (DWORD_PTR)pRecord;
         pSkill->byState = 0;
         pSkill->pSkill = FindRefSkill((DWORD)pRecord->SkillID);
         if (pSkill->pSkill)

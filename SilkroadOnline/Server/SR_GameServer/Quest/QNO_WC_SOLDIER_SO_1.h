@@ -44,9 +44,9 @@ public:
     // 2 (vf02 0x89AA00): the event raise. 1: the talk of the NPC (slot 25 / 26 / 27 by NPC);
     // 5: the quest is given; 8: the quest is dropped; 10: slot 21; 11: the talk menu item of the
     // quest shown or not; 60: the reward item chosen.
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual INT_PTR RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x89A820): the NPC IDs of the step sent again, then the contents (slot 20).
-    virtual int OnAccepted(CGObjPC* pPC);
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);
     // 4 (vf04 0x89A590, chunk 120): both vectors emptied, the reward block freed.
     virtual int Slot04();
     // 17 (vf17 0x89A270): the quest ID of the code name, the NPCs, their handlers and talk menus,
@@ -57,7 +57,7 @@ public:
     virtual int UpdateContents(IGObj* pObj, DWORD dwArg);                   // 20
     // 21 (vf21 0x89BBB0): the spot of the next NPC registered for the player (or every spot of
     // the quest dropped).
-    virtual int UpdateSpots(IGObj* pObj, IGObj* pNPC);                      // 21
+    virtual INT_PTR UpdateSpots(IGObj* pObj, IGObj* pNPC);                      // 21
     // 22 / 23 (vf22 0x89A620 / vf23 0x89A720): the NPC ID of every code name of m_vecNPCName /
     // m_vecNPCName2 sent to the player (IGObj::UpdateQuestNpcID).
     virtual void SendNpcIDs(IGObj* pObj);                                   // 22
@@ -68,9 +68,9 @@ public:
     // 25 / 26 / 27 (vf25 0x89B0D0 / vf26 0x89B530 / vf27 0x89B870): the talk of the soldier, of
     // Islam and of the horse (the NPC, the event, the menu kind: 0 opened, 2 answered; the
     // player).
-    virtual int OnTalkSoldier(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 25
-    virtual int OnTalkIslam(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);    // 26
-    virtual int OnTalkHorse(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);    // 27
+    virtual INT_PTR OnTalkSoldier(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 25
+    virtual INT_PTR OnTalkIslam(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);    // 26
+    virtual INT_PTR OnTalkHorse(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);    // 27
 
     // sub_89BE90 (NPC in ecx, quest in edi, player in esi): the reward given (exp / SP exp,
     // gold up to 10000000, written back), the quest closed (status 4), saved and logged (201).
@@ -88,7 +88,7 @@ public:
     CGObjChar*                  m_apNPC[SOLDIER_SO_1_NPC_COUNT];    // +034
     // +040 per NPC: the handlers of the events 1, 10 and 11 (IGObj::RegisterEventHandler), then
     // free DWORDs (slot 17 zeroes all 0x180 bytes).
-    DWORD                       m_aadwHandler[SOLDIER_SO_1_NPC_COUNT][32];
+    DWORD_PTR                       m_aadwHandler[SOLDIER_SO_1_NPC_COUNT][32];
     std::vector<std::string>    m_vecNPCName;       // +1C0 the NPCs of slot 22
     std::vector<std::string>    m_vecNPCName2;      // +1D0 the NPCs of slot 23
 };

@@ -11,7 +11,7 @@ class IGObj;
 // kind 10); the NPC takes 100 _1_01 (kind 4).
 BASIC_QUEST_CLASS_BEGIN(CQNO_RM_FLYSHIP2_2)
     // 24 (vf24 0x89DB40; player, event, kind, the monster): the kill missions.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
 
     // sub_89D9F0 (player in esi, the quest pushed): the item exchange of a counted kill.
     int ExchangeKillItem(IGObj* pPlayer);

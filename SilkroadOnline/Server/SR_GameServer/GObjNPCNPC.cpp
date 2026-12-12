@@ -58,7 +58,7 @@ namespace
     // The reference object of the record (record +0x18).
     inline const BYTE* NPCNPC_GetRef(CGObj* pObj)
     {
-        return *(const BYTE**)((const BYTE*)pObj->m_pRecord + 0x18);
+        return (const BYTE*)((const CInstanceObj*)pObj->m_pRecord)->m_pRefObj;
     }
 
     // CompareStringA (LOCALE_USER_DEFAULT, NORM_IGNORECASE | NORM_IGNOREKANATYPE) == CSTR_EQUAL.
@@ -220,7 +220,7 @@ namespace
     // The reference object of a record (record +0x18).
     inline const BYTE* NPCReq_GetRef(CGObj* pObj)
     {
-        return *(const BYTE* const*)((const BYTE*)pObj->m_pRecord + 0x18);
+        return (const BYTE*)((const CInstanceObj*)pObj->m_pRecord)->m_pRefObj;
     }
 
     // sub_4C7D20 / sub_4C7DA0: the storage load of the player for the NPC.
@@ -232,7 +232,7 @@ namespace
             BSAssertFail();
         AQ_CharDataLoader* pJob = AQ_CharDataLoader::Alloc();           // sub_43D100
         DWORD dwCharID = (DWORD)pPC->GetID64();
-        pJob->Init(pPC->GetJID(), dwCharID, nTarget, (DWORD)pNPC);      // sub_43D140
+        pJob->Init(pPC->GetJID(), dwCharID, nTarget, (DWORD_PTR)pNPC);      // sub_43D140
         return GameDBJob_Post(pJob, 0) ? 1 : 2;                         // sub_4E7350
     }
 
@@ -242,7 +242,7 @@ namespace
     // The reference object of a record (record +0x18).
     inline const BYTE* NPCQuot_GetRef(CGObj* pObj)
     {
-        return *(const BYTE* const*)((const BYTE*)pObj->m_pRecord + 0x18);
+        return (const BYTE*)((const CInstanceObj*)pObj->m_pRecord)->m_pRefObj;
     }
 
 }  // namespace
@@ -349,7 +349,7 @@ WORD CGObjNPCNPC::RepairItem(CGObjChar* pPC, BYTE bySlot)
         const BYTE* pRef = NPCReq_GetRef(pItem);
         if (!pRef)
             BSAssertFail();
-        dwRevive = *(const DWORD*)(pRef + 0xA8);
+        dwRevive = (DWORD)((const RefObjCommon*)pRef)->CostRevive;
         if ((__int64)dwRevive > nGold)
             return 0x1C07;
         nGold -= dwRevive;
@@ -440,8 +440,8 @@ WORD CGObjNPCNPC::OnGachaRequest(CGObjChar* pPC, CMsg* pMsg)
                                                                                         dwKey); // sub_4CC9D0
     if (!pReward)
         return 2;
-    BOOL bWin = wRoll < *(const WORD*)(pReward + 0x0C);
-    DWORD dwWinItemID = *(const DWORD*)(pReward + 8);
+    BOOL bWin = wRoll < ((const RefGachaItemSetRow*)pReward)->w0C;
+    DWORD dwWinItemID = ((const RefGachaItemSetRow*)pReward)->RefItemID;
     if (!bWin)
     {
         WORD wLoseRoll = (WORD)(rand() % 10000);
@@ -450,13 +450,15 @@ WORD CGObjNPCNPC::OnGachaRequest(CGObjChar* pPC, CMsg* pMsg)
         if (!pReward)                                                   // sub_4CC5D0
             return 2;
     }
-    if (!static_cast<CGObjPC*>(pPC)->ExchangeGachaItem(bWin, bySlot, *(const DWORD*)(pReward + 8),
-                                  *(const WORD*)(pReward + 0x0E),
+    if (!static_cast<CGObjPC*>(pPC)->ExchangeGachaItem(
+        bWin, bySlot, ((const RefGachaItemSetRow*)pReward)->RefItemID,
+                                  ((const RefGachaItemSetRow*)pReward)->Count,
                                   (const RefGachaItemSetRow*)pReward))  // sub_4EDD20
         return 5;
     // BUG(GS-592): the log names the win reward's item even when a lose reward was given.
     GetSingleton_CLogBuilder()->LogItem(pPC, NULL, 0x70, bySlot, (BYTE)bWin,
-                                        *(const WORD*)(pReward + 0x0E), dwWinItemID, NULL, NULL,
+                                        ((const RefGachaItemSetRow*)pReward)->Count, dwWinItemID,
+                                            NULL, NULL,
                                         0);
     return 1;
 }
@@ -564,8 +566,7 @@ void CGObjNPCNPC::LoadQuotations()
     // Every item of the reference set +0x22C needs a quotation unless the shop lists it.
     if (!g_pGameReferenceData)
         BSAssertFail();
-    const std::set<DWORD>& setItem =
-        *(const std::set<DWORD>*)((const BYTE*)g_pGameReferenceData + 0x22C);
+    const std::set<DWORD>& setItem = g_pGameReferenceData->m_set22C;
     std::set<DWORD>::const_iterator itItem = setItem.begin();
     if (!g_pGameReferenceData)
         BSAssertFail();
@@ -580,12 +581,11 @@ void CGObjNPCNPC::LoadQuotations()
         if (!g_pGameReferenceData)
             BSAssertFail();
         // sub_426110: the object hash +0x68; a missing object is read at NULL as the original.
-        typedef stdext::hash_map<DWORD, const BYTE*> RefObjHash;
-        const RefObjHash& hashObj =
-            *(const RefObjHash*)((const BYTE*)g_pGameReferenceData + 0x68);
+        typedef CReferenceData::RefObjHashMap RefObjHash;
+        const RefObjHash& hashObj = g_pGameReferenceData->m_hashRefObj;
         RefObjHash::const_iterator itObj = hashObj.find(dwRefItemID);
-        const BYTE* pObj = (itObj == hashObj.end()) ? NULL : itObj->second;
-        const std::string& strCodeName = *(const std::string*)(pObj + 0x10);
+        const RefObjCommon* pObj = (itObj == hashObj.end()) ? NULL : itObj->second;
+        const std::string& strCodeName = pObj->CodeName128;
         BSMessageBoxPrintf("Insert %s to the _ItemQuotation table", strCodeName.c_str());
         if (!BSAssertDialog(1596, s_szNPCNPCFile, "FALSE"))
             DebugBreak();
@@ -793,7 +793,7 @@ NormalPrice:
         const BYTE* pRef = NPCQuot_GetRef(pItem);
         if (!pRef)
             BSAssertFail();
-        DWORD dwPrice = *(const DWORD*)(pRef + 0xB0) * nCount;
+        DWORD dwPrice = (DWORD)((const RefObjCommon*)pRef)->SellPrice * nCount;
         __int64 nPrice = (unsigned __int64)dwPrice;
         *pnTax = GetFortressTax(((CGObjPC*)pSeller)->GetGuildID(), nPrice);
         return nPrice - *pnTax;
@@ -826,7 +826,7 @@ void CGObjNPCNPC::GetSpecialTradeQuestName(std::string* pstrName)
         *pstrName = "QNO_TRADE_AM_SPECIAL_1";
 }
 
-BOOL CGObjNPCNPC::SetTalkMenuTitle(DWORD dwTitle)
+INT_PTR CGObjNPCNPC::SetTalkMenuTitle(DWORD_PTR dwTitle)
 {
     if (!dwTitle)
     {
@@ -837,7 +837,7 @@ BOOL CGObjNPCNPC::SetTalkMenuTitle(DWORD dwTitle)
     return dwTitle;
 }
 
-BOOL CGObjNPCNPC::RegisterTalkMenuItem(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+BOOL CGObjNPCNPC::RegisterTalkMenuItem(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD dwArg3)
 {
     if (!dwArg1)
         BSAssertFail();
@@ -863,7 +863,7 @@ void CGObjNPCNPC::Update(float fElapsed)
 }
 
 BOOL CGObjNPCNPC::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                             DWORD dwArg4, DWORD dwArg5)
+                             DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     if (!CGObjNPC::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5) || !InitShop())
         return 0;
@@ -871,10 +871,10 @@ BOOL CGObjNPCNPC::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* p
     PostInitialize();                                                   // slot 215
 
     // The interactions of the reference object (the set +0x90, when +0x190 is set).
-    const BYTE* pRef = NPCNPC_GetRef(this);
-    if (*(const DWORD*)(pRef + 0x190))
+    const RefObjCommon* pRef = (const RefObjCommon*)NPCNPC_GetRef(this);
+    if (pRef->pTeleport)
     {
-        const std::set<BYTE>& setKind = *(const std::set<BYTE>*)(pRef + 0x90);
+        const std::set<BYTE>& setKind = pRef->TeleportFlags;
         for (std::set<BYTE>::const_iterator it = setKind.begin(); it != setKind.end(); ++it)
         {
             if (!HasAvailableInteraction(*it))
@@ -916,21 +916,20 @@ BOOL CGObjNPCNPC::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* p
             SetBodyMode(4, 0xFF, 0.0f, 0);
 
         // A link of the reference object to "GATE_TD" removes interaction 8.
-        const BYTE* pLinks = *(const BYTE* const*)(pRef + 0x190);
+        const RefTeleportRow* pLinks = pRef->pTeleport;
         if (pLinks)
         {
-            const std::vector<const BYTE*>& vecLink =
-                *(const std::vector<const BYTE*>*)(pLinks + 0x38);
+            const std::vector<RefTeleLink*>& vecLink = pLinks->vecLink;
             int nCount = (int)vecLink.size();
             for (int i = 0; i < nCount; ++i)
             {
-                const BYTE* pLink = vecLink[i];
+                const RefTeleLink* pLink = vecLink[i];
                 if (!pLink)
                     continue;
-                const BYTE* pTarget = *(const BYTE* const*)pLink;
+                const RefTeleportRow* pTarget = pLink->pTargetTeleport;
                 if (!pTarget)
                     continue;
-                const std::string& strName = *(const std::string*)(pTarget + 4);
+                const std::string& strName = pTarget->CodeName128;
                 if (NPCNPC_IsSameName(strName.c_str(), "GATE_TD"))
                 {
                     RemoveAvailableInteraction(8);
@@ -1106,11 +1105,11 @@ BOOL CGObjNPC::Sub4C95C0(CGObjChar* pNPC, WORD* pwOut)
         return 0;
     if (!g_pGameReferenceData)
         BSAssertFail();
-    const std::string& strZone = *(const std::string*)(pRef + 0x48);
+    const std::string& strZone = ((const RefObjCommon*)pRef)->OrgObjCodeName128;
     const BYTE* pZone = g_pGameReferenceData->FindEventZoneByName(strZone);
     if (!pZone)
     {
-        const std::string& strCodeName = *(const std::string*)(pRef + 0x10);
+        const std::string& strCodeName = ((const RefObjCommon*)pRef)->CodeName128;
         LogPrintf(0x1000000,
                   "Siege Fortress Pulley CodeName is not registered!!. _RefObjCommon[CodeName = "
                   "%s, ObjCodeName = %s] exist, but _RefEventZone.ZoneName[%s] is not exist!",
@@ -1120,7 +1119,9 @@ BOOL CGObjNPC::Sub4C95C0(CGObjChar* pNPC, WORD* pwOut)
     }
     if (!g_pGameReferenceData)
         BSAssertFail();
-    DWORD dwFortressID = g_pGameReferenceData->FindFortressIDOfWorld(*(const std::string*)(pZone + 0x6C));     // sub_4A21E0
+    DWORD dwFortressID =
+        g_pGameReferenceData->FindFortressIDOfWorld(
+            ((const RefTeleportLinkedEvent*)pZone)->astrParam[1]);  // sub_4A21E0
     if (!g_pSiegeFortressMgr)
         BSAssertFail();
     CSiegeFortress* pFortress = g_pSiegeFortressMgr->FindFortress(dwFortressID);

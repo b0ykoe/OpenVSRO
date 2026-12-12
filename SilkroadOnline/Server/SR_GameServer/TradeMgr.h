@@ -129,7 +129,7 @@ public:
     // CTradeMgr::EstablishTradeSession (sub_47F970, __stdcall; trs_wait_response::OnSuccess):
     // the target accepted. Both players closer than 320 go to step 2 (0xB081 to the requester,
     // 0x3085 to the target, item log 52); otherwise the trade is closed with the error.
-    void EstablishTradeSession(DWORD dwTargetID, DWORD dwTradeID);
+    void EstablishTradeSession(DWORD dwTargetID, DWORD_PTR dwTradeID);
 
     // sub_47FC30 (player in eax, manager in ecx; five values pushed): the trade of the player
     // must be at dwStep (0x181F otherwise); the side of the player goes to dwSideStep and
@@ -164,7 +164,7 @@ public:
     // otherwise both are freed and told (0x3087 for 1, else 0x3088 with the error) and the
     // close is logged (op 53). 0x181B without the trade, 0x1825 when the object is no side
     // (the trade is deleted all the same), 1 otherwise.
-    WORD CloseTradeSession(DWORD dwObjectID, DWORD dwTradeID, WORD wError);
+    WORD CloseTradeSession(DWORD dwObjectID, DWORD_PTR dwTradeID, WORD wError);
     // sub_4808D0 (player in esi, error in di, first side in ecx): the item log op 53 of a
     // closed trade; its value names the reason (1 .. 9).
     static void LogTradeClosed(CGObjPC* pPC, WORD wError, BOOL bFirstSide);

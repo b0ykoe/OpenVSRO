@@ -36,9 +36,9 @@ void WriteSchedulePrepare(CMassiveMsg* pMsg)
 }
 
 // 0x4726d0: {BYTE 1, row} per row.
-int WriteFlaggedRow(CMassiveMsg* pMsg, DWORD dwQuery)
+int WriteFlaggedRow(CMassiveMsg* pMsg, DWORD_PTR dwQuery)
 {
-    AQ_DBQuery* pQuery = (AQ_DBQuery*)(DWORD_PTR)dwQuery;
+    AQ_DBQuery* pQuery = (AQ_DBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)
     {
         pQuery->ResetRowBuffer();
@@ -46,20 +46,20 @@ int WriteFlaggedRow(CMassiveMsg* pMsg, DWORD dwQuery)
     }
     BYTE byRow = 1;
     pMsg->Write(&byRow, 1);
-    pMsg->Write(pQuery->m_pBuffer, (int)(DWORD_PTR)pQuery->m_pUserData);
+    pMsg->Write(pQuery->m_pBuffer, (INT_PTR)(DWORD)(DWORD_PTR)pQuery->m_pUserData);
     return 1;
 }
 
 // 0x472ce0: the row bytes alone.
-int WriteBareRow(CMassiveMsg* pMsg, DWORD dwQuery)
+int WriteBareRow(CMassiveMsg* pMsg, DWORD_PTR dwQuery)
 {
-    AQ_DBQuery* pQuery = (AQ_DBQuery*)(DWORD_PTR)dwQuery;
+    AQ_DBQuery* pQuery = (AQ_DBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)
     {
         pQuery->ResetRowBuffer();
         return 1;
     }
-    pMsg->Write(pQuery->m_pBuffer, (int)(DWORD_PTR)pQuery->m_pUserData);
+    pMsg->Write(pQuery->m_pBuffer, (INT_PTR)(DWORD)(DWORD_PTR)pQuery->m_pUserData);
     return 1;
 }
 
@@ -97,7 +97,7 @@ bool AQ_ScheduleInit::OnComplete()
     return AQ_Base::OnComplete();
 }
 
-int AQ_ScheduleInit::OnQueryRow(DWORD dwQuery, DWORD)
+int AQ_ScheduleInit::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return WriteFlaggedRow(m_pResponse, dwQuery);
 }
@@ -136,7 +136,7 @@ bool AQ_ScheduleDefine::Execute()
     return true;
 }
 
-int AQ_ScheduleDefine::OnQueryRow(DWORD dwQuery, DWORD)
+int AQ_ScheduleDefine::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return WriteFlaggedRow(m_pResponse, dwQuery);
 }
@@ -245,7 +245,7 @@ bool AQ_ScheduleChange::OnComplete()
     return AQ_Base::OnComplete();
 }
 
-int AQ_ScheduleChange::OnQueryRow(DWORD dwQuery, DWORD)
+int AQ_ScheduleChange::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return WriteBareRow(m_pResponse, dwQuery);
 }
@@ -411,7 +411,7 @@ bool AQ_StandardShardScheduleInfo::Execute()
     return true;
 }
 
-int AQ_StandardShardScheduleInfo::OnQueryRow(DWORD dwQuery, DWORD)
+int AQ_StandardShardScheduleInfo::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return WriteFlaggedRow(m_pResponse, dwQuery);
 }
@@ -572,7 +572,7 @@ bool AQ_ScheduleChangeStandardShard::OnFail()
     return true;
 }
 
-int AQ_ScheduleChangeStandardShard::OnQueryRow(DWORD dwQuery, DWORD)
+int AQ_ScheduleChangeStandardShard::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return WriteBareRow(m_pResponse, dwQuery);
 }

@@ -42,7 +42,7 @@ public:
     // sub_44F1B0 (flags in al, job in esi, __stdcall; sub_4EF8B0): the owner task and the
     // statement; the values only when it could be built.
     BOOL Init(BYTE byFlags, DWORD dwJID, BYTE bySlot, CInstanceItem* pItem, DWORD dw28,
-              WORD w50, DWORD dw54);
+              WORD w50, DWORD_PTR dw54);
 
 private:
     // DB_Update_ITEMS (0x44f230, job in ecx, flags in bl): only MUTATED_ITEM_REFITEMID gives
@@ -57,7 +57,7 @@ public:
     BYTE            m_byFlags;      // +31 MUTATED_ITEM_* and the groups
     std::string     m_strQuery;     // +34
     WORD            m_w50;          // +50
-    DWORD           m_dw54;         // +54
+    DWORD_PTR       m_dw54;         // +54
 };
 
 C_ASSERT(FIELD_OFFSET(AQ_MutatedItem, m_dw28) == 0x28);

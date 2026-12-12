@@ -108,7 +108,7 @@ struct sQuestManagerData
     CInstanceQuest* m_pRecord;          // +0D the _CHARQUEST record
     __int64         m_nQuestData1;      // +11
     __int64         m_nQuestData2;      // +19
-    BYTE            m_ab21[0x5C];       // +21
+    BYTE            m_ab21[0x17 * sizeof(void*)]; // +21 sBasicQuestHandlers
     ContentsMap     m_mapContents;      // +7D contents index -> contents
     std::vector<DWORD> m_vecNpcID;      // +89 (UpdateNpcID)
     DWORD           m_dwTimeLimit;      // +99 -1: none (UpdateTimeLimit)
@@ -138,7 +138,8 @@ struct sEventData
     }
 
     BYTE        m_bInUse;           // +04
-    BYTE        m_abData[0x3C];     // +05 zeroed when made (AddAutoQuests)
+    // +05 the event handlers, zeroed when made (AddAutoQuests)
+    BYTE        m_abData[0x0F * sizeof(void*)];
 
     // "sEventData" (initializer 0x572D60, AllocItemBlock 0x5755E0).
     static CChunkAllocatorST<sEventData> s_Pool;
@@ -223,11 +224,11 @@ public:
     int Sub572340();                                        // 0x572340
 
     // The quest data / volatile event data of an ID, NULL without one.
-    BYTE* FindQuestData(DWORD dwQuestID);                   // 0x56FF50
+    BYTE* FindQuestData(DWORD_PTR dwQuestID);                   // 0x56FF50
     BYTE* FindVolatileEventData(DWORD dwID);                // 0x56FFB0
 
     // The quest updates (CGObjPC slots 111, 113, 112, 114, 103).
-    BOOL UpdateContentsString(DWORD dwQuestID, DWORD dwIndex, DWORD dwText, DWORD dwArg4,
+    BOOL UpdateContentsString(DWORD dwQuestID, DWORD dwIndex, DWORD_PTR dwText, DWORD dwArg4,
                               DWORD dwArg5, DWORD dwArg6, DWORD dwArg7, DWORD dwArg8,
                               DWORD dwArg9);                // 0x5703B0
     BOOL UpdateTimeLimit(DWORD dwQuestID, DWORD dwHours, DWORD dwMonth, DWORD dwNoSend); // 0x570650
@@ -241,8 +242,8 @@ public:
     int PrepareClosedQuestData(DWORD dwQuestID);            // 0x570F10
     int SaveClearQuestNow(DWORD dwQuestID);                 // 0x571170
     WORD GetAchievementCount(DWORD dwQuestID);              // 0x5713D0
-    void* GetQuestEndDate(DWORD dwQuestID, void* pOut);     // 0x5713F0
-    WORD GetAchievementCountByName(DWORD dwName);           // 0x571450
+    void* GetQuestEndDate(DWORD_PTR dwQuestID, void* pOut);     // 0x5713F0
+    WORD GetAchievementCountByName(DWORD_PTR dwName);           // 0x571450
     BYTE GetRecvQuestCount();                               // 0x5714B0
     BOOL AddAchievementCount(DWORD dwQuestID);              // 0x571520
     BOOL SetAchievementCount(DWORD dwQuestID, BYTE byCount); // 0x571590
@@ -258,13 +259,13 @@ public:
     // The quest requests of the player (0xB0DB / 0xB0D8 have no callers in the binary).
     int RequestB0DB(DWORD dwQuestID);                       // 0x571970
     int RequestB0D8(DWORD dwQuestID);                       // 0x571A80
-    int Sub571B80(DWORD dwQuestID);                         // 0x571B80
+    INT_PTR Sub571B80(DWORD dwQuestID);                         // 0x571B80
 
     // The NPC interaction blocks of the quests (CGObjPC slots 165 .. 168).
     void ResetQuestBlock();                                 // 0x571F10
-    BYTE RegisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2);   // 0x571FB0
-    BYTE UnregisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2); // 0x572080
-    int IsInteractionAble(DWORD dwArg1);                    // 0x572100
+    BYTE RegisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2);   // 0x571FB0
+    BYTE UnregisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2); // 0x572080
+    int IsInteractionAble(DWORD_PTR dwArg1);                    // 0x572100
 
     // The instance dungeon and event result infos (CGObjPC slots 126 .. 129).
     BOOL SetInsDungeonInfo(DWORD dwArg1, DWORD dwArg2);     // 0x572150
@@ -278,9 +279,9 @@ private:
     BOOL SendQuestUpdate(sQuestManagerData* pData, BYTE byKind, BYTE byMask);
     void SendQuestNotice(sQuestManagerData* pData, BYTE byKind);
     int AddNewQuest(DWORD dwQuestID, BYTE byOp, short nCount, BYTE byStatus);
-    int RaiseQuestEvent(DWORD dwQuestID, int nEvent);
+    INT_PTR RaiseQuestEvent(DWORD dwQuestID, int nEvent);
     int SendAnswer(CMsg* pMsg, BYTE by1, BYTE by2);
-    int AnswerAndRaise(DWORD dwQuestID, WORD wOpcode, BOOL (*pfnAllowed)(BYTE byStatus),
+    INT_PTR AnswerAndRaise(DWORD dwQuestID, WORD wOpcode, BOOL (*pfnAllowed)(BYTE byStatus),
                        int nEvent);
 };
 

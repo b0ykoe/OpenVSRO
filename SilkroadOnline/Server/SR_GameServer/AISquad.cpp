@@ -29,13 +29,13 @@ AI::CSquad::~CSquad()
 {
 }
 
-BYTE AI::CSquad::Init(DWORD dwTargetID, CSquadManager* pManager)
+BYTE AI::CSquad::Init(DWORD_PTR dwTargetID, CSquadManager* pManager)
 {
-    if (!CGame::FindObjectByID(dwTargetID))
+    if (!CGame::FindObjectByID((DWORD)dwTargetID))
         return FALSE;
     m_pManager = pManager;
     m_nPlaceCount = 0;
-    m_dwTargetID = dwTargetID;
+    m_dwTargetID = (DWORD)dwTargetID;
     for (int i = 0; i < 8; ++i)
         m_apPlace[i] = NULL;
     return TRUE;

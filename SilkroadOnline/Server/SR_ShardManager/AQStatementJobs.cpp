@@ -226,7 +226,7 @@ bool AQ_Statistics::Execute()
     return true;
 }
 
-int AQ_Statistics::OnQueryRow(DWORD dwQuery, DWORD)
+int AQ_Statistics::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return AQ_WriteQueryRow(this, m_pResponse, dwQuery);
 }
@@ -333,7 +333,7 @@ bool AQ_TrijobRanking::Execute()
     return true;
 }
 
-int AQ_TrijobRanking::OnQueryRow(DWORD dwQuery, DWORD)
+int AQ_TrijobRanking::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return AQ_WriteQueryRow(this, m_pResponse, dwQuery);
 }
@@ -430,7 +430,7 @@ bool AQ_UserDataSelector::Execute()
     return true;
 }
 
-int AQ_UserDataSelector::OnQueryRow(DWORD dwQuery, DWORD)
+int AQ_UserDataSelector::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return AQ_WriteQueryRow(this, m_pResponse, dwQuery);
 }

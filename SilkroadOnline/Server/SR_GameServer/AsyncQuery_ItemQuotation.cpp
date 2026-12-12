@@ -12,10 +12,10 @@
 
 AQ_JOB_POOL(AQ_ItemQuotation);
 
-BOOL AQ_ItemQuotation::Init(DWORD dwNpcID, DWORD dwJID)
+BOOL AQ_ItemQuotation::Init(DWORD_PTR dwNpcID, DWORD_PTR dwJID)
 {
     m_nType = AQ_TYPE_ITEM_QUOTATION;
-    m_dwJID = dwJID;
+    m_dwJID = (DWORD)dwJID;
     m_dwNpcID = dwNpcID;
     InitOwner();
     return TRUE;
@@ -50,7 +50,7 @@ bool AQ_ItemQuotation::OnComplete()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, TRUE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -58,7 +58,7 @@ bool AQ_ItemQuotation::OnFail()
 {
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, FALSE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }
 

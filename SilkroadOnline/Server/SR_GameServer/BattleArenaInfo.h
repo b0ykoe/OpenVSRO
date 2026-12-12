@@ -51,7 +51,7 @@ public:
     // Slot 8: a monster of the arena was killed by pKiller.
     virtual void OnMonsterKilled(CGObj* pMonster, CGObj* pKiller) {}        // 8  0x9371F0
     // Slot 9 is empty (0x934DA0, retn 0Ch): three arguments.
-    virtual void Slot09(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3) {}        // 9  0x934DA0
+    virtual void Slot09(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD dwArg3) {}        // 9  0x934DA0
 
     // sub_662160 (arena in eax; CBattleArenaManager::NotifyPlayStarted): m_dwPlayStarted 1.
     // Returns the arena.
@@ -93,7 +93,7 @@ public:
     // sub_662320 (__stdcall arena; slot 1 of ...Flag / ...Occupy / ...Point, sub_662380): the
     // DWORD +4 of the game world of the WORD +0x2C (CGameWorldMgr::FindWorld); 0 and a log line
     // without the world.
-    DWORD GetGameWorldID();
+    DWORD_PTR GetGameWorldID();
     // sub_662840 (arena in ecx, victim in ebx, killer in edi; CBattleArenaInfoPoint slots 7 /
     // 8): the ticket roll (m_Rnd, chance m_byTicketDropRate, key 1111); a hit drops one
     // "ITEM_ETC_BATTLE_ARENA_TICKET" at the victim for the killer (ForceDropItem with the

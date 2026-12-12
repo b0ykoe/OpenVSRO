@@ -42,32 +42,32 @@ int CQNO_WC_WAREHOUSE_W_2::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_WC_WAREHOUSE_W"));
     m_dw484 = 2;
     sQuestMission10* pChange = new sQuestMission10;
-    pChange->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pChange->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pChange->m_dw04 = m_dwID;
     pChange->m_by08 = 0;
     pChange->m_dw09 = QUEST_MISSION_CHANGE_ITEM;
-    pChange->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_WC_WAREHOUSE_W_2_01";
-    pChange->m_dwItem2CodeName = (DWORD)(DWORD_PTR)s_pszWarehouseW2Item01;
+    pChange->m_dw0D = (DWORD_PTR)"SN_CON_QNO_WC_WAREHOUSE_W_2_01";
+    pChange->m_dwItem2CodeName = (DWORD_PTR)s_pszWarehouseW2Item01;
     pChange->m_dw19 = 70;
-    pChange->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszWarehouseW2Item02;
+    pChange->m_dwItemCodeName = (DWORD_PTR)s_pszWarehouseW2Item02;
     m_vecMission.push_back(pChange);
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 50.0f;
     pGather->m_afDropRatio[1] = 50.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 1;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_WC_WAREHOUSE_W";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_WC_WAREHOUSE_W_2_01";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_WC_WAREHOUSE_W";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_WC_WAREHOUSE_W_2_01";
     pGather->m_nMonsterCount = 2;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_WC_EARTHKING";
-    pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_WC_EARTHKING_CLON";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_WC_EARTHKING";
+    pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_WC_EARTHKING_CLON";
     pGather->m_nItemNeed = 10000;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszWarehouseW2Item01;
+    pGather->m_dwItemCodeName = (DWORD_PTR)s_pszWarehouseW2Item01;
     pGather->m_bTakeAll = 0;
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_WC_WAREHOUSE_W_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_WC_WAREHOUSE_W_QS";
     m_pszTalkProgress = "SN_TALK_QNO_WC_WAREHOUSE_W_2_01";
     m_pszTalkAccept = "SN_TALK_QNO_WC_WAREHOUSE_W_2_02";
     m_pszTalkNoReward = "SN_TALK_QNO_WC_WAREHOUSE_W_2_03";
@@ -87,14 +87,14 @@ int CQNO_WC_WAREHOUSE_W_2::SetupConfig()
 // 1); then the menu closed; after a pay with m_dw48C COMMON_END and the game day into the quest
 // data's m_w06 (saved); the spots. The binary returns void: eax is the last call's result here
 // (0 on the paths that end on a test).
-int CQNO_WC_WAREHOUSE_W_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_WC_WAREHOUSE_W_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     WORD wCount = pPlayer->GetQuestAchievementCount(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -121,7 +121,7 @@ int CQNO_WC_WAREHOUSE_W_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
                                              &m_apszAnswer[0], 1, dwHandler);
             }
             int nResult = pPlayer->ShowRewardWindow(
-                m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_WAREHOUSE_W_2_06", dwHandler);
+                m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_WC_WAREHOUSE_W_2_06", dwHandler);
             pMenu->m_dwPage = 3;
             return nResult;
         }
@@ -129,7 +129,7 @@ int CQNO_WC_WAREHOUSE_W_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
             return 0;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4,
-                                         (DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_WAREHOUSE_W_2_06",
+                                         (DWORD_PTR)"SN_TALK_QNO_WC_WAREHOUSE_W_2_06",
                                          dwHandler);
     }
     if (nKind == 1)
@@ -188,7 +188,7 @@ int CQNO_WC_WAREHOUSE_W_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
         pData->m_w06 = (WORD)g_pEventGameServer->GetGameDay();
         pPlayer->SaveQuestNow(m_dwID);
     }
@@ -199,10 +199,10 @@ int CQNO_WC_WAREHOUSE_W_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
 // data and status 7 / 8. Below 70 x _02 (InquireSameItem 2, -1): by rand() % 2 one _02 (given
 // with status 7: slot 69, 1) or one _03 (given with status 7: 1); else 0. (Another rand value
 // would assert: unreachable.)
-int CQNO_WC_WAREHOUSE_W_2::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQNO_WC_WAREHOUSE_W_2::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
+    IGObj* pItem = (IGObj*)dwItem;
     if (g_pEventGameServer->CompareText(s_pszWarehouseW2Item01, pItem->GetCodeName()) ||
         !pPlayer->GetQuestData(m_dwID) ||
         (pPlayer->GetQuestStatus(m_dwID) != 7 && pPlayer->GetQuestStatus(m_dwID) != 8))

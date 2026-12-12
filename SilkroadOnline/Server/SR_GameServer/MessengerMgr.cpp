@@ -567,11 +567,11 @@ void CMessengerMgr::OnJobResult(trs_sm_messengerjob* pJob, CMsg* pMsg)
                 BSAssertFail();
             if (pMessenger)
             {
-                pMessenger->RemoveFriend(pJob->m_dwParam1);
+                pMessenger->RemoveFriend((DWORD)pJob->m_dwParam1);
                 CMsg* pAck = pPC->AllocMsgForPeer(MSG_MESSENGER_ADD_FRIEND_ACK);
                 BYTE byResult = 1;
                 pAck->WriteBytes(&byResult, 1);
-                pAck->WriteBytes(&pJob->m_dwParam1, 4);
+                pAck->WriteDword(pJob->m_dwParam1);
                 pPC->SendMsgToPeer(pAck);
                 return;
             }
@@ -744,7 +744,7 @@ BYTE CMessengerMgr::SendJob(CGObjPC* pPC, BYTE byQueryType, const void* pArg,
     {
     case 2:
         pJob->m_dwRequester = pPC->GetJID();
-        pJob->m_dwParam1 = (DWORD)pArg;
+        pJob->m_dwParam1 = (DWORD_PTR)pArg;
         break;
     case 3:
         pJob->m_dwRequester = pPC->GetJID();
@@ -774,14 +774,14 @@ BYTE CMessengerMgr::SendJob(CGObjPC* pPC, BYTE byQueryType, const void* pArg,
 }
 
 // sub_5D77D0
-WORD CMessengerMgr::RequestRemoveFriend(CGObjPC* pPC, DWORD dwFriendCharID)
+WORD CMessengerMgr::RequestRemoveFriend(CGObjPC* pPC, DWORD_PTR dwFriendCharID)
 {
     if (!pPC || !dwFriendCharID)
         return 2;
     CMessenger* pMessenger = pPC->m_pMessenger;
     if (!pMessenger)
         return MESSENGER_ERROR_NO_MESSENGER;
-    if (!pMessenger->FindFriend(dwFriendCharID))
+    if (!pMessenger->FindFriend((DWORD)dwFriendCharID))
         return 3;
     return SendJob(pPC, 2, (const void*)dwFriendCharID, NULL) ? 1 : 2;
 }

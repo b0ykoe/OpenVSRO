@@ -17,7 +17,7 @@ CTableKeeper::~CTableKeeper()
     DeleteAllTables();
 }
 
-BOOL CTableKeeper::Init(CDBSessionMgr* pSession, unsigned int nCount)
+BOOL CTableKeeper::Init(CDBSessionMgr* pSession, UINT_PTR nCount)
 {
     if (!pSession)
         BSAssertFail();

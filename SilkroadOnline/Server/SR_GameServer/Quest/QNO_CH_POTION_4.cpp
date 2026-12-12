@@ -38,27 +38,27 @@ int CQNO_CH_POTION_4::SetupConfig()
     do
     {
         sQuestMission3* pDeliver = new sQuestMission3;
-        pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+        pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
         pDeliver->m_dw04 = m_dwID;
         pDeliver->m_by08 = (BYTE)i;
         pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
         if (i == 0)
         {
-            pDeliver->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_FERRY2";
-            pDeliver->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CH_POTION_4_01";
-            pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_CH_POTION_4_01";
-            pDeliver->m_adwC0[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_06";
-            pDeliver->m_adwC0[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_07";
-            pDeliver->m_adwC0[18] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_13";
+            pDeliver->m_dw15 = (DWORD_PTR)"NPC_CH_FERRY2";
+            pDeliver->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CH_POTION_4_01";
+            pDeliver->m_adw42[0] = (DWORD_PTR)"ITEM_QNO_CH_POTION_4_01";
+            pDeliver->m_adwC0[0] = (DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_06";
+            pDeliver->m_adwC0[1] = (DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_07";
+            pDeliver->m_adwC0[18] = (DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_13";
         }
         else if (i == 1)
         {
-            pDeliver->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_FERRY";
-            pDeliver->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CH_POTION_4_02";
-            pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_CH_POTION_4_02";
-            pDeliver->m_adwC0[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_08";
-            pDeliver->m_adwC0[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_09";
-            pDeliver->m_adwC0[18] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_12";
+            pDeliver->m_dw15 = (DWORD_PTR)"NPC_CH_FERRY";
+            pDeliver->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CH_POTION_4_02";
+            pDeliver->m_adw42[0] = (DWORD_PTR)"ITEM_QNO_CH_POTION_4_02";
+            pDeliver->m_adwC0[0] = (DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_08";
+            pDeliver->m_adwC0[1] = (DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_09";
+            pDeliver->m_adwC0[18] = (DWORD_PTR)"SN_TALK_QNO_CH_POTION_4_12";
         }
         else
         {
@@ -72,9 +72,9 @@ int CQNO_CH_POTION_4::SetupConfig()
         m_vecMission.push_back(pDeliver);
         ++i;
     } while (i < (int)m_dw484);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CH_POTION_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_CH_FERRY2_QS";
-    m_adwTalkMenuTitle[2] = (DWORD)(DWORD_PTR)"SN_NPC_CH_FERRY_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CH_POTION_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_CH_FERRY2_QS";
+    m_adwTalkMenuTitle[2] = (DWORD_PTR)"SN_NPC_CH_FERRY_QS";
     m_pszTalkProgress = "SN_TALK_QNO_CH_POTION_4_01";
     m_pszTalkAccept = "SN_TALK_QNO_CH_POTION_4_02";
     m_pszTalkNoReward = "SN_TALK_QNO_CH_POTION_4_03";

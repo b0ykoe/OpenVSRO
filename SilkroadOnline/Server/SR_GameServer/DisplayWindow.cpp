@@ -796,7 +796,7 @@ void CDisplayWindow::DrawTerrain(DISPLAY_DRAWER* pDrawer)
         {
             SetBkMode(m_hMemDC, OPAQUE);
             // +2 of the reference region: a region of this server.
-            if (((const BYTE*)pRegion->m_pRef)[2])
+            if (((const RefRegionRow*)pRegion->m_pRef)->IsBattleField)
                 SetBkColor(m_hMemDC, 0xFFFF);
             else
                 SetBkColor(m_hMemDC, 0xFF8080);
@@ -1047,7 +1047,7 @@ void CDisplayWindow::DrawAI(DISPLAY_DRAWER* pDrawer)
         }
 
         std::vector<DWORD>& vecNear = pTactics->m_vec80;
-        DWORD dwNear = vecNear.size();
+        DWORD dwNear = (DWORD)vecNear.size();
         // Each line goes to its own monster (the binary never moves its iterator and draws every
         // line to the first one). A DWORD counter (the original's BYTE never ends the loop past
         // 255 monsters).

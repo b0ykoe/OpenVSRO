@@ -59,10 +59,10 @@ public:
 
     // 22: the talk; CBasicQuest::OnEvent01 without the script function, with the necklace
     // given on the accept and the spots refreshed on most paths.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 52: event 12, the necklace picked up: the dialog mission of the second NPC is marked done
     // and the contents updated.
-    virtual int OnEvent12(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem); // 52
+    virtual INT_PTR OnEvent12(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem); // 52
     // 55: the configuration (C130).
     virtual int SetupConfig();                                              // 55
     // 58: the event 12 handler, then CBasicQuest::ResumeQuest; with a reward the contents string.
@@ -73,7 +73,7 @@ public:
     virtual int CloseQuest(IGObj* pPlayer);                                 // 62
     // 63 (sub_885A90): a ready quest unregisters the event 12 handler, then
     // CBasicQuest::DropQuest.
-    virtual int DropQuest(IGObj* pPlayer, int nArg);                        // 63
+    virtual INT_PTR DropQuest(IGObj* pPlayer, int nArg);                        // 63
     // 66 (sub_87F2C0): the reward slots can be given (test flag) and the inventory has a free
     // slot per given item plus one (the helmet).
     virtual int CanPayQuest(IGObj* pPlayer);                                // 66
@@ -81,7 +81,7 @@ public:
     // logged 204.
     virtual int GiveReward(IGObj* pPlayer, IGObj* pNPC);                   // 67
     // 70 (sub_87F5D0, C125): CBasicQuest::UpdateTutorialSpots (QTUTORIAL2_CH_3.cpp).
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC)                   // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC)                   // 70
     {
         return UpdateTutorialSpots(pPlayer, pNPC);
     }

@@ -30,11 +30,11 @@ const char* const s_pszPriest = "NPC_WC_PRIEST3";
 void RegisterPlayerHandlers(IGObj* pObj, DWORD dwQuestID)
 {
     sQuestPlayerHandlers* pHandlers = GetPlayerHandlers(pObj, dwQuestID);
-    pHandlers->m_dwEvent04 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 4);
-    pHandlers->m_dwEvent09 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 9);
-    pHandlers->m_dwEvent15 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 15);
-    pHandlers->m_dwEvent21 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 21);
-    pHandlers->m_dwEvent14 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 14);
+    pHandlers->m_dwEvent04 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 4);
+    pHandlers->m_dwEvent09 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 9);
+    pHandlers->m_dwEvent15 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 15);
+    pHandlers->m_dwEvent21 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 21);
+    pHandlers->m_dwEvent14 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 14);
 }
 
 void UnregisterPlayerHandlers(IGObj* pObj, DWORD dwQuestID)
@@ -70,10 +70,11 @@ CQNO_WC_PRIEST3_1::CQNO_WC_PRIEST3_1(const char* pszCodeName)
 
 // vf02. The objects of the events: 1 (NPC, player), 4 (player, monster), 6 (monster, player),
 // 8 / 14 / 20 (player), 9 / 15 (player, item), 10 (NPC, player), 21 (player, flag).
-int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer)
+INT_PTR CQNO_WC_PRIEST3_1::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind,
+                                      DWORD_PTR dwPlayer)
 {
-    IGObj* pArg1 = (IGObj*)(DWORD_PTR)dwArg1;
-    IGObj* pArg4 = (IGObj*)(DWORD_PTR)dwPlayer;
+    IGObj* pArg1 = (IGObj*)dwArg1;
+    IGObj* pArg4 = (IGObj*)dwPlayer;
     const char* apszOk[1] = { "SN_TALK_COMMON_OK" };
     switch (dwEvent)
     {
@@ -97,7 +98,7 @@ int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
                 {
                     pCtx->m_dwPage = 2;
                     return pPlayer->ShowRewardWindow(
-                        m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_PRIEST3_1_06",
+                        m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_WC_PRIEST3_1_06",
                         m_adwHandler[0]);
                 }
                 pCtx->m_dwPage = 3;
@@ -158,7 +159,7 @@ int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         }
         if (!g_pEventGameServer->CheckPercent(0.2f))
             return 0;
-        return (int)(DWORD_PTR)pMonster->RegisterEventHandler(1, m_dwID, 6);
+        return (INT_PTR)pMonster->RegisterEventHandler(1, m_dwID, 6);
     }
     case 5:
     {
@@ -176,7 +177,7 @@ int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         IGObj* pPlayer = pArg4;
         if (!GetQuestData<sPriest3QuestData>(pPlayer, m_dwID))
             return 0;
-        pMonster->ForceDropItem((DWORD)(DWORD_PTR)s_pszItem01, 1, pPlayer->GetGameID(), 0, 0, 0,
+        pMonster->ForceDropItem((DWORD_PTR)s_pszItem01, 1, pPlayer->GetGameID(), 0, 0, 0,
                                 0, 0);
         return pPlayer->SetEventResultInfo(m_dwID, 6, 1);
     }
@@ -201,7 +202,7 @@ int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         SendNpcIDs(pPlayer);
         pPlayer->UpdateQuestStatus(m_dwID, 8, 1, 1);
         UpdateContents(pPlayer, 0, 0);
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_PRIEST3_1_07", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_WC_PRIEST3_1_07", 1, 0);
         pPlayer->ResetQuestBlock();
         return 0;
     }
@@ -223,7 +224,7 @@ int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
             bEnable = 1;
         }
         const char* pszName = g_pEventGameServer->GetQuestName(m_dwID);
-        return pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)pszName, bEnable);
+        return pPlayer->EnableTalkMenuItem((DWORD_PTR)pszName, bEnable);
     }
     case 14:
     {
@@ -248,7 +249,7 @@ int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
             int nCount = InquireItem(pPlayer, s_pszItem01, 1, 0);
             int nSlot = InquireItem(pPlayer, s_pszItem01, 0, 0);
             if (nCount &&
-                !pPlayer->MutateItemAt((DWORD)nSlot, (DWORD)(DWORD_PTR)"ITEM_QNO_WC_PRIEST3_1_02"))
+                !pPlayer->MutateItemAt((DWORD)nSlot, (DWORD_PTR)"ITEM_QNO_WC_PRIEST3_1_02"))
             {
                 // The log names the items without "WC_".
                 g_pEventGameServer->Log(0x2000001, "Item Mutate fail : %s, %s[%d] -> %s",
@@ -257,7 +258,7 @@ int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
             }
             DropQuest(pPlayer);
             UpdateSpots(pPlayer, NULL);
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_PRIEST3_1_08", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_WC_PRIEST3_1_08", 1, 0);
         }
         return pPlayer->SaveQuestNow(m_dwID);
     }
@@ -266,7 +267,7 @@ int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         // The quest item used: the block of the player is released.
         IGObj* pPlayer = pArg1;
         IGObj* pItem = pArg4;
-        int nResult = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)pItem->GetCodeName(), 2, 0, 1);
+        int nResult = pPlayer->InquireSameItem(0, (DWORD_PTR)pItem->GetCodeName(), 2, 0, 1);
         if (nResult <= 0)
             return nResult;
         nResult = Util_StrCmpNoCase(s_pszItem01, pItem->GetCodeName());
@@ -300,7 +301,7 @@ int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         sQuestRewardItem* pItem = it->second;
         if (pItem && m_pReward->m_byType == 1)
             pItem->m_dw08 = 1;
-        return (int)(DWORD_PTR)pItem;
+        return (INT_PTR)pItem;
     }
     default:
         // eax: dwEvent - 1 (its low byte is returned).
@@ -309,7 +310,7 @@ int CQNO_WC_PRIEST3_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
 }
 
 // vf03
-int CQNO_WC_PRIEST3_1::OnAccepted(CGObjPC* pPC)
+INT_PTR CQNO_WC_PRIEST3_1::OnAccepted(CGObjPC* pPC)
 {
     IGObj* pObj = pPC;
     if (!IsInProgress(pObj, m_dwID))
@@ -350,13 +351,13 @@ int CQNO_WC_PRIEST3_1::Slot17()
     if (m_pPriest)
     {
         IGObj* pNPC = m_pPriest;
-        m_adwHandler[0] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
-        m_adwHandler[1] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 10);
-        m_adwHandler[2] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
+        m_adwHandler[0] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
+        m_adwHandler[1] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 10);
+        m_adwHandler[2] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
         pNPC->AddAvailableInteraction(2);
-        pNPC->SetTalkMenuTitle((DWORD)(DWORD_PTR)"SN_NPC_WC_PRIEST3_QS");
+        pNPC->SetTalkMenuTitle((DWORD_PTR)"SN_NPC_WC_PRIEST3_QS");
         const char* pszName = g_pEventGameServer->GetQuestName(m_dwID);
-        pNPC->RegisterTalkMenuItem((DWORD)(DWORD_PTR)pszName, m_adwHandler[0], 0);
+        pNPC->RegisterTalkMenuItem((DWORD_PTR)pszName, m_adwHandler[0], 0);
         if (!RegisterAtPriest())
             return 0;
     }
@@ -369,7 +370,7 @@ int CQNO_WC_PRIEST3_1::Slot17()
 // vf20: status 6 is closed (4) and saved first. Closed: the priest's spot (kind 4 below level
 // 69) when he offers the quest and the level grade to 69 is not 4, else every spot goes. In
 // progress: the priest's spot (kind 3 with the item, 2 without).
-int CQNO_WC_PRIEST3_1::UpdateSpots(IGObj* pObj, IGObj* pNPC)
+INT_PTR CQNO_WC_PRIEST3_1::UpdateSpots(IGObj* pObj, IGObj* pNPC)
 {
     if (!m_bReady || !m_pPriest)
         return 0;
@@ -406,7 +407,7 @@ int CQNO_WC_PRIEST3_1::RegisterAtMobs()
             BSAssertFail();
             return 0;
         }
-        const DWORD& dwRefObjID = *(const DWORD*)(pRefObj + 0x08);
+        const DWORD& dwRefObjID = (DWORD)((const RefObjCommon*)pRefObj)->ID;
         RefObjQuestIDMap::iterator it = g_mapRefObjEventIDs.find(dwRefObjID);
         if (it == g_mapRefObjEventIDs.end())
         {
@@ -442,11 +443,11 @@ int CQNO_WC_PRIEST3_1::StartQuest(IGObj* pPlayer)
     pPlayer->GetQuestData(m_dwID);
     sQuestPlayerHandlers* pHandlers = GetPlayerHandlers(pPlayer, m_dwID);
     pPlayer->UpdateQuestStatus(m_dwID, 1, 0, 1);
-    pHandlers->m_dwEvent04 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 4);
-    pHandlers->m_dwEvent09 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 9);
-    pHandlers->m_dwEvent15 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 15);
-    pHandlers->m_dwEvent21 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 21);
-    pHandlers->m_dwEvent14 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
+    pHandlers->m_dwEvent04 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 4);
+    pHandlers->m_dwEvent09 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 9);
+    pHandlers->m_dwEvent15 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 15);
+    pHandlers->m_dwEvent21 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 21);
+    pHandlers->m_dwEvent14 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
     TakeQuestItem(pPlayer);
     UpdateContents(pPlayer, 1, 0);
     pPlayer->UpdateQuestStartDataAll(m_dwID);
@@ -482,7 +483,7 @@ int CQNO_WC_PRIEST3_1::DropQuest(IGObj* pPlayer)
 
 // sub_8999F0: the quest data is written without a NULL check when bReset is set. The eighth
 // argument is dwArg with its low byte replaced by "no item held".
-int CQNO_WC_PRIEST3_1::UpdateContents(IGObj* pPlayer, DWORD dwArg, DWORD bReset)
+int CQNO_WC_PRIEST3_1::UpdateContents(IGObj* pPlayer, DWORD dwArg, DWORD_PTR bReset)
 {
     sPriest3QuestData* pData = GetQuestData<sPriest3QuestData>(pPlayer, m_dwID);
     if (bReset && pPlayer->GetQuestStatus(m_dwID) == 8)
@@ -492,7 +493,7 @@ int CQNO_WC_PRIEST3_1::UpdateContents(IGObj* pPlayer, DWORD dwArg, DWORD bReset)
     }
     int nCount = InquireItem(pPlayer, s_pszItem01, 2, 0);
     DWORD dwArg8 = (dwArg & 0xFFFFFF00) | (nCount < 1 ? 1 : 0);
-    return pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD)(DWORD_PTR)"SN_CON_QNO_WC_PRIEST3_1",
+    return pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD_PTR)"SN_CON_QNO_WC_PRIEST3_1",
                                               1, (DWORD)nCount, 0, 0, dwArg8, dwArg);
 }
 
@@ -521,7 +522,7 @@ int CQNO_WC_PRIEST3_1::HasRewardSlots(IGObj* pPlayer)
         return 0;
     BYTE abSlot[4];
     int nCount = (int)m_pReward->m_mapItem.size();
-    return (int)pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)abSlot) >= nCount;
+    return (int)pPlayer->FindEmptySlotNum(0, (DWORD_PTR)abSlot) >= nCount;
 }
 
 // sub_899C60: the quest item is taken first (one). Without a reward block it returns 1.
@@ -552,7 +553,7 @@ int CQNO_WC_PRIEST3_1::GiveReward(IGObj* pPlayer, IGObj* pNPC)
         if (g_pGameReferenceData->FindRentItem(pszRent))
         {
             pPlayer->AddItem_EXT(0, pszCodeName, (int)pItem->m_dw04, &dwResult, 0, 0, 0, 0, 0, 1,
-                                 0, (int)(INT_PTR)pItem->m_strRentCodeName.c_str());
+                                 0, (INT_PTR)pItem->m_strRentCodeName.c_str());
         }
         else
         {

@@ -1,4 +1,5 @@
 #include "SR_GameServer/BattleArenaInfoOccupy.h"
+#include "ServerCommon/RefDataTeleport.h"
 
 #include "BSNet/Msg.h"
 #include "ServerFramework/ServerDataExtern.h"   // LogPrintf
@@ -105,13 +106,13 @@ void CBattleArenaInfoOccupy::Update()
 }
 
 // CBattleArenaInfoOccupy::vf09: the JID is read once for the list and once more for the team.
-void CBattleArenaInfoOccupy::Slot09(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+void CBattleArenaInfoOccupy::Slot09(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD dwArg3)
 {
     CGObj* pObj = (CGObj*)dwArg1;
     if (!dwArg2 || !pObj)
         return;
     // The zone object's code name (see the declaration).
-    const std::string& strZone = *(const std::string*)(dwArg2 + 0x20);
+    const std::string& strZone = ((const RefTeleportLinkedEvent*)dwArg2)->str20;
     const char* pszOwn = m_strZoneName.c_str();
     const char* pszZone = strZone.c_str();
     int nOwnLength = lstrlenA(pszOwn);
@@ -136,10 +137,10 @@ namespace BATTLE_ARENA_EVENT_HANDLERS
 // BATTLE_ARENA_EVENT_HANDLERS::OnDead_Monster::vf01
 int OnDead_Monster::Handle(CGameEventArg* pArg)
 {
-    DWORD dwMonster = 0;
-    DWORD dwKiller = 0;
-    pArg->Read(&dwMonster, 4);
-    pArg->Read(&dwKiller, 4);
+    DWORD_PTR dwMonster = 0;
+    DWORD_PTR dwKiller = 0;
+    pArg->Read(&dwMonster, sizeof(dwMonster));
+    pArg->Read(&dwKiller, sizeof(dwKiller));
     CGObj* pMonster = (CGObj*)dwMonster;
     CGObj* pKiller = (CGObj*)dwKiller;
     if (!pMonster || !pKiller || !pKiller->IsPC())

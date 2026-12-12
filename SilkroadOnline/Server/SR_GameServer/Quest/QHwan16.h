@@ -72,7 +72,7 @@ public:
 
     // 22 (CH sub_8F8610, folded with CQNO_CH_HWAN_2_6; EU sub_90B7C0, folded with
     // CQNO_EU_HWAN_2_6): QuestScript::DeliverTalkAt with the second NPC.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 55 (CH 0x8F8380 / EU 0x8FFA60): the configuration.
     virtual int SetupConfig();                                              // 55
     // 103 (CH 0x8F8700 / EU 0x8FFCF0): the deliver mission's talk (a copy of

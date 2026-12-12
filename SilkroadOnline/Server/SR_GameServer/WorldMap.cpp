@@ -80,12 +80,17 @@ BOOL CWorldMap::Create(WORD wWorldID, WORD wMaxCount)
 
 void CWorldMap::Release()
 {
-    // Only world 1 releases its regions at the navigation data. The binary deletes the regions
-    // of world 1 only and drops those of the other worlds; here every world deletes them.
+    // The regions CreateRegion loaded at the navigation data (the proxies are not) are released
+    // there. The binary does that for world 1 only: with another world of type 0 in _RefGame_World
+    // the region manager still has regions at the server's end, which is an assert and exit code
+    // 3. It also deletes the regions of world 1 only; here every world deletes them.
+    if (!g_pGameWorldMgr)
+        BSAssertFail();
+    BOOL bLoaded = !m_mapRegion.empty() && g_pGameWorldMgr->CanReturnTo(m_wWorldID) == 1;
     for (RegionMap::iterator it = m_mapRegion.begin(); it != m_mapRegion.end(); ++it)
     {
         CRegion* pRegion = it->second;
-        if (m_wWorldID == 1 && pRegion->IsActive() == 1)
+        if (bLoaded && pRegion->IsActive() == 1)
         {
             if (!pRegion->m_pRef)
                 BSAssertFail();

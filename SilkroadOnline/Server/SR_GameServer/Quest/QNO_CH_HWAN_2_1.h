@@ -31,14 +31,14 @@ extern CQNO_EU_HWAN_1_6 g_QNO_EU_HWAN_1_6;
 // ITEM_QNO_CH_HWAN_1_5_02 kept).
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_HWAN_1_5)
     // 22 (vf22 0x8FF280, group Q028): QuestScript::HwanItemTalk.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 24 (sub_8F7E70, folded): QuestScript::HwanKillMissions.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
-    virtual int OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther); // 29
     // 32 (sub_9055D0, folded): QuestScript::CountDownInWorld (tick text).
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value.
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8FF6F0, group Q029): QuestScript::CreateJobInstance without the job test.
     virtual BOOL CreateInstance(IGObj* pPlayer);                            // 103
     // 104 (sub_902360, folded): QuestScript::RaiseInstance.
@@ -56,22 +56,22 @@ extern CQNO_EU_HWAN_1_5 g_QNO_EU_HWAN_1_5;
 // OnTimer_Second handler.
 BASIC_QUEST_CLASS_BEGIN(CQNO_CH_HWAN_2_1)
     // 1 (vf01 0x902480, group Q106).
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x901DA0, group Q104): QuestScript::HwanItemTalk.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 29 (vf29 0x9023F0, group Q105).
-    virtual int OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);   // 29
+    virtual INT_PTR OnEvent08(IGObj* pObj, int nEvent, int nKind, IGObj* pOther);   // 29
     // 32 (vf32 0x902640): event 14 in the instance world: the mission mask and the seconds
     // counted down (each saved).
-    virtual int OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
+    virtual INT_PTR OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 32
     // 41 (vf41 0x9024D0): event 29: a soldier of the layer woken (QuestScript::WakeLayerSoldier).
-    virtual int OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob);  // 41
+    virtual INT_PTR OnEvent29(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob);  // 41
     // 42 (sub_908350, folded; QNO_EU_HWAN_2_1.cpp): QuestScript::ResendInstanceTime. C132
     // class fix (the slot was missing).
-    virtual int OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
+    virtual INT_PTR OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 42
     // 43 (sub_8E3FB0, folded): QuestScript::KeepEvent26Value. C132 class fix (the slot was
     // missing).
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x902230, group Q026): QuestScript::CreateJobInstance.
     virtual BOOL CreateInstance(IGObj* pPlayer);                            // 103
     // 104 (sub_902360, folded with the other Hwan quests; defined here by address):

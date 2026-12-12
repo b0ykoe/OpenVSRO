@@ -66,7 +66,7 @@ void CTJ_OpenMarketTicketKeeper::ReturnToPool()
 }
 
 // CTJ_OpenMarketTicketKeeper::vf12: FALSE without a message.
-BOOL CTJ_OpenMarketTicketKeeper::Start()
+INT_PTR CTJ_OpenMarketTicketKeeper::Start()
 {
     CMsg* pMsg = m_pPeer->AllocMsg(MSG_OPEN_MARKET_TICKET_START);
     if (!pMsg)

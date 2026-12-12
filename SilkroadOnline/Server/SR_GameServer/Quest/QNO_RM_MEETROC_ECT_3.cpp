@@ -33,9 +33,9 @@ int CQNO_RM_MEETROC_ECT_3::OnEvent07(IGObj* pObj, int /*nEvent*/, int /*nKind*/,
         return 0;
     DWORD dwCount = (DWORD)QuestScript::InquireItem(pObj, s_pszItem, 2, (DWORD)-1);
     pObj->UpdateQuestContentsString(g_pEventGameServer->GetQuestIDByCodeName("QNO_RM_MEETROC_ECT_1"),
-                                    1, (DWORD)(DWORD_PTR)"SN_CON_QNO_RM_MEETROC_ECT_1", 1, dwCount,
+                                    1, (DWORD_PTR)"SN_CON_QNO_RM_MEETROC_ECT_1", 1, dwCount,
                                     0, 0, 1, 0);
     return pObj->UpdateQuestContentsString(
         g_pEventGameServer->GetQuestIDByCodeName("QNO_RM_MEETROC_ECT_2"), 1,
-        (DWORD)(DWORD_PTR)"SN_CON_QNO_RM_MEETROC_ECT_2", 1, dwCount, 0, 0, 1, 0);
+        (DWORD_PTR)"SN_CON_QNO_RM_MEETROC_ECT_2", 1, dwCount, 0, 0, 1, 0);
 }

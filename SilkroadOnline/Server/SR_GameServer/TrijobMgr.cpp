@@ -80,7 +80,7 @@ static RefObjCommonRow* RefData_PickBandMonster(CReferenceData::RefObjBandVector
             return NULL;
     }
     CReferenceData::RefObjVector& vecMonster = vecBand.at(dwKind).at(nBand);
-    UINT nCount = vecMonster.size();
+    UINT nCount = (UINT)vecMonster.size();
     if (!nCount)
         return NULL;
     return vecMonster.at(rand() % nCount);
@@ -847,7 +847,7 @@ int CGObjPC::SpawnTradeRaiders(CGObjCOS* pCOS)
         CGameWorldMgr* pWorldMgr = g_pGameWorldMgr;
         GOBJ_POSITION pos;
         DWORD dwWorld = *(const DWORD*)GetWorldID(&pos);
-        pWorldMgr->SpawnMonster(&place, dwWorld, 0, (const BYTE*)pMonster, 0, (int)pTactics,
+        pWorldMgr->SpawnMonster(&place, dwWorld, 0, (const BYTE*)pMonster, 0, (INT_PTR)pTactics,
                                 fAngle, 150.0f, byFlags, 0, 0, 0.0f, 1);
     }
     return 1;

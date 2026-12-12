@@ -114,16 +114,16 @@ int CQNO_TQ_GENERALORDER_4::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_GENARAL"));
     m_dw484 = 1;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_TQ_GENERALORDER_4_01";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_TQ_GENERALORDER_4_01";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_TQ_EASTGUARDIAN";
+    pKill->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_TQ_EASTGUARDIAN";
     pKill->m_dw149 = 1;
     m_vecMission.push_back(pKill);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_GENARAL_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_GENARAL_QS";
     m_pszTalkProgress = "SN_TALK_QNO_TQ_GENERALORDER_4_01";
     m_pszTalkAccept = "SN_TALK_QNO_TQ_GENERALORDER_4_02";
     m_pszTalkNoReward = "SN_TALK_QNO_TQ_GENERALORDER_4_03";
@@ -140,7 +140,7 @@ int CQNO_TQ_GENERALORDER_4::SetupConfig()
 // item removal). The kill missions (kind 2): a counted kill marks the missions (100), completes
 // the quest and updates the result of mission kind 4. eax: 0 without quest data or party, else
 // the handler vector (the loop's end test).
-int CQNO_TQ_GENERALORDER_4::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
+INT_PTR CQNO_TQ_GENERALORDER_4::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
 {
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     if (!pData)
@@ -162,7 +162,7 @@ int CQNO_TQ_GENERALORDER_4::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGO
         CheckComplete(pPlayer, 0, 1, NULL, 0);
         UpdateMissionResult(pPlayer, 4, pMission->m_by08, 1);
     }
-    return (int)(DWORD_PTR)&m_vecMissionHandler;
+    return (INT_PTR)&m_vecMissionHandler;
 }
 
 // vf22 (0x8D52F0; pNPC, event, the answer kind, player). Kind 0: status 4 the progress page 1;
@@ -177,13 +177,13 @@ int CQNO_TQ_GENERALORDER_4::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGO
 // another answer "_29" (page 0); then the menu closed, COMMON_END after a pay and the spots.
 // The quest data read at the start is not NULL-checked (as in the binary). The binary returns
 // void: eax is the last call's result here (0 otherwise).
-int CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -201,7 +201,7 @@ int CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
                 if (CanPayQuest(pPlayer))
                 {
                     int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
-                                                            (DWORD)(DWORD_PTR)m_pszTalkReward,
+                                                            (DWORD_PTR)m_pszTalkReward,
                                                             dwHandler);
                     pMenu->m_dwPage = 3;
                     return nResult;
@@ -218,7 +218,7 @@ int CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
             }
             int nResult = 0;
             GOBJ_PARTY_INFO info;
-            if (!pPlayer->GetPartyInfo((DWORD)(DWORD_PTR)&info))
+            if (!pPlayer->GetPartyInfo((DWORD_PTR)&info))
             {
                 pMenu->m_dwPage = 2;
                 nResult = QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_TQ_GENERALORDER_4_26",
@@ -252,7 +252,7 @@ int CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
@@ -306,7 +306,7 @@ int CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
         break;
     }
     case 10:
-        if (GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, 8) == 2)
+        if (GiveMissionItems(pPlayer, (IGObj*)dwHandler, 8) == 2)
         {
             pMenu->m_dwPage = 0;
         }
@@ -336,7 +336,7 @@ int CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }
 
@@ -356,13 +356,14 @@ int CQNO_TQ_GENERALORDER_4::EnterInstance(IGObj* pPlayer)
 }
 
 // sub_8B5F90 (slot 23, folded; QNO_EU_EASTEU_21.cpp by address).
-int CQNO_TQ_GENERALORDER_4::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_TQ_GENERALORDER_4::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     return QuestScript::StampDayThenEvent05(this, pObj, nEvent, nKind, pPlayer);
 }
 
 // sub_8E3FB0 (slot 43, folded; QNO_TQ_BAEKRYOUNG_10.cpp by address).
-int CQNO_TQ_GENERALORDER_4::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
+INT_PTR CQNO_TQ_GENERALORDER_4::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
+                                          IGObj* pOther)
 {
     return QuestScript::KeepEvent26Value(this, pPlayer, pOther);
 }
@@ -383,24 +384,24 @@ int CQNO_TQ_GENERALORDER_1::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_GENARAL"));
     m_dw484 = 1;
     sQuestMission3* pDeliver = new sQuestMission3;
-    pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDeliver->m_adw6B[0] = 1;
     pDeliver->m_dw04 = m_dwID;
     pDeliver->m_by08 = 0;
     pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
-    pDeliver->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_INDIA";
-    pDeliver->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_TQ_GENERALORDER_1_01";
+    pDeliver->m_dw15 = (DWORD_PTR)"NPC_CH_INDIA";
+    pDeliver->m_dw0D = (DWORD_PTR)"SN_CON_QNO_TQ_GENERALORDER_1_01";
     pDeliver->m_by19 = 0;
     pDeliver->m_adw1A[0] = 0;
     pDeliver->m_adw42[0] = 0;
     pDeliver->m_by6A = 1;
-    pDeliver->m_adw93[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_TQ_GENERALORDER_1_01";
-    pDeliver->m_adwC0[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_GENERALORDER_1_05";
-    pDeliver->m_adwC0[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_GENERALORDER_1_06";
-    pDeliver->m_adwC0[2] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_GENERALORDER_1_07";
+    pDeliver->m_adw93[0] = (DWORD_PTR)"ITEM_QNO_TQ_GENERALORDER_1_01";
+    pDeliver->m_adwC0[0] = (DWORD_PTR)"SN_TALK_QNO_TQ_GENERALORDER_1_05";
+    pDeliver->m_adwC0[1] = (DWORD_PTR)"SN_TALK_QNO_TQ_GENERALORDER_1_06";
+    pDeliver->m_adwC0[2] = (DWORD_PTR)"SN_TALK_QNO_TQ_GENERALORDER_1_07";
     m_vecMission.push_back(pDeliver);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CH_GENARAL_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_CH_INDIA_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CH_GENARAL_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_CH_INDIA_QS";
     m_pszTalkProgress = "SN_TALK_QNO_TQ_GENERALORDER_1_01";
     m_pszTalkAccept = "SN_TALK_QNO_TQ_GENERALORDER_1_02";
     m_pszTalkNoReward = "SN_TALK_QNO_TQ_GENERALORDER_1_03";
@@ -428,24 +429,24 @@ int CQNO_TQ_ORNAMENT_2::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_ACCESSORY"));
     m_dw484 = 1;
     sQuestMission3* pDeliver = new sQuestMission3;
-    pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDeliver->m_adw1A[0] = 1;
     pDeliver->m_adw6B[0] = 1;
     pDeliver->m_dw04 = m_dwID;
     pDeliver->m_by08 = 0;
     pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
-    pDeliver->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_POTION";
-    pDeliver->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_TQ_ORNAMENT_2_01";
+    pDeliver->m_dw15 = (DWORD_PTR)"NPC_CH_POTION";
+    pDeliver->m_dw0D = (DWORD_PTR)"SN_CON_QNO_TQ_ORNAMENT_2_01";
     pDeliver->m_by19 = 1;
-    pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_TQ_ORNAMENT_2_01";
+    pDeliver->m_adw42[0] = (DWORD_PTR)"ITEM_QNO_TQ_ORNAMENT_2_01";
     pDeliver->m_by6A = 1;
-    pDeliver->m_adw93[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_TQ_ORNAMENT_2_02";
-    pDeliver->m_adwC0[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_2_06";
-    pDeliver->m_adwC0[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_2_07";
-    pDeliver->m_adwC0[2] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_2_08";
+    pDeliver->m_adw93[0] = (DWORD_PTR)"ITEM_QNO_TQ_ORNAMENT_2_02";
+    pDeliver->m_adwC0[0] = (DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_2_06";
+    pDeliver->m_adwC0[1] = (DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_2_07";
+    pDeliver->m_adwC0[2] = (DWORD_PTR)"SN_TALK_QNO_TQ_ORNAMENT_2_08";
     m_vecMission.push_back(pDeliver);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CH_ACCESSORY_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_CH_POTION_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CH_ACCESSORY_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_CH_POTION_QS";
     m_pszTalkProgress = "SN_TALK_QNO_TQ_ORNAMENT_2_01";
     m_pszTalkAccept = "SN_TALK_QNO_TQ_ORNAMENT_2_02";
     m_pszTalkNoReward = "SN_TALK_QNO_TQ_ORNAMENT_2_03";

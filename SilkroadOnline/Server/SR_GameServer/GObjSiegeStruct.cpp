@@ -192,7 +192,7 @@ void CGObjSiegeStruct::FreeToPool(CGObj** ppObj)
 
 // CGObjSiegeStruct::vf212 (0x4CEF60). As CGObjSiegeObject: the default skills a second time.
 BOOL CGObjSiegeStruct::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                                  DWORD dwArg4, DWORD dwArg5)
+                                  DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     if (!CGObjNPC::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5))
         return FALSE;

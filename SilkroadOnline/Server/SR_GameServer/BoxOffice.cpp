@@ -157,7 +157,7 @@ void CWicket::OnAnswer(DWORD dwObjID, BYTE byAnswer)
     if (!pObj->GetEventHandlers()->IsEventBlocked(1, 24))
     {
         CGameEventArg arg;
-        arg.WriteDWORD((DWORD)pObj);
+        arg.WritePtr(pObj);
         arg.WriteDWORD(*(DWORD*)&m_Key);
         if (pObj->GetEventHandlers()->Fire(1, 24, &arg) == 3)
             return;
@@ -387,7 +387,7 @@ void CWicket::EnterMembers()
             CGObjPC* pPC = CGame::FindPCByJID(*it);
             if (pPC && pPC != pTarget)
             {
-                trs_wait_response::Post(7, (DWORD)&m_Param, pPC, pTarget->m_dwGameID,
+                trs_wait_response::Post(7, (DWORD_PTR)&m_Param, pPC, pTarget->m_dwGameID,
                                      *(DWORD*)&m_Key, 0, 0, 0);
             }
         }

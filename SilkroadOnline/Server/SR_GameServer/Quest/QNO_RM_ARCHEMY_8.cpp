@@ -53,7 +53,7 @@ int CBasicQuest::DropGatherQuest(IGObj* pPlayer, int /*nArg*/)
     if (m_bReady)
     {
         sBasicQuestHandlers* pHandlers =
-            (sBasicQuestHandlers*)(DWORD_PTR)pPlayer->GetVolatileQuestData(m_dwID);
+            (sBasicQuestHandlers*)pPlayer->GetVolatileQuestData(m_dwID);
         if (m_pCondition->m_nTimeLimit > 0)
             pPlayer->UnregisterEventHandler(pHandlers->m_dwEvent14);
         if (m_bEvent17)

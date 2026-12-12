@@ -11,7 +11,7 @@ class IGObj;
 // MOB_TK_DEVILEYE_CLON / MOB_TK_DEVILEYE (20 %).
 BASIC_QUEST_CLASS_BEGIN(CQNO_KT_ACCESSORY_2)
     // 22 (sub_8A5CA0, folded with CQNO_KT_ACCESSORY_3 / CQNO_KT_SMITH_3): QuestScript::PlainTalk.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD39AE8; dynamic initializer sub_8A58F0, template Q001).

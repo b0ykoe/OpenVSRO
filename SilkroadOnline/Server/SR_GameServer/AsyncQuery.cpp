@@ -22,6 +22,7 @@
 #include "SR_GameServer/TrainingCamp.h"
 #include "SR_GameServer/Guild.h"                // CGuildManager::OnQueryDone
 #include "SR_GameServer/EventArg.h"
+#include "SR_GameServer/GObjCOS.h"
 
 namespace
 {
@@ -36,19 +37,19 @@ enum { COS_SQL_SIZE = 0xC00 };
 // The object ID (+0x08) of a game object.
 inline DWORD GameObj_GetID(DWORD_PTR dwObj)
 {
-    return *(DWORD*)(dwObj + 0x08);
+    return ((CGObj*)dwObj)->m_dwGameID;
 }
 
 // The COS object of the kinds 4 / 8 / 9 (+0x0C of the target).
 inline CGObjChar* COSTarget_GetCOS(DWORD_PTR dwTarget)
 {
-    return *(CGObjChar**)(dwTarget + 0x0C);
+    return ((COSData*)dwTarget)->m_pCOS;
 }
 
 // The record (+0x34) of a game object.
 inline CDBRecord* GameObj_GetRecord(DWORD_PTR dwObj)
 {
-    return *(CDBRecord**)(dwObj + 0x34);
+    return ((CGObj*)dwObj)->m_pRecord;
 }
 
 // The rent time of a summon item: Params[0] of the item's reference object, in minutes.
@@ -86,7 +87,7 @@ BOOL AQ_CharDataSaver::Init(CGObjPC* pPC, int nArg1, int nArg2)
     m_listQuery.clear();
     m_nNotifyPC = pPC->IsSaveReportedToPC() ? 1 : 0;
     m_dwJID = GObj_Cast(pPC)->GetJID();
-    pPC->BackupDB((int)&m_listQuery, nArg1, nArg2);
+    pPC->BackupDB((INT_PTR)&m_listQuery, nArg1, nArg2);
     return (BOOL)m_listQuery.size();
 }
 
@@ -127,7 +128,7 @@ void AQ_CharDataSaver::Report(BOOL bSucceeded)
     }
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, bSucceeded);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, bSucceeded);
 }
 
 bool AQ_CharDataSaver::OnComplete()
@@ -327,8 +328,8 @@ BOOL AQ_GuildQuery::InitElectionCheck(CGuildMemberGS* pMember, DWORD dwArg)
     m_nKind = 0;
     m_dwGuildID = GuildMember_GetGuildID(pMember);
     m_dw30 = dwArg;
-    // The DWORD +0x1C of the object +0x08 of the member.
-    DWORD dwValue = *(DWORD*)(*(BYTE**)((BYTE*)pMember + 8) + 0x1C);
+    // The character ID of the guild master.
+    DWORD dwValue = (DWORD)((CGuildCommon*)pMember)->m_pMasterRecord->CharID;
     if (StringCchPrintfA(szSql, 0xC00, "{?=CALL _Guild_Master_Election_Available (%d,%d)}",
                          dwValue, 45))
     {
@@ -385,12 +386,12 @@ bool AQ_GuildQuery::OnFail()
     return true;
 }
 
-BOOL AQ_GameWorld::Init(int nKind, CGObjPC* pPC)
+BOOL AQ_GameWorld::Init(INT_PTR nKind, CGObjPC* pPC)
 {
     char szSql[0xC00];
 
     InitOwner();
-    m_nKind = nKind;
+    m_nKind = (int)nKind;
     if (nKind == 0)
     {
         WORD wWorldID = (WORD)m_Record.WorldID;
@@ -676,7 +677,7 @@ BOOL AQ_COSManipulator::Init(DWORD_PTR dwSubject, int nKind, CGObjPC* pPC, DWORD
                 m_listQuery.clear();
             }
             pCOS = COSTarget_GetCOS(dwTarget);
-            ((CGObjPC*)pCOS)->BackupDB((int)&m_listQuery, 12, GameObj_GetID((DWORD_PTR)pCOS));
+            ((CGObjPC*)pCOS)->BackupDB((INT_PTR)&m_listQuery, 12, GameObj_GetID((DWORD_PTR)pCOS));
             return TRUE;
         }
 
@@ -997,7 +998,7 @@ bool AQ_COSManipulator::OnComplete()
     }
     CGObjChar* pChar = CGame::FindObjectByID(m_dwOwnerID);
     if (pChar)
-        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD)this, TRUE);
+        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -1010,7 +1011,7 @@ bool AQ_COSManipulator::OnFail()
     }
     CGObjChar* pChar = CGame::FindObjectByID(m_dwOwnerID);
     if (pChar)
-        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD)this, FALSE);
+        ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     return true;
 }
 

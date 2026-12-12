@@ -346,7 +346,7 @@ const SKILL_GETV_DEF* FindGetvDef(DWORD dwCode)
 // The first free of the five slots at nOffset, NULL when all are taken.
 const DWORD** FindFreeSlot(RefSkill* pSkill, int nOffset)
 {
-    const DWORD** ppSlot = (const DWORD**)((BYTE*)pSkill + nOffset);
+    const DWORD** ppSlot = &pSkill->ParamValueAt(nOffset);
     for (int i = 0; i != 5; ++i, ++ppSlot)
     {
         if (!*ppSlot)
@@ -543,7 +543,7 @@ void Skill::sSkillActor::SummonTick(CGObjChar* pChar)
         }
     }
     pTargetObj->GetCurHP();
-    pTarget->TakeDamage((int)pChar, (WORD)dwDamage, (WORD)dwDamage, 1, 0);
+    pTarget->TakeDamage((INT_PTR)pChar, (WORD)dwDamage, (WORD)dwDamage, 1, 0);
     pTargetObj->GetCurHP();
     if (pTargetObj->GetLifeState() == 2 || pTargetObj->GetLifeState() == 3)
         dwDamage |= 0x8000;
@@ -743,10 +743,10 @@ int Skill::sSkillActor::Finish(CGObjChar* pChar)
                     const DWORD* pHste = pOtherSkill->ParamValueAt(SKILLPTR_hste);
                     if (pHste)
                     {
-                        pChar->m_Param.Set(0x17, 2, (DWORD)pOther,
+                        pChar->m_Param.Set(0x17, 2, (DWORD_PTR)pOther,
                                            (float)UnsignedToDouble(*pHste));
                         pChar->m_Param.Set(
-                            0x18, 2, (DWORD)pOther,
+                            0x18, 2, (DWORD_PTR)pOther,
                             (float)UnsignedToDouble(
                                 *pOther->pData->pSkill->ParamValueAt(SKILLPTR_hste)));
                     }
@@ -770,15 +770,15 @@ int Skill::sSkillActor::Finish(CGObjChar* pChar)
         pSkillBlock->m_pAction218 = NULL;
     if (pObj->IsPet() && SkillRow(pSkill)->Target_Required)
     {
-        CGObjChar* pOwner = *(CGObjChar**)((BYTE*)pChar + 0x1CD8);
+        CGObjChar* pOwner = static_cast<CGObjCOS*>(pChar)->m_pOwner;
         if (pOwner)
-            pOwner->m_Param.RemoveFromAllAndNotify((DWORD)this);
+            pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)this);
     }
     Skill::sSkillPreEngageData* pTargets = pTargetBlock;
     if (pTargets->pTrigger)
     {
         // The listener of the target block: 1, the action ends.
-        pTargets->pTrigger->OnTrigger(1, (DWORD)this);
+        pTargets->pTrigger->OnTrigger(1, (DWORD_PTR)this);
     }
     bool bVital = false;
     const DWORD* pChcr = pSkill->ParamValueAt(SKILLPTR_chcr);
@@ -1014,7 +1014,7 @@ int Kind3_Engage(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSkill* 
                 CGObjChar* pFound = NULL;
                 if (pTarget->FindTarget(pObj->m_dwGameID, &pFound, 0) == 1)
                 {
-                    pTarget->TakeDamage((int)pChar, 0, 0, 1, 0);
+                    pTarget->TakeDamage((INT_PTR)pChar, 0, 0, 1, 0);
                     pBuff->pData->dwCasterID = pObj->m_dwGameID;
                     CGObj* pFoundObj = GObj_Cast(pFound);
                     if (pFoundObj->IsChar() == 1 || pFoundObj->IsStruct())
@@ -1084,13 +1084,13 @@ int Kind3_Engage(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSkill* 
                 // The target takes notice of the caster (a hit of 0).
                 if (pTargetObj->IsPC())
                 {
-                    pTarget->TakeDamage((int)pChar, 0, 0, 1, 0);
+                    pTarget->TakeDamage((INT_PTR)pChar, 0, 0, 1, 0);
                 }
                 else if (pTargetObj->IsCOS())
                 {
                     CGObjChar* pOwner = static_cast<CGObjCOS*>(pTargetObj)->GetOwner();
                     if (pOwner)
-                        pOwner->TakeDamage((int)pChar, 0, 0, 1, 0);
+                        pOwner->TakeDamage((INT_PTR)pChar, 0, 0, 1, 0);
                 }
                 else
                 {
@@ -1101,7 +1101,7 @@ int Kind3_Engage(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSkill* 
                     ev.dw0C = 0;
                     ev.dw10 = 0;
                     ev.by14 = 0;
-                    pTarget->m_pCmdSource->OnEvent(2, (DWORD)&ev, 0);
+                    pTarget->m_pCmdSource->OnEvent(2, (DWORD_PTR)&ev, 0);
                 }
             }
             // 'msch' 2: the caster keeps the buff, the target's ID in the target block +20.
@@ -1332,7 +1332,7 @@ int Kind3_Start(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSkill* p
     if (pTargets->pTrigger)
     {
         // The listener of the target block: 0, the action starts.
-        pTargets->pTrigger->OnTrigger(0, (DWORD)pAction);
+        pTargets->pTrigger->OnTrigger(0, (DWORD_PTR)pAction);
     }
     if (pSkill->ParamValueAt(SKILLPTR_ao))
         pChar->SetMotionState(0x0F, 0xFF, 0.0f);
@@ -1439,9 +1439,8 @@ void Kind3_SpreadParasite(CGObjChar* pChar, Skill::sSkillActor* pAction, const R
     if (bTick && pMinChar)
         pMinChar->m_SkillBlock.ApplyHeal(pSkill, pChar, NULL);
 
-    // BUG(GS-3312): the party (+0x1CB8 of a player) is read from any caster, as GetPartyID
-    // above; a non-player caster gives another member of its own class.
-    CParty* pParty = ((CGObjPC*)pChar)->m_pParty;
+    // No party when the caster is not a player (GetParty).
+    CParty* pParty = (CParty*)((CGObjPC*)pChar)->GetParty();
     if (!pParty)
         return;
     for (PartyMemberList::iterator itMember = pParty->m_listMember.begin();
@@ -1578,7 +1577,7 @@ int Kind3_Update(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSkill* 
                 pMom = pSkill->ParamValueAt(SKILLPTR_mom);
                 DWORD dwValue = pAction->pData->dwMomCount * pMom[3] * pMom[1];
                 float fValue = (float)UnsignedToDouble(dwValue);
-                DWORD dwKey = (DWORD)pAction;
+                DWORD_PTR dwKey = (DWORD_PTR)pAction;
                 pChar->m_Param.Set(0x80, 0, dwKey, fValue);
                 pChar->m_Param.Set(0x81, 0, dwKey, fValue);
                 pChar->m_Param.Set(0x82, 0, dwKey, fValue);
@@ -1853,12 +1852,12 @@ int Kind3_Update(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSkill* 
 // migrated character from pMsg, event 6 ends it; other events are asserted (1). The fourth
 // argument is the message of events 4 / 5 (0 from SkillActionHandler).
 int __cdecl SkillActionHandler_Kind3(int nEvent, CGObjChar* pChar, Skill::sSkillActor* pAction,
-                                     int nMsg)
+                                     INT_PTR nMsg)
 {
     CGObj* pObj = GObj_Cast(pChar);
     CGCharSkillBlock* pSkillBlock = &pChar->m_SkillBlock;
     const RefSkill* pSkill = pAction->pData->pSkill;
-    CMsg* pMsg = (CMsg*)(INT_PTR)nMsg;
+    CMsg* pMsg = (CMsg*)nMsg;
 
     switch (nEvent)
     {
@@ -2037,7 +2036,7 @@ int __cdecl SkillActionHandler_Kind3(int nEvent, CGObjChar* pChar, Skill::sSkill
 // to the region; afterwards 2 once the projectile arrived, else 0), event 6 a cancel; other
 // events are asserted (1).
 int __cdecl SkillActionHandler_Kind1(int nEvent, CGObjChar* pChar, Skill::sSkillActor* pAction,
-                                     int /*nZero*/)
+                                     INT_PTR /*nZero*/)
 {
     CGObj* pObj = GObj_Cast(pChar);
     CGCharSkillBlock* pSkillBlock = &pChar->m_SkillBlock;
@@ -2193,7 +2192,7 @@ int __cdecl SkillActionHandler_Kind1(int nEvent, CGObjChar* pChar, Skill::sSkill
         return 2;
     }
     Skill::sBowShotResult* pFlight = Skill::sBowShotResult::New();
-    if (pFlight == (Skill::sBowShotResult*)0xCDCDCDCD)     // the debug heap fill
+    if (pFlight == (Skill::sBowShotResult*)(DWORD_PTR)0xCDCDCDCD)     // the debug heap fill
         BSAssertFail();
     Vector3 vTo = { PlaceOf(pTarget)->x, PlaceOf(pTarget)->y, PlaceOf(pTarget)->z };
     Vector3 vFrom = { PlaceOf(pObj)->x, PlaceOf(pObj)->y, PlaceOf(pObj)->z };
@@ -2403,7 +2402,7 @@ int Skill::sSkillActor::CalcMoveDest(const DWORD* pTel, CGObjChar* pChar, const 
 // attack without casting time hits at once), event 2 the end of the casting (the hit and the
 // 0xB071 result to the region), event 6 a cancel; 4 for other events.
 int __cdecl CheckSkillPreEngageCondition(int nEvent, CGObjChar* pChar, Skill::sSkillActor* pAction,
-                                         int /*nZero*/)
+                                         INT_PTR /*nZero*/)
 {
     CGObj* pObj = GObj_Cast(pChar);
     CGCharSkillBlock* pSkillBlock = &pChar->m_SkillBlock;
@@ -2640,7 +2639,7 @@ int __cdecl CheckSkillPreEngageCondition(int nEvent, CGObjChar* pChar, Skill::sS
 
 // sub_587260
 int __cdecl SkillActionHandler_Kind4(int nEvent, CGObjChar* pChar, Skill::sSkillActor* pAction,
-                                     int /*nZero*/)
+                                     INT_PTR /*nZero*/)
 {
     switch (nEvent)
     {
@@ -3077,5 +3076,5 @@ void SkillSystem_Initialize()
     const BYTE* pAutoMob = GetSingleton_CGameReferenceData()->FindObjByCodeName(std::string("MOB_AUTOMOB"));
     if (!pAutoMob && !BSAssertDialog(783, s_szSkillGlobalFile, "pAutoMob"))
         __debugbreak();
-    g_dwAutoMobRefObjID = *(const DWORD*)(pAutoMob + 8);
+    g_dwAutoMobRefObjID = (DWORD)((const RefObjCommon*)pAutoMob)->ID;
 }

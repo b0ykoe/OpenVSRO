@@ -24,16 +24,16 @@ BASIC_QUEST_CLASS_BEGIN(CQNO_TQ_STONEBOARD_4)
     // 1 (vf01 0x8DF690; player, item): the use of _03: in range of a tomb place and in a shared
     // party the leader opens the instance (slot 103); _24 for a member, _23 without a shared
     // party, _25 out of range. Always 0.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x8DEC80): the talk of NPC_CH_SHAMAN.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (vf23 0x8DF9A0): event 5: the quest restarted (the accept page 30, the game day), then
     // the quest block reset for the mission kinds 1 / 4 / 8 or m_byResetBlock.
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 24 (vf24 0x8DEA40, group Q083): the kill missions; a counted kill swaps _01 / _03 for _02.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 29 (vf29 0x8DFAE0, group Q084): event 8: the quest data reset, dropped, the items removed.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 103 (vf103 0x8DF3A0): the party instance (QuestScript::CreatePartyInstance, 32 minutes).
     virtual BOOL CreateInstance(IGObj* pLeader);                            // 103
 BASIC_QUEST_CLASS_END()

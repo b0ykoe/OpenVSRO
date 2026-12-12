@@ -23,7 +23,7 @@ public:
     }
 
     // The weapon of the step (QTutorial2_GiveWeapon).
-    static int GiveWeapon(IGObj* pPlayer);
+    static INT_PTR GiveWeapon(IGObj* pPlayer);
 
     // The texts of the quest (QTUTORIAL2_CH_5.cpp).
     static const sQTutorial2Step5Text s_Text;
@@ -32,7 +32,7 @@ public:
 // sub_8821A0 (player in esi; C130, QTUTORIAL2_CH_5.cpp): the weapon of
 // the player's equipped weapon type (slot 154: 3 blade, 4 spear, 5 glaive, 6 bow, else sword;
 // ITEM_CH_*_01_C) given (declared for CQTUTORIAL2_CH_6::OnEvent01, C125).
-int QTutorial2_GiveWeapon(IGObj* pPlayer);
+INT_PTR QTutorial2_GiveWeapon(IGObj* pPlayer);
 
 // The global object (0xD2B498; dynamic initializer sub_881620, template Q001).
 extern CQTUTORIAL2_CH_5 g_QTUTORIAL2_CH_5;

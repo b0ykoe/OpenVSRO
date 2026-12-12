@@ -313,17 +313,16 @@ void CBattleArenaInfoPoint::Initialize()
         LogPrintf(0x2000000, "Invalid RefGameWorld in Battle Arena %d!!", *pwWorld);
         BSAssertFail();
     }
-    GetSingleton_CGameReferenceData()->GetParamFloat("BATTLE_ARENA_REWARD_WIN", pRefWorld + 0x34,
-                                                     &m_afRate[0]);
-    GetSingleton_CGameReferenceData()->GetParamFloat("BATTLE_ARENA_REWARD_LOSE", pRefWorld + 0x34,
-                                                     &m_afRate[1]);
-    GetSingleton_CGameReferenceData()->GetParamFloat("BATTLE_ARENA_REWARD_DRAW", pRefWorld + 0x34,
-                                                     &m_afRate[2]);
+    CReferenceData* pRefData = GetSingleton_CGameReferenceData();
+    const BYTE* pConfig =
+        (const BYTE*)&((const RefGameWorld*)pRefWorld)->ConfigGroupCodeName128;
+    pRefData->GetParamFloat("BATTLE_ARENA_REWARD_WIN", pConfig, &m_afRate[0]);
+    pRefData->GetParamFloat("BATTLE_ARENA_REWARD_LOSE", pConfig, &m_afRate[1]);
+    pRefData->GetParamFloat("BATTLE_ARENA_REWARD_DRAW", pConfig, &m_afRate[2]);
     int nDropRate = 0;
-    GetSingleton_CGameReferenceData()->GetParamInt("BATTLE_ARENA_TICKET_DROP_RATE",
-                                                   pRefWorld + 0x34, &nDropRate);
+    pRefData->GetParamInt("BATTLE_ARENA_TICKET_DROP_RATE", pConfig, &nDropRate);
     m_byTicketDropRate = (BYTE)nDropRate;
-    const std::string& strWorld = *(const std::string*)(pRefWorld + 4);
+    const std::string& strWorld = ((const RefGameWorld*)pRefWorld)->WorldCodeName128;
     const std::vector<SBattleArenaNPCData>* pNPCs =
         (const std::vector<SBattleArenaNPCData>*)GetSingleton_CGameReferenceData()->FindAA4ByName(strWorld);
     if (!pNPCs)

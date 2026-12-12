@@ -38,51 +38,49 @@ namespace
 // The fields of the skill reference row the cool times read.
 inline DWORD CoolSkill_GetID(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x04);
+    return (DWORD)pSkill->ID;
 }
 
 inline BYTE CoolSkill_GetActivity(const RefSkill* pSkill)
 {
-    return *((const BYTE*)pSkill + 0x65);
+    return pSkill->Basic_Activity;
 }
 
 inline DWORD CoolSkill_GetChainCode(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x68);
+    return (DWORD)pSkill->Basic_ChainCode;
 }
 
 inline DWORD CoolSkill_GetActionDuration(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x78);
+    return (DWORD)pSkill->Action_ActionDuration;
 }
 
 inline DWORD CoolSkill_GetReuseDelay(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x7C);
+    return (DWORD)pSkill->Action_ReuseDelay;
 }
 
 inline BYTE CoolSkill_GetCoolTimeGroup(const RefSkill* pSkill)
 {
-    return *((const BYTE*)pSkill + 0x8F);
+    return ((const BYTE*)&pSkill->Action_Overlap)[3];
 }
 
-// RefSkill is only forward-declared in the rewrite (its layout comes with its class), so the
-// fields StartSkillCoolTime reads are taken by offset like the ones above.
 inline DWORD CoolSkill_GetCastingTime(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x74);
+    return (DWORD)pSkill->Action_CastingTime;
 }
 
 inline DWORD CoolSkill_GetCoolTime(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x80);
+    return (DWORD)pSkill->Action_CoolTime;
 }
 
 // The DWORD +0x358 of the skill (meaning not known): a skill with it set and no reuse delay
 // starts no cool time entry.
 inline DWORD CoolSkill_GetDword358(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x358);
+    return pSkill->ParamValueAt(0x358) != NULL;
 }
 
 // The record after its slot was cleared: written back while slots are left, else out of the set.

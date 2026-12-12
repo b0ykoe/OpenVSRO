@@ -238,7 +238,7 @@ BOOL AI_SPAWN_ENTRY::InitSnowman(float fWeight)
     dw20 = 1;
     dwKind = 1;
     *(DWORD*)&byKind = 0;               // +18 .. +1B
-    dwRefObjID = *(const DWORD*)(pRef + 8);
+    dwRefObjID = (DWORD)((const RefObjCommon*)pRef)->ID;
     return TRUE;
 }
 
@@ -503,7 +503,7 @@ BOOL Shop_HasSpecialTradeQuest(CGObjNPCNPC* pNPC, CGObjPC* pPC)
     pNPC->GetSpecialTradeQuestName(&strQuest);
     if (strQuest.empty())
         return TRUE;
-    return pPC->GetQuestAchievementCountByName((DWORD)(DWORD_PTR)strQuest.c_str()) != 0;
+    return pPC->GetQuestAchievementCountByName((DWORD_PTR)strQuest.c_str()) != 0;
 }
 
 // A 64-bit amount the binary asserts to fit an int (0 .. 0x7FFFFFFE).
@@ -1050,7 +1050,7 @@ WORD CGShop::PayAndUpdateStock(STORAGE_UPDATE* pUpdate, CGObjPC* pPC, CGPackageI
             GetNPC()->AddFortressTax(price.aCost[0] - priceNoTax.aCost[0]);
     }
     PayPrice(&price, pPC, pUpdate, byReason);
-    pUpdate->m_adwParam[2] = (DWORD)(DWORD_PTR)GetNPC();
+    pUpdate->m_adwParam[2] = (DWORD_PTR)GetNPC();
     pUpdate->m_dwGuildID = pPC->GetGuildID();
     BYTE byCount = pPackageItem->ClampBuyCount((short)pUpdate->m_wCount);
     if (!pPackageItem->GetStockRecord())
@@ -1182,7 +1182,7 @@ WORD CGShop::BuyItem(CGObjPC* pPC, CGStorage* pStorage, int nFirst, STORAGE_UPDA
     if (wResult != 1)
         return wResult;
     CGPackageItem* pPackageItem = GetPackageItem(pUpdate->m_by02, pUpdate->m_bySrcSlot);
-    pUpdate->m_dwPackageOrder = (DWORD)(DWORD_PTR)pPackageItem;
+    pUpdate->m_dwPackageOrder = (DWORD_PTR)pPackageItem;
     std::vector<CGItem*> vecItems(pPackageItem->m_vecItems);
     BYTE byCount = pPackageItem->ClampBuyCount((short)pUpdate->m_wCount);
     for (std::vector<CGItem*>::iterator it = vecItems.begin(); it != vecItems.end(); ++it)
@@ -1383,7 +1383,7 @@ WORD CGShop::SellItem(CGStorage* pStorage, CGObjPC* pPC, STORAGE_UPDATE* pUpdate
     BYTE byTraderFlag = pPC->Sub5237A0(bSpecialty);
     Shop_GetUpdatePrice(pUpdate)->SetCost(0, nPrice);
     pUpdate->m_adwParam[1] = pItem->GetRefObjID();
-    pUpdate->m_adwParam[2] = (DWORD)(DWORD_PTR)GetNPC();
+    pUpdate->m_adwParam[2] = (DWORD_PTR)GetNPC();
     pUpdate->m_adwParam[3] = pItem->GetStockCount() - (short)pUpdate->m_wCount;
     pUpdate->m_dwGuildID = pPC->GetGuildID();
     pUpdate->m_nItemSerial = pItem->GetSerial();

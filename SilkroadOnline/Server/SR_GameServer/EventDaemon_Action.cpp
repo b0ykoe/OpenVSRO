@@ -34,7 +34,7 @@
 #include "BSLib/DB/Database.h"
 
 // CEventDaemon_Action::vf01
-BOOL CEventDaemon_Action::Init(DWORD dwParam1, DWORD dwParam2)
+BOOL CEventDaemon_Action::Init(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
     m_dwParam1 = dwParam1;
     m_dwParam2 = dwParam2;
@@ -409,7 +409,7 @@ void CEDA_ObjSpawner::SpawnMonsters(int nTick, int nTickCount)
             GetRandomPlace(&movePlace, &moveTarget, 50.0f);
             CCmdSource* pCmd = pMob->m_pCmdSource;
             if (pCmd)
-                pCmd->OnEvent(22, (DWORD)&moveTarget, 0);
+                pCmd->OnEvent(22, (DWORD_PTR)&moveTarget, 0);
             else
                 BSAssertFail();
         }

@@ -218,14 +218,15 @@ int CGameTriggerEventComposite::OnEvent(const DWORD* /*pdwType*/, CGameEventArg*
     return 0;
 }
 
-int CGameTriggerAction_CREATEOBJECT_STRUCT::Execute(const DWORD* /*pdwType*/,
+INT_PTR CGameTriggerAction_CREATEOBJECT_STRUCT::Execute(const DWORD* /*pdwType*/,
                                                    CGameEventArg* /*pArg*/)
 {
     BSAssertFail();
     return 0;
 }
 
-int CGameTriggerAction_SWITCH_TELEPORT::Execute(const DWORD* /*pdwType*/, CGameEventArg* /*pArg*/)
+INT_PTR CGameTriggerAction_SWITCH_TELEPORT::Execute(const DWORD* /*pdwType*/,
+                                                    CGameEventArg* /*pArg*/)
 {
     BSAssertFail();
     return 0;

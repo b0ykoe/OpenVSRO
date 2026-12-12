@@ -57,19 +57,19 @@ int CQNO_WC_POTION_4::SetupConfig()
     m_vecMissionNPC.push_back(std::string("NPC_WC_SPECIAL"));
     m_dw484 = 1;
     sQuestMission3* pDeliver = new sQuestMission3;
-    pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDeliver->m_adw1A[0] = 1;
     pDeliver->m_dw04 = m_dwID;
     pDeliver->m_by08 = 0;
     pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
-    pDeliver->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_ACCESSORY";
-    pDeliver->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_WC_POTION_4";
+    pDeliver->m_dw15 = (DWORD_PTR)"NPC_CH_ACCESSORY";
+    pDeliver->m_dw0D = (DWORD_PTR)"SN_CON_QNO_WC_POTION_4";
     pDeliver->m_by19 = 1;
-    pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)s_pszPotion4Item03;
+    pDeliver->m_adw42[0] = (DWORD_PTR)s_pszPotion4Item03;
     pDeliver->m_by110 = 1;
     m_vecMission.push_back(pDeliver);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CH_ACCESSORY_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_WC_SPECIAL_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CH_ACCESSORY_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_WC_SPECIAL_QS";
     m_pszTalkFail = "SN_TALK_QNO_WC_POTION_4_04";
     m_pszTalkAccept = "SN_TALK_QNO_WC_POTION_4_02";
     m_pszChatDeliver = "SN_TALK_QNO_WC_POTION_4_07";
@@ -77,7 +77,7 @@ int CQNO_WC_POTION_4::SetupConfig()
 }
 
 // sub_8E6440 (slot 22, folded; the body is in QNO_TQ_BAEKRYOUNG_16.cpp's .obj).
-int CQNO_WC_POTION_4::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_WC_POTION_4::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     return QuestScript::TwoNPCTalk(this, pNPC, nEvent, nKind, pPlayer);
 }
@@ -92,13 +92,13 @@ int CQNO_WC_POTION_4::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
 // missing one asserts), gives the deliver items and starts the quest with "_02". Kind 2
 // otherwise: the menu closed, the spots. The binary returns void: eax is the last call's
 // result here (0 on the paths that end on a test).
-int CQNO_WC_POTION_4::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_WC_POTION_4::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -154,10 +154,10 @@ int CQNO_WC_POTION_4::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
         default:
             return 0;
         }
-        BYTE byResult = GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, 1);
+        BYTE byResult = GiveMissionItems(pPlayer, (IGObj*)dwHandler, 1);
         if (byResult == 1)
         {
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0);
         }
         else if (byResult == 2)
         {
@@ -184,13 +184,13 @@ int CQNO_WC_POTION_4::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
 // and slot 65 with 1 (COMMON_END, or logged); then (pages 0 / 2) the menu closed and the spots.
 // The quest data is not NULL-checked. The binary returns void: eax is the last call's result
 // here (0 on the paths that end on a test).
-int CQNO_WC_POTION_4::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_WC_POTION_4::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[1];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[1];
     if (nKind == 0)
     {
         if (QuestScript::IsInProgress(pPlayer, m_dwID))
@@ -219,7 +219,7 @@ int CQNO_WC_POTION_4::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IG
         {
             pMenu->m_dwPage = 0;
             return pPlayer->ShowRewardWindow(m_dwID, 4,
-                                             (DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_POTION_4_06",
+                                             (DWORD_PTR)"SN_TALK_QNO_WC_POTION_4_06",
                                              dwHandler);
         }
         if (dwPage != 0 && dwPage != 2)
@@ -237,7 +237,7 @@ int CQNO_WC_POTION_4::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IG
                     pData->m_byPayStep = 1;
                     pPlayer->SaveQuestNow(m_dwID);
                     if (PayQuest(pPlayer, pNPC, 1))
-                        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1,
+                        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1,
                                                        0);
                     else
                         g_pEventGameServer->Log(0x2000000, "fail pay quest : %s[%d] -> %s",

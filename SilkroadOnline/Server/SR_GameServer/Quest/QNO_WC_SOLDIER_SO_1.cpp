@@ -26,39 +26,39 @@ const char* const s_pszItem03 = "ITEM_QNO_WC_SOLDIER_SO_1_03";
 // The quest data of the player: its first DWORD is the step of the quest.
 inline DWORD* GetStep(IGObj* pObj, DWORD dwQuestID)
 {
-    return (DWORD*)(DWORD_PTR)pObj->GetQuestData(dwQuestID);
+    return (DWORD*)pObj->GetQuestData(dwQuestID);
 }
 
 inline sQuestMenuContext* GetMenuContext(IGObj* pObj)
 {
-    return (sQuestMenuContext*)(DWORD_PTR)pObj->GetMenuContext();
+    return (sQuestMenuContext*)pObj->GetMenuContext();
 }
 
 // IGObj::ShowMenu with the text and its answers (the handler of the NPC's event 1).
 inline int ShowMenu(IGObj* pObj, DWORD dwQuestID, const char* pszText, const char** ppszAnswer,
-                    int nAnswerCount, DWORD dwHandler)
+                    int nAnswerCount, DWORD_PTR dwHandler)
 {
-    return pObj->ShowMenu(dwQuestID, 4, (DWORD)(DWORD_PTR)pszText,
-                          (DWORD)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
+    return pObj->ShowMenu(dwQuestID, 4, (DWORD_PTR)pszText,
+                          (DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
 }
 
 // The number of stacks of the item code name the object has (slot 137 with 2).
 inline int HasItem(IGObj* pObj, const char* pszCodeName)
 {
-    return pObj->InquireSameItem(0, (DWORD)(DWORD_PTR)pszCodeName, 2, 0, 1);
+    return pObj->InquireSameItem(0, (DWORD_PTR)pszCodeName, 2, 0, 1);
 }
 
 // The slot of an item of the code name (slot 137 with 0).
 inline int FindItemSlot(IGObj* pObj, const char* pszCodeName)
 {
-    return pObj->InquireSameItem(0, (DWORD)(DWORD_PTR)pszCodeName, 0, 0, 1);
+    return pObj->InquireSameItem(0, (DWORD_PTR)pszCodeName, 0, 0, 1);
 }
 
 // One item of the slot deleted; the WORD result (1 on success).
 inline WORD DeleteOneItem(IGObj* pObj, int nSlot)
 {
     DWORD dwResult = 0;
-    pObj->DelItem_EXT(0, (DWORD)nSlot, 1, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+    pObj->DelItem_EXT(0, (DWORD)nSlot, 1, (DWORD_PTR)&dwResult, 0, 0);
     return (WORD)dwResult;
 }
 
@@ -81,14 +81,15 @@ CQNO_WC_SOLDIER_SO_1::CQNO_WC_SOLDIER_SO_1(const char* pszCodeName)
 }
 
 // vf02
-int CQNO_WC_SOLDIER_SO_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer)
+INT_PTR CQNO_WC_SOLDIER_SO_1::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind,
+                                         DWORD_PTR dwPlayer)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
     switch (dwEvent)
     {
     case 1:
     {
-        IGObj* pNPC = (IGObj*)(DWORD_PTR)dwArg1;
+        IGObj* pNPC = (IGObj*)dwArg1;
         if (pNPC == m_apNPC[SOLDIER_SO_1_NPC_SOLDIER])
             return OnTalkSoldier(pNPC, (int)dwEvent, (int)dwKind, pPlayer);
         if (pNPC == m_apNPC[SOLDIER_SO_1_NPC_ISLAM])
@@ -101,8 +102,8 @@ int CQNO_WC_SOLDIER_SO_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, 
     {
         const char* apszAnswer[1] = { "SN_TALK_COMMON_OK" };
         GetMenuContext(pPlayer)->m_dwPage = 1;
-        pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_SOLDIER_SO_1_02",
-                          (DWORD)(DWORD_PTR)apszAnswer, 1,
+        pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_WC_SOLDIER_SO_1_02",
+                          (DWORD_PTR)apszAnswer, 1,
                           m_aadwHandler[SOLDIER_SO_1_NPC_SOLDIER][0], 0, 0);
         *GetStep(pPlayer, m_dwID) = 1;
         pPlayer->UpdateQuestTimeLimit(m_dwID, 0, 0, 1);
@@ -120,7 +121,7 @@ int CQNO_WC_SOLDIER_SO_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, 
     case 8:
     {
         // The quest is dropped: every quest item goes (dwArg1 is the player here).
-        IGObj* pObj = (IGObj*)(DWORD_PTR)dwArg1;
+        IGObj* pObj = (IGObj*)dwArg1;
         const char* apszItem[3] = { s_pszItem01, s_pszItem02, s_pszItem03 };
         for (int i = 0; i < 3; ++i)
         {
@@ -138,14 +139,14 @@ int CQNO_WC_SOLDIER_SO_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, 
         return UpdateSpots(pObj, NULL);
     }
     case 10:
-        return UpdateSpots(pPlayer, (IGObj*)(DWORD_PTR)dwArg1);
+        return UpdateSpots(pPlayer, (IGObj*)dwArg1);
     case 11:
     {
         DWORD bEnable = 0;
         BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
         if (byStatus == 6)
             return byStatus;
-        IGObj* pNPC = (IGObj*)(DWORD_PTR)dwArg1;
+        IGObj* pNPC = (IGObj*)dwArg1;
         if (pNPC == m_apNPC[SOLDIER_SO_1_NPC_SOLDIER])
         {
             if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -188,7 +189,7 @@ int CQNO_WC_SOLDIER_SO_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, 
             }
         }
         const char* pszName = g_pEventGameServer->GetQuestName(m_dwID);
-        return pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)pszName, bEnable);
+        return pPlayer->EnableTalkMenuItem((DWORD_PTR)pszName, bEnable);
     }
     case 60:
     {
@@ -202,7 +203,7 @@ int CQNO_WC_SOLDIER_SO_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, 
         sQuestRewardItem* pItem = it->second;
         if (pItem && m_pReward->m_byType == 1)
             pItem->m_dw08 = 1;
-        return (int)(DWORD_PTR)pItem;
+        return (INT_PTR)pItem;
     }
     default:
         // eax: the jump table index of the default (6), or dwEvent - 1 outside 1 .. 60.
@@ -213,7 +214,7 @@ int CQNO_WC_SOLDIER_SO_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, 
 }
 
 // vf03
-int CQNO_WC_SOLDIER_SO_1::OnAccepted(CGObjPC* pPC)
+INT_PTR CQNO_WC_SOLDIER_SO_1::OnAccepted(CGObjPC* pPC)
 {
     IGObj* pObj = pPC;
     DWORD* pStep = GetStep(pObj, m_dwID);
@@ -259,14 +260,14 @@ int CQNO_WC_SOLDIER_SO_1::Slot17()
         if (!pChar)
             continue;
         IGObj* pNPC = pChar;
-        DWORD* pHandler = m_aadwHandler[i];
-        pHandler[0] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
-        pHandler[1] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 10);
-        pHandler[2] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
+        DWORD_PTR* pHandler = m_aadwHandler[i];
+        pHandler[0] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
+        pHandler[1] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 10);
+        pHandler[2] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
         pNPC->AddAvailableInteraction(2);
-        pNPC->SetTalkMenuTitle((DWORD)(DWORD_PTR)s_apszTitle[i]);
+        pNPC->SetTalkMenuTitle((DWORD_PTR)s_apszTitle[i]);
         const char* pszName = g_pEventGameServer->GetQuestName(m_dwID);
-        pNPC->RegisterTalkMenuItem((DWORD)(DWORD_PTR)pszName, pHandler[0], 0);
+        pNPC->RegisterTalkMenuItem((DWORD_PTR)pszName, pHandler[0], 0);
         RegisterAtNPC(s_apszNPC[i]);
     }
     return LoadReward(m_dwID) != 0;
@@ -286,7 +287,7 @@ int CQNO_WC_SOLDIER_SO_1::UpdateContents(IGObj* pObj, DWORD dwArg)
     int nStep = (int)*pStep;
     if (nStep < 1 || nStep > 3)
         return nStep;
-    return pObj->UpdateQuestContentsString(m_dwID, 1, (DWORD)(DWORD_PTR)s_apszContents[nStep - 1],
+    return pObj->UpdateQuestContentsString(m_dwID, 1, (DWORD_PTR)s_apszContents[nStep - 1],
                                            0, 0, 0, 0, 1, dwArg);
 }
 
@@ -294,7 +295,7 @@ int CQNO_WC_SOLDIER_SO_1::UpdateContents(IGObj* pObj, DWORD dwArg)
 // (status 4) drops its spots unless the soldier offers it again (level grade 4 to level 64 is
 // not, the quest never finished, QNO_WC_GENARAL_SW_1 finished): then the soldier's spot. In
 // progress: the spot of the next NPC when the player talks to the one before it.
-int CQNO_WC_SOLDIER_SO_1::UpdateSpots(IGObj* pObj, IGObj* pNPC)
+INT_PTR CQNO_WC_SOLDIER_SO_1::UpdateSpots(IGObj* pObj, IGObj* pNPC)
 {
     if (pObj->GetQuestStatus(m_dwID) == 6)
     {
@@ -418,7 +419,8 @@ void CQNO_WC_SOLDIER_SO_1::SendNpcIDsOf(IGObj* pObj, const std::vector<std::stri
             BSAssertFail();
             return;
         }
-        pObj->UpdateQuestNpcID(m_dwID, *(const DWORD*)(pRefObj + 0x08));    // the object's ID
+        // the object's ID
+        pObj->UpdateQuestNpcID(m_dwID, (DWORD)((const RefObjCommon*)pRefObj)->ID);
     }
 }
 
@@ -435,10 +437,10 @@ void CQNO_WC_SOLDIER_SO_1::SendNpcIDs2(IGObj* pObj)
 }
 
 // vf25: the soldier gives the quest (item 01) and takes item 03 back for the reward.
-int CQNO_WC_SOLDIER_SO_1::OnTalkSoldier(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_WC_SOLDIER_SO_1::OnTalkSoldier(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     sQuestMenuContext* pCtx = GetMenuContext(pPlayer);
-    DWORD dwHandler = m_aadwHandler[SOLDIER_SO_1_NPC_SOLDIER][0];
+    DWORD_PTR dwHandler = m_aadwHandler[SOLDIER_SO_1_NPC_SOLDIER][0];
     const char* apszOk[1] = { "SN_TALK_COMMON_OK" };
     if (nKind)
     {
@@ -482,7 +484,7 @@ int CQNO_WC_SOLDIER_SO_1::OnTalkSoldier(IGObj* pNPC, int nEvent, int nKind, IGOb
         }
         case 1:
             pPlayer->TerminateMenu();
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_SOLDIER_SO_1_06", 1,
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_WC_SOLDIER_SO_1_06", 1,
                                            0);
             return UpdateSpots(pPlayer, pNPC);
         case 10:
@@ -521,17 +523,17 @@ int CQNO_WC_SOLDIER_SO_1::OnTalkSoldier(IGObj* pNPC, int nEvent, int nKind, IGOb
     {
         pCtx->m_dwPage = 20;
         return pPlayer->ShowRewardWindow(m_dwID, 4,
-                                         (DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_SOLDIER_SO_1_22",
+                                         (DWORD_PTR)"SN_TALK_QNO_WC_SOLDIER_SO_1_22",
                                          dwHandler);
     }
     return BSAssertFail();
 }
 
 // vf26: Islam turns item 01 into item 02 and sends the player on to the horse.
-int CQNO_WC_SOLDIER_SO_1::OnTalkIslam(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_WC_SOLDIER_SO_1::OnTalkIslam(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     sQuestMenuContext* pCtx = GetMenuContext(pPlayer);
-    DWORD dwHandler = m_aadwHandler[SOLDIER_SO_1_NPC_ISLAM][0];
+    DWORD_PTR dwHandler = m_aadwHandler[SOLDIER_SO_1_NPC_ISLAM][0];
     const char* apszOk[1] = { "SN_TALK_COMMON_OK" };
     if (nKind)
     {
@@ -556,7 +558,7 @@ int CQNO_WC_SOLDIER_SO_1::OnTalkIslam(IGObj* pNPC, int nEvent, int nKind, IGObj*
                                 dwHandler);
             }
             int nSlot = FindItemSlot(pPlayer, s_pszItem01);
-            if (nSlot > 0 && !pPlayer->MutateItemAt((DWORD)nSlot, (DWORD)(DWORD_PTR)s_pszItem02))
+            if (nSlot > 0 && !pPlayer->MutateItemAt((DWORD)nSlot, (DWORD_PTR)s_pszItem02))
             {
                 pCtx->m_dwPage = 10;
                 return ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_WC_SOLDIER_SO_1_13", apszOk, 1,
@@ -574,7 +576,7 @@ int CQNO_WC_SOLDIER_SO_1::OnTalkIslam(IGObj* pNPC, int nEvent, int nKind, IGObj*
         }
         case 2:
             pPlayer->TerminateMenu();
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_SOLDIER_SO_1_14", 1,
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_WC_SOLDIER_SO_1_14", 1,
                                            0);
             return UpdateSpots(pPlayer, pNPC);
         case 10:
@@ -600,10 +602,10 @@ int CQNO_WC_SOLDIER_SO_1::OnTalkIslam(IGObj* pNPC, int nEvent, int nKind, IGObj*
 }
 
 // vf27: the horse turns item 02 into item 03 and sends the player back to the soldier.
-int CQNO_WC_SOLDIER_SO_1::OnTalkHorse(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_WC_SOLDIER_SO_1::OnTalkHorse(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     sQuestMenuContext* pCtx = GetMenuContext(pPlayer);
-    DWORD dwHandler = m_aadwHandler[SOLDIER_SO_1_NPC_HORSE][0];
+    DWORD_PTR dwHandler = m_aadwHandler[SOLDIER_SO_1_NPC_HORSE][0];
     const char* apszOk[1] = { "SN_TALK_COMMON_OK" };
     const char* apszNext[1] = { "SN_TALK_COMMON_NEXT" };
     if (nKind)
@@ -632,7 +634,7 @@ int CQNO_WC_SOLDIER_SO_1::OnTalkHorse(IGObj* pNPC, int nEvent, int nKind, IGObj*
                                 dwHandler);
             }
             int nSlot = FindItemSlot(pPlayer, s_pszItem02);
-            if (nSlot > 0 && !pPlayer->MutateItemAt((DWORD)nSlot, (DWORD)(DWORD_PTR)s_pszItem03))
+            if (nSlot > 0 && !pPlayer->MutateItemAt((DWORD)nSlot, (DWORD_PTR)s_pszItem03))
             {
                 pPlayer->TerminateMenu();
                 return BSAssertFail();
@@ -650,7 +652,7 @@ int CQNO_WC_SOLDIER_SO_1::OnTalkHorse(IGObj* pNPC, int nEvent, int nKind, IGObj*
         }
         case 3:
             pPlayer->TerminateMenu();
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_SOLDIER_SO_1_23", 1,
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_WC_SOLDIER_SO_1_23", 1,
                                            0);
             return UpdateSpots(pPlayer, pNPC);
         case 10:

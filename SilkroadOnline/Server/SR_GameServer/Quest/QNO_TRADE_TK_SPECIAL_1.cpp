@@ -31,7 +31,7 @@ QUEST_TRADE_ONEVENT01(CQNO_TRADE_TK_SPECIAL_1)
 // completion (slot 69 with 0, 1); a talk not counted closes the menu and updates the spots
 // unless the page is 10, 9 or 40. Then it returns. The binary returns void: eax is the last
 // call's result here (0 when not ready or no mission matched: eax not set / the vector end).
-int CQTradeSpecialBase::TalkSecondNPC(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQTradeSpecialBase::TalkSecondNPC(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;   // eax not set
@@ -45,7 +45,7 @@ int CQTradeSpecialBase::TalkSecondNPC(IGObj* pNPC, int nEvent, int nKind, IGObj*
             continue;
         CMissionBase* pHandler = *it;
         sQuestMission3* pMission = (sQuestMission3*)m_vecMission.at(nMission);
-        if (g_pEventGameServer->CompareText((const char*)(DWORD_PTR)pMission->m_dw15,
+        if (g_pEventGameServer->CompareText((const char*)pMission->m_dw15,
                                             pNPC->GetCodeName()))
             continue;
         pMission->m_adw93[10] = m_adwNPCHandler01[1];       // +0BB the NPC's handler

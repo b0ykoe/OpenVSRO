@@ -17,7 +17,7 @@
 // is no monster asserts. The factor 1.0 (8.0 for a party monster, slot 193) times the key's
 // drop ratio goes to CheckPercent; a hit drops one key owned by the player (ForceDropItem;
 // the five trailing zeros are pushed before GetGameID). eax: the last call's result.
-int CQEVChinsBox::OnEvent06(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGObj* pPlayer)
+INT_PTR CQEVChinsBox::OnEvent06(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGObj* pPlayer)
 {
     if (!m_apszDropItem[0])
         return 0;   // eax not set
@@ -35,7 +35,7 @@ int CQEVChinsBox::OnEvent06(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGObj* p
     float fPercent = m_afDropRatio[0] * fFactor;
     if (!g_pEventGameServer->CheckPercent(fPercent))
         return 0;
-    return pObj->ForceDropItem((DWORD)(DWORD_PTR)m_apszDropItem[0], 1, pPlayer->GetGameID(), 0, 0,
+    return pObj->ForceDropItem((DWORD_PTR)m_apszDropItem[0], 1, pPlayer->GetGameID(), 0, 0,
                                0, 0, 0);
 }
 
@@ -45,7 +45,7 @@ int CQEVChinsBox::OnEvent06(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGObj* p
 int CQEVChinsBox::GiveItemCount(IGObj* pPlayer, const char* pszCodeName, unsigned int nCount)
 {
     DWORD dwResult = 0;
-    if (!nCount || !pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+    if (!nCount || !pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult))
         return 0;
     pPlayer->AddItem_EXT(0, pszCodeName, (int)nCount, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
     if ((WORD)dwResult == 1)
@@ -59,10 +59,10 @@ int CQEVChinsBox::GiveItemCount(IGObj* pPlayer, const char* pszCodeName, unsigne
 // slot (the FindEmptySlotNum BYTE; its DWORD is the player's argument slot, zeroed) slot 25,
 // then the menu closes; a key and no free slot m_psz858. Kind 2 closes the menu. eax: the
 // call's, else nKind - 2.
-int CQEVChinsBox::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQEVChinsBox::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     sQuestMenuContext* pContext = QuestScript::GetMenuContext(pPlayer);
-    int nIndex = FindNPCIndex((DWORD)(DWORD_PTR)pObj);
+    int nIndex = FindNPCIndex((DWORD_PTR)pObj);
     if (nKind != 0)
     {
         if (nKind == 2)
@@ -78,7 +78,7 @@ int CQEVChinsBox::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlay
     {
         pszText = m_psz854;
     }
-    else if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+    else if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult))
     {
         pszText = m_psz858;
     }
@@ -89,7 +89,7 @@ int CQEVChinsBox::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlay
         return 0;   // eax: TerminateMenu's (void)
     }
     pContext->m_dwPage = 0;
-    return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)pszText, (DWORD)(DWORD_PTR)&m_adw878[1], 1,
+    return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)pszText, (DWORD_PTR)&m_adw878[1], 1,
                              m_aadwNPCHandler[nIndex][0], 0, 0);
 }
 
@@ -115,16 +115,16 @@ int CQEV_CHINS_HERO_BOX::SetupConfig()
     m_apszPayItem[8] = "ITEM_ETC_HP_SPOTION_01";
     m_afRatio[6] = 1.0625f;
     m_dwID = 10144;
-    m_dwTalkMenuItem = (DWORD)(DWORD_PTR)"SN_QET_TQ_TREASUREBOX4";
+    m_dwTalkMenuItem = (DWORD_PTR)"SN_QET_TQ_TREASUREBOX4";
     m_afRatio[7] = 0.5666f;
     m_byGlobalEvent = 1;
     m_apszNPCCodeName[0] = "NPC_TQ_TREASUREBOX4";
     m_afRatio[8] = 0.0001f;
     m_apszDropItem[0] = "ITEM_ETC_TREASUREBOX_KEY_HERO";
-    m_adw878[0] = (DWORD)(DWORD_PTR)"SN_TALK_QEV_CH_EVENT_KISAENG_070214_B";
+    m_adw878[0] = (DWORD_PTR)"SN_TALK_QEV_CH_EVENT_KISAENG_070214_B";
     m_afDropRatio[0] = 0.025f;
-    m_adw878[1] = (DWORD)(DWORD_PTR)"SN_TALK_COMMON_EXIT";
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_TQ_TREASUREBOX4_QS";
+    m_adw878[1] = (DWORD_PTR)"SN_TALK_COMMON_EXIT";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_TQ_TREASUREBOX4_QS";
     m_psz854 = "SN_TALK_QET_TQ_TREASUREBOX_04";
     m_psz858 = "SN_TALK_QET_TQ_TREASUREBOX_05";
     return 1;
@@ -227,7 +227,7 @@ int CQEV_CHINS_CHALLENGE_BOX::SpawnRewardGuards(IGObj* pPlayer)
                 break;
             if (++byCount >= 1)
             {
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QET_TQ_TREASUREBOX_03", 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QET_TQ_TREASUREBOX_03", 1, 0);
                 return 1;
             }
         }

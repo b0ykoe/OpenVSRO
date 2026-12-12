@@ -32,20 +32,20 @@ public:
     // 0x4D4820: the name of the record.
     virtual const char* GetCharName();                      // 59
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);    // 212 (0x4D4B10)
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);    // 212 (0x4D4B10)
     virtual void Release();                                 // 214 (0x4D4A00)
-    virtual void WriteAvailableInteractions(DWORD dwArg1, CMsg* pMsg) {} // 227 (nullsub_2)
+    virtual void WriteAvailableInteractions(DWORD_PTR dwArg1, CMsg* pMsg) {} // 227 (nullsub_2)
     virtual void WriteToStream(CByteStream* pStream, int nMode); // 294 (0x4D4B90)
     virtual int DieDefault();                               // 306 GS45 (0x529F70)
     virtual int DieInSiege();                               // 307 GS45 (0x52D120)
-    virtual void OnDeath(DWORD dwArg1) {}                   // 311 (nullsub_4)
-    virtual void BackupDB(int nArg1, int nArg2, DWORD dwGameID); // 320 (0x4D4A70)
+    virtual void OnDeath(DWORD_PTR dwArg1) {}                   // 311 (nullsub_4)
+    virtual void BackupDB(INT_PTR nArg1, int nArg2, DWORD dwGameID); // 320 (0x4D4A70)
     virtual void OnTick1s();                                // 364 (0x4D4A30)
-    virtual void OnAsyncQueryResult(DWORD dwArg1, DWORD dwArg2); // 373 (0x4D4AB0)
+    virtual void OnAsyncQueryResult(DWORD_PTR dwArg1, DWORD dwArg2); // 373 (0x4D4AB0)
     // 0x4D4810: the timed job manager of the pet (the CTimedJobManager of OpenMarket.h).
     virtual CTimedJobManager* vf374();                      // 374
     // 0x4D4F60: the pick-up of an item (operation 0x11 of the storage update in the message).
-    virtual void StorageOperation(DWORD dwArg1);            // 386
+    virtual void StorageOperation(DWORD_PTR dwArg1);            // 386
     // 0x4D4EE0: an item the pet may pick up (1), a speciality good (0x18B1) or the check result.
     virtual WORD CheckPickItem(DWORD dwArg1);               // 387
     virtual int OnTownGuardCreated();                       // 391 (0x4D4A20)
@@ -90,12 +90,12 @@ public:
     // sub_4D5CD0: the pet reset and no hunger.
     virtual void Reset();                                   // 0
     // 0x4D6370: the experience of the pet (nExp / nSkillExp as two DWORDs each).
-    virtual BOOL OffsetExpPoint(int nArg1, DWORD dwValue, int nArg3, int nArg4, int nArg5,
-                                int nArg6);                 // 92
+    virtual BOOL OffsetExpPoint(int nArg1, DWORD_PTR dwValue, int nArg3, int nArg4, int nArg5,
+                                INT_PTR nArg6);                 // 92
     // 0x4D5E00: the hunger grows by the seconds; the HGP drops by whole points.
     virtual void Update(float fElapsed);                    // 211
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);    // 212 (0x4D5CF0)
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);    // 212 (0x4D5CF0)
     virtual void FreeToPool(CGObj** ppObj);                 // 213 (0x4D5BC0)
     // j_CGObjCOS_Pet::vf214 (0x4D6F30, folded with CGObjCOS_SilkPet's slot 214).
     virtual void Release();                                 // 214
@@ -104,13 +104,13 @@ public:
     // 0x4D6190: HP, HGP and the abnormal states (bit 1 cleared).
     virtual void WriteVitalInfo(BYTE byMode, CMsg* pMsg);   // 310
     // 0x4D6870: a dead pet loses experience to its killer.
-    virtual void OnDeath(DWORD dwArg1);                     // 311
+    virtual void OnDeath(DWORD_PTR dwArg1);                     // 311
     // 0x4D6180: jumps to CGObjCOS_Pet::BackupDB.
-    virtual void BackupDB(int nArg1, int nArg2, DWORD dwGameID); // 320
-    virtual int CreateInventory(DWORD dwArg1) { return 1; } // 349 (ReturnConst_1_4)
+    virtual void BackupDB(INT_PTR nArg1, int nArg2, DWORD dwGameID); // 320
+    virtual int CreateInventory(DWORD_PTR dwArg1) { return 1; } // 349 (ReturnConst_1_4)
     // 0x4D68C0: the experience of the attackers (a party shares its part); the attacker with
     // the most damage.
-    virtual CGObjChar* DistributeExp(DWORD dwArg1);         // 399
+    virtual CGObjChar* DistributeExp(DWORD_PTR dwArg1);         // 399
     // 0x4D6DB0: CGObjCOS::SendOwnerState without bit 2.
     virtual void SendOwnerState(BYTE byMask);               // 402
 
@@ -159,12 +159,12 @@ public:
     // 0x4D6FE0: CGObjCOS::Update.
     virtual void Update(float fElapsed);                    // 211
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);    // 212 (0x4D6F40)
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);    // 212 (0x4D6F40)
     virtual void FreeToPool(CGObj** ppObj);                 // 213 (0x4D6E10)
     // j_CGObjCOS_Pet::vf214 (0x4D6F30, folded with CGObjCOS_GoldPet's slot 214).
     virtual void Release();                                 // 214
     // 0x4D6F70: 28 usable slots of the reference inventory size.
-    virtual int CreateInventory(DWORD dwArg1);              // 349
+    virtual int CreateInventory(DWORD_PTR dwArg1);              // 349
     // 0x4D6FF0: the rent of the pet ends: logged (0xD5) and despawned.
     virtual void OnTick30s();                               // 368
 

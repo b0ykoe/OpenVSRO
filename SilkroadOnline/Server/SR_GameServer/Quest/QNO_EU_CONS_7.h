@@ -10,7 +10,7 @@ class IGObj;
 // through a confirmation page (10).
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_CONS_7)
     // 22 (vf22 0x8A9890): the talk of the two NPCs (the mission talk, slot 85, first).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD3CC20; dynamic initializer sub_8A9540).

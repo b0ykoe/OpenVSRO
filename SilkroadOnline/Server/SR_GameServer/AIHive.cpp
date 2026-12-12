@@ -16,6 +16,7 @@
 #include "SR_GameServer/AINavDataManager.h"
 #include "SR_GameServer/AISquadManager.h"
 #include "SR_GameServer/Game.h"
+#include "SR_GameServer/Region.h"
 
 // AIHive.cpp: AI::CAIHive (0x55E440 .. 0x55F190): the nests of a _RefHive row in a game world and
 // their spawn passes.
@@ -123,7 +124,7 @@ int AI::CAIHive::CreateNest(const RefNestRow* pNestRef, WORD wWorldID, DWORD dwI
     CNest* pNest = new CNest;
     CWorldMap* pWorldMap = GetSingleton_CMap()->FindWorldMap(wWorldID);
     const BYTE* pRegion = GameWorld_FindRegion(pWorldMap, pNestRef->RegionDBID);
-    if (!pRegion || !*(const DWORD*)(pRegion + 0x0C))
+    if (!pRegion || !((const CRegion*)pRegion)->m_dw0C)
     {
         if (pNest)
             delete pNest;

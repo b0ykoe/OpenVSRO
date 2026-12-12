@@ -53,7 +53,7 @@ void CGObjEventZone::FreeToPool(CGObj** ppObj)
 }
 
 BOOL CGObjEventZone::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                                DWORD dwArg4, DWORD dwArg5)
+                                DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     if (!CGObjStruct::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5))
         return 0;
@@ -89,7 +89,7 @@ void CGObjEventZone::WriteToStream(CByteStream* pStream, int nMode)
     pStream->Write<BYTE>(byState);
 }
 
-int CGObjEventZone::SetZoneState(int nState)
+INT_PTR CGObjEventZone::SetZoneState(int nState)
 {
     m_nState = nState;
     if (nState == 1)
@@ -165,7 +165,7 @@ void CGObjStruct::FreeToPool(CGObj** ppObj)
 }
 
 BOOL CGObjStruct::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                             DWORD dwArg4, DWORD dwArg5)
+                             DWORD_PTR dwArg4, DWORD_PTR dwArg5)
 {
     if (!CGObj::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5))
         return 0;
@@ -227,7 +227,7 @@ void CGObjStruct::WriteToStream(CByteStream* pStream, int nMode)
     }
 }
 
-int CGObjStruct::vf298(BYTE byValue)
+INT_PTR CGObjStruct::vf298(BYTE byValue)
 {
     if (byValue == vf232())
         return (int)(((DWORD_PTR)m_pLifeState & ~(DWORD_PTR)0xFF) | byValue);

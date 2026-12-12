@@ -83,7 +83,7 @@ const char* const s_pszEast19Mob = "MOB_QT_01_LADON";
 
 inline void SendEast19Message(IGObj* pPlayer, const char* pszText)
 {
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszText, 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)pszText, 1, 0);
 }
 
 // The place of vf01 (region 25420, 126 / -41 / 1863); +0A is a stack value (0 here).
@@ -114,30 +114,30 @@ int CQNO_EU_EASTEU_19::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_WITCH"));
     m_dw484 = 2;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 50.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_EU_WITCH";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_EASTEU_19";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_EU_WITCH";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_EASTEU_19";
     pGather->m_nMonsterCount = 1;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)s_pszEast19Mob;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszEast19Item2;
+    pGather->m_adwMonster[0] = (DWORD_PTR)s_pszEast19Mob;
+    pGather->m_dwItemCodeName = (DWORD_PTR)s_pszEast19Item2;
     m_vecMission.push_back(pGather);
     sQuestMission4* pBring = new sQuestMission4;
-    pBring->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pBring->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pBring->m_dw04 = m_dwID;
     pBring->m_by08 = 1;
     pBring->m_dw09 = QUEST_MISSION_GATHER_FROM_NPC;
-    pBring->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_EASTEU_19";
+    pBring->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_EASTEU_19";
     pBring->m_adw19[0] = 1;
-    pBring->m_dw15 = (DWORD)(DWORD_PTR)"NPC_EU_WITCH";
-    pBring->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszEast19Item3;
+    pBring->m_dw15 = (DWORD_PTR)"NPC_EU_WITCH";
+    pBring->m_adw45[0] = (DWORD_PTR)s_pszEast19Item3;
     pBring->m_adw19[1] = 30;
     pBring->m_dw6D = 0;
     m_vecMission.push_back(pBring);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_WITCH_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_WITCH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_EASTEU_19_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_EASTEU_19_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_EASTEU_19_03";
@@ -163,13 +163,13 @@ int CQNO_EU_EASTEU_19::SetupConfig()
 // gives the NPC mission items (kind 2) again (2: page 0; else the game day, saved, closed and the
 // spots), pages 0 / 2 close and update the spots; then the menu closed, COMMON_END after a pay
 // and the spots. The binary returns void: eax is the last call's result here (0 otherwise).
-int CQNO_EU_EASTEU_19::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_EU_EASTEU_19::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -194,7 +194,7 @@ int CQNO_EU_EASTEU_19::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             if (CanPayQuest(pPlayer))
             {
                 int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
-                                                        (DWORD)(DWORD_PTR)m_pszTalkReward,
+                                                        (DWORD_PTR)m_pszTalkReward,
                                                         dwHandler);
                 pMenu->m_dwPage = 3;
                 return nResult;
@@ -240,7 +240,7 @@ int CQNO_EU_EASTEU_19::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1,
                                          dwHandler);
         DWORD dwSlots = 0;
-        if (!(BYTE)pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlots))
+        if (!(BYTE)pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwSlots))
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[5], 1,
                                          dwHandler);
         DWORD dwResult = 0;
@@ -263,7 +263,7 @@ int CQNO_EU_EASTEU_19::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
         bPaid = QuestScript::PayAndTakeItems(this, pPlayer, pNPC);
         break;
     case 10:
-        if (GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, 2) == 2)
+        if (GiveMissionItems(pPlayer, (IGObj*)dwHandler, 2) == 2)
         {
             pMenu->m_dwPage = 0;
         }
@@ -280,16 +280,16 @@ int CQNO_EU_EASTEU_19::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }
 
 // vf103 (0x8B29E0; __stdcall in the binary, the quest is not read): 1.
 int CQNO_EU_EASTEU_19::TakeQuestItems(IGObj* pPlayer)
 {
-    QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszEast19Item1, pPlayer);
-    QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszEast19Item2, pPlayer);
-    QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszEast19Item3, pPlayer);
+    QuestScript_RemoveItems((DWORD_PTR)s_pszEast19Item1, pPlayer);
+    QuestScript_RemoveItems((DWORD_PTR)s_pszEast19Item2, pPlayer);
+    QuestScript_RemoveItems((DWORD_PTR)s_pszEast19Item3, pPlayer);
     return 1;
 }
 
@@ -305,10 +305,10 @@ int CQNO_EU_EASTEU_19::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, 
 // spawned in the quest's world (m_570) at the player's position (copied without the region
 // test of slot 86) with a random angle (rand() / 32767 * 2 pi, as a WORD) and distance (20 ..
 // 100); else "cannot use" / _13. The monster's result is not read. The messages go with 1, 0.
-int CQNO_EU_EASTEU_19::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQNO_EU_EASTEU_19::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
+    IGObj* pItem = (IGObj*)dwItem;
     BYTE byRaise = 1;
     if (g_pEventGameServer->CompareText(s_pszEast19Item3, pItem->GetCodeName()))
     {
@@ -340,7 +340,7 @@ int CQNO_EU_EASTEU_19::CheckRaise(DWORD dwPlayer, DWORD dwItem)
             SendEast19Message(pPlayer, "UIIT_MSG_QUEST_ERR_CANNOT_USE_ITEM");
             return 0;
         }
-        if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlots))
+        if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwSlots))
         {
             SendEast19Message(pPlayer, "SN_TALK_QNO_EU_EASTEU_19_11");
             return 0;
@@ -387,7 +387,8 @@ int CQNO_EU_EASTEU_19::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     }
     DWORD dwAI = g_pEventGameServer->GetAIOfCodeName(std::string(s_pszEast19Mob), 0);
     DWORD dwAngle = (WORD)(int)fAngle;
-    g_pEventGameServer->SpawnMonster((const DWORD*)&m_570, 1, *(const DWORD*)(pRefMob + 0x08),
+    g_pEventGameServer->SpawnMonster((const DWORD*)&m_570, 1,
+                                     (DWORD)((const RefObjCommon*)pRefMob)->ID,
                                      dwAI, placeSpawn, dwAngle, fRadius, NULL, 0);
     operator delete(pPos);
     return 1;
@@ -444,28 +445,28 @@ int CQNO_EU_EASTEU_21::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_WITCH"));
     m_dw484 = 2;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_EASTEU_21";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_EASTEU_21";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_01_KERBEROS";
+    pKill->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_01_KERBEROS";
     pKill->m_dw149 = 1;
     m_vecMission.push_back(pKill);
     sQuestMission4* pBring = new sQuestMission4;
-    pBring->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pBring->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pBring->m_dw04 = m_dwID;
     pBring->m_by08 = 1;
     pBring->m_dw09 = QUEST_MISSION_GATHER_FROM_NPC;
-    pBring->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_EASTEU_21";
+    pBring->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_EASTEU_21";
     pBring->m_adw19[0] = 1;
-    pBring->m_dw15 = (DWORD)(DWORD_PTR)"NPC_EU_WITCH";
-    pBring->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszEast21Key;
+    pBring->m_dw15 = (DWORD_PTR)"NPC_EU_WITCH";
+    pBring->m_adw45[0] = (DWORD_PTR)s_pszEast21Key;
     pBring->m_adw19[1] = 1;
     pBring->m_dw6D = 0;
     m_vecMission.push_back(pBring);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_WITCH_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_WITCH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_EASTEU_21_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_EASTEU_21_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_EASTEU_21_03";
@@ -482,7 +483,7 @@ int CQNO_EU_EASTEU_21::SetupConfig()
 // 0x8D5150). The kill missions (kind 2): a counted kill marks the missions (100), completes the
 // quest, updates the result of mission kind 4 and removes _01. eax: 0 without quest data or
 // party, else the handler vector (the loop's end test).
-int CQNO_EU_EASTEU_21::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
+INT_PTR CQNO_EU_EASTEU_21::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob)
 {
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     if (!pData)
@@ -503,13 +504,13 @@ int CQNO_EU_EASTEU_21::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* p
         pPlayer->SaveQuestNow(m_dwID);
         CheckComplete(pPlayer, 0, 1, NULL, 0);
         UpdateMissionResult(pPlayer, 4, pMission->m_by08, 1);
-        QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszEast21Key, pPlayer);
+        QuestScript_RemoveItems((DWORD_PTR)s_pszEast21Key, pPlayer);
     }
-    return (int)(DWORD_PTR)&m_vecMissionHandler;
+    return (INT_PTR)&m_vecMissionHandler;
 }
 
 // vf22 (0x8B53D0): the tomb talk with the mission accept and the key deleted by the pay.
-int CQNO_EU_EASTEU_21::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_EU_EASTEU_21::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     return QuestScript::TombTalk(this, pNPC, nKind, pPlayer, s_East21Texts);
 }
@@ -524,10 +525,10 @@ BOOL CQNO_EU_EASTEU_21::CreateInstance(IGObj* pLeader)
 }
 
 // vf01 (0x8B5D40; player, item). The leader's slot 103 result is not read. Always 0.
-int CQNO_EU_EASTEU_21::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQNO_EU_EASTEU_21::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
+    IGObj* pItem = (IGObj*)dwItem;
     if (g_pEventGameServer->CompareText(s_pszEast21Key, pItem->GetCodeName()))
         return 0;
     if (!pPlayer->GetQuestData(m_dwID) || !QuestScript::IsInProgress(pPlayer, m_dwID) ||
@@ -547,20 +548,20 @@ int CQNO_EU_EASTEU_21::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     placeGate.wRegionID = 24902;
     if (!g_pEventGameServer->IsInRange(&placePlayer, &placeGate, 600))
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_EU_EASTEU_21_10", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_EU_EASTEU_21_10", 1, 0);
         return 0;
     }
     if (!IsInSharedParty(pPlayer))
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_EU_EASTEU_21_08", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_EU_EASTEU_21_08", 1, 0);
         return 0;
     }
     GOBJ_PARTY_INFO info;
-    if (pPlayer->GetPartyInfo((DWORD)(DWORD_PTR)&info))
+    if (pPlayer->GetPartyInfo((DWORD_PTR)&info))
     {
         if (*(const DWORD*)info.ab0D != pPlayer->GetJID())
         {
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_EU_EASTEU_21_09", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_EU_EASTEU_21_09", 1, 0);
             return 0;
         }
         CreateInstance(pPlayer);
@@ -571,22 +572,22 @@ int CQNO_EU_EASTEU_21::CheckRaise(DWORD dwPlayer, DWORD dwItem)
 // sub_8B5F90 (slot 23 of CQNO_EU_EASTEU_21 and, by identical code folding, of
 // CQNO_TQ_ORNAMENT_4, CQNO_EU_IVY_3, CQNO_TQ_BAEKRYOUNG_17, CQNO_CA_GORIA_7,
 // CQNO_TQ_GENERALORDER_4 (the last two get it with their chunks)).
-int CQNO_EU_EASTEU_21::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_EU_EASTEU_21::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     return QuestScript::StampDayThenEvent05(this, pObj, nEvent, nKind, pPlayer);
 }
 
-int CQNO_TQ_ORNAMENT_4::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_TQ_ORNAMENT_4::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     return QuestScript::StampDayThenEvent05(this, pObj, nEvent, nKind, pPlayer);
 }
 
-int CQNO_EU_IVY_3::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_EU_IVY_3::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     return QuestScript::StampDayThenEvent05(this, pObj, nEvent, nKind, pPlayer);
 }
 
-int CQNO_TQ_BAEKRYOUNG_17::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_TQ_BAEKRYOUNG_17::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     return QuestScript::StampDayThenEvent05(this, pObj, nEvent, nKind, pPlayer);
 }
@@ -609,20 +610,20 @@ int CQNO_CA_HORSE_3::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CA_HORSE"));
     m_dw484 = 1;
     sQuestMission3* pDeliver = new sQuestMission3;
-    pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
     pDeliver->m_dw04 = m_dwID;
     pDeliver->m_by08 = 0;
-    pDeliver->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CA_WAREHOUSE";
-    pDeliver->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CA_HORSE_3";
+    pDeliver->m_dw15 = (DWORD_PTR)"NPC_CA_WAREHOUSE";
+    pDeliver->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CA_HORSE_3";
     pDeliver->m_by19 = 1;
     pDeliver->m_adw1A[0] = 30;
-    pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_CA_HORSE_2_01";
+    pDeliver->m_adw42[0] = (DWORD_PTR)"ITEM_QNO_CA_HORSE_2_01";
     pDeliver->m_by110 = 1;
-    pDeliver->m_adwC0[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_HORSE_3_06";
+    pDeliver->m_adwC0[0] = (DWORD_PTR)"SN_TALK_QNO_CA_HORSE_3_06";
     m_vecMission.push_back(pDeliver);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CA_HORSE_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_CA_WAREHOUSE_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CA_HORSE_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_CA_WAREHOUSE_QS";
     m_pszTalkProgress = "SN_TALK_QNO_CA_HORSE_3_01";
     m_pszTalkAccept = "SN_TALK_QNO_CA_HORSE_3_02";
     m_pszTalkNoReward = "SN_TALK_QNO_CA_HORSE_3_03";

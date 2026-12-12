@@ -53,36 +53,36 @@ int CQHwan141<TQuest>::SetupConfig()
     m_vecNPC2.push_back(std::string(t.pszSecondNPC));
     m_dw484 = 2;
     sQuestMission8* pCatch = new sQuestMission8;
-    pCatch->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pCatch->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pCatch->m_dw04 = m_dwID;
     pCatch->m_by08 = 0;
     pCatch->m_dw09 = QUEST_MISSION_CATCH_MONSTER;
-    pCatch->m_dw15 = (DWORD)(DWORD_PTR)t.pszSecondNPC;
-    pCatch->m_dw0D = (DWORD)(DWORD_PTR)t.pszContents;
+    pCatch->m_dw15 = (DWORD_PTR)t.pszSecondNPC;
+    pCatch->m_dw0D = (DWORD_PTR)t.pszContents;
     pCatch->m_adw19[0] = 1;
     pCatch->m_adw19[1] = 100;
-    pCatch->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszHwan141Fetch;
+    pCatch->m_adw45[0] = (DWORD_PTR)s_pszHwan141Fetch;
     pCatch->m_dw6D = 30;
     pCatch->m_by79 = 1;
-    pCatch->m_dw7A = (DWORD)(DWORD_PTR)s_pszHwan141Catch;
+    pCatch->m_dw7A = (DWORD_PTR)s_pszHwan141Catch;
     m_vecMission.push_back(pCatch);
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 0.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 1;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)t.pszContents;
+    pGather->m_dw0D = (DWORD_PTR)t.pszContents;
     pGather->m_nMonsterCount = 1;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)s_pszHwan141Mob;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)t.pszSecondNPC;
+    pGather->m_adwMonster[0] = (DWORD_PTR)s_pszHwan141Mob;
+    pGather->m_dwNPCCodeName = (DWORD_PTR)t.pszSecondNPC;
     pGather->m_nItemNeed = 1;
     pGather->m_bTakeAll = 0;
     pGather->m_nGoldPerItem = 10;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszHwan141Gather;
+    pGather->m_dwItemCodeName = (DWORD_PTR)s_pszHwan141Gather;
     m_vecMission.push_back(pGather);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)t.pszFirstTitle;
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)t.pszSecondTitle;
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)t.pszFirstTitle;
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)t.pszSecondTitle;
     m_pszTalkProgress = t.apszTalk[1];
     m_pszTalkAccept = t.apszTalk[2];
     m_pszTalkNoReward = t.apszTalk[10];
@@ -115,15 +115,15 @@ int CQHwan141<TQuest>::SetupConfig()
 // The running paths use the quest data read at the start (NULL is dereferenced as in the
 // binary).
 template <class TQuest>
-int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     const sQHwan141Text& t = Text();
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwFirst = m_adwNPCHandler01[0];
-    DWORD dwSecond = m_adwNPCHandler01[1];
+    DWORD_PTR dwFirst = m_adwNPCHandler01[0];
+    DWORD_PTR dwSecond = m_adwNPCHandler01[1];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -160,7 +160,7 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
                                                  &m_apszAnswer[0], 1, dwFirst);
                 }
                 int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
-                                                        (DWORD)(DWORD_PTR)m_pszTalkReward, dwSecond);
+                                                        (DWORD_PTR)m_pszTalkReward, dwSecond);
                 pMenu->m_dwPage = 3;
                 return nResult;
             }
@@ -192,7 +192,7 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwSecond);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwSecond);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
@@ -213,7 +213,7 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1,
                                          dwFirst);
         BYTE byKinds = GetMissionKinds(pPlayer);
-        if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwFirst, byKinds) == 2)
+        if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)dwFirst, byKinds) == 2)
             return 0;
         if (pPlayer->PrepareQuestData(m_dwID, 0, 0) == 1)
         {
@@ -222,7 +222,7 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             if (pPlayer->GetQuestData(m_dwID))
                 pPlayer->SaveQuestNow(m_dwID);
         }
-        return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+        return pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0);
     }
     BOOL bPaid = FALSE;
     switch (pMenu->m_dwPage)
@@ -266,7 +266,7 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
         break;
     }
     case 10:
-        if (GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwFirst, 8) == 2)
+        if (GiveMissionItems(pPlayer, (IGObj*)dwFirst, 8) == 2)
         {
             pMenu->m_dwPage = 0;
         }
@@ -287,7 +287,7 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }
 
@@ -299,7 +299,7 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
 // argument, 0, 0). Every roll ends with the save. eax: the failing check's result, the
 // message's, or SaveQuestNow's.
 template <class TQuest>
-int CQHwan141<TQuest>::OnEvent29(IGObj* pPlayer, int /*nEvent*/, int nKind, IGObj* pOther)
+INT_PTR CQHwan141<TQuest>::OnEvent29(IGObj* pPlayer, int /*nEvent*/, int nKind, IGObj* pOther)
 {
     const sQHwan141Text& t = Text();
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
@@ -315,13 +315,13 @@ int CQHwan141<TQuest>::OnEvent29(IGObj* pPlayer, int /*nEvent*/, int nKind, IGOb
     if (nResult)
         return nResult;
     DWORD dwSlots;
-    if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlots))
-        return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)t.apszTalk[10], 1, 0);
+    if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwSlots))
+        return pPlayer->SendQuestEventMessage((DWORD_PTR)t.apszTalk[10], 1, 0);
     int nRoll = rand() % 101;
     pPlayer->GetLevel();
     if (nRoll >= 30)
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)t.apszTalk[9], 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)t.apszTalk[9], 1, 0);
     }
     else
     {
@@ -339,7 +339,7 @@ int CQHwan141<TQuest>::OnEvent29(IGObj* pPlayer, int /*nEvent*/, int nKind, IGOb
             return BSAssertFail();
         CheckComplete(pPlayer, 0, 0, NULL, 0);
         std::string strText(nRoll < 2 ? t.apszTalk[8] : t.apszTalk[14]);
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)strText.c_str(), 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)strText.c_str(), 1, 0);
         pOther->REH_OnTrapped((DWORD)nKind, 0, 0);
     }
     return pPlayer->SaveQuestNow(m_dwID);
@@ -349,11 +349,11 @@ int CQHwan141<TQuest>::OnEvent29(IGObj* pPlayer, int /*nEvent*/, int nKind, IGOb
 // player with quest data: without a free slot pszNoSlot; with _01 held pszFetchHeld (an item
 // code name sent as the message text, as the binary). Always 0.
 template <class TQuest>
-int CQHwan141<TQuest>::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQHwan141<TQuest>::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
     const sQHwan141Text& t = Text();
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
+    IGObj* pItem = (IGObj*)dwItem;
     int nOther = g_pEventGameServer->CompareText(s_pszHwan141Fetch, pItem->GetCodeName());
     // BUG(GS-3871): the EU copy goes on for every item but _04 (bOtherItemRings).
     if (t.bOtherItemRings ? !nOther : nOther)
@@ -361,19 +361,19 @@ int CQHwan141<TQuest>::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     if (!pPlayer->GetQuestData(m_dwID))
         return 0;
     DWORD dwSlots = 0;
-    if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlots))
+    if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwSlots))
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)t.pszNoSlot, 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)t.pszNoSlot, 1, 0);
         return 0;
     }
     if (QuestScript::InquireItem(pPlayer, s_pszHwan141Catch, 2, (DWORD)-1))
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)t.pszFetchHeld, 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)t.pszFetchHeld, 1, 0);
     return 0;
 }
 
 // 70 (sub_8F4770, folded; C135, QNO_CH_HWAN_1_4.cpp): CBasicQuest::UpdateHwanSpots.
 template <class TQuest>
-int CQHwan141<TQuest>::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
+INT_PTR CQHwan141<TQuest>::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
 {
     return UpdateHwanSpots(pPlayer, pNPC);
 }

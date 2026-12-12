@@ -44,7 +44,7 @@ namespace
 // The TypeID of a reference object (RefObjCommon +0x80) and its Rarity (+0x89).
 inline WORD RefObj_TypeID(const BYTE* pRefObj)
 {
-    return *(const WORD*)(pRefObj + 0x80);
+    return ((const RefObjCommon*)pRefObj)->TypeID;
 }
 
 inline CReferenceData* GameRefData()
@@ -177,7 +177,7 @@ BYTE AI::CNest::Init(CAIHive* pHive, const RefNestRow* pRef, DWORD dwIndex)
     if (!g_pRegionManager->ResolveCell(&m_Place, 0))
         return 0;
     // The navigation cell of the place: slot 2 (+8), the result unused.
-    ((CRTNavCell*)(DWORD_PTR)m_Place.dw00)->Slot02();
+    ((CRTNavCell*)m_Place.dw00)->Slot02();
     m_dw30 = 0;
     return 1;
 }
@@ -230,7 +230,7 @@ DWORD AI::CNest::Spawn(WORD wWorldID, WORD wInstanceID, AI_NEST_SLOT* pSlot)
         return 0;
     }
     if (GetSingleton_CGameWorldMgr()->IsNoSpawnOverMaxLevel(wWorldID)
-        && *(m_pRefObj + 0x198) > 110)
+        && ((const RefObjChar*)m_pRefObj)->Lvl > 110)
         return 0;
     if (!m_Place.wRegionID)
         BSAssertFail();
@@ -243,7 +243,7 @@ DWORD AI::CNest::Spawn(WORD wWorldID, WORD wInstanceID, AI_NEST_SLOT* pSlot)
     BOOL bMob = RefTypeID_Is(wTypeID, 1, 1, 2, 1);
     if (bMob)
     {
-        BYTE byRarity = *(pRefObj + 0x89);
+        BYTE byRarity = ((const RefObjCommon*)pRefObj)->Rarity;
         switch (byRarity)
         {
         case 5:
@@ -280,7 +280,7 @@ DWORD AI::CNest::Spawn(WORD wWorldID, WORD wInstanceID, AI_NEST_SLOT* pSlot)
     float fAngle;
     if (bMob)
     {
-        if (*(pRefObj + 0x89) == 3)
+        if (((const RefObjCommon*)pRefObj)->Rarity == 3)
         {
             float fDir = (float)((double)m_pRef->InitialDir / 65535.0 * 360.0
                                  * 0.01745329238474369);
@@ -345,8 +345,8 @@ DWORD AI::CNest::Spawn(WORD wWorldID, WORD wInstanceID, AI_NEST_SLOT* pSlot)
     CGameWorldMgr* pMgr2 = GetSingleton_CGameWorldMgr();
     int nNoFlag = pMgr->IsUniqueSpawnMsgControlled(wWorldID);
     BYTE* pMonster = (BYTE*)pMgr2->SpawnMonster(
-        &place, dwWorldInstance, 0, pRefObj, (int)(INT_PTR)m_pRef, (int)(INT_PTR)pTactics, fAngle,
-        (float)(int)m_pRef->GenerateRadius, byKind, 0, (int)(INT_PTR)&nResult, 0.0f, nNoFlag == 0);
+        &place, dwWorldInstance, 0, pRefObj, (INT_PTR)m_pRef, (INT_PTR)pTactics, fAngle,
+        (float)(int)m_pRef->GenerateRadius, byKind, 0, (INT_PTR)&nResult, 0.0f, nNoFlag == 0);
     if (!pMonster)
     {
         if (nResult == 1 && pSlot)
@@ -358,7 +358,7 @@ DWORD AI::CNest::Spawn(WORD wWorldID, WORD wInstanceID, AI_NEST_SLOT* pSlot)
     NestSlot_IncCount(pSlot);
     pSlot->dwLastTime = g_dwAITick;
     BindSlot(pSlot);
-    DWORD dwGameID = *(const DWORD*)(pMonster + 8);
+    DWORD dwGameID = ((const CGObj*)pMonster)->m_dwGameID;
     if ((byKind & 0xF0) == 0x10)
         m_dw30 = 0;
     return dwGameID;
@@ -369,7 +369,7 @@ BYTE AI::CNest::OnLeave(CGObjChar* pOwner, DWORD dwTacticsID)
     if (pOwner->IsNPCNPC() == 1)
         return 1;
     // The layer of the owner (CGObj +0x9C), the instance of its world.
-    CGameWorldLayer* pInstance = *(CGameWorldLayer**)((BYTE*)pOwner + 0x9C);
+    CGameWorldLayer* pInstance = pOwner->m_WorldContext.m_pLayer;
     if (!pInstance)
     {
         BSAssertFail();

@@ -209,7 +209,7 @@ void CTJ_PenaltyKeeper::ReturnToPool()
 // TotalPK - periods left - 1) and the rest of the current period is the TimeToKeep. JobIDs 3 ..
 // 5 send 0x320C {2, JobID, the seconds to the end} through the manager (its slot 8 also gets a
 // NULL message).
-BOOL CTJ_PenaltyKeeper::Start()
+INT_PTR CTJ_PenaltyKeeper::Start()
 {
     m_bActive = 1;
     BYTE byKind;

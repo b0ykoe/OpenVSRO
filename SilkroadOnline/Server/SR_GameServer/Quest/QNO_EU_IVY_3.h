@@ -19,11 +19,11 @@ BASIC_QUEST_CLASS_BEGIN(CQNO_EU_IVY_2)
     // 1 (vf01 0x8BB6C0; player, item): the use of _03 while running (1 / 7), no time bar,
     // at the place, below 20 _02, with a free slot: the time bar of 10 (data +4). TRUE when it
     // started.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 3 (sub_8C8620, folded): QuestScript::ResumeWithoutTimeBar.
-    virtual int OnAccepted(CGObjPC* pPC);                                   // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);                                   // 3
     // 22 (vf22 0x8BAF60): the talk of NPC_EU_ADVENTURER.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 37 (sub_8C8770, folded): QuestScript::ClearTimeBar.
     virtual int OnEvent23(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 37
     // 38 (vf38 0x8BB5F0): QuestScript::TimeBarItemRoll (at least 50, "_10").
@@ -44,22 +44,22 @@ extern CQNO_EU_IVY_2 g_QNO_EU_IVY_2;
 // raising _06 near the gate (party leader) creates the instance world.
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_IVY_3)
     // 1 (vf01 0x8BEF10; player, item): the raise of _01 / _05 / _06.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
     // 22 (vf22 0x8BE530): the talk of NPC_EU_GENERAL.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 23 (sub_8B5F90, folded; QNO_EU_EASTEU_21.cpp): QuestScript::StampDayThenEvent05.
     // C131 class fix (the slot was missing).
-    virtual int OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
+    virtual INT_PTR OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 23
     // 24 (vf24 0x8BE2B0): the first gather mission that counts the kill; MOB_QT_01_IVY turns
     // _01 / _06 into _08.
-    virtual int OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
+    virtual INT_PTR OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* pMob); // 24
     // 26 (vf26 0x8BE090): the gather missions of MOB_AM_PUNISHER only.
-    virtual int OnEvent06(IGObj* pMob, int nEvent, int nKind, IGObj* pPlayer); // 26
+    virtual INT_PTR OnEvent06(IGObj* pMob, int nEvent, int nKind, IGObj* pPlayer); // 26
     // 29 (vf29 0x8BEC10): _06 removed, then CBasicQuest::OnEvent08.
-    virtual int OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
+    virtual INT_PTR OnEvent08(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 29
     // 43 (sub_8E3FB0, folded; QNO_TQ_BAEKRYOUNG_10.cpp): QuestScript::KeepEvent26Value.
     // C131 class fix (the slot was missing).
-    virtual int OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
+    virtual INT_PTR OnEvent26(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 43
     // 103 (vf103 0x8BEC40, group Q042): QuestScript::CreatePartyInstance.
     virtual BOOL CreateInstance(IGObj* pLeader);                            // 103
 BASIC_QUEST_CLASS_END()

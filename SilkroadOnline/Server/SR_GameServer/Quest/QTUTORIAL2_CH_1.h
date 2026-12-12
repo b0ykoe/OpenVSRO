@@ -29,10 +29,10 @@ public:
 
     // 22 (vf22 0x87CCA0): the talk; the country check, then CBasicQuest::OnEvent01's pages
     // without the script function (as CQTUTORIAL2_CH_2's; the accept gives the mission items).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 49 (vf49 0x87CC00): event 38 (the object's ID in pOther): an object of type 1.2.2 marks
     // the dialog mission done and updates the contents.
-    virtual int OnEvent38(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 49
+    virtual INT_PTR OnEvent38(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther); // 49
     // 55 (vf55 0x87C590): the configuration (level 1; the NPCs NPC_CH_GENARAL /
     // NPC_CH_SOLDIER_SO1; one dialog mission; the talk texts) and the reward of 300 exp built
     // here (no LoadReward).
@@ -47,9 +47,9 @@ public:
     virtual int CloseQuest(IGObj* pPlayer);                                 // 62
     // 63 (sub_882AC0, QTUTORIAL2_EU_1.cpp): a ready quest unregisters the event 38 handler,
     // then CBasicQuest::DropQuest.
-    virtual int DropQuest(IGObj* pPlayer, int nArg);                        // 63
+    virtual INT_PTR DropQuest(IGObj* pPlayer, int nArg);                        // 63
     // 70 (vf70 0x87C860): no marks for another country, else CBasicQuest::UpdateTutorialSpots.
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
     // 85 (vf85 0x87D480): the dialog missions (6) of the NPC (sub_87D910); a refused talk may
     // start QTUTORIAL2_CH_2 with 1000 gold.
     virtual int OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer); // 85
@@ -72,7 +72,7 @@ protected:
     // The bodies CQTUTORIAL2_EU_1 shares with its own texts (C127; the binary has one copy per
     // class): group Q055 (slot 58), group Q056 (slot 49) and the vf85 shape.
     int ResumeTutorial(IGObj* pPlayer, const char* pszContents);
-    int OnTutorialObject(IGObj* pPlayer, IGObj* pOther, const char* pszContents);
+    INT_PTR OnTutorialObject(IGObj* pPlayer, IGObj* pOther, const char* pszContents);
     int TalkTutorialMissions(IGObj* pNPC, int nKind, IGObj* pPlayer, const sTutorialTalk& talk);
 };
 

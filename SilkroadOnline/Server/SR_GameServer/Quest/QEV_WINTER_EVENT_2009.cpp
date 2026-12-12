@@ -116,7 +116,7 @@ int CQEV_ALL_BASIC_0::OnEvent11(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGOb
         return 0;
     IGObj* pPlayer = pOther;
     if (!strcmp(pObj->GetCodeName(), m_pNPCList->m_apszNPC[0]))
-        return pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
+        return pPlayer->EnableTalkMenuItem((DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
                                            0);
     DWORD bEnable = 0;
     if (pPlayer->GetQuestStatus(m_dwID) != 4)
@@ -134,14 +134,14 @@ int CQEV_ALL_BASIC_0::OnEvent11(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGOb
             bEnable = 1;
         }
     }
-    sBasicQuestData* pData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(m_dwID);
+    sBasicQuestData* pData = (sBasicQuestData*)pPlayer->GetQuestData(m_dwID);
     if (pData)
     {
         pData->m_byRewardKey = 1;
         pData->m_byMissionMask = 1;
         pPlayer->SaveQuestNow(m_dwID);
     }
-    return pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
+    return pPlayer->EnableTalkMenuItem((DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
                                        bEnable);
 }
 
@@ -182,7 +182,7 @@ std::vector<DWORD>* FindRefObjIDs(RefObjQuestIDMap& map, const char* pszCodeName
     const BYTE* pRefObj = g_pGameReferenceData->FindObjByCodeName(strCodeName);
     if (!pRefObj)
         return NULL;
-    RefObjQuestIDMap::iterator it = map.find(*(const DWORD*)(pRefObj + 0x08));
+    RefObjQuestIDMap::iterator it = map.find((DWORD)((const RefObjCommon*)pRefObj)->ID);
     if (it == map.end())
         return NULL;
     return it->second;
@@ -224,10 +224,10 @@ BOOL CGetHaveQuestID::HasQuestID(DWORD dwQuestID, IGObj* pObj)
 }
 
 // vf03
-BOOL CGetHaveQuestID::HasItemQuestID(DWORD dwQuestID, int nEvent, DWORD dwSource)
+BOOL CGetHaveQuestID::HasItemQuestID(DWORD dwQuestID, int nEvent, DWORD_PTR dwSource)
 {
-    const char* pszCodeName = nEvent == 21 ? (const char*)(DWORD_PTR)dwSource
-                                           : ((IGObj*)(DWORD_PTR)dwSource)->GetCodeName();
+    const char* pszCodeName = nEvent == 21 ? (const char*)dwSource
+                                           : ((IGObj*)dwSource)->GetCodeName();
     return HasID(g_mapRefObjItemQuestIDs, pszCodeName, dwQuestID);
 }
 
@@ -256,7 +256,7 @@ int CQEV_CH_EVENT_KISAENG_070919::SetupConfig()
     m_nRatioCount = 16;
     m_afRatio[1] = 0.7f;
     m_dwID = 10077;
-    m_dwTalkMenuItem = (DWORD)(DWORD_PTR)"SN_QEV_CH_EVENT_KISAENG_070919";
+    m_dwTalkMenuItem = (DWORD_PTR)"SN_QEV_CH_EVENT_KISAENG_070919";
     m_afRatio[2] = 5.0f;
     m_apszPayItem[0] = "ITEM_ETC_ARCHEMY_MAGICSTONE_LUCK_09";
     m_apszPayItem[1] = "ITEM_ETC_ARCHEMY_MAGICSTONE_LUCK_08";
@@ -286,11 +286,11 @@ int CQEV_CH_EVENT_KISAENG_070919::SetupConfig()
     m_apszNPCCodeName[0] = "NPC_CH_EVENT_KISAENG1";
     m_afRatio[12] = 10.0f;
     m_apszDropItem[0] = "ITEM_ETC_E070919_TROPHY";
-    m_adw878[0] = (DWORD)(DWORD_PTR)"SN_TALK_QEV_CH_EVENT_KISAENG_070910_B";
+    m_adw878[0] = (DWORD_PTR)"SN_TALK_QEV_CH_EVENT_KISAENG_070910_B";
     m_afRatio[13] = 13.0f;
-    m_adw878[1] = (DWORD)(DWORD_PTR)"SN_TALK_COMMON_EXIT";
+    m_adw878[1] = (DWORD_PTR)"SN_TALK_COMMON_EXIT";
     m_afRatio[14] = 13.0f;
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_EVENT_KISAENG1_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_EVENT_KISAENG1_QS";
     m_psz864 = "SN_TALK_QEV_CH_EVENT_KISAENG_070919_A";
     m_afRatio[15] = 6.0f;
     m_psz854 = "SN_TALK_QEV_CH_EVENT_KISAENG_070919_E";
@@ -304,10 +304,11 @@ int CQEV_CH_EVENT_KISAENG_070919::SetupConfig()
 // trophies and a free slot: slot 25 gives the pay item (the done text _C; another result than 1
 // asserts and closes the menu); no free slot: the inventory-full text _D; fewer trophies: _E.
 // Kind 2 closes the menu. eax: the call's, else nKind - 2.
-int CQEV_CH_EVENT_KISAENG_070919::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQEV_CH_EVENT_KISAENG_070919::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind,
+                                                IGObj* pPlayer)
 {
     sQuestMenuContext* pContext = QuestScript::GetMenuContext(pPlayer);
-    int nIndex = FindNPCIndex((DWORD)(DWORD_PTR)pObj);
+    int nIndex = FindNPCIndex((DWORD_PTR)pObj);
     if (nKind != 0)
     {
         if (nKind == 2)
@@ -317,14 +318,14 @@ int CQEV_CH_EVENT_KISAENG_070919::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKi
         }
         return nKind - 2;
     }
-    DWORD dwHandler = m_aadwNPCHandler[nIndex][0];
+    DWORD_PTR dwHandler = m_aadwNPCHandler[nIndex][0];
     DWORD dwResult = 0;
     const char* pszText;
     if ((unsigned int)QuestScript::InquireItem(pPlayer, m_apszDropItem[0], 2, (DWORD)-1) < 10)
     {
         pszText = m_psz854;
     }
-    else if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+    else if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult))
     {
         pszText = m_psz858;
     }
@@ -339,7 +340,7 @@ int CQEV_CH_EVENT_KISAENG_070919::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKi
         return 0;   // eax: TerminateMenu's (void)
     }
     pContext->m_dwPage = 0;
-    return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)pszText, (DWORD)(DWORD_PTR)&m_adw878[1], 1,
+    return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)pszText, (DWORD_PTR)&m_adw878[1], 1,
                              dwHandler, 0, 0);
 }
 
@@ -351,7 +352,7 @@ int CQEV_CH_EVENT_KISAENG_070919::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKi
 int CQEV_CH_EVENT_KISAENG_070919::GiveEventItems(IGObj* pObj)
 {
     DWORD dwResult = 0;
-    if (pObj->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) > 1 &&
+    if (pObj->FindEmptySlotNum(0, (DWORD_PTR)&dwResult) > 1 &&
         (unsigned int)QuestScript::InquireItem(pObj, m_apszDropItem[0], 2, (DWORD)-1) < 10)
         return 0;
     float fDraw = (float)(rand() / 32767.0);
@@ -385,12 +386,12 @@ int CQEV_CH_EVENT_KISAENG_070919::GiveEventItems(IGObj* pObj)
         unsigned int nStack = (unsigned int)QuestScript::InquireItem(pObj, m_apszDropItem[0], 1, 0);
         if (nStack > nLeft)
         {
-            pObj->DelItem_EXT(0, bySlot, nLeft, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+            pObj->DelItem_EXT(0, bySlot, nLeft, (DWORD_PTR)&dwResult, 0, 0);
             nLeft = 0;
         }
         else
         {
-            pObj->DelItem_EXT(0, bySlot, (DWORD)-1, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+            pObj->DelItem_EXT(0, bySlot, (DWORD)-1, (DWORD_PTR)&dwResult, 0, 0);
             nLeft -= nStack;
         }
         if ((WORD)dwResult != 1)
@@ -406,7 +407,7 @@ int CQEV_CH_EVENT_KISAENG_070919::GiveEventItems(IGObj* pObj)
 }
 
 // sub_877A00 (slot 36, folded; mov / jmp): the event 1 to slot 30.
-int CQEV_CH_EVENT_KISAENG_070919::OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQEV_CH_EVENT_KISAENG_070919::OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     return OnEvent30(pObj, nEvent, nKind, pPlayer);
 }
@@ -445,7 +446,7 @@ const float s_afKisaeng081201Ratio[KISAENG081201_PAY_ITEM_COUNT] =
 int CQEV_CH_EVENT_KISAENG_081201::SetupConfig()
 {
     m_dwID = 10145;
-    m_dwTalkMenuItem = (DWORD)(DWORD_PTR)"SN_QEV_CH_EVENT_KISAENG_081201";
+    m_dwTalkMenuItem = (DWORD_PTR)"SN_QEV_CH_EVENT_KISAENG_081201";
     m_nRatioCount = KISAENG081201_PAY_ITEM_COUNT;
     m_nPayItemCount = KISAENG081201_PAY_ITEM_COUNT;
     m_vecPayItemCount.resize(KISAENG081201_PAY_ITEM_COUNT, -1);
@@ -461,9 +462,9 @@ int CQEV_CH_EVENT_KISAENG_081201::SetupConfig()
     m_afDropRatio[0] = 0.0f;
     m_apszDropItem[0] = "ITEM_ETC_E080723_ICETROPHY";
     m_apszNPCCodeName[0] = "NPC_CH_EVENT_KISAENG1";
-    m_adw878[0] = (DWORD)(DWORD_PTR)"SN_TALK_QEV_CH_EVENT_KISAENG_070919_B";
-    m_adw878[1] = (DWORD)(DWORD_PTR)"SN_TALK_COMMON_EXIT";
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_EVENT_KISAENG1_QS";
+    m_adw878[0] = (DWORD_PTR)"SN_TALK_QEV_CH_EVENT_KISAENG_070919_B";
+    m_adw878[1] = (DWORD_PTR)"SN_TALK_COMMON_EXIT";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_EVENT_KISAENG1_QS";
     m_psz864 = "SN_TALK_QEV_CH_EVENT_KISAENG_070919_A";
     m_psz854 = "SN_TALK_QEV_CH_EVENT_KISAENG_070919_E";
     m_psz858 = "SN_TALK_QEV_CH_EVENT_KISAENG_070919_D";
@@ -474,10 +475,11 @@ int CQEV_CH_EVENT_KISAENG_081201::SetupConfig()
 // vf30 (0x8769A0; the NPC, event, kind, player). Kind 0 (page 0, the answer m_adw878[1]): fewer
 // than ten trophies _E; a full inventory (the FindEmptySlotNum DWORD 0x1807) _D; slot 25 gave:
 // _C; else no menu (slot 25's result). Kind 2 closes the menu. eax: the call's, else nKind - 2.
-int CQEV_CH_EVENT_KISAENG_081201::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQEV_CH_EVENT_KISAENG_081201::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind,
+                                                IGObj* pPlayer)
 {
     sQuestMenuContext* pContext = QuestScript::GetMenuContext(pPlayer);
-    int nIndex = FindNPCIndex((DWORD)(DWORD_PTR)pObj);
+    int nIndex = FindNPCIndex((DWORD_PTR)pObj);
     if (nKind != 0)
     {
         if (nKind == 2)
@@ -487,7 +489,7 @@ int CQEV_CH_EVENT_KISAENG_081201::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKi
         }
         return nKind - 2;
     }
-    DWORD dwHandler = m_aadwNPCHandler[nIndex][0];
+    DWORD_PTR dwHandler = m_aadwNPCHandler[nIndex][0];
     const char* pszText;
     if ((unsigned int)QuestScript::InquireItem(pPlayer, m_apszDropItem[0], 2, (DWORD)-1) < 10)
     {
@@ -497,7 +499,7 @@ int CQEV_CH_EVENT_KISAENG_081201::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKi
     {
         // The FindEmptySlotNum DWORD is the argument slot of pPlayer in the binary (zeroed first).
         DWORD dwResult = 0;
-        pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult);
+        pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult);
         if ((WORD)dwResult == 0x1807)
         {
             pszText = m_psz858;
@@ -511,7 +513,7 @@ int CQEV_CH_EVENT_KISAENG_081201::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKi
         }
     }
     pContext->m_dwPage = 0;
-    return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)pszText, (DWORD)(DWORD_PTR)&m_adw878[1], 1,
+    return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)pszText, (DWORD_PTR)&m_adw878[1], 1,
                              dwHandler, 0, 0);
 }
 
@@ -532,7 +534,7 @@ int CQEV_CH_EVENT_KISAENG_081201::GiveEventItems(IGObj* pObj)
         return 0;
     // One DWORD (the argument slot of pObj in the binary) takes every call's result.
     DWORD dwResult = 0;
-    pObj->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult);
+    pObj->FindEmptySlotNum(0, (DWORD_PTR)&dwResult);
     if ((WORD)dwResult == 0x1807)
         return 0;
     unsigned int nIndex = 0;
@@ -557,12 +559,12 @@ int CQEV_CH_EVENT_KISAENG_081201::GiveEventItems(IGObj* pObj)
         unsigned int nStack = (unsigned int)QuestScript::InquireItem(pObj, m_apszDropItem[0], 1, 0);
         if (nStack > nLeft)
         {
-            pObj->DelItem_EXT(0, bySlot, nLeft, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+            pObj->DelItem_EXT(0, bySlot, nLeft, (DWORD_PTR)&dwResult, 0, 0);
             nLeft = 0;
         }
         else
         {
-            pObj->DelItem_EXT(0, bySlot, (DWORD)-1, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+            pObj->DelItem_EXT(0, bySlot, (DWORD)-1, (DWORD_PTR)&dwResult, 0, 0);
             nLeft -= nStack;
         }
         if ((WORD)dwResult != 1)
@@ -624,7 +626,7 @@ const float s_afWinter2009Ratio[WINTER2009_PAY_ITEM_COUNT] =
 int CQEV_WINTER_EVENT_2009::SetupConfig()
 {
     m_dwID = 20000;
-    m_dwTalkMenuItem = (DWORD)(DWORD_PTR)"SN_QEV_SERVER_EVENT_QUEST_A";
+    m_dwTalkMenuItem = (DWORD_PTR)"SN_QEV_SERVER_EVENT_QUEST_A";
     m_nRatioCount = WINTER2009_PAY_ITEM_COUNT;
     m_nPayItemCount = WINTER2009_PAY_ITEM_COUNT;
     m_vecPayItemCount.resize(WINTER2009_PAY_ITEM_COUNT, -1);
@@ -642,9 +644,9 @@ int CQEV_WINTER_EVENT_2009::SetupConfig()
     m_apszDropItem[0] = "ITEM_ETC_E091216_SNOWFLAKE";
     m_apszDropItem[1] = "ITEM_ETC_E091216_PINE";
     m_apszNPCCodeName[0] = "NPC_CH_EVENT_KISAENG1";
-    m_adw878[0] = (DWORD)(DWORD_PTR)"SN_TALK_QEV_SERVER_EVENT_QUEST_B";
-    m_adw878[1] = (DWORD)(DWORD_PTR)"SN_TALK_COMMON_EXIT";
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_EVENT_KISAENG1_QS";
+    m_adw878[0] = (DWORD_PTR)"SN_TALK_QEV_SERVER_EVENT_QUEST_B";
+    m_adw878[1] = (DWORD_PTR)"SN_TALK_COMMON_EXIT";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_EVENT_KISAENG1_QS";
     m_psz864 = "SN_TALK_QEV_SERVER_EVENT_QUEST_A";
     m_psz854 = "SN_TALK_QEV_SERVER_EVENT_QUEST_E";
     m_psz858 = "SN_TALK_QEV_SERVER_EVENT_QUEST_D";
@@ -661,7 +663,7 @@ int CQEV_WINTER_EVENT_2009::SetupConfig()
         BSAssertFail();
         return 0;
     }
-    m_dwSnowmanRefObjID = *(const DWORD*)(pRefMob + 0x08);     // the object's ID
+    m_dwSnowmanRefObjID = (DWORD)((const RefObjCommon*)pRefMob)->ID;     // the object's ID
     m_dwFlakesPerItem = 10;
     m_byServerEventSystem = g_pEventGameServer->GetShardInfo()->bServerEventSystem;
     return 1;
@@ -673,7 +675,7 @@ int CQEV_WINTER_EVENT_2009::SetupConfig()
 // (BUG(GS-3853)); a full inventory (the FindEmptySlotNum DWORD 0x1807) _D; else slot 25: _C when
 // it gave, else _E (page 1). Page 0 with the answer 6 or page 1 close the menu. eax: the call's,
 // else the value tested last (0 here).
-int CQEV_WINTER_EVENT_2009::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlayer)
+INT_PTR CQEV_WINTER_EVENT_2009::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     sQuestMenuContext* pContext = QuestScript::GetMenuContext(pPlayer);
     if (!pObj || !pContext)
@@ -681,13 +683,13 @@ int CQEV_WINTER_EVENT_2009::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IG
         BSAssertFail();
         return 0;
     }
-    int nIndex = FindNPCIndex((DWORD)(DWORD_PTR)pObj);
-    DWORD dwHandler = m_aadwNPCHandler[nIndex][0];
-    const DWORD dwAnswer = (DWORD)(DWORD_PTR)&m_adw878[1];
+    int nIndex = FindNPCIndex((DWORD_PTR)pObj);
+    DWORD_PTR dwHandler = m_aadwNPCHandler[nIndex][0];
+    const DWORD_PTR dwAnswer = (DWORD_PTR)&m_adw878[1];
     if (nKind == 0)
     {
         pContext->m_dwPage = 0;
-        return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_psz864, (DWORD)(DWORD_PTR)&m_adw878[0],
+        return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_psz864, (DWORD_PTR)&m_adw878[0],
                                  2, dwHandler, 0, 0);
     }
     if (nKind != 2)
@@ -704,23 +706,23 @@ int CQEV_WINTER_EVENT_2009::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IG
         (unsigned int)QuestScript::InquireItem(pPlayer, m_apszDropItem[0], 2, (DWORD)-1))
     {
         pContext->m_dwPage = 1;
-        pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_psz854, dwAnswer, 1, dwHandler, 0, 0);
+        pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_psz854, dwAnswer, 1, dwHandler, 0, 0);
     }
     if (!QuestScript::InquireItem(pPlayer, m_apszDropItem[1], 2, (DWORD)-1))
     {
         pContext->m_dwPage = 1;
-        pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_psz854, dwAnswer, 1, dwHandler, 0, 0);
+        pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_psz854, dwAnswer, 1, dwHandler, 0, 0);
     }
-    pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult);
+    pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult);
     if ((WORD)dwResult == 0x1807)
     {
         pContext->m_dwPage = 1;
-        return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_psz858, dwAnswer, 1, dwHandler, 0, 0);
+        return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_psz858, dwAnswer, 1, dwHandler, 0, 0);
     }
     int nGiven = GiveEventItems(pPlayer);
     pContext->m_dwPage = 1;
     const char* pszText = nGiven == 1 ? m_psz85C : m_psz854;
-    return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)pszText, dwAnswer, 1, dwHandler, 0, 0);
+    return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)pszText, dwAnswer, 1, dwHandler, 0, 0);
 }
 
 // vf25 (0x877C50; from the asm, Hex-Rays mixed up the slot locals). No player: an assert, 0.
@@ -746,7 +748,7 @@ int CQEV_WINTER_EVENT_2009::GiveEventItems(IGObj* pObj)
     do
     {
         DWORD dwResult = 0;
-        pObj->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult);
+        pObj->FindEmptySlotNum(0, (DWORD_PTR)&dwResult);
         if ((WORD)dwResult == 0x1807)
             break;
         // The pine slot is a BYTE written into an otherwise unset DWORD (its high bytes are
@@ -754,7 +756,7 @@ int CQEV_WINTER_EVENT_2009::GiveEventItems(IGObj* pObj)
         BYTE byPine = (BYTE)QuestScript::InquireItem(pObj, m_apszDropItem[1], 0, (DWORD)-1);
         if (byPine == 0xFF)
             break;
-        pObj->DelItem_EXT(0, byPine, 1, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+        pObj->DelItem_EXT(0, byPine, 1, (DWORD_PTR)&dwResult, 0, 0);
         if ((WORD)dwResult != 1)
         {
             g_pEventGameServer->Log(0x2000001, "Failed to del item. CharName[%s] QuestID[%d] ErrorCode[%d]",
@@ -772,7 +774,7 @@ int CQEV_WINTER_EVENT_2009::GiveEventItems(IGObj* pObj)
             unsigned int nCount = (unsigned int)QuestScript::InquireItem(pObj, m_apszDropItem[0], 1, bySlot);
             if (nCount >= nLeft)
                 nCount = nLeft;
-            pObj->DelItem_EXT(0, dwSlot, nCount, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+            pObj->DelItem_EXT(0, dwSlot, nCount, (DWORD_PTR)&dwResult, 0, 0);
             if ((WORD)dwResult != 1)
             {
                 g_pEventGameServer->Log(0x2000001,
@@ -815,7 +817,7 @@ int CQEV_WINTER_EVENT_2009::GiveEventItems(IGObj* pObj)
 }
 
 // sub_877A00 (slot 36, folded; mov / jmp): the event 1 to slot 30.
-int CQEV_WINTER_EVENT_2009::OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQEV_WINTER_EVENT_2009::OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     return OnEvent30(pObj, nEvent, nKind, pPlayer);
 }
@@ -825,7 +827,8 @@ int CQEV_WINTER_EVENT_2009::OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj*
 // the quest's event 6 handler (RegisterEventHandler(1, ID, 6)); with the server event system the
 // middleman is told the player's JID. The binary returns a char: the value it tested last (0
 // here).
-int CQEV_WINTER_EVENT_2009::OnEvent04(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGObj* pPlayer)
+INT_PTR CQEV_WINTER_EVENT_2009::OnEvent04(IGObj* pObj, int /*nEvent*/, int /*nKind*/,
+                                          IGObj* pPlayer)
 {
     IGObj* pMob = pPlayer;
     if (!pObj || !pMob)
@@ -853,7 +856,8 @@ int CQEV_WINTER_EVENT_2009::OnEvent04(IGObj* pObj, int /*nEvent*/, int /*nKind*/
 // drop item, a monster and a player: another class than a monster is logged and asserted; a
 // snowman drops m_nDropItemCount2 snowflakes for the player by m_afDropRatio[0] (CheckPercent).
 // The binary returns void (0 here).
-int CQEV_WINTER_EVENT_2009::OnEvent06(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGObj* pPlayer)
+INT_PTR CQEV_WINTER_EVENT_2009::OnEvent06(IGObj* pObj, int /*nEvent*/, int /*nKind*/,
+                                          IGObj* pPlayer)
 {
     if (!m_apszDropItem[0] || !pObj || !pPlayer)
         return 0;
@@ -869,7 +873,7 @@ int CQEV_WINTER_EVENT_2009::OnEvent06(IGObj* pObj, int /*nEvent*/, int /*nKind*/
         return 0;
     if (!g_pEventGameServer->CheckPercent(m_afDropRatio[0]))
         return 0;
-    pObj->ForceDropItem((DWORD)(DWORD_PTR)m_apszDropItem[0], (DWORD)m_nDropItemCount2,
+    pObj->ForceDropItem((DWORD_PTR)m_apszDropItem[0], (DWORD)m_nDropItemCount2,
                         pPlayer->GetGameID(), 0, 0, 0, 0, 0);
     return 0;
 }
@@ -1018,7 +1022,7 @@ void CQEV_PANDORA_BOX_100LV::SetupLevelMonsters()
         if (!g_pGameReferenceData)
             BSAssertFail();
         const BYTE* pRefObj = g_pGameReferenceData->FindObjByCodeName(strMob);
-        DWORD dwRefObjID = *(const DWORD*)(pRefObj + 0x08);
+        DWORD dwRefObjID = (DWORD)((const RefObjCommon*)pRefObj)->ID;
         m_mapLevelMob.insert(std::map<int, DWORD>::value_type(s_aPandoraLevelMob[i].nLevel,
                                                               dwRefObjID));
     }
@@ -1115,7 +1119,7 @@ int CQEV_PANDORA_BOX_100LV::OnUseBox(IGObj* pPlayer, GOBJ_ENTRY_POINT* pPos)
     pSpawn->m_Pos.wRegion = pPos->wRegionID;
     pSpawn->m_Pos.x = boxPos.vPos.x;
     pSpawn->m_Pos.y = boxPos.vPos.y;
-    pSpawn->m_dw278 = (DWORD)(DWORD_PTR)pBox;
+    pSpawn->m_dw278 = (DWORD_PTR)pBox;
     pSpawn->m_Pos.z = boxPos.vPos.z;
     pSpawn->m_byKind = 0;
     pSpawn->m_by19 = 4;

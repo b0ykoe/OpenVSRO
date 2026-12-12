@@ -33,7 +33,7 @@ public:
 
     // CGameWorld_Siege::vf10 (0x600DB0): the kinds 0 .. 5 go to slots 11, 12, 55 .. 58 (the
     // world ID asserted first); another kind is asserted (eax: the assert's).
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
     // CGameWorld_Siege::vf16 (0x600F60, chunk 109): the timers of the world (asserted and ended
     // at the first set timer while there is no fortress): 0 every 30 s the item forges
     // (CheckItemForges); 1 after 5 s UpdateWarPlayers(0) once; 2 UpdateWarPlayers(2) once, then
@@ -59,7 +59,7 @@ public:
     virtual int Slot37();                                                           // 37
     // CGameWorld_Siege::vf38 (0x6019A0): the structure info to the player (dwPC: CGObjPC*;
     // asserted without the fortress).
-    virtual void Slot38(DWORD dwPC);                                                // 38
+    virtual void Slot38(DWORD_PTR dwPC);                                                // 38
     // CGameWorld_Siege::vf39 / vf40 (0x601A10 / 0x601B10): the players of layer 1 whose guild
     // is (39) / the objects of layer 1 minus the players whose guild is (40) in the war
     // (GetWarGuilds). 0 (asserted) without layer 1 or the fortress.
@@ -77,10 +77,10 @@ public:
     // Slots 55 .. 58 (the kinds 2 .. 5 of slot 10): 55 / 56 / 58 call slot 61 with 0 / 2 / 1;
     // 57 sets the DWORD +0x8C to 180 and timer 5 and sends 0x385F {10, FortressID} to layer 1
     // (slot 25).
-    virtual int Slot55(const WORD* pwWorldID, DWORD dwArg1, DWORD dwArg2);                  // 55
-    virtual int Slot56(const WORD* pwWorldID, DWORD dwArg1, DWORD dwArg2);                  // 56
-    virtual int Slot57(const WORD* pwWorldID, DWORD dwArg1, DWORD dwArg2);                  // 57
-    virtual int Slot58(const WORD* pwWorldID, DWORD dwArg1, DWORD dwArg2);                  // 58
+    virtual int Slot55(const WORD* pwWorldID, DWORD_PTR dwArg1, DWORD dwArg2);  // 55
+    virtual int Slot56(const WORD* pwWorldID, DWORD_PTR dwArg1, DWORD dwArg2);  // 56
+    virtual int Slot57(const WORD* pwWorldID, DWORD_PTR dwArg1, DWORD dwArg2);  // 57
+    virtual int Slot58(const WORD* pwWorldID, DWORD_PTR dwArg1, DWORD dwArg2);  // 58
     // CGameWorld_Siege::vf59 (0x600C30) / vf60 (0x600C40): the fortress of the world (+0x7C);
     // slot 59 returns it.
     virtual CSiegeFortress* SetFortress(CSiegeFortress* pFortress);                 // 59
@@ -202,7 +202,7 @@ public:
 
     // Slot 10 (sub_5EE6B0, the folded body of CGameWorld_RocTop::Slot10): the world ID must be
     // the reference's (asserted otherwise, 0). eax: the reference.
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
     // CGameWorld_RocFront::vf13 (0x5FCCA0): CGameWorld::CreateLayer; a new layer gets the
     // handlers OnUpdate_InitialSpawn and OnUpdate (kind 2, event 19). eax: the layer.
     virtual CGameWorldLayer* CreateLayer(DWORD dwInstanceID, WORD wLayerID, const DWORD* pdw14,
@@ -236,7 +236,7 @@ public:
     // Slot 10 (sub_5EE6B0, shared with the battle arena, Chin, flag and Roc front worlds):
     // the world ID must be the reference's (asserted otherwise). eax: the reference (or the
     // assert's result), the callers ignore it.
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
     // CGameWorld_RocTop::vf13 (0x5FF660): CGameWorld::CreateLayer; a new layer gets the
     // RocTop_* data (Initialstage 0, the last time now, the four spirit counters 1, the rest 0),
     // the handlers OnUpdate_InitialSpawn and OnUpdate (kind 2, event 19), then Initialstage 1.

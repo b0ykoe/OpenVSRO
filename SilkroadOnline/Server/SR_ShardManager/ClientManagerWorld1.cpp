@@ -497,7 +497,7 @@ void CMainProcess::SendSwitchSession(CUser* pUser)
         CMainProcess::DisconnectUser(dwJID, 0xFF);
 }
 
-void CMainProcess::OnMsg_A207(CMsg* pMsg, DWORD, DWORD, ServerFramework::CMassiveMsg*)
+void CMainProcess::OnMsg_A207(CMsg* pMsg, DWORD, DWORD_PTR, ServerFramework::CMassiveMsg*)
 {
     DWORD dwJID;
     BYTE byResult;

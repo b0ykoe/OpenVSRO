@@ -21,9 +21,9 @@ public:
     // 25 (vf25 0x876240): a pay item drawn and given, then ten trophies taken.
     virtual int GiveEventItems(IGObj* pObj);                                // 25
     // 30 (vf30 0x8760F0): the talk of the NPC.
-    virtual int OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 30
+    virtual INT_PTR OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 30
     // 36 (sub_877A00, folded with the CQEV_CHINS_* boxes and KISAENG_081201; this .obj): slot 30.
-    virtual int OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 36
+    virtual INT_PTR OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 36
 };
 
 // The global object (0xD23CB0; dynamic initializer sub_875EC0, template Q010).

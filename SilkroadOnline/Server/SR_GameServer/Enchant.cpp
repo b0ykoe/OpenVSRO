@@ -135,9 +135,9 @@ void CEnchant::ConsumeItems(BOOL bWithTarget)
         if (!pItem || (i == 0 && !bWithTarget))
             continue;
         if (InstanceItem_IsTypeID(GetTypeID(pItem), 2, 3, 1))
-            m_pPC->DelItem_EXT(6, (BYTE)pEntry->dwSlot, pEntry->dw8, (DWORD)&nResult, 4, 0);
+            m_pPC->DelItem_EXT(6, (BYTE)pEntry->dwSlot, pEntry->dw8, (DWORD_PTR)&nResult, 4, 0);
         else
-            m_pPC->DelItem_EXT(0, (BYTE)pEntry->dwSlot, pEntry->dw8, (DWORD)&nResult, 4, 0);
+            m_pPC->DelItem_EXT(0, (BYTE)pEntry->dwSlot, pEntry->dw8, (DWORD_PTR)&nResult, 4, 0);
     }
 }
 

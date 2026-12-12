@@ -325,7 +325,7 @@ void AQ_CharDataLoader::ReleaseId()
     BlockedWhispererList_Release(&m_listBlocked);
 }
 
-void AQ_CharDataLoader::Init(DWORD dwJID, DWORD dwCharID, int nTarget, DWORD dw34)
+void AQ_CharDataLoader::Init(DWORD dwJID, DWORD dwCharID, int nTarget, DWORD_PTR dw34)
 {
     if (!dwJID || !dwCharID)
         BSAssertFail();
@@ -414,7 +414,7 @@ bool AQ_CharDataLoader::OnComplete()
 
     CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
     if (pPC)
-        pPC->OnAsyncQueryResult((DWORD)this, TRUE);
+        pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
     return true;
 }
 
@@ -457,7 +457,7 @@ bool AQ_CharDataLoader::OnFail()
     {
         CGObjPC* pPC = CGame::FindPCByJID(m_dwJID);
         if (pPC)
-            pPC->OnAsyncQueryResult((DWORD)this, FALSE);
+            pPC->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
     }
     return true;
 }
@@ -948,7 +948,7 @@ bool AQ_CharDataLoader::Execute()
             pTable->SelectWhere(szSql, 1, &m_listBlocked, 0);
 
             // The safe trade record (0x31) of a trijob record whose BYTE +0x1C is 1.
-            if (m_Data.m_pTrijob && *((BYTE*)m_Data.m_pTrijob + 0x1C) == 1)
+            if (m_Data.m_pTrijob && ((const CInstanceCharTrijob*)m_Data.m_pTrijob)->JobType == 1)
             {
                 pszError = "LOADTARGET_CHARDATA_N_INVENTORY Failed SafeTrade (%d)";
                 InterlockedIncrement(&g_lQueryCount);

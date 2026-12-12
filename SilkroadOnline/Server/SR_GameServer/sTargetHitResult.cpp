@@ -398,7 +398,7 @@ void Skill::sAbnormalStatus::SetIndex(BYTE byIndex)
 }
 
 // sub_5AA600
-void Skill::sSkillPreEngageData::Init(DWORD dwSkillID, DWORD dwTargetID, BYTE bTarget)
+void Skill::sSkillPreEngageData::Init(DWORD_PTR dwSkillID, DWORD dwTargetID, BYTE bTarget)
 {
     if (bTarget == 1 && dwTargetID)
     {
@@ -408,7 +408,7 @@ void Skill::sSkillPreEngageData::Init(DWORD dwSkillID, DWORD dwTargetID, BYTE bT
         target.by05 = 100;
         vecTargets.push_back(target);
     }
-    this->dwSkillID = dwSkillID;
+    this->dwSkillID = (DWORD)dwSkillID;
     byFlag = bTarget;
 }
 

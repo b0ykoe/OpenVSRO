@@ -275,7 +275,7 @@ extern const DWORD* g_pSkillParamPos;       // 0xC826BC
 // (ebx), the character (esi) and the action (edi).
 
 typedef int (__cdecl* SKILL_ACTION_HANDLER)(int nEvent, CGObjChar* pChar, Skill::sSkillActor* pAction,
-                                            int nZero);
+                                            INT_PTR nZero);
 
 // 0xC63C7C: kinds 0, 1, 3 and 4 have a handler.
 extern SKILL_ACTION_HANDLER g_apfnSkillActionHandler[7];
@@ -355,20 +355,20 @@ class CMsg;
 
 // CheckSkillPreEngageCondition (0x586700): kind 0.
 int __cdecl CheckSkillPreEngageCondition(int nEvent, CGObjChar* pChar, Skill::sSkillActor* pAction,
-                                         int nZero);
+                                         INT_PTR nZero);
 
 // sub_5857B0: kind 1.
 int __cdecl SkillActionHandler_Kind1(int nEvent, CGObjChar* pChar, Skill::sSkillActor* pAction,
-                                     int nZero);
+                                     INT_PTR nZero);
 
 // sub_5830B0: kind 3.
 int __cdecl SkillActionHandler_Kind3(int nEvent, CGObjChar* pChar, Skill::sSkillActor* pAction,
-                                     int nZero);
+                                     INT_PTR nZero);
 
 // sub_587260: kind 4 (3 engage and add the action to the character's skill block, 4 / 5 1, 6
 // sub_587210, others asserted, 1).
 int __cdecl SkillActionHandler_Kind4(int nEvent, CGObjChar* pChar, Skill::sSkillActor* pAction,
-                                     int nZero);
+                                     INT_PTR nZero);
 
 // ---------------------------------------------------------------------------------------------
 // The helpers (SkillAction.cpp, SkillAction_Kind*.cpp)

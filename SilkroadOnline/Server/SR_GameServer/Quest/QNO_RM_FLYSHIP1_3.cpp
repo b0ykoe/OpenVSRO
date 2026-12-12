@@ -26,20 +26,20 @@ const BYTE FLYSHIP_CATCH_SECONDS = 50;
 
 inline sBasicQuestData* FlyshipQuestData(IGObj* pPlayer, DWORD dwQuestID)
 {
-    return (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(dwQuestID);
+    return (sBasicQuestData*)pPlayer->GetQuestData(dwQuestID);
 }
 
 inline void SendFlyshipMessage(IGObj* pPlayer, const char* pszText)
 {
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszText, 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)pszText, 1, 0);
 }
 
 // IGObj::ShowMenu (kind 4) with the answers and the NPC handler.
 inline int ShowFlyshipMenu(IGObj* pPlayer, DWORD dwQuestID, const char* pszText,
-                           const char* const* ppszAnswer, int nAnswerCount, DWORD dwHandler)
+                           const char* const* ppszAnswer, int nAnswerCount, DWORD_PTR dwHandler)
 {
-    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD)(DWORD_PTR)pszText,
-                             (DWORD)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
+    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD_PTR)pszText,
+                             (DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
 }
 }  // namespace
 
@@ -59,18 +59,18 @@ int CQNO_RM_FLYSHIP1_3::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_RM_FLYSHIP1"));
     m_dw484 = 1;
     sQuestMission8* pMission = new sQuestMission8;
-    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pMission->m_adw19[0] = 1;
     pMission->m_dw04 = m_dwID;
     pMission->m_by08 = 0;
     pMission->m_dw09 = QUEST_MISSION_CATCH_MONSTER;
-    pMission->m_dw15 = (DWORD)(DWORD_PTR)"NPC_RM_FLYSHIP1";
-    pMission->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_RM_FLYSHIP1_3";
+    pMission->m_dw15 = (DWORD_PTR)"NPC_RM_FLYSHIP1";
+    pMission->m_dw0D = (DWORD_PTR)"SN_CON_QNO_RM_FLYSHIP1_3";
     pMission->m_adw19[1] = 5;
-    pMission->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszFlyshipItem;
+    pMission->m_adw45[0] = (DWORD_PTR)s_pszFlyshipItem;
     pMission->m_dw6D = 50;
     m_vecMission.push_back(pMission);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_RM_FLYSHIP1_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_RM_FLYSHIP1_QS";
     m_pszTalkProgress = "SN_TALK_QNO_RM_FLYSHIP1_3_01";
     m_pszTalkAccept = "SN_TALK_QNO_RM_FLYSHIP1_3_02";
     m_pszTalkNoReward = "SN_TALK_QNO_RM_FLYSHIP1_3_03";
@@ -85,7 +85,7 @@ int CQNO_RM_FLYSHIP1_3::SetupConfig()
 }
 
 // vf03 (0x89C7B0). eax: the status / quest data when not in progress.
-int CQNO_RM_FLYSHIP1_3::OnAccepted(CGObjPC* pPC)
+INT_PTR CQNO_RM_FLYSHIP1_3::OnAccepted(CGObjPC* pPC)
 {
     IGObj* pPlayer = pPC;
     if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
@@ -105,7 +105,7 @@ int CQNO_RM_FLYSHIP1_3::OnAccepted(CGObjPC* pPC)
 
 // vf32 (0x89C850; event 14). The binary returns a char: 0 without quest data or time left,
 // else the low byte of SaveQuestNow's result.
-int CQNO_RM_FLYSHIP1_3::OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
+INT_PTR CQNO_RM_FLYSHIP1_3::OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
 {
     sBasicQuestData* pData = FlyshipQuestData(pPlayer, m_dwID);
     if (!pData || !pData->m_byRemainTime)
@@ -172,20 +172,20 @@ int CQNO_RM_FLYSHIP1_3::OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* 
     pPlayer->UpdateQuestTimeLimit(m_dwID, (DWORD)-1, 0, 0);
     pPlayer->SaveQuestNow(m_dwID);
     CheckComplete(pPlayer, 0, 0, NULL, 0);
-    return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszText, 1, 0);
+    return pPlayer->SendQuestEventMessage((DWORD_PTR)pszText, 1, 0);
 }
 
 // vf22 (0x89CB80; pNPC, event, the answer kind, player). The single NPC's handler is
 // m_adwNPCHandler01[0]. A quest that is not ready or a kind other than 0 .. 2 returns the
 // binary's leftover eax (0 here). Slots 83 / 84 get the NPC handler DWORD as their NPC
 // argument (as in the binary).
-int CQNO_RM_FLYSHIP1_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
+INT_PTR CQNO_RM_FLYSHIP1_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = FlyshipQuestData(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind == 0)
@@ -217,7 +217,7 @@ int CQNO_RM_FLYSHIP1_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
                 return ShowFlyshipMenu(pPlayer, m_dwID, "SN_TALK_QNO_RM_FLYSHIP1_3_07",
                                        &m_apszAnswer[0], 1, dwHandler);
             }
-            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward,
+            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
                                                     dwHandler);
             pMenu->m_dwPage = 3;
             return nResult;
@@ -225,7 +225,7 @@ int CQNO_RM_FLYSHIP1_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind != 2)
         return 0;
@@ -243,7 +243,7 @@ int CQNO_RM_FLYSHIP1_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
         if (dwResponse != 5)
             return ShowFlyshipMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1, dwHandler);
         BYTE byKinds = GetMissionKinds(pPlayer);
-        if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, byKinds) == 2)
+        if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)dwHandler, byKinds) == 2)
             return 0;
         if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
             return 0;
@@ -294,7 +294,7 @@ int CQNO_RM_FLYSHIP1_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
         break;
     }
     case 10:
-        if (GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, 8) == 2)
+        if (GiveMissionItems(pPlayer, (IGObj*)dwHandler, 8) == 2)
         {
             pMenu->m_dwPage = 0;
         }
@@ -314,10 +314,10 @@ int CQNO_RM_FLYSHIP1_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
 }
 
 // vf01 (0x89D0E0; the player, the item used). retn 8.
-int CQNO_RM_FLYSHIP1_3::CheckRaise(DWORD dwPlayer, DWORD dwItem)
+int CQNO_RM_FLYSHIP1_3::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
 {
-    IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
-    IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
+    IGObj* pPlayer = (IGObj*)dwPlayer;
+    IGObj* pItem = (IGObj*)dwItem;
     if (g_pEventGameServer->CompareText(s_pszFlyshipItem, pItem->GetCodeName()))
         return 0;
     sBasicQuestData* pData = FlyshipQuestData(pPlayer, m_dwID);
@@ -336,7 +336,7 @@ int CQNO_RM_FLYSHIP1_3::CheckRaise(DWORD dwPlayer, DWORD dwItem)
         BSAssertFail();
         return 0;
     }
-    if (!pPlayer->IsCatchMob((DWORD)(DWORD_PTR)s_pszFlyshipMob))
+    if (!pPlayer->IsCatchMob((DWORD_PTR)s_pszFlyshipMob))
     {
         SendFlyshipMessage(pPlayer, "SN_TALK_QNO_RM_FLYSHIP1_3_18");
         return 0;
@@ -357,15 +357,16 @@ int CQNO_RM_FLYSHIP1_3::CheckRaise(DWORD dwPlayer, DWORD dwItem)
         place.z = 0.0f;
         DWORD dwAngle = 0;
         byResult = 1;
-        IGObj* pTarget = (IGObj*)(DWORD_PTR)pPlayer->GetCurSelectedObj();
+        IGObj* pTarget = (IGObj*)pPlayer->GetCurSelectedObj();
         if (!pTarget)
             return 0;
-        if (pTarget->REH_OnTrapped(0, (DWORD)(DWORD_PTR)&place, (DWORD)(DWORD_PTR)&dwAngle) != 1)
+        if (pTarget->REH_OnTrapped(0, (DWORD_PTR)&place, (DWORD_PTR)&dwAngle) != 1)
             return 0;
         sQuestCatchMonster* pCatch = m_pCatchMonster;
         GOBJ_POSITION pos;
         const DWORD* pdwWorld = (const DWORD*)pPlayer->GetWorldID(&pos);
-        int nCOS = g_pEventGameServer->SpawnMonster(pdwWorld, 2, pCatch->m_dwRefObjID, pCatch->m_dwAI,
+        INT_PTR nCOS =
+            g_pEventGameServer->SpawnMonster(pdwWorld, 2, pCatch->m_dwRefObjID, pCatch->m_dwAI,
                                                     place, 0, 0.0f, pPlayer, 0);
         if (!nCOS)
             return 0;
@@ -390,7 +391,7 @@ int CQNO_RM_FLYSHIP1_3::CheckRaise(DWORD dwPlayer, DWORD dwItem)
 
 // vf42 (0x89D410; event 30). eax: the status / data checks' results, BSAssertFail's with the
 // COS still there, else the spawn results.
-int CQNO_RM_FLYSHIP1_3::OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
+INT_PTR CQNO_RM_FLYSHIP1_3::OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
 {
     if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
     {
@@ -417,7 +418,7 @@ int CQNO_RM_FLYSHIP1_3::OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* 
     GetObjPlace(pPlayer, &place);
     GOBJ_POSITION pos;
     const DWORD* pdwWorld = (const DWORD*)pPlayer->GetWorldID(&pos);
-    int nCOS = g_pEventGameServer->SpawnMonster(pdwWorld, 2, m_pCatchMonster->m_dwRefObjID,
+    INT_PTR nCOS = g_pEventGameServer->SpawnMonster(pdwWorld, 2, m_pCatchMonster->m_dwRefObjID,
                                                 m_pCatchMonster->m_dwAI, place, 0, 5.0f, pPlayer, 0);
     if (!nCOS)
         return 0;

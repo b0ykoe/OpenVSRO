@@ -413,7 +413,7 @@ BOOL CCharacter::DBLoad(DWORD dwCharID)
         for (CDBRecordList::iterator it = lst.begin(); it != lst.end(); ++it)
         {
             CDBRecord* pRecord = *it;
-            if (((BYTE*)pRecord)[0x48] == 1)
+            if (((const CCharInstanceGameWorldData*)pRecord)->IsActivated == 1)
             {
                 if (m_pWorldPos)
                     BSAssertFail();

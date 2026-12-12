@@ -112,7 +112,7 @@ void* CGameWorldMgr::SpawnMonsterAt(const char* pszCodeName, GOBJ_PLACE* pPlace,
         return NULL;
     }
     const BYTE* pRegion = GameWorld_FindRegion(pWorld->GetWorldMap(), pPlace->wRegionID);
-    if (!pRegion || !*(const DWORD*)(pRegion + 0x0C))
+    if (!pRegion || !((const CRegion*)pRegion)->m_dw0C)
         return NULL;
     if (!pPlace->dw00)
     {
@@ -126,7 +126,7 @@ void* CGameWorldMgr::SpawnMonsterAt(const char* pszCodeName, GOBJ_PLACE* pPlace,
     void* pAI = GetSingleton_CGameAI()->FindForRef(
         reinterpret_cast<const RefObjCommon*>(pRefObj), byFlags);
     return GetSingleton_CGameWorldMgr()->SpawnMonster(
-        pPlace, *(const DWORD*)pwWorldKey, 0, pRefObj, 0, (int)(INT_PTR)pAI, fAngle, fRadius,
+        pPlace, *(const DWORD*)pwWorldKey, 0, pRefObj, 0, (INT_PTR)pAI, fAngle, fRadius,
         (BYTE)(byFlags & 0x0F), 0, 0, 0.0f, 1);
 }
 
@@ -279,12 +279,12 @@ void CGameWorldMgr::Update()
 
 // sub_5F6EB0: byFlags goes to the world slot as the DWORD the callers push (the rewrite's callers
 // pass a BYTE). nResultPtr is a DWORD* (1: the place collides).
-void* CGameWorldMgr::SpawnMonster(GOBJ_PLACE* pPlace, DWORD dwWorldRegion, int nOwner,
-                                  const BYTE* pRefObj, int nArg6, int nAI, float fAngle,
-                                  float fRadius, BYTE byFlags, int nArg11, int nResultPtr,
+void* CGameWorldMgr::SpawnMonster(GOBJ_PLACE* pPlace, DWORD dwWorldRegion, INT_PTR nOwner,
+                                  const BYTE* pRefObj, INT_PTR nArg6, INT_PTR nAI, float fAngle,
+                                  float fRadius, BYTE byFlags, INT_PTR nArg11, INT_PTR nResultPtr,
                                   float f3, int bNotify)
 {
-    DWORD* pdwResult = (DWORD*)(INT_PTR)nResultPtr;
+    DWORD* pdwResult = (DWORD*)nResultPtr;
     const RefObjCommon* pRef = (const RefObjCommon*)pRefObj;
     if (pdwResult)
         *pdwResult = 0;
@@ -392,7 +392,7 @@ void CGameWorldMgr::Sub5F88C0(DWORD dwWorldLayer, CGObjPC* pPC)
         BSAssertFail();
         return;
     }
-    pWorld->Slot38((DWORD)(DWORD_PTR)pPC);
+    pWorld->Slot38((DWORD_PTR)pPC);
 }
 
 // sub_5F88F0
@@ -635,7 +635,7 @@ DWORD CGameWorldMgr::GetLayerUserCount(DWORD dwWorldLayer)
 }
 
 // sub_5F7400: no world asserts; eax then is FindWorld's NULL.
-int CGameWorldMgr::Sub5F7400(DWORD dwWorld, WORD wKind, DWORD dwValue)
+INT_PTR CGameWorldMgr::Sub5F7400(DWORD dwWorld, WORD wKind, DWORD_PTR dwValue)
 {
     CGameWorld* pWorld = FindWorld((WORD)dwWorld);
     if (!pWorld)
@@ -654,7 +654,7 @@ static DWORD GameWorldMgr_LayerArg(DWORD dwWorldLayer, DWORD dwNext)
 }
 
 // sub_5F8700
-BOOL CGameWorldMgr::Sub5F8700(DWORD dwWorldLayer, DWORD dwArg1, DWORD dwArg2)
+BOOL CGameWorldMgr::Sub5F8700(DWORD dwWorldLayer, DWORD dwArg1, DWORD_PTR dwArg2)
 {
     CGameWorld* pWorld = FindWorld((WORD)dwWorldLayer);
     if (!pWorld)
@@ -663,11 +663,11 @@ BOOL CGameWorldMgr::Sub5F8700(DWORD dwWorldLayer, DWORD dwArg1, DWORD dwArg2)
         return FALSE;
     }
     return pWorld->SendToLayerAlliance((WORD)GameWorldMgr_LayerArg(dwWorldLayer, dwArg1),
-                                      dwArg1, (CMsg*)(DWORD_PTR)dwArg2) != 0;
+                                      dwArg1, (CMsg*)dwArg2) != 0;
 }
 
 // sub_5F8740
-BOOL CGameWorldMgr::Sub5F8740(DWORD dwWorldLayer, DWORD dwArg1, DWORD dwArg2)
+BOOL CGameWorldMgr::Sub5F8740(DWORD dwWorldLayer, DWORD dwArg1, DWORD_PTR dwArg2)
 {
     CGameWorld* pWorld = FindWorld((WORD)dwWorldLayer);
     if (!pWorld)
@@ -676,7 +676,7 @@ BOOL CGameWorldMgr::Sub5F8740(DWORD dwWorldLayer, DWORD dwArg1, DWORD dwArg2)
         return FALSE;
     }
     return pWorld->SendToLayerGuild((WORD)GameWorldMgr_LayerArg(dwWorldLayer, dwArg1),
-                                   dwArg1, (CMsg*)(DWORD_PTR)dwArg2) != 0;
+                                   dwArg1, (CMsg*)dwArg2) != 0;
 }
 
 // sub_5F8780 (FindWorld asserts a missing world itself).
@@ -804,7 +804,7 @@ CGObjChar* CGameWorldMgr::SpawnGateStruct(const char* pszCodeName, GAME_GATE* pG
     float fRand = (float)((double)rand() / 32767.0);
     float fAngle = (float)((fRand * 360.0 + 0.0) * 0.01745329238474369);
     if (!pGObj->EnterWorld(pGate->point.dw00, place, place, fAngle, 1) ||
-        !pGObj->AttachCustomTeleportCapability((DWORD)&pGate->info))
+        !pGObj->AttachCustomTeleportCapability((DWORD_PTR)&pGate->info))
     {
         GetSingleton_CGame()->RemoveObject(pGObj);
         return NULL;
@@ -849,7 +849,7 @@ CGObjChar* CGameWorldMgr::CreateTeleport(const char* pszCodeName, GAME_GATE* pGa
     float fAngle = (float)((fRand * 360.0 + 0.0) * 0.01745329238474369);
     CGObj* pGObj = (CGObj*)pObj;
     if (pGObj->EnterWorld(pGate->point.dw00, place, place, fAngle, 1) &&
-        pGObj->AttachCustomTeleportCapability((DWORD)&pGate->info))
+        pGObj->AttachCustomTeleportCapability((DWORD_PTR)&pGate->info))
         return pObj;
     GetSingleton_CGame()->RemoveObject(pGObj);
     return NULL;
@@ -965,7 +965,7 @@ int CGameWorldMgr::RequestCreateWorld(CGObjPC* pPC, DWORD dwWorldID,
     pJob->m_byQueryType = 1;
     pJob->m_dwRequester = pPC->GetJID();
     pJob->m_dwParam1 = dwWorldID;
-    pJob->m_dwParam2 = (DWORD)pParam;
+    pJob->m_dwParam2 = (DWORD_PTR)pParam;
     int nResult = GetSingleton_COverlappedJobMgr()->Start(pJob);
     if (nResult != 1)
     {
@@ -982,7 +982,7 @@ void CGameWorldMgr::OnWaitResponse(trs_wait_response* pJob, BYTE byAnswer)
 {
     if (pJob->m_byQueryType == 7)
     {
-        GetBoxOffice()->OnAnswer(pJob->m_dwTarget, pJob->m_dwSubjectID, byAnswer);
+        GetBoxOffice()->OnAnswer(pJob->m_dwTarget, (DWORD)pJob->m_dwSubjectID, byAnswer);
         return;
     }
     BSAssertFail();

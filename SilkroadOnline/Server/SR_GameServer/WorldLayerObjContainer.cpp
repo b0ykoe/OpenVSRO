@@ -96,7 +96,7 @@ typedef CGameWorldMgr::WorldMap GameWorldMap;
 // The region data of a world (+0xC set: its server is up).
 inline BOOL RegionData_IsOnline(const BYTE* pRegion)
 {
-    return pRegion && *(const DWORD*)(pRegion + 0xC) == 1;
+    return pRegion && ((const CRegion*)pRegion)->m_dw0C == 1;
 }
 
 inline BOOL IsEqualNoCase(const char* psz, const char* pszWith)
@@ -134,7 +134,7 @@ RegionMap* CGameWorld::GetRegionMap()
 
 void CRegion::SetOnline(BOOL bOnline)
 {
-    *(BOOL*)((BYTE*)this + 0xC) = bOnline;
+    m_dw0C = bOnline;
 }
 
 // The server body ID (WORD +8) and the online state (+0xC) of a region.
@@ -238,7 +238,7 @@ BOOL CMap::Initialize(const char* pszPath)
         RefTeleportLinkedEvent* pZone = it->second;
         SNavCallBack* pObj = g_pRegionManager->CreateZoneObject(it->first,
                                                                 &pZone->CodeName128, 1);
-        pZone->dwDC = (DWORD)pObj;
+        pZone->dwDC = (DWORD_PTR)pObj;
         if (IsEqualNoCase(pZone->str20.c_str(), "GATE"))
             ((SNavCallBack*)pZone->dwDC)->m_dwGate = 1;
         if (IsEqualNoCase(pZone->str20.c_str(), "OBJECT"))
@@ -382,7 +382,7 @@ int __cdecl CMap::OnEventZoneObject(void* pZone, DWORD dwArg, void* pObj)
         return 0;
     if (!g_pGame)
         BSAssertFail();
-    return CGame::ApplyRef0D0((CGObjChar*)pObj, *(DWORD*)((BYTE*)pZone + 4), dwArg);
+    return CGame::ApplyRef0D0((CGObjChar*)pObj, ((const SNavCallBack*)pZone)->m_dwZoneID, dwArg);
 }
 
 BOOL CRegion::IsState4ZeroOrOne() const
@@ -491,7 +491,7 @@ void CMap::CollectCells(std::vector<void*>* pVec, const GOBJ_PLACE* pPlace,
     }
     GetSingleton_CMap();
     CRegion* pRegion = CMap::FindRegion((DWORD*)pdwWorldLayer, pPlace->wRegionID);
-    if (pRegion && *(DWORD*)((BYTE*)pRegion + 0xC) && pRegion->IsActive())
+    if (pRegion && pRegion->m_dw0C && pRegion->IsActive())
         pRegion->CollectBlocks((DWORD*)pdwWorldLayer, pPlace, fRadius,
                                            reinterpret_cast<MsgBlockVector*>(pVec));
 }
@@ -843,7 +843,7 @@ LONG CMsgBlock::NotifyEnter(CGObj* pObj, BYTE byReason)
     {
         if (pObj->IsItem() != 1)
             BSAssertFail();
-        stream.Write<DWORD>(*(const DWORD*)((const BYTE*)pObj + 0x154));
+        stream.Write<DWORD>(((const CGItem*)pObj)->m_dwOwnerID);
     }
     stream.Detach(pMsg);
     SendToLayerPCs(GetLayerID(pObj), pMsg);
@@ -993,17 +993,17 @@ BOOL CMsgBlockObject::Initialize(CRegion* pRegion, DWORD dwID, WORD wLayerCount)
 BOOL CMsgBlockObject::Contains(GOBJ_PLACE place)
 {
     return (short)place.wRegionID < 0 &&
-           ((CRTNavCell*)(DWORD_PTR)place.dw00)->GetDungeonCellIndex(&place) == m_dwID;
+           ((CRTNavCell*)place.dw00)->GetDungeonCellIndex(&place) == m_dwID;
 }
 
-DWORD CMsgBlockObject::CollectObjectRegionBlocks(MsgBlockVector* pOut)
+DWORD_PTR CMsgBlockObject::CollectObjectRegionBlocks(MsgBlockVector* pOut)
 {
     // The cell position (slot 7, IDungeon::GetCellPos) is not used. The return value is what the
     // original leaves in eax: the hidden result pointer of slot 7 without linked blocks, else
     // their count.
     IDungeon* pNav = static_cast<IDungeon*>(static_cast<CRgnObject*>(m_pRegion)->m_pNav);
     Vector3 vCellPos = pNav->GetCellPos(m_dwID);
-    DWORD dwResult = (DWORD)(DWORD_PTR)&vCellPos;
+    DWORD_PTR dwResult = (DWORD_PTR)&vCellPos;
     for (UINT i = 0; i < m_vecLinked.size(); ++i)
     {
         dwResult = (DWORD)m_vecLinked.size();

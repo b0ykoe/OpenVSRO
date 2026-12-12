@@ -27,15 +27,15 @@ namespace
 // The statement buffer of Init (0xC00 characters).
 enum { SIEGE_SQL_SIZE = 0xC00 };
 
-// The fortress objects and structs keep their record data at +8.
+// The fortress objects and structs keep their record data after the "in use" byte.
 inline const InstanceSiegeFortressObjectData& SiegeObjectData(void* pSubject)
 {
-    return *(const InstanceSiegeFortressObjectData*)((BYTE*)pSubject + 0x08);
+    return *(const InstanceSiegeFortressObjectData*)&((SiegeFortressObject*)pSubject)->dwFortressID;
 }
 
 inline const InstanceSiegeFortressStructData& SiegeStructData(void* pSubject)
 {
-    return *(const InstanceSiegeFortressStructData*)((BYTE*)pSubject + 0x08);
+    return *(const InstanceSiegeFortressStructData*)&((SiegeFortressStruct*)pSubject)->dwFortressID;
 }
 
 // ITEM_FORGE_COLLECT: the return value (int), two BIGINT and one TINYINT outputs.

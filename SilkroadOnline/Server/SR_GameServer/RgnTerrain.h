@@ -43,7 +43,7 @@ public:
     // CRgnTerrain::vf08 (0x53AE20): the blocks of the 3 x 3 points around the place (fRadius
     // clamped to 1 .. 310 apart) in this region or the regions next to it, each new row / column
     // once, into *pOut; 3.
-    virtual DWORD CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
+    virtual DWORD_PTR CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
                                 float fRadius, MsgBlockVector* pOut);           // 8
     // sub_538C10 (CRegion::CreateRefNPCs)
     virtual BOOL CreateNPCs(WORD wWorldLayer);                                  // 10
@@ -57,7 +57,7 @@ public:
     virtual int LinkRegion(CRegion* pRegion);                                   // 14
     // CRgnTerrain::vf15 (0x53AA20): the regions of the ten linked reference regions in the
     // world / layer ("LINK_REGION ERROR" for a missing one in world 1).
-    virtual DWORD LinkNeighbours(const WORD* pwWorldLayer);                     // 15
+    virtual DWORD_PTR LinkNeighbours(const WORD* pwWorldLayer);                     // 15
     // CRgnTerrain::vf16 (0x53AB90): each block links to the blocks of the eight cells around
     // it (in the regions next to this one at the edge).
     virtual void BuildBlocks();                                                 // 16
@@ -125,7 +125,7 @@ public:
     virtual int SendToLayer(WORD wLayerID, CMsg* pMsg);                         // 7
     // CRgnObject::vf08 (0x538B30): the block of the place and the linked blocks of object
     // regions into *pOut.
-    virtual DWORD CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
+    virtual DWORD_PTR CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
                                 float fRadius, MsgBlockVector* pOut);           // 8
     // sub_538C10 (CRegion::CreateRefNPCs)
     virtual BOOL CreateNPCs(WORD wWorldLayer);                                  // 10
@@ -141,7 +141,7 @@ public:
     virtual int LinkRegion(CRegion* pRegion);                                   // 14
     // CRgnObject::vf15 (0x5385C0): the regions of the linked cells of the world / layer (a
     // missing one is asserted in world 1).
-    virtual DWORD LinkNeighbours(const WORD* pwWorldLayer);                     // 15
+    virtual DWORD_PTR LinkNeighbours(const WORD* pwWorldLayer);                     // 15
     // CRgnObject::vf16 (0x538670): the blocks of neighbour cells link; the linked cells link to
     // the terrain block of their place in world 1, layer 1.
     virtual void BuildBlocks();                                                 // 16
@@ -199,7 +199,7 @@ public:
     // 0x9BF500 (empty, retn 4): 0 here.
     virtual int LinkRegion(CRegion* /*pRegion*/) { return 0; }                  // 14
     // 0x9BF500 (empty, retn 4): 0 here.
-    virtual DWORD LinkNeighbours(const WORD* /*pwWorldLayer*/) { return 0; }    // 15
+    virtual DWORD_PTR LinkNeighbours(const WORD* /*pwWorldLayer*/) { return 0; }    // 15
     // 0x66B100: an empty function.
     virtual void BuildBlocks() {}                                               // 16
     // 0x66B100 (empty, retn): 0 here.

@@ -9,7 +9,7 @@
 // MOB_QT_01_CRAB near the player; five _02 from the crabs (50 %).
 BASIC_QUEST_CLASS_BEGIN(CQNO_EU_ADVENTURER_1)
     // 1 (vf01 0x8B6840; player, item): the use of _01.
-    virtual int CheckRaise(DWORD dwPlayer, DWORD dwItem);                   // 1
+    virtual int CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem);                   // 1
 BASIC_QUEST_CLASS_END()
 
 // The global object (0xD43408; dynamic initializer sub_8B64D0, template Q001).

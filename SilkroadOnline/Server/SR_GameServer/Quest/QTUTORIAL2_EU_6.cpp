@@ -97,12 +97,12 @@ const sQTutorial2Step6Text CQTUTORIAL2_EU_6::s_Text =
 };
 
 // sub_88A730 (player in esi): eax is the AddItem_EXT result.
-int QTutorial2_GiveEuWeapon(IGObj* pPlayer)
+INT_PTR QTutorial2_GiveEuWeapon(IGObj* pPlayer)
 {
     DWORD dwWeapon = 0;
     DWORD dwType = 0;
     DWORD dwResult = 0;
-    pPlayer->GetEquipedWeaponType((DWORD)(DWORD_PTR)&dwWeapon, (DWORD)(DWORD_PTR)&dwType);
+    pPlayer->GetEquipedWeaponType((DWORD_PTR)&dwWeapon, (DWORD_PTR)&dwType);
     const char* pszWeapon;
     switch (dwType)
     {

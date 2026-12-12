@@ -24,9 +24,9 @@ public:
 
     // 22 (sub_882650; pNPC, event, the answer kind, player): no mission talk, no script; kind 0
     // shows the progress page, the other kinds close the menu and refresh the spots.
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 70 (sub_888620): a ready quest only removes its spots.
-    virtual int UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
+    virtual INT_PTR UpdateSpots(IGObj* pPlayer, IGObj* pNPC);                  // 70
 };
 
 class CQTUTORIAL2_CH_7 : public CQTutorial2Step7

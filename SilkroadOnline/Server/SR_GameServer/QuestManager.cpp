@@ -40,7 +40,7 @@
     type IGObj::name params                                                                 \
     {                                                                                       \
         IGOBJ_LOG(text);                                                                    \
-        return (type)BSAssertFail();                                                        \
+        return (type)(INT_PTR)BSAssertFail();                                               \
     }
 
 // Logs and asserts.
@@ -73,7 +73,7 @@ float IGObj::GetParam(WORD wParam)
 }
 
 // IGObj::vf106 (0x57E810): returns the first argument.
-int IGObj::GetQuestEndDate(DWORD dwArg1, DWORD dwArg2)
+INT_PTR IGObj::GetQuestEndDate(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     IGOBJ_LOG(IGOBJ_E("GetQuestEndDate"));
     BSAssertFail();
@@ -215,7 +215,7 @@ IGOBJ_STUB_Z(const char*, GetCharName, (), IGOBJ_E("GetCharName"))              
 
 IGOBJ_STUB_Z(const char*, GetNickName, (), IGOBJ_E("GetNickName"))                    // 60 0x57E090
 
-IGOBJ_STUB_A(int, GetPosInfo, (void*), IGOBJ_E("GetPosInfo"))                         // 61 0x57E0C0
+IGOBJ_STUB_A(INT_PTR, GetPosInfo, (void*), IGOBJ_E("GetPosInfo"))  // 61 0x57E0C0
 
 IGOBJ_STUB_Z(BYTE, GetLifeState, (), IGOBJ_E("GetLifeState"))                         // 62 0x57E0F0
 
@@ -243,34 +243,36 @@ IGOBJ_STUB_Z(BYTE, GetMaxLevel, (), IGOBJ_E("GetMaxLevel"))                     
 
 IGOBJ_STUB_Z(BYTE, GetMonsterClass, (), IGOBJ_E("GetMonsterClass"))                   // 75 0x57F290
 
-IGOBJ_STUB_Z(int, GetPartyInfo, (DWORD), IGOBJ_E("GetPartyInfo"))                     // 76 0x57F380
+IGOBJ_STUB_Z(int, GetPartyInfo, (DWORD_PTR), IGOBJ_E("GetPartyInfo"))  // 76 0x57F380
 
 // 77 0x57E2D0
-IGOBJ_STUB_Z(int, AttachCustomTeleportCapability, (DWORD),
+IGOBJ_STUB_Z(int, AttachCustomTeleportCapability, (DWORD_PTR),
              IGOBJ_E("AttachCustomTeleportCapability"))
 
 // 78 0x57E300
 IGOBJ_STUB_Z(void*, RegisterEventHandler, (DWORD, DWORD, DWORD), IGOBJ_E("RegisterEventHandler"))
 
 // 79 0x57E330
-IGOBJ_STUB_A(int, UnregisterEventHandler, (DWORD), IGOBJ_E("UnregisterEventHandler"))
+IGOBJ_STUB_A(int, UnregisterEventHandler, (DWORD_PTR), IGOBJ_E("UnregisterEventHandler"))
 
-IGOBJ_STUB_A(int, RaiseEvent, (DWORD, DWORD, DWORD, DWORD), IGOBJ_E("RaiseEvent"))    // 80 0x57E390
+// 80 0x57E390
+IGOBJ_STUB_A(INT_PTR, RaiseEvent, (DWORD_PTR, DWORD, DWORD, DWORD_PTR), IGOBJ_E("RaiseEvent"))
 
 IGOBJ_STUB_A(int, RaiseEvent2, (int, int, void*), IGOBJ_E("RaiseEvent"))              // 81 0x57E360
 
 IGOBJ_STUB_A(int, SetEventResult, (DWORD), IGOBJ_E("SetEventResult"))                 // 82 0x57E3C0
 
 // 83 0x57F1A0
-IGOBJ_STUB_A(void*, RaiseEventSingle, (DWORD, DWORD, DWORD), IGOBJ_E("RaiseEventSingle"))
+IGOBJ_STUB_A(void*, RaiseEventSingle, (DWORD_PTR, DWORD, DWORD_PTR), IGOBJ_E("RaiseEventSingle"))
 
 // 84 0x57E3F0
-IGOBJ_STUB_Z(int, ShowMenu, (DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD),
+IGOBJ_STUB_Z(int, ShowMenu,
+             (DWORD, DWORD, DWORD_PTR, DWORD_PTR, DWORD, DWORD_PTR, DWORD_PTR, DWORD),
              IGOBJ_E("ShowMenu"))
 
 IGOBJ_STUB_V(TerminateMenu, (), IGOBJ_E("TerminateMenu"))                             // 85 0x57E420
 
-IGOBJ_STUB_Z(int, GetMenuContext, (), IGOBJ_E("GetMenuContext"))                      // 86 0x57E450
+IGOBJ_STUB_Z(INT_PTR, GetMenuContext, (), IGOBJ_E("GetMenuContext"))  // 86 0x57E450
 
 IGOBJ_STUB_V(OutputChatMsg, (const char*, ...), IGOBJ_E("OutputChatMsg"))             // 87 0x57E480
 
@@ -284,7 +286,8 @@ IGOBJ_STUB_Z(int, CompareGold, (DWORD), IGOBJ_E("CompareGold"))                 
 IGOBJ_STUB_A(BOOL, OffsetGold, (__int64, int, int, int), IGOBJ_E("OffsetGold"))       // 91 0x57E540
 
 // 92 0x57E570
-IGOBJ_STUB_A(BOOL, OffsetExpPoint, (int, DWORD, int, int, int, int), IGOBJ_E("OffsetExpPoint"))
+IGOBJ_STUB_A(BOOL, OffsetExpPoint, (int, DWORD_PTR, int, int, int, INT_PTR),
+             IGOBJ_E("OffsetExpPoint"))
 
 IGOBJ_STUB_A(BOOL, OffsetSkillPoint, (DWORD, DWORD), IGOBJ_E("OffsetSkillPoint"))     // 93 0x57E5A0
 
@@ -296,7 +299,7 @@ IGOBJ_STUB_Z(int, GetPCGuildMemberAverageLevel, (), IGOBJ_E("GetPCGuildMemberAve
 // 96 0x57E630
 IGOBJ_STUB_Z(int, GetPCGuildMemberHighestLevel, (), IGOBJ_E("GetPCGuildMemberHighestLevel"))
 
-IGOBJ_STUB_Z(int, GetQuestData, (DWORD), IGOBJ_E("GetQuestData"))                     // 97 0x57E660
+IGOBJ_STUB_Z(INT_PTR, GetQuestData, (DWORD), IGOBJ_E("GetQuestData"))  // 97 0x57E660
 
 // 98 0x57E690
 IGOBJ_STUB_Z(int, PrepareQuestData, (DWORD, DWORD, DWORD), IGOBJ_E("PrepareQuestData"))
@@ -308,7 +311,8 @@ IGOBJ_STUB_Z(int, SaveClearQuestNow, (DWORD), IGOBJ_E("SaveClearQuestNow"))     
 
 IGOBJ_STUB_Z(BYTE, GetQuestStatus, (DWORD), IGOBJ_E("GetQuestStatus"))               // 101 0x57E720
 
-IGOBJ_STUB_Z(BYTE, GetQuestStatusByName, (DWORD), IGOBJ_E("GetQuestStatusByName"))   // 102 0x57E750
+// 102 0x57E750
+IGOBJ_STUB_Z(BYTE, GetQuestStatusByName, (DWORD_PTR), IGOBJ_E("GetQuestStatusByName"))
 
 // 103 0x57E780
 IGOBJ_STUB_A(BOOL, UpdateQuestStatus, (DWORD, DWORD, DWORD, DWORD), IGOBJ_E("UpdateQuestStatus"))
@@ -319,7 +323,7 @@ IGOBJ_STUB_A(BOOL, SaveQuestNow, (DWORD), IGOBJ_E("SaveQuestNow"))              
 IGOBJ_STUB_Z(WORD, GetQuestAchievementCount, (DWORD), IGOBJ_E("GetQuestAchievementCount"))
 
 // 107 0x57E840
-IGOBJ_STUB_Z(WORD, GetQuestAchievementCountByName, (DWORD),
+IGOBJ_STUB_Z(WORD, GetQuestAchievementCountByName, (DWORD_PTR),
              IGOBJ_E("GetQuestAchievementCountByName"))
 
 // 108 0x57E870
@@ -331,7 +335,7 @@ IGOBJ_STUB_A(BOOL, SetQuestAchievementCount, (DWORD, DWORD), IGOBJ_E("SetQuestAc
 IGOBJ_STUB_Z(BYTE, GetRecvQuestCount, (), IGOBJ_E("GetRecvQuestCount"))              // 110 0x57F7D0
 
 // 111 0x57E8D0
-IGOBJ_STUB_A(BOOL, UpdateQuestContentsString, (DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD,
+IGOBJ_STUB_A(BOOL, UpdateQuestContentsString, (DWORD, DWORD, DWORD_PTR, DWORD, DWORD, DWORD, DWORD,
              DWORD, DWORD), IGOBJ_E("UpdateQuestContentsString"))
 
 // 112 0x57E900
@@ -344,9 +348,11 @@ IGOBJ_STUB_A(BOOL, UpdateQuestTimeLimit, (DWORD, DWORD, DWORD, DWORD),
 IGOBJ_STUB_A(BOOL, UpdateQuestNpcID, (DWORD, DWORD), IGOBJ_E("UpdateQuestNpcID"))    // 114 0x57E960
 
 // 115 0x57E990
-IGOBJ_STUB_A(BOOL, SendQuestEventMessage, (DWORD, DWORD, DWORD), IGOBJ_E("SendQuestEventMessage"))
+IGOBJ_STUB_A(BOOL, SendQuestEventMessage, (DWORD_PTR, DWORD, DWORD),
+             IGOBJ_E("SendQuestEventMessage"))
 
-IGOBJ_STUB_A(BOOL, SendQuestNpcChat, (DWORD, DWORD), IGOBJ_E("SendQuestNpcChat"))    // 116 0x57E9C0
+// 116 0x57E9C0
+IGOBJ_STUB_A(BOOL, SendQuestNpcChat, (DWORD_PTR, DWORD_PTR), IGOBJ_E("SendQuestNpcChat"))
 
 // 117 0x57E9F0
 IGOBJ_STUB_A(BOOL, SendQuestStartTimeBar, (DWORD, DWORD), IGOBJ_E("SendQuestStartTimeBar"))
@@ -354,13 +360,14 @@ IGOBJ_STUB_A(BOOL, SendQuestStartTimeBar, (DWORD, DWORD), IGOBJ_E("SendQuestStar
 // 118 0x57EA20
 IGOBJ_STUB_A(BOOL, SendQuestCatchMobResult, (DWORD, DWORD), IGOBJ_E("SendQuestCatchMobResult"))
 
-IGOBJ_STUB_Z(int, IsCatchMob, (DWORD), IGOBJ_E("IsCatchMob"))                        // 119 0x57EA50
+IGOBJ_STUB_Z(int, IsCatchMob, (DWORD_PTR), IGOBJ_E("IsCatchMob"))  // 119 0x57EA50
 
 // 120 0x57EA80
-IGOBJ_STUB_Z(int, DeleteMobForCatchQuest, (DWORD, DWORD), IGOBJ_E("DeleteMobForCatchQuest"))
+IGOBJ_STUB_Z(int, DeleteMobForCatchQuest, (DWORD_PTR, DWORD_PTR), IGOBJ_E("DeleteMobForCatchQuest"))
 
 // 121 0x57EAB0
-IGOBJ_STUB_Z(int, SpawnCatchCOSForCatchQuest, (DWORD, DWORD), IGOBJ_E("SpawnCatchCOSForCatchQuest"))
+IGOBJ_STUB_Z(int, SpawnCatchCOSForCatchQuest, (DWORD_PTR, DWORD),
+             IGOBJ_E("SpawnCatchCOSForCatchQuest"))
 
 IGOBJ_STUB_Z(int, SearchHaveCatchMob, (DWORD), IGOBJ_E("SearchHaveCatchMob"))        // 122 0x57EAE0
 
@@ -382,16 +389,18 @@ IGOBJ_STUB_Z(BYTE, GetEventResultInfo, (DWORD, DWORD), IGOBJ_E("GetEventResultIn
 
 IGOBJ_STUB_Z(int, Zoe, (DWORD, DWORD, DWORD, DWORD), IGOBJ_E("Zoe"))                 // 130 0x57EC00
 
-IGOBJ_STUB_Z(int, GetVolatileQuestData, (DWORD), IGOBJ_E("GetVolatileQuestData"))    // 131 0x57EC60
+// 131 0x57EC60
+IGOBJ_STUB_Z(INT_PTR, GetVolatileQuestData, (DWORD), IGOBJ_E("GetVolatileQuestData"))
 
-IGOBJ_STUB_Z(int, GetVolatileEventData, (DWORD), IGOBJ_E("GetVolatileEventData"))    // 132 0x57EC90
+// 132 0x57EC90
+IGOBJ_STUB_Z(INT_PTR, GetVolatileEventData, (DWORD), IGOBJ_E("GetVolatileEventData"))
 
 // 133 0x57ED50
-IGOBJ_STUB_Z(int, RegisterSpot_Object, (DWORD, DWORD, DWORD, DWORD, DWORD),
+IGOBJ_STUB_Z(INT_PTR, RegisterSpot_Object, (DWORD, DWORD, DWORD, DWORD, DWORD),
              IGOBJ_E("RegisterSpot_Object"))
 
 // 134 0x57ED80
-IGOBJ_STUB_Z(int, RegisterSpot_Position, (DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD),
+IGOBJ_STUB_Z(INT_PTR, RegisterSpot_Position, (DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD),
              IGOBJ_E("RegisterSpot_Position"))
 
 IGOBJ_STUB_A(BOOL, UnregisterSpot, (DWORD), IGOBJ_E("UnregisterSpot"))               // 135 0x57EDB0
@@ -400,18 +409,22 @@ IGOBJ_STUB_A(BOOL, UnregisterSpot, (DWORD), IGOBJ_E("UnregisterSpot"))          
 IGOBJ_STUB_A(BOOL, UnregisterSpotByQuest, (DWORD), IGOBJ_E("UnregisterSpotByQuest"))
 
 // 137 0x57EE10
-IGOBJ_STUB_Z(int, InquireSameItem, (DWORD, DWORD, DWORD, DWORD, DWORD), IGOBJ_E("InquireSameItem"))
+IGOBJ_STUB_Z(int, InquireSameItem, (DWORD, DWORD_PTR, DWORD, DWORD, DWORD),
+             IGOBJ_E("InquireSameItem"))
 
-IGOBJ_STUB_Z(BYTE, FindEmptySlotNum, (DWORD, DWORD), IGOBJ_E("FindEmptySlotNum"))    // 138 0x57EE40
+// 138 0x57EE40
+IGOBJ_STUB_Z(BYTE, FindEmptySlotNum, (DWORD, DWORD_PTR), IGOBJ_E("FindEmptySlotNum"))
 
 // 139 0x57EE70
-IGOBJ_STUB_Z(int, AddItem_EXT, (int, const char*, int, DWORD*, int, int, int, int, int, int, int,
-             int), IGOBJ_E("AddItem_EXT"))
+IGOBJ_STUB_Z(INT_PTR, AddItem_EXT,
+             (int, const char*, int, DWORD*, int, int, int, int, INT_PTR, int, int,
+             INT_PTR), IGOBJ_E("AddItem_EXT"))
 
 // 140 0x57EEA0
-IGOBJ_STUB_Z(int, DelItem_EXT, (DWORD, DWORD, DWORD, DWORD, DWORD, DWORD), IGOBJ_E("DelItem_EXT"))
+IGOBJ_STUB_Z(INT_PTR, DelItem_EXT, (DWORD, DWORD, DWORD, DWORD_PTR, DWORD, DWORD),
+             IGOBJ_E("DelItem_EXT"))
 
-IGOBJ_STUB_Z(int, MutateItemAt, (DWORD, DWORD), IGOBJ_E("MutateItemAt"))             // 141 0x57EED0
+IGOBJ_STUB_Z(int, MutateItemAt, (DWORD, DWORD_PTR), IGOBJ_E("MutateItemAt"))  // 141 0x57EED0
 
 IGOBJ_STUB_Z(int, CompareMyAndGuildMaster, (), IGOBJ_E("CompareMyAndGuildMaster"))   // 142 0x57EC30
 
@@ -422,14 +435,15 @@ IGOBJ_STUB_A(BOOL, QB_ReleaseBlockedJob, (DWORD), IGOBJ_E("QB_ReleaseBlockedJob"
 
 IGOBJ_STUB_Z(int, QB_IsBlocked, (DWORD), IGOBJ_E("QB_IsBlocked"))                    // 145 0x57EF90
 
-IGOBJ_STUB_Z(BYTE, GetCurArmorType, (DWORD), IGOBJ_E("GetCurArmorType"))             // 146 0x57EF00
+IGOBJ_STUB_Z(BYTE, GetCurArmorType, (DWORD_PTR), IGOBJ_E("GetCurArmorType"))  // 146 0x57EF00
 
 IGOBJ_STUB_Z(BYTE, GetGender, (), IGOBJ_E("GetGender"))                              // 147 0x57EFC0
 
 IGOBJ_STUB_V(AddDisplayEffect, (const char*, ...), IGOBJ_E("AddDisplayEffect"))      // 148 0x57EFF0
 
 // 149 0x57F020
-IGOBJ_STUB_Z(int, ForceDropItem, (DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD),
+IGOBJ_STUB_Z(int, ForceDropItem,
+             (DWORD_PTR, DWORD, DWORD, DWORD_PTR, DWORD, DWORD, DWORD, DWORD_PTR),
              IGOBJ_E("ForceDropItem"))
 
 // 151 0x57D5A0
@@ -439,7 +453,7 @@ IGOBJ_STUB_V(SetWorldLayerData, (const char*, const __int64*), IGOBJ_E("SetWorld
 IGOBJ_STUB_V(SaveCurPosAsLastTelPosition, (), IGOBJ_E("SaveCurPosAsLastTelPosition"))
 
 // 154 0x57F050
-IGOBJ_STUB_A(BOOL, GetEquipedWeaponType, (DWORD, DWORD), IGOBJ_E("GetEquipedWeaponType"))
+IGOBJ_STUB_A(BOOL, GetEquipedWeaponType, (DWORD_PTR, DWORD_PTR), IGOBJ_E("GetEquipedWeaponType"))
 
 IGOBJ_STUB_V(RefreshEventGuideData, (), IGOBJ_E("RefreshEventGuideData"))            // 155 0x57F080
 
@@ -453,34 +467,35 @@ IGOBJ_STUB_Z(CMsg*, AllocMsgForPeer, (WORD), IGOBJ_E("AllocMsgForPeer"))        
 
 IGOBJ_STUB_A(BOOL, SendMsgToPeer, (CMsg*), IGOBJ_E("SendMsgToPeer"))                 // 159 0x57F140
 
-IGOBJ_STUB_A(BOOL, SetTalkMenuTitle, (DWORD), IGOBJ_E("SetTalkMenuTitle"))           // 160 0x57F170
+IGOBJ_STUB_A(INT_PTR, SetTalkMenuTitle, (DWORD_PTR), IGOBJ_E("SetTalkMenuTitle"))  // 160 0x57F170
 
 // 161 0x57F1D0
-IGOBJ_STUB_A(BOOL, RegisterTalkMenuItem, (DWORD, DWORD, DWORD), IGOBJ_E("RegisterTalkMenuItem"))
+IGOBJ_STUB_A(BOOL, RegisterTalkMenuItem, (DWORD_PTR, DWORD_PTR, DWORD),
+             IGOBJ_E("RegisterTalkMenuItem"))
 
 IGOBJ_STUB_Z(int, IsFirstTalkMenuEnable, (), IGOBJ_E("IsFirstTalkMenuEnable"))       // 162 0x57F260
 
 IGOBJ_STUB_V(ShowFirstTalkMenu, (), IGOBJ_E("ShowFirstTalkMenu"))                    // 163 0x57F200
 
 // 164 0x57F230
-IGOBJ_STUB_A(BOOL, EnableTalkMenuItem, (DWORD, DWORD), IGOBJ_E("EnableTalkMenuItem"))
+IGOBJ_STUB_A(BOOL, EnableTalkMenuItem, (DWORD_PTR, DWORD), IGOBJ_E("EnableTalkMenuItem"))
 
 IGOBJ_STUB_V(ResetQuestBlock, (), IGOBJ_E("ResetQuestBlock"))                        // 165 0x57F2C0
 
 // 166 0x57F2F0
-IGOBJ_STUB_Z(int, RegisterNPCInteractionBlock, (DWORD, DWORD),
+IGOBJ_STUB_Z(int, RegisterNPCInteractionBlock, (DWORD_PTR, DWORD),
              IGOBJ_E("RegisterNPCInteractionBlock"))
 
 // 167 0x57F320
-IGOBJ_STUB_Z(int, UnregisterNPCInteractionBlock, (DWORD, DWORD),
+IGOBJ_STUB_Z(int, UnregisterNPCInteractionBlock, (DWORD_PTR, DWORD),
              IGOBJ_E("UnregisterNPCInteractionBlock"))
 
-IGOBJ_STUB_Z(int, IsInteractionAble, (DWORD), IGOBJ_E("IsInteractionAble"))          // 168 0x57F350
+IGOBJ_STUB_Z(int, IsInteractionAble, (DWORD_PTR), IGOBJ_E("IsInteractionAble"))  // 168 0x57F350
 
-IGOBJ_STUB_A(BOOL, ChattingByProxy, (DWORD), IGOBJ_E("ChattingByProxy"))             // 169 0x57F3B0
+IGOBJ_STUB_A(BOOL, ChattingByProxy, (DWORD_PTR), IGOBJ_E("ChattingByProxy"))  // 169 0x57F3B0
 
 // 170 0x57F3E0
-IGOBJ_STUB_A(BOOL, ChattingByProxyArg, (DWORD, DWORD), IGOBJ_E("ChattingByProxyArg"))
+IGOBJ_STUB_A(BOOL, ChattingByProxyArg, (DWORD_PTR, DWORD_PTR), IGOBJ_E("ChattingByProxyArg"))
 
 IGOBJ_STUB_A(BOOL, SetCharacterState, (DWORD, DWORD), IGOBJ_E("SetCharacterState"))  // 171 0x57F410
 
@@ -517,9 +532,10 @@ IGOBJ_STUB_Z(CEventHandlers*, GetWorldLayerEventHandlers, (), IGOBJ_E("GetWorldL
 
 IGOBJ_STUB_A(WORD, LeaveWorldReq, (), IGOBJ_E("LeaveWorldReq"))                      // 183 0x57F680
 
-IGOBJ_STUB_Z(int, REH_OnTrapped, (DWORD, DWORD, DWORD), IGOBJ_E("REH_OnTrapped"))    // 184 0x57D6D0
+// 184 0x57D6D0
+IGOBJ_STUB_Z(int, REH_OnTrapped, (DWORD, DWORD_PTR, DWORD_PTR), IGOBJ_E("REH_OnTrapped"))
 
-IGOBJ_STUB_Z(int, GetCurSelectedObj, (), IGOBJ_E("GetCurSelectedObj"))               // 185 0x57D540
+IGOBJ_STUB_Z(INT_PTR, GetCurSelectedObj, (), IGOBJ_E("GetCurSelectedObj"))  // 185 0x57D540
 
 IGOBJ_STUB_Z(int, IHaveTradeItem, (), IGOBJ_E("IHaveTradeItem"))                     // 186 0x57F6B0
 
@@ -542,7 +558,7 @@ IGOBJ_STUB_A(BOOL, ConsumeHpMp, (DWORD, DWORD, DWORD), IGOBJ_E("ConsumeHpMp"))  
 
 IGOBJ_STUB_Z(int, IsChinsTombMonster, (), IGOBJ_E("IsChinsTombMonster"))             // 195 0x57F890
 
-IGOBJ_STUB_Z(int, EnterScriptMode, (DWORD, DWORD), IGOBJ_E("EnterScriptMode"))       // 196 0x57F8C0
+IGOBJ_STUB_Z(int, EnterScriptMode, (DWORD_PTR, DWORD), IGOBJ_E("EnterScriptMode"))  // 196 0x57F8C0
 
 // 197 0x57F8F0
 IGOBJ_STUB_A(BOOL, UpdateHwanLevel, (DWORD), "## Illegal ##  IGObj::UpdateHwanLevel TypeID: %u")
@@ -552,11 +568,11 @@ IGOBJ_STUB_A(BOOL, SetBodyMode, (BYTE, BYTE, float, DWORD),
              "## Illegal ##  IGObj::SetBodyMode TypeID: %u")
 
 // 199 0x57F950
-IGOBJ_STUB_Z(int, CountEmptyInventory, (DWORD, DWORD, DWORD, DWORD),
+IGOBJ_STUB_Z(int, CountEmptyInventory, (DWORD, DWORD_PTR, DWORD, DWORD),
              "## Illegal ##  IGObj::CountEmptyInventory TypeID: %u")
 
 // 200 0x57F980
-IGOBJ_STUB_A(BOOL, EngageBuffSkill, (DWORD, DWORD),
+IGOBJ_STUB_A(BOOL, EngageBuffSkill, (DWORD_PTR, DWORD_PTR),
              "# Illegal ## IGOBJ::EngageBuffSkill TypeID: %u")
 
 // 201 0x57F9B0
@@ -572,20 +588,21 @@ IGOBJ_STUB_V(NotifyClientAPIconStatus, (),
              "# Illegal ## IGOBJ::NotifyClientAPIconStatus TypeID: %u")
 
 // 204 0x57FB00
-IGOBJ_STUB_Z(int, IsActiveBuff, (DWORD), "# Illegal ## IGOBJ::IsActiveBuff TypeID: %u")
+IGOBJ_STUB_Z(int, IsActiveBuff, (DWORD_PTR), "# Illegal ## IGOBJ::IsActiveBuff TypeID: %u")
 
 // 205 0x57FB30
 IGOBJ_STUB_Z(int, GetRemainSkillPoint, (), "# Illegal ## IGOBJ::GetRemainSkillPoint TypeID: %u")
 
 // 206 0x57FB60
-IGOBJ_STUB_Z(int, ShowRewardWindow, (DWORD, DWORD, DWORD, DWORD), IGOBJ_E("ShowRewardWindow"))
+IGOBJ_STUB_Z(int, ShowRewardWindow, (DWORD, DWORD, DWORD_PTR, DWORD_PTR),
+             IGOBJ_E("ShowRewardWindow"))
 
 // 207 0x57FBC0
 IGOBJ_STUB_Z(int, IsAccomplishedCollectionBook_Theme, (DWORD),
              "## Illegal ##  IGObj::IsAccomplishedCollectionBook_Theme(DWORD) TypeID: %u")
 
 // 208 0x57FB90
-IGOBJ_STUB_Z(int, IsAccomplishedCollectionBook_Theme2, (DWORD),
+IGOBJ_STUB_Z(int, IsAccomplishedCollectionBook_Theme2, (DWORD_PTR),
              "## Illegal ##  IGObj::IsAccomplishedCollectionBook_Theme(LPCTSTR) TypeID: %u")
 
 // 209 0x57FC20
@@ -593,7 +610,7 @@ IGOBJ_STUB_Z(int, IsRegisteredCollectionBook_Item, (DWORD, DWORD),
              "## Illegal ##  IGObj::IsRegisteredCollectionBook_Item(DWORD) TypeID: %u")
 
 // 210 0x57FBF0
-IGOBJ_STUB_Z(int, IsRegisteredCollectionBook_Item2, (DWORD),
+IGOBJ_STUB_Z(int, IsRegisteredCollectionBook_Item2, (DWORD_PTR),
              "## Illegal ##  IGObj::IsRegisteredCollectionBook_Item(LPCTSTR) TypeID: %u")
 
 // ---------------------------------------------------------------------------------------------

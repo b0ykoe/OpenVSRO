@@ -25,7 +25,7 @@ public:
     virtual ~CTableKeeper();                                                // 0
 
     // 0x61b150: asserts a session, then nCount empty slots (TRUE).
-    BOOL Init(CDBSessionMgr* pSession, unsigned int nCount);
+    BOOL Init(CDBSessionMgr* pSession, UINT_PTR nCount);
 
     // CTableKeeper::RegisterTable_<T> (one instance per record class, e.g. CRefClimate 0x532c60,
     // CInstanceUser 0x541fd0): opens the table of T in slot nIndex. The pool of its records is a

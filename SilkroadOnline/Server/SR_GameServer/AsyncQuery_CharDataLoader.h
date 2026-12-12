@@ -60,7 +60,7 @@ public:
 
     // sub_43D140 (JID in ebx, job in esi, __stdcall): asserts JID and character ID; character
     // data still held is asserted and released first.
-    void Init(DWORD dwJID, DWORD dwCharID, int nTarget, DWORD dw34);
+    void Init(DWORD dwJID, DWORD dwCharID, int nTarget, DWORD_PTR dw34);
 
     // sub_43E770 (list in ecx, job in edx, __stdcall): the COS of the summon items of the
     // inventory (added to the COS of pCOSList, NULL for none) become the entries of
@@ -72,7 +72,7 @@ public:
     int             m_nTarget;          // +28 CHAR_DATA_LOAD_*
     DWORD           m_dwJID;            // +2C
     DWORD           m_dwCharID;         // +30
-    DWORD           m_dw34;             // +34
+    DWORD_PTR       m_dw34;             // +34
     DWORD           m_dwShardID;        // +38 the guild chest load
     DWORD           m_dw3C;             // +3C
     PCData          m_Data;             // +40

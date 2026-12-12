@@ -190,7 +190,7 @@ struct PC_STATIC_AVATAR
     void Release();
     // sub_4A3EB0 (list in ecx, value in eax, holder in esi; CGObjPC::vf212): takes the first
     // record of the list (asserted non-empty). Always TRUE.
-    BOOL Take(CDBRecordList* pList, DWORD dwValue);
+    BOOL Take(CDBRecordList* pList, DWORD_PTR dwValue);
     // sub_4A3F00 (holder in eax; sub_4F0F00): Param1 of the record.
     int GetParam() const;
     // sub_4A3F10 (value in ecx, holder in edx; CGItemExpendable::vf307 TypeID4 4, the RefObjID

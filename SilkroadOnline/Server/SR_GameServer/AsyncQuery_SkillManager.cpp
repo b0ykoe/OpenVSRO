@@ -16,14 +16,14 @@ void AQ_SkillManager::ReleaseId()
     m_dwOwnerID = 0;
 }
 
-BOOL AQ_SkillManager::Init(CGObjPC* pPC, int nOp, DWORD dwSkillID, DWORD dwValue)
+BOOL AQ_SkillManager::Init(CGObjPC* pPC, int nOp, DWORD dwSkillID, DWORD_PTR dwValue)
 {
     InitOwner();
     m_nType = AQ_TYPE_SKILL_MANAGER;
-    m_dwOwnerID = *(DWORD*)((BYTE*)pPC + 0x08);
+    m_dwOwnerID = pPC->m_dwGameID;
     m_dwSkillID = dwSkillID;
     m_nOp = nOp;
-    m_dwValue = dwValue;
+    m_dwValue = (DWORD)dwValue;
     if (StringCchPrintfA(m_szQuery, sizeof(m_szQuery), "exec _skill_manage %d, %d, %d, %d", nOp,
                          pPC->GetCharID(), dwSkillID, dwValue))
     {

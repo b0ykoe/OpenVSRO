@@ -38,6 +38,7 @@
 #include "ServerCommon/RefDataObj.h"
 #include "BSLib/DB/Database.h"
 #include "SR_GameServer/EventArg.h"
+#include "SR_GameServer/Region.h"
 
 // ---------------------------------------------------------------------------------------------
 // Defined elsewhere
@@ -85,7 +86,7 @@ inline int InquireItem(IGObj* pObj, DWORD dwItem, int nKind, int nSlot)
 // to the out parameter, the last argument 1 for the check pass.
 inline BOOL DelItem(IGObj* pObj, int nSlot, int nCount, DWORD* pdwResult, int nCheck)
 {
-    pObj->DelItem_EXT(0, nSlot, nCount, (DWORD)(DWORD_PTR)pdwResult, 0, nCheck);
+    pObj->DelItem_EXT(0, nSlot, nCount, (DWORD_PTR)pdwResult, 0, nCheck);
     return (WORD)*pdwResult == 1;
 }
 
@@ -237,14 +238,14 @@ int Quest::CGameServer::Rand()
 // TypeID_Is1_2_1 for kind 1, a summonable COS with an owner for kind 2 (the owner must be a
 // player: else an assert and 0); other kinds are not checked. The region of the place must be
 // loaded; a place without a cell is resolved first. The angle is in degrees.
-int Quest::CGameServer::SpawnMonster(const DWORD* pdwWorldInstance, BYTE byKind,
+INT_PTR Quest::CGameServer::SpawnMonster(const DWORD* pdwWorldInstance, BYTE byKind,
                                      DWORD dwRefObjID, DWORD dwTacticsID, GOBJ_PLACE place,
                                      DWORD dwAngle, float fRadius, IGObj* pOwner, BYTE byFlags)
 {
     const BYTE* pRefObj = (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(dwRefObjID);
     if (!pRefObj)
         return 0;
-    WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+    WORD wTypeID = ((const RefObjCommon*)pRefObj)->TypeID;
     if (byKind == 0)
     {
         if (!(wTypeID & 0x02) || (wTypeID & 0x1C) != 0x04 || (wTypeID & 0x60) != 0x40 ||
@@ -269,7 +270,7 @@ int Quest::CGameServer::SpawnMonster(const DWORD* pdwWorldInstance, BYTE byKind,
         return 0;
     const BYTE* pRegion = GameWorld_FindRegion(pWorld->GetWorldMap(),
                                                place.wRegionID);
-    if (!pRegion || !*(const DWORD*)(pRegion + 0x0C))
+    if (!pRegion || !((const CRegion*)pRegion)->m_dw0C)
         return 0;
     if (!place.dw00)
     {
@@ -291,8 +292,8 @@ int Quest::CGameServer::SpawnMonster(const DWORD* pdwWorldInstance, BYTE byKind,
     }
     // The BYTE argument goes out in a DWORD whose upper bytes are left from the TypeID (kinds
     // 0 .. 2) or from the stack.
-    return (int)(INT_PTR)GetSingleton_CGameWorldMgr()->SpawnMonster(
-        &place, *pdwWorldInstance, (int)(INT_PTR)pSpawnOwner, pRefObj, 0, (int)(INT_PTR)pTactics,
+    return (INT_PTR)GetSingleton_CGameWorldMgr()->SpawnMonster(
+        &place, *pdwWorldInstance, (INT_PTR)pSpawnOwner, pRefObj, 0, (INT_PTR)pTactics,
         fAngle, fRadius, (BYTE)(byFlags & 0x0F), 0, 0, 0.0f, 1);
 }
 
@@ -331,7 +332,7 @@ DWORD Quest::CGameServer::GetRefObjIDByCodeName(const char* pszCodeName)
     const BYTE* pRefObj = GetSingleton_CGameReferenceData()->FindObjByCodeName(strCodeName);
     if (!pRefObj)
         return 0;
-    return *(const DWORD*)(pRefObj + 8);
+    return (DWORD)((const RefObjCommon*)pRefObj)->ID;
 }
 
 DWORD Quest::CGameServer::GetTick()
@@ -350,7 +351,7 @@ DWORD Quest::CGameServer::GetQuestIDByCodeName(const char* pszCodeName)
     const BYTE* pQuest = GetSingleton_CQuestManager()->FindQuestByCodeName(pszCodeName);
     if (!pQuest)
         return 0;
-    return *(const DWORD*)(pQuest + 4);
+    return (DWORD)((const RefQuest*)pQuest)->ID;
 }
 
 // sub_5793B0 (map in eax, ID pushed) is the find of the map with the value, NULL without one.
@@ -371,7 +372,7 @@ int Quest::CGameServer::GetQuestLevelByCodeName(const char* pszCodeName)
     const BYTE* pQuest = GetSingleton_CQuestManager()->FindQuestByCodeName(pszCodeName);
     if (!pQuest)
         return 0;
-    return (int)(((DWORD)(DWORD_PTR)pQuest & ~0xFFu) | pQuest[0x24]);
+    return (int)(((DWORD_PTR)pQuest & ~0xFFu) | ((const RefQuest*)pQuest)->Level);
 }
 
 int Quest::CGameServer::FindText(const char* pszText, const char* pszPart)
@@ -388,7 +389,7 @@ int Quest::CGameServer::GetGameHour()
 int Quest::CGameServer::GetGameDay()
 {
     CGame* pGame = GetSingleton_CGame();
-    return (int)(((DWORD)(DWORD_PTR)pGame & 0xFFFF0000u) | pGame->m_Time.m_wDay);
+    return (int)(((DWORD_PTR)pGame & 0xFFFF0000u) | pGame->m_Time.m_wDay);
 }
 
 int Quest::CGameServer::DelItems(IGObj* pObj, const DWORD* pdwItem, int nItemCount,
@@ -410,7 +411,7 @@ int Quest::CGameServer::DelItems(IGObj* pObj, const DWORD* pdwItem, int nItemCou
     }
 }
 
-void Quest::CGameServer::RegisterQuest(DWORD dwQuestID, DWORD dwQuest)
+void Quest::CGameServer::RegisterQuest(DWORD dwQuestID, DWORD_PTR dwQuest)
 {
     GetSingleton_CQuestManager()->RegisterQuest(dwQuestID, dwQuest);
 }
@@ -533,9 +534,9 @@ CGObjChar* Quest::CGameServer::CreateNPCByCodeName(const std::string& strCodeNam
     const BYTE* pRef = GetSingleton_CGameReferenceData()->FindObjByCodeName(strCodeName);
     if (!pRef)
         return NULL;
-    DWORD dwRefObjID = *(const DWORD*)(pRef + 8);
+    DWORD dwRefObjID = (DWORD)((const RefObjCommon*)pRef)->ID;
     CDBRecord* pRecord = ((CDBTable*)pTable)->CreateRecord();
-    *(DWORD*)((BYTE*)pRecord + 0x20) = dwRefObjID;                  // the RefObjID column
+    static_cast<CInstanceStruct*>(pRecord)->m_nRefObjID = (int)dwRefObjID;
     if (!dwRefObjID)
         BSAssertFail();
     CGObjChar* pObj = CGObjFactory::CreateNPC(dwPlace, pRecord, NULL, NULL, 1);
@@ -548,14 +549,14 @@ CGObjChar* Quest::CGameServer::CreateNPCByCodeName(const std::string& strCodeNam
 }
 
 // Quest::CGameServer::SetField_0x3C (0x5800C0, manager in eax, handler in ecx) inlined.
-int Quest::CGameServer::SetQuestEventHandler(IQuestEventHandler* pHandler)
+INT_PTR Quest::CGameServer::SetQuestEventHandler(IQuestEventHandler* pHandler)
 {
     Quest::CQuestManager* pMgr = GetSingleton_CQuestManager();
     pMgr->m_pEventHandler = pHandler;
-    return (int)(INT_PTR)pMgr;
+    return (INT_PTR)pMgr;
 }
 
-void Quest::CGameServer::LogChar(IGObj* pObj, BYTE byOperation, DWORD dw10, DWORD dw14,
+void Quest::CGameServer::LogChar(IGObj* pObj, BYTE byOperation, DWORD dw10, DWORD_PTR dw14,
                                  const char* pszDesc)
 {
     // An object that left the game counts as not PC (the original calls through NULL).
@@ -644,7 +645,7 @@ DWORD Quest::CGameServer::GetRandomRow9C0(const std::string* pstrKey)
                            ->PickTrapMonster(*pstrKey);
     if (!pRow)
         return 0;
-    return *(const DWORD*)(pRow + 8);
+    return (DWORD)((const RefObjCommon*)pRow)->ID;
 }
 
 DWORD Quest::CGameServer::GetRandomRowByKind(int nKey, BYTE byKind)
@@ -653,7 +654,7 @@ DWORD Quest::CGameServer::GetRandomRowByKind(int nKey, BYTE byKind)
                            ->PickEventItem(nKey, byKind);
     if (!pRow)
         return 0;
-    return *(const DWORD*)(pRow + 8);
+    return (DWORD)((const RefObjCommon*)pRow)->ID;
 }
 
 std::string Quest::CGameServer::GetRandomRowNameByKind(int nKey, BYTE byKind)
@@ -662,7 +663,7 @@ std::string Quest::CGameServer::GetRandomRowNameByKind(int nKey, BYTE byKind)
                            ->PickEventItem(nKey, byKind);
     std::string str;
     if (pRow)
-        str.assign(*(const std::string*)(pRow + 0x10), 0, std::string::npos);
+        str.assign(((const RefObjCommon*)pRow)->CodeName128, 0, std::string::npos);
     return str;
 }
 

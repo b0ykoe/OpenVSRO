@@ -148,7 +148,7 @@ public:
     virtual void Update(float fElapsed);                    // 211
     // CGObjMobile::vf212 (0x48B4A0)
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);    // 212
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);    // 212
     // CGObjMobile::vf214 (0x48B490)
     virtual void Release();                                 // 214
     // CGObjMobile::vf215 (0x48B4D0): the speeds of the reference object, a random direction,

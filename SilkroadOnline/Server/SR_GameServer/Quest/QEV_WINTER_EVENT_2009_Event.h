@@ -25,14 +25,14 @@ public:
     // 25 (vf25 0x877C50): the exchange while the player has ten snowflakes and a pine.
     virtual int GiveEventItems(IGObj* pObj);                                // 25
     // 30 (vf30 0x877A10): the talk of the NPC.
-    virtual int OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 30
+    virtual INT_PTR OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 30
     // 36 (sub_877A00, folded; QEV_WINTER_EVENT_2009.cpp): slot 30.
-    virtual int OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 36
+    virtual INT_PTR OnEvent01(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 36
     // 37 (vf37 0x877950): a snowman killed: its drop handler (event 6) and the server event
     // notice.
-    virtual int OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 37
+    virtual INT_PTR OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 37
     // 38 (vf38 0x877870): a snowman's drop: a snowflake by m_afDropRatio[0].
-    virtual int OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 38
+    virtual INT_PTR OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 38
 
     DWORD   m_dwSnowmanRefObjID;    // +8E4 the ID of MOB_EV_WINTER_SNOWMAN
     DWORD   m_dwFlakesPerItem;      // +8E8 10: the snowflakes one exchange takes
