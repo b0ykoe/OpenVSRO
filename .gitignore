@@ -1,8 +1,8 @@
-# Ninja is downloaded by toolchain/fetch_ninja.ps1, never committed
+# downloaded by toolchain/fetch_ninja.ps1 and toolchain/fetch_msvc8.ps1 (TOOLSET=vc80), never
+# committed
 toolchain/ninja/
-toolchain/_dl/
-# the VC++ 2005 toolchain earlier checkouts downloaded (no longer used, safe to delete)
 toolchain/msvc8sp1/
+toolchain/_dl/
 # junction to the DirectX SDK and the machine specific variables, both from tools/setup.ps1
 toolchain/dxsdk
 toolchain/local.cmd

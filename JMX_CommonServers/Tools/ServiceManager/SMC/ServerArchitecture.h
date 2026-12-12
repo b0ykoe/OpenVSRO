@@ -1,8 +1,8 @@
 #pragma once
 
 #include <windows.h>
-#include <hash_map>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <string>

@@ -36,6 +36,10 @@
 .PARAMETER SkipToolchain
     Do not download Ninja, even when toolchain\ninja is missing.
 
+.PARAMETER Vc80
+    Also fetch the portable VC++ 2005 SP1 compiler of the original binaries
+    (toolchain\fetch_msvc8.ps1, about 300 MB) for build.cmd TOOLSET=vc80.
+
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools\setup.ps1
 
@@ -46,7 +50,8 @@
 param(
     [string] $DxSdk,
     [string[]] $Originals,
-    [switch] $SkipToolchain
+    [switch] $SkipToolchain,
+    [switch] $Vc80
 )
 
 $ErrorActionPreference = 'Stop'
@@ -97,6 +102,15 @@ if ($vs) {
     Write-Host '           run this script again (docs\INSTALL.md).'
     [void]$summary.Add('nothing can be built until Visual Studio 2026 with the C++ tools is installed')
 }
+
+$cl80 = Join-Path $toolchain 'msvc8sp1\VC\bin\cl.exe'
+if ($Vc80 -and -not (Test-Path $cl80)) {
+    Write-Head 'Visual C++ 2005 SP1 toolchain (build.cmd TOOLSET=vc80)'
+    Write-Host '    downloading (~300 MB, pinned by SHA-256) ...'
+    & (Join-Path $toolchain 'fetch_msvc8.ps1')
+    if (-not (Test-Path $cl80)) { throw 'the toolchain download did not produce VC\bin\cl.exe' }
+}
+if (Test-Path $cl80) { Write-Good 'toolchain\msvc8sp1 is present (build.cmd TOOLSET=vc80)' }
 
 Write-Head 'Ninja build tool (build.cmd)'
 $ninja = Join-Path $toolchain 'ninja\ninja.exe'

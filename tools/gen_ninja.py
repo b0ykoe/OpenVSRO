@@ -15,6 +15,8 @@ targets.py describes the build (see its header); this script only turns it into 
 - the command line belongs to every edge, so a changed flag or define rebuilds what it changes;
 - a lib / link with a long command line gets a response file; the manifest step (mt) runs in
   the link edge, after the link;
+- with the Visual Studio 2026 toolset the checked C++ library headers (tools\gen_stl.py) are
+  written first, from the compiler toolchain\env.cmd has put on PATH;
 - every alias of targets.py becomes a phony edge, "all" the default; the build file writes
   itself again (with the same options) when targets.py or this script changes.
 Ninja creates the folder of every output, so no folder appears in targets.py.
@@ -31,9 +33,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGETS = 'targets.py'
 NINJA = os.path.join('toolchain', 'ninja', 'ninja.exe')
 RSP_OVER = 7000   # command lines longer than this get a response file (cmd.exe takes 8191)
-# The compiler the build files are written for; part of the key of a build file, so a build file
-# written for another toolchain is written again instead of being used.
-TOOLCHAIN = 'msvc-v145'
 
 
 def fail(msg):
@@ -78,6 +77,8 @@ class Builder:
 
     def __init__(self):
         self.out = None
+        self.toolchain = None   # what toolchain\env.cmd must have set up, "v145-x86"
+        self.stl = None         # folder of the checked C++ library headers, None for vc80
         self.edges = {}      # output (lower case) -> edge dict
         self.order = []      # outputs in the order they were added
         self.aliases = {}    # name -> [targets]
@@ -160,8 +161,8 @@ def describe(macros):
     opts, changed = resolve_options(mod, macros)
     b = Builder()
     mod.describe(b, opts)
-    if not b.out:
-        fail('targets.py sets no b.out')
+    if not b.out or not b.toolchain:
+        fail('targets.py sets no b.out / b.toolchain')
     for name, targets in b.aliases.items():
         for t in targets:
             if t not in b.aliases and t.lower() not in b.edges:
@@ -177,13 +178,53 @@ def ninja_value(s):
     return s.replace('$', '$$')
 
 
+def toolchain():
+    """The compiler toolchain\\env.cmd has set up: part of the key of a build file, so that an
+    update of Visual Studio writes the build file again and drops what the other compiler made
+    (drop_old_objects)."""
+    return '%s %s' % (os.environ.get('OPENVSRO_ENV', ''),
+                      os.path.basename(os.environ.get('VCToolsInstallDir', '').rstrip('\\')))
+
+
 def config_key(changed):
     # "(toolchain)" cannot be the name of an option of targets.py (those are upper case words).
-    return json.loads(json.dumps(dict(changed, **{'(toolchain)': TOOLCHAIN}), sort_keys=True))
+    return json.loads(json.dumps(dict(changed, **{'(toolchain)': toolchain()}), sort_keys=True))
+
+
+def check_toolchain(b):
+    env = os.environ.get('OPENVSRO_ENV', '')
+    if env.lower() != b.toolchain.lower():
+        fail('this configuration needs toolchain\\env.cmd %s (build.cmd calls it); the shell has '
+             '"%s"' % (b.toolchain.replace('-', ' '), env))
+
+
+def drop_old_objects(b, manifest):
+    """Objects (/GL) and .pdb files of another compiler do not link (C1047, LNK1207); Ninja does
+    not see the compiler, so they are deleted when the folder was built with another one."""
+    old = stored_key(os.path.join(ROOT, manifest))
+    if old is None or old.get('(toolchain)') == toolchain():
+        return
+    print('gen_ninja: %s was built with another compiler: building it again' % b.out)
+    for sub in ('obj', 'lib'):
+        shutil.rmtree(os.path.join(ROOT, b.out, sub), ignore_errors=True)
+    for folder, _, names in os.walk(os.path.join(ROOT, b.out, 'bin')):
+        for name in names:
+            if name.lower().endswith(('.pdb', '.ilk')):
+                os.remove(os.path.join(folder, name))
+
+
+def write_stl(b):
+    """The checked C++ library headers of the v145 toolset (tools\\gen_stl.py)."""
+    if b.stl:
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import gen_stl
+        gen_stl.write(os.environ['VCToolsInstallDir'], os.path.join(ROOT, b.stl))
 
 
 def generate(macros):
     b, changed = describe(macros)
+    check_toolchain(b)
+    write_stl(b)
     manifest = os.path.join(b.out, 'build.ninja')
     regen = ' '.join(subprocess.list2cmdline(['%s=%s' % (n, v)]) for n, v in macros)
     nj = ['# Written by tools\\gen_ninja.py from targets.py. Do not edit.',
@@ -199,7 +240,7 @@ def generate(macros):
           'rule regen', '  command = python -I tools\\gen_ninja.py %s' % ninja_value(regen),
           '  generator = 1', '  description = REGEN $out',
           '',
-          'build %s: regen %s tools\\gen_ninja.py' % (ninja_path(manifest), TARGETS),
+          'build %s: regen %s tools\\gen_ninja.py tools\\gen_stl.py' % (ninja_path(manifest), TARGETS),
           '']
     for out in b.order:
         e = b.edges[out.lower()]
@@ -220,6 +261,7 @@ def generate(macros):
     if 'all' in b.aliases:
         nj.append('default all')
 
+    drop_old_objects(b, manifest)
     os.makedirs(os.path.join(ROOT, b.out), exist_ok=True)
     tmp = os.path.join(ROOT, manifest + '.tmp')
     with open(tmp, 'w', encoding='latin-1', newline='\n') as f:
@@ -276,9 +318,12 @@ def build(args):
               'or only\n'
               '    powershell -ExecutionPolicy Bypass -File toolchain\\fetch_ninja.ps1')
         return 1
+    check_toolchain(b)
     manifest = os.path.join(b.out, 'build.ninja')
     if stored_key(os.path.join(ROOT, manifest)) != config_key(changed):
         generate(macros)
+    else:
+        write_stl(b)
     return subprocess.call([os.path.join(ROOT, NINJA), '-f', manifest] + (targets or ['all']),
                            cwd=ROOT)
 

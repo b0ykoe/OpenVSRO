@@ -3,7 +3,7 @@
      its own: the exes that use it compile it, so the project is not part of the
      solution build.
      Written by tools\gen_ide_projects.py; run it again after adding or removing files. -->
-<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Release|Win32">
       <Configuration>Release</Configuration>
@@ -15,14 +15,16 @@
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
     <ProjectGuid>{820E0610-5B44-51DE-9235-71CD117C1979}</ProjectGuid>
     <ProjectName>SMPluginsCommon</ProjectName>
     <Keyword>MakeFileProj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="PropertySheets">
@@ -32,13 +34,13 @@
     <OutDir>$(RepoRoot)build\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);BSNET_MSG_EXCEPTIONS;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);BSNET_MSG_EXCEPTIONS;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="..\JMX_CommonServers\Tools\ServiceManager\Plugins\Common\ComboUtil.cpp" />

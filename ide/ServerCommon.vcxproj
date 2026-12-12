@@ -33,14 +33,14 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(RepoRoot)build\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SERVER_MODULE_NAME=&quot;SR_ShardManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;SR_ShardManager&quot;;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SERVER_MODULE_NAME=&quot;SR_ShardManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;SR_ShardManager&quot;;SR_SHARDMANAGER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl;$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SERVER_MODULE_NAME=&quot;SR_ShardManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;SR_ShardManager&quot;;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SERVER_MODULE_NAME=&quot;SR_ShardManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;SR_ShardManager&quot;;SR_SHARDMANAGER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl;$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="..\SilkroadOnline\Server\ServerCommon\CgiCallForMuiltiFarmMgr.cpp" />

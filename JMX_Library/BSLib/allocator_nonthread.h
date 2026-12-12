@@ -75,7 +75,7 @@ public:
         }
         else if (((size_t)-1) / n < sizeof(T))
         {
-            throw std::bad_alloc();
+            throw BS_BAD_ALLOC();
         }
         return static_cast<pointer>(CPoolAlloc<false>::Allocate(n * sizeof(T)));
     }

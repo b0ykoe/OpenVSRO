@@ -63,7 +63,7 @@ public:
         }
         else if (((size_t)-1) / n < sizeof(T))
         {
-            throw std::bad_alloc();
+            throw BS_BAD_ALLOC();
         }
         return static_cast<pointer>(CPoolAlloc<true>::Allocate(n * sizeof(T)));
     }
@@ -113,6 +113,6 @@ inline bool operator!=(const CPoolAllocator<T>&, const CPoolAllocator<U>&) throw
 // /DBS_CONTAINER_ALLOCATOR_HEADER=<BSLib/PoolAllocator.h> so that all of them see the same
 // container types.
 #ifndef BS_CONTAINER_ALLOCATOR_HEADER
-#error The launcher is built with BS_CONTAINER_ALLOCATOR_HEADER (see BSLib/BSAlloc.h); the client is not.
+#error The launcher is built with BS_CONTAINER_ALLOCATOR_HEADER (see BSLib/BSAlloc.h); the client is not (its std::allocator is pooled, BSLib/allocator.h).
 #endif
 #define BS_CONTAINER_ALLOCATOR CPoolAllocator

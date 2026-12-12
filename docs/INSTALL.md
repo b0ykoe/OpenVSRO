@@ -28,11 +28,12 @@ data is ever copied in.
 | **Your own original binaries** | they carry the resources and the server keys that are not in this repository | your own legitimately obtained copy of the game |
 
 The original binaries were built with Visual C++ 2005 SP1; this repository builds them with the
-current compiler instead, in the originals' checked-iterator mode (`_ITERATOR_DEBUG_LEVEL=1`).
-The `// VC++ 2005 layout:` comments in the sources record the few class sizes and member offsets
-of the originals that the current C++ library no longer gives (its checked iterators and its
-`stdext` hash containers differ in size); the other layout asserts are checked at compile time as
-before.
+current compiler by default, in the originals' checked-iterator mode (`_ITERATOR_DEBUG_LEVEL=1`).
+The old compiler stays available as the reference: `tools\setup.ps1 -Vc80` (or
+`toolchain\fetch_msvc8.ps1`) downloads the portable VC++ 2005 SP1 into `toolchain\msvc8sp1`, and
+`build.cmd TOOLSET=vc80 <target>` builds with it, below `build\vc80`. It needs no Visual Studio
+installation. Both outputs can sit next to each other; [MODERNIZE.md](MODERNIZE.md) has the
+differences.
 
 ### Visual Studio 2026
 

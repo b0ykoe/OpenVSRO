@@ -1,0 +1,34 @@
+// <xmemory> of the game client build (SRO_CLIENT; the client objects are compiled with
+// /IJMX_Library\BSLib\ClientStl, which is searched before the library's include folder).
+// The library header is included with its allocator renamed, then the client's pooled, locked
+// std::allocator (BSLib/allocator.h) takes its place, so every std container and string of the
+// client build that uses the default allocator allocates from that pool, as in sro_client.
+#pragma once
+#ifndef BSLIB_CLIENTSTL_XMEMORY
+#define BSLIB_CLIENTSTL_XMEMORY
+
+#ifndef SRO_CLIENT
+#error BSLib/ClientStl is on the include path of the client build only.
+#endif
+
+// The headers the library's <xmemory> includes, first, so that only its own text is renamed
+// (<iosfwd>, through <xutility>, forward-declares std::allocator under its real name).
+#include <cstdlib>
+#include <exception>
+#include <new>
+#include <xutility>
+
+#define allocator _Library_allocator
+// "../include/xmemory" from the library's include folder; no folder on the /I list of the
+// build has an include\xmemory next to it.
+#include <../include/xmemory>
+#undef allocator
+
+#ifndef _XMEMORY_
+#error The library's <xmemory> was not found.
+#endif
+
+#include "BSLib/allocator.h"
+#include "BSLib/allocator_nonthread.h"
+
+#endif // BSLIB_CLIENTSTL_XMEMORY

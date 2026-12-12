@@ -38,7 +38,7 @@
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\bin\GlobalManager.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;SERVER_MODULE_NAME=&quot;GlobalManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;GlobalManager&quot;;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\bin\GlobalManager.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
@@ -51,7 +51,7 @@
     <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\fast\bin\GlobalManager.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;SERVER_MODULE_NAME=&quot;GlobalManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;GlobalManager&quot;;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\fast\bin\GlobalManager.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\fast\bin</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>

@@ -10,9 +10,9 @@
 #include "Common/Framework/PeerTable.h"
 #include "client/SShardInfo.h"
 
-// The client network object's strings and containers are plain std::string / std::list /
-// std::vector / std::map (the original's std::allocator allocated from the locked pool; this
-// build uses the standard std::allocator, targets.py).
+// The client network object's strings and containers allocate from the client's locked pool,
+// which is the client build's std::allocator (BSLib/ClientStl): plain std::string / std::list /
+// std::vector / std::map.
 typedef std::string ClientNetString;
 
 // A farm of the shard list of 0xA101 (0x20 bytes).

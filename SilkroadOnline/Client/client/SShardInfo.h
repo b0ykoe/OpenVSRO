@@ -2,7 +2,7 @@
 
 #include <windows.h>
 #include <stddef.h>   // offsetof
-#include <string>     // std::string
+#include <string>     // std::string (the client's pooled std::allocator, BSLib/allocator.h)
 
 // SShardInfo: one shard (game server) of the gateway's shard list (packet 0xA101, kept by the unported
 // client network object; g_pClientNet slot 15 returns the list). No RTTI, no name in the binary: struct

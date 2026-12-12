@@ -438,6 +438,7 @@ def props():
     out.append('    <!-- CFLAGS of targets.py, without the code generation switches. -->')
     out.append('    <OpenVsroDefines>%s</OpenVsroDefines>' % DEFINES)
     out.append('    <OpenVsroIncludes>%s</OpenVsroIncludes>' % ';'.join(INCLUDES))
+    out.append('    <NMakeForcedIncludes>$(RepoRoot)JMX_Library\\BSLib\\Toolset.h</NMakeForcedIncludes>')
     out.append('  </PropertyGroup>')
     out.append('</Project>')
     write(os.path.join(ROOT, 'ide', 'OpenVSRO.props'), '\n'.join(out) + '\n')

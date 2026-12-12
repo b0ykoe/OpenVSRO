@@ -9,5 +9,6 @@
     <!-- CFLAGS of targets.py, without the code generation switches. -->
     <OpenVsroDefines>WIN32;NDEBUG;_WINDOWS;_WIN32_WINNT=0x0500;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_ITERATOR_DEBUG_LEVEL=1</OpenVsroDefines>
     <OpenVsroIncludes>$(RepoRoot);$(RepoRoot)JMX_Library;$(RepoRoot)JMX_ServerFramework;$(RepoRoot)JMX_CommonServers</OpenVsroIncludes>
+    <NMakeForcedIncludes>$(RepoRoot)JMX_Library\BSLib\Toolset.h</NMakeForcedIncludes>
   </PropertyGroup>
 </Project>

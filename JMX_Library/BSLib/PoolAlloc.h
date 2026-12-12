@@ -15,9 +15,8 @@
 // chunks; bThreads selects the spin lock. The launcher links only the locked instance. The game
 // client (sro_client) links both: CPoolAlloc<false> behind std::allocator_nonthread (Allocate
 // 0x401ED0, Refill 0x4021B0, ChunkAlloc 0x402220, Deallocate 0x402AE0; data 0x115E904..) and
-// CPoolAlloc<true> behind its std::allocator (Allocate 0x406700, Refill 0x40C190, ChunkAlloc
-// 0x40CAB0, Deallocate 0x40F7B0; data 0x115E95C..0x115E9B4; this build's client uses the
-// standard std::allocator instead, targets.py). The code of
+// CPoolAlloc<true> behind its std::allocator (BSLib/allocator.h: Allocate 0x406700, Refill
+// 0x40C190, ChunkAlloc 0x40CAB0, Deallocate 0x40F7B0; data 0x115E95C..0x115E9B4). The code of
 // the two is the same apart from the lock. The class name is ours (no RTTI). Like SGI's template the
 // members are defined here: sro_client has the locked instance among the RTNavMeshTerrain.cpp code
 // (0x402B70..0x40D110), the unlocked one in the first object of the link.

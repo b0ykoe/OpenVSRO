@@ -37,8 +37,8 @@
     <NMakeReBuildCommandLine>$(OpenVsroBuild) clean shard</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\bin\SR_ShardManager.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SERVER_MODULE_NAME=&quot;SR_ShardManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;SR_ShardManager&quot;;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SERVER_MODULE_NAME=&quot;SR_ShardManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;SR_ShardManager&quot;;SR_SHARDMANAGER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl;$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\bin\SR_ShardManager.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
@@ -50,8 +50,8 @@
     <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean shard</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\fast\bin\SR_ShardManager.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SERVER_MODULE_NAME=&quot;SR_ShardManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;SR_ShardManager&quot;;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SERVER_MODULE_NAME=&quot;SR_ShardManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;SR_ShardManager&quot;;SR_SHARDMANAGER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl;$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\fast\bin\SR_ShardManager.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\fast\bin</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <map>
 #include <set>
 #include <string>
