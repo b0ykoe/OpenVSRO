@@ -72,7 +72,7 @@ Wine may run these exes as they are. That was not tried.
 | ServerFramework `ServerConfig` | `CreateFileA`, module path | `open`, `/proc/self/exe` |
 | ServerFramework `SimpleFTP` | WinINet FTP (crests) | libcurl |
 | **GatewayServer** `CertifyDB` | WinINet and `UrlEscapeA` (web login) | libcurl |
-| GatewayServer `IBUVProcess` | `ImageTrans.dll` (image code at the login), closed 32-bit DLL | its own drawing code, or the server without image code, as now when the DLL is missing |
+| GatewayServer `IBUVProcess` | `ImageTrans.dll` (image code at the login), closed 32-bit DLL | its own drawing code, or the server without image code (`IBUVEnabled "0"`) |
 | **AgentServer** `XTrap` | `XTrap4Server.dll`, closed 32-bit DLL | none; the server runs without it |
 | **GlobalManager** `Billing\BaseBillingMgr` | billing DLLs, closed | the built-in dummy billing |
 | GlobalManager `GlobalManagerMainProcess` | `GetPrivateProfileStringA` (ini file) | a small ini reader |
@@ -100,4 +100,4 @@ Wine may run these exes as they are. That was not tried.
    last SR_GameServer.
 
 Linux and Windows servers can work in one farm meanwhile: the packets between them do not change
-between builds, which `tests\PacketSizes.cpp` checks.
+between builds, which `tools\check_packets.py` checks.

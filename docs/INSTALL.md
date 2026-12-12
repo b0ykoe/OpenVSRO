@@ -427,6 +427,29 @@ it stops. The VC++ 2005 build does the same.
 `build.cmd NO_UI=1 servers gameserver gfxfilemanager` builds servers without any window code, below
 `build\noui`. They always run in console mode.
 
+### 64-bit servers
+
+`build.cmd ARCH=x64 servers gameserver gfxfilemanager` builds the servers and GFXFileManager.dll
+as 64-bit programs, below `build\x64`. The packets are the same, so 32-bit and 64-bit servers work
+in one farm, with the same databases, data folders and client. The client and the launcher stay
+32-bit.
+
+- Put the 64-bit `GFXFileManager.dll` next to 64-bit servers. A DLL of the other kind is refused
+  with a line in the log.
+- The closed DLLs exist as 32-bit ones only: AgentServer runs without XTrap, GlobalManager without
+  a billing DLL, and GatewayServer has no image code. The gateway then needs `IBUVEnabled "0"`
+  (below), otherwise it does not start.
+- The 64-bit servers use more memory (SR_GameServer about 3.5 GB instead of 2.2 GB after some
+  hours of testing with all regions loaded), but have no 2 to 4 GB limit.
+
+[MODERNIZE.md](MODERNIZE.md) lists what was tested.
+
+### Login without the image code
+
+Not in the originals. `IBUVEnabled "0"` in the `GatewayServer` block of `Server.cfg` switches the
+image code at the login off: `ImageTrans.dll` is not loaded and the client is let in without the
+question. The default is the original behaviour.
+
 ### Crash reports
 
 Not in the originals. **Crash reporting is on by default** in the release builds: every program
