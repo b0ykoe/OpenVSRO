@@ -2031,7 +2031,6 @@
     <ClInclude Include="..\SilkroadOnline\Client\client\SEnvironmentEffect.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\SEnvironmentSound.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\SEnvironmentSoundSet.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\client\SEquipCooldownWndView.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\SEventGatherItem.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\SEventGuideCondition.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\SEventZoneRecord.h" />
@@ -2146,7 +2145,6 @@
     <ClInclude Include="..\SilkroadOnline\Client\client\SNetObjectList.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\SNetSnmpExtension.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\SNIFComboItem.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\client\SNIFCommunityWndView.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\SNIFListItem.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\SNIFSilkCaptionHostView.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\SNInterfaceFileRecord.h" />
