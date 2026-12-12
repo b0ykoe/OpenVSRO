@@ -5,6 +5,7 @@
 
 #include <string>
 #include <stdlib.h>                               // _mbstrlen
+#include "BSLib/WireCheck.h"                      // (the files are read by both builds, too)
 #ifdef SRO_CLIENT
 #include "BSLib/PoolStl.h"                      // LString (the client's pooled string)
 #endif
@@ -79,6 +80,7 @@ public:
     template <class T>
     CJArchiveFm& ReadValue(T& value)
     {
+        BS_WIRE_TYPE(T);
         if (m_pCur + sizeof(T) > m_pEnd)
             Refill((UINT)(m_pCur - m_pEnd + sizeof(T)));
         value = *reinterpret_cast<const T*>(m_pCur);
@@ -91,6 +93,7 @@ public:
     template <class T>
     void WriteValue(const T& value)
     {
+        BS_WIRE_TYPE(T);
         if (m_pCur + sizeof(T) > m_pEnd)
             Flush();
         *reinterpret_cast<T*>(m_pCur) = value;
