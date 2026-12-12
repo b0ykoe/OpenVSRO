@@ -1,5 +1,7 @@
 #include "KeepAlive.h"
 
+#include <vector>
+
 #include "BSNet/NetEngine.h"
 #include "BSNet/SockSystem.h"
 
@@ -11,26 +13,54 @@ void CNetEngine::AddKeepAliveEntry(const KEEPALIVE_ENTRY* pEntry)
 }
 
 // KeepAlive_TryConnect (0x481a30).
+// Not as in the original, which held m_csKeepAlive for the whole walk (NET-012): the blocking
+// connect stalled every close of a connected session, and ConnectSockAddr locks the session table
+// while CSessionTable::Close locks the two in the other order, so a link that closed at the wrong
+// moment stopped the engine for good.
 void CNetEngine::TryKeepAliveConnect()
 {
-    // BUG(NET-012): the blocking connects run with the keep-alive lock held, which also
-    // guards CleanupDisconnectedSessions and the close of every connected session.
-    CSingleLockBS lock(&m_csKeepAlive, TRUE);
-    for (KeepAliveList::iterator it = m_listKeepAlive.begin(); it != m_listKeepAlive.end(); ++it)
+    typedef std::vector<KEEPALIVE_ENTRY> KeepAliveVector;
+    KeepAliveVector vecConnect;
     {
-        KEEPALIVE_ENTRY& e = *it;
-        if (e.dwSessionID)
-            continue;
+        CSingleLockBS lock(&m_csKeepAlive, TRUE);
+        for (KeepAliveList::iterator it = m_listKeepAlive.begin(); it != m_listKeepAlive.end();
+             ++it)
+        {
+            if (!it->dwSessionID)
+                vecConnect.push_back(*it);
+        }
+    }
 
+    for (KeepAliveVector::iterator itTry = vecConnect.begin(); itTry != vecConnect.end(); ++itTry)
+    {
+        const KEEPALIVE_ENTRY& e = *itTry;
         DWORD dwSessionID = ConnectSockAddr((const sockaddr*)&e.To,
                                             e.Bind.sin_addr.s_addr ? (const sockaddr*)&e.Bind
                                                                    : NULL,
                                             e.dwTaskID, 0);
+        StoreKeepAliveResult(&e, dwSessionID);
+
+        // A session that closed before its number was stored did not clear the entry.
+        if (dwSessionID && !m_SessionTable.FindSession(dwSessionID))
+            ClearKeepAliveSession(dwSessionID);
+    }
+}
+
+// The result of one connect goes to the first open entry of the same target.
+void CNetEngine::StoreKeepAliveResult(const KEEPALIVE_ENTRY* pTried, DWORD dwSessionID)
+{
+    CSingleLockBS lock(&m_csKeepAlive, TRUE);
+    for (KeepAliveList::iterator it = m_listKeepAlive.begin(); it != m_listKeepAlive.end(); ++it)
+    {
+        KEEPALIVE_ENTRY& e = *it;
+        if (e.dwSessionID || !e.IsSameTarget(*pTried))
+            continue;
+
         if (dwSessionID)
         {
             e.dwSessionID = dwSessionID;
             e.nFailCount = 0;
-            continue;
+            return;
         }
 
         if (++e.nFailCount < 0)
@@ -45,6 +75,7 @@ void CNetEngine::TryKeepAliveConnect()
                          pTo[0], pTo[1], pTo[2], pTo[3], htons(e.To.sin_port),
                          pBind[0], pBind[1], pBind[2], pBind[3]);
         }
+        return;
     }
 }
 

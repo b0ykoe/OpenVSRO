@@ -676,7 +676,8 @@ void CNetEngine::SetDebugAsserted(BYTE bAsserted)
 
 void CNetEngine::CleanupDisconnectedSessions()
 {
-    CSingleLockBS lock(&m_csKeepAlive, TRUE);
+    // The original also held m_csKeepAlive here, in the other order than CSessionTable::Close
+    // (NET-012). Only accepted sessions are closed, which have no keep-alive entry.
     m_SessionTable.ReapClosedSessions();
 }
 

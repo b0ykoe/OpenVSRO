@@ -26,6 +26,12 @@ struct KEEPALIVE_ENTRY
         nFailCount = 0;
     }
 
+    bool IsSameTarget(const KEEPALIVE_ENTRY& o) const
+    {
+        return To.sin_addr.s_addr == o.To.sin_addr.s_addr && To.sin_port == o.To.sin_port
+            && Bind.sin_addr.s_addr == o.Bind.sin_addr.s_addr && dwTaskID == o.dwTaskID;
+    }
+
     sockaddr_in To;             // +0
     sockaddr_in Bind;           // +10  used when sin_addr is set
     DWORD       dwTaskID;       // +20

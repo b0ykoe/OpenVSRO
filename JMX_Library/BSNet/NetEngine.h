@@ -146,9 +146,10 @@ public:
 
     // keep-alive list (KeepAlive.cpp), all under m_csKeepAlive
     void AddKeepAliveEntry(const KEEPALIVE_ENTRY* pEntry);
-    // Connects every entry without a session (with the lock held); logs an entry once it
-    // failed more than 15 times in a row.
+    // Connects every entry without a session; logs an entry once it failed more than 15 times in
+    // a row.
     void TryKeepAliveConnect();
+    void StoreKeepAliveResult(const KEEPALIVE_ENTRY* pTried, DWORD dwSessionID);
     // A connected session closed: its entry gets reconnected by the next TryKeepAliveConnect.
     void ClearKeepAliveSession(DWORD dwSessionID);
 
