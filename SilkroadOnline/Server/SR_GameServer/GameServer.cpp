@@ -3,20 +3,24 @@
 #include <signal.h>
 #include <stdlib.h>
 #include <time.h>
+#ifndef OPENVSRO_NO_UI
 #include <shellapi.h>
+#endif
 #include <tlhelp32.h>
 
 #include "BSNet/IBSNet.h"
 #include "ServerFramework/LogQueue.h"
 #include "ServerFramework/ServerBody.h"
 #include "ServerFramework/ServerDataExtern.h"
-#include "ServerFramework/ServerFrameWindow.h"
 #include "ServerFramework/ServerProcess.h"
 #include "ServerCommon/ShardDB.h"
 #include "SR_GameServer/GameServerExtern.h"
 #include "SR_GameServer/MainProcess.h"
 #include "SR_GameServer/QuestManager.h"
+#ifndef OPENVSRO_NO_UI
+#include "ServerFramework/ServerFrameWindow.h"
 #include "SR_GameServer/DisplayWindow.h"
+#endif
 
 using namespace ServerFramework;
 
@@ -125,8 +129,20 @@ DWORD WINAPI CGameServer::EndlessLoopCheckerThread(LPVOID)
                 {
                     LogFile_AppendTimestampedLine(s_pszLoopLog,
                         "[Shutdown] endless loop or serious lag detected");
+#ifndef OPENVSRO_NO_UI
                     ShellExecuteA(NULL, "open", "userdump\\userdump.exe", "SR_GameServer.exe",
                                   NULL, SW_SHOW);
+#else
+                    char szUserDump[] = "userdump\\userdump.exe SR_GameServer.exe";
+                    STARTUPINFOA si = { sizeof(si) };
+                    PROCESS_INFORMATION pi;
+                    if (CreateProcessA(NULL, szUserDump, NULL, NULL, FALSE, 0, NULL, NULL, &si,
+                                       &pi))
+                    {
+                        CloseHandle(pi.hThread);
+                        CloseHandle(pi.hProcess);
+                    }
+#endif
                     do
                     {
                         Sleep(1000);
@@ -184,11 +200,14 @@ void __cdecl CGameServer::OnAbort(int)
 // ---------------------------------------------------------------------------------------------
 // CGameServer
 
+// Window mode only.
 bool CGameServer::OnWindowCreated()
 {
+#ifndef OPENVSRO_NO_UI
     CServerChildWindowBase* pView = DisplayWindow_New();
     static_cast<CDisplayWindow*>(pView)->Create(g_pServerFrameWindow->m_hInstance, g_pServerFrameWindow->GetHWnd());
     g_pServerFrameWindow->AddChildView(pView);
+#endif
     return true;
 }
 

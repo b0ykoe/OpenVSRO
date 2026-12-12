@@ -221,8 +221,10 @@ bool ServerBody_SetStateAndBroadcast2005(int nState, WORD wBodyID, DWORD dwExclu
     pBody->nState = nState;
     if (g_pServerBodyStateObserver)
         g_pServerBodyStateObserver->OnTrigger((DWORD)pBody, (DWORD)nOldState);
+#ifndef OPENVSRO_NO_UI
     if (g_hServerArchView)
         PostMessageA(g_hServerArchView, WM_SERVER_BODY_CHANGED, 0, (LPARAM)pBody);
+#endif
 
     if (bChanged || g_pSelfBody->wID == wBodyID)
     {
@@ -251,8 +253,10 @@ bool ServerBody_UpdateStatusAndNotify(DWORD dwCordID, DWORD dwStatus, DWORD dwEx
 
     BOOL bChanged = pCord->dwStatus != dwStatus;
     pCord->dwStatus = dwStatus;
+#ifndef OPENVSRO_NO_UI
     if (g_hServerArchView)
         PostMessageA(g_hServerArchView, WM_SERVER_CORD_CHANGED, 0, (LPARAM)pCord);
+#endif
 
     if (bChanged)
     {

@@ -5,6 +5,7 @@
 #include "IBUVProcess.h"
 #include "GatewayServer.h"
 #include "ShardConditionManager.h"
+#include "BSLib/Util/StringUtil.h"
 #include "ServerFramework/CertArch.h"
 #include "ServerFramework/ModuleVersion.h"
 #include "ServerFramework/ServerApp.h"
@@ -40,7 +41,7 @@ void String_ReplaceQuotesWithSpace(std::string* pstr)
     {
         if (*p == '\'' || *p == '"')
             *p = ' ';
-        p = CharNextA(p);
+        p = BSCharNext(p);
     } while (*p);
 }
 

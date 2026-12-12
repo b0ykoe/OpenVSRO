@@ -48,6 +48,22 @@ enum
     SERVER_STATE_STOPPED        = 8,
 };
 
+// Diagnostic dump flags (ServerDump_Write).
+enum
+{
+    SERVER_DUMP_ENGINE_VERSION  = 0x1,
+    SERVER_DUMP_MSG_USAGE       = 0x2,
+    SERVER_DUMP_CUSTOM          = 0x4,
+};
+
+// The dumps the module asks for (GlobalManager, SR_GameServer), written by the Dump menu item of
+// the server window together with the window's own flags (m_dwDumpFlags, where the originals keep
+// them).
+extern DWORD g_dwServerDumpFlags;
+// The dumps of the flags into the log: the Dump menu item of the window (IDM_FRAME_DUMP), the
+// "dump" command of the console.
+void ServerDump_Write(DWORD dwFlags);
+
 // Receiver of the log lines: the server window, the console or the event log.
 typedef int (__cdecl* PFN_SERVER_LOG)(DWORD dwFlags, const char* pszText);
 
@@ -136,15 +152,15 @@ public:
     // RunWindowMode (0x453630): see CServerApp. 1 after the window closed, -1 when a
     // step failed (Shutdown was called).
     static int RunWindowMode();
-    // RunConsoleMode (0x4539c0, not referenced): the same with a console instead of the
-    // window; ends when the completion port gets an empty packet (Ctrl+C).
+    // RunConsoleMode (0x4539c0, not referenced in the originals): the same start without the
+    // window; ends when the completion port gets an empty packet (PostQuit: Ctrl+C, the command
+    // "quit", a stop request). ServerConsole.h describes the mode.
     static int RunConsoleMode();
-    // HandlerRoutine (0x4539a0): Ctrl+C / close of the console ends the console mode.
-    static BOOL WINAPI ConsoleCtrlHandler(DWORD dwCtrlType);
     // Startup (0x41d280): process start of a server module (WinMain). Fills
-    // g_ServerGlobals, checks for a second instance, loads ServerFrameworkRes.dll and Server.cfg,
-    // finds the public address, installs the crash dump filter and runs the window mode. Errors go
-    // to a message box and <module dir>\StartupError_<module>.txt. Returns 0, or -1 on errors.
+    // g_ServerGlobals, reads Server.cfg, chooses window or console mode, checks for a second
+    // instance, loads ServerFrameworkRes.dll (window mode only), finds the public address,
+    // installs the crash dump filter and runs the mode. Errors go to a message box (console mode:
+    // the log) and <module dir>\StartupError_<module>.txt. Returns 0, or -1 on errors.
     static int Startup(HINSTANCE hInstance, const char* pszCmdLine);
     // PostQuit (0x41d8b0): ends the message loop (completion port packet in IOCP mode,
     // WM_CLOSE to the server window otherwise).

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+#include <stdio.h>
 
 class CMsg;
 
@@ -12,8 +13,15 @@ class CMsg;
 // LogQueue_PostToIOCP (0x41d8e0): releases the message when the post fails.
 void LogQueue_PostToIOCP(CMsg* pMsg);
 
-// Console_WriteLogLine (0x4538d0): "[level] text" in the level's colour. 0.
+// Console_WriteLogLine (0x4538d0): "[level] text" in the level's colour. 0. Not as in the
+// original (ServerConsole.cpp): the time in front, also to a redirected output, from any thread,
+// and the line is kept for the "log save" command.
 int __cdecl Console_WriteLogLine(DWORD dwFlags, const char* pszText);
+
+// Opens "<module dir>\ReportLog_[<service>][<date time>].txt", the file the log of the window
+// (CServerFrameWindow::SaveReportLog) or the console is saved to. pszFile: MAX_PATH bytes, gets
+// the path. NULL (after an assert) when it cannot be created.
+FILE* ReportLog_Create(char* pszFile);
 
 // FatalLog_AppendLine (0x43ea50): appends "date\ttime\ttext" to
 // <module dir>\YYYY-MM-DD_FatalLog.txt.

@@ -47,14 +47,6 @@ enum
     SERVER_LOG_MAX_ITEMS    = 500,
 };
 
-// Diagnostic dump flags (m_dwDumpFlags).
-enum
-{
-    SERVER_DUMP_ENGINE_VERSION  = 0x1,
-    SERVER_DUMP_MSG_USAGE       = 0x2,
-    SERVER_DUMP_CUSTOM          = 0x4,
-};
-
 typedef std::list<CServerChildWindowBase*> ServerChildWindowList;
 
 // Main window of a server module in window mode: monitor view, main view (architecture view
@@ -116,7 +108,7 @@ public:
     HWND                    m_hLogListPane;     // +184
     CServerMoniterView*     m_pMoniterView;     // +188
     CServerArchitectureView* m_pArchView;       // +192
-    DWORD                   m_dwDumpFlags;      // +196
+    DWORD                   m_dwDumpFlags;      // +196 SERVER_DUMP_* (ServerApp.h)
 };
 
 C_ASSERT(FIELD_OFFSET(CServerFrameWindow, m_hLogList) == 140);

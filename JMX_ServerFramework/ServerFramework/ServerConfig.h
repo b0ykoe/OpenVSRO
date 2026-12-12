@@ -41,6 +41,8 @@ struct SERVER_GLOBALS
     BOOL        bWritePerfLogToText;            // +2B8 0x53B6B8
     // Keys of the module's Server.cfg block that are not options above, with their value.
     std::map<std::string, std::string> mapExtra;    // +2BC 0x53B6BC
+    // Not in the originals: ServerUI "window" / "console" (SERVER_UI_* of ServerConsole.h).
+    int         nServerUI;
 };
 
 C_ASSERT(FIELD_OFFSET(SERVER_GLOBALS, szModuleDir) == 0x14C);
@@ -71,6 +73,7 @@ enum { SERVER_CONFIG_TOKEN_SIZE = 1024 };
 //       debug_option_stand_alone { ... }                  (same for netengine_debug_option_*)
 //       DumpMsgPool 1   ReportConnectionLog 1   MaxSendQueDepth 300
 //       PromptAtClose 1   WritePerfLogToText 1   <any key> <value>
+//       ServerUI "window"                        (or "console"; not in the originals)
 //   }
 //
 // Returns false when the file cannot be opened or a copy into a fixed buffer fails, true

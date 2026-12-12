@@ -2,7 +2,7 @@
 
 #include "ServerFramework/MonitorGraph.h"          // MonitorGraph_AddCounterLocked
 
-#include "ServerFramework/ServerFrameWindow.h"     // g_pServerFrameWindow
+#include "ServerFramework/ServerApp.h"             // g_dwServerDumpFlags
 
 #include "ServerFramework/ServerConfig.h"          // g_ServerGlobals
 
@@ -28,7 +28,9 @@
 #include "SR_GameServer/GameExtern.h"
 #include "SR_GameServer/GameWorld.h"
 #include "SR_GameServer/ServerEvent_Middleman.h"
+#ifndef OPENVSRO_NO_UI
 #include "SR_GameServer/DisplayWindow.h"             // CDisplayWindow::DrawFrame
+#endif
 #include "SR_GameServer/UserMsgDumpMgr.h"            // g_pSuspectUserManager
 #include "SR_GameServer/WorldMap.h"
 #include "SR_GameServer/GObjExtern.h"
@@ -3167,8 +3169,10 @@ void CGame::Update(float fElapsed)
         m_fFrameElapsed = fFrame - m_fFrameTime;
         UpdateObjects();
         Caravan::UpdateAll();
+#ifndef OPENVSRO_NO_UI
         if (g_bDisplayWindowUpdate && g_pDisplayWindowGame)
             GetSingleton_CDisplayWindowGame()->DrawFrame();
+#endif
         m_Timer.Tick((DWORD)(int)(g_fGameUpdateElapsed * 1000.0));
         g_GameScheduleExecutor.TickAllJobs();                       // 0x9759D0
         g_fGameUpdateElapsed = 0.0f;
@@ -3405,8 +3409,8 @@ BOOL CGame::Initialize()
     g_wGameServerIndex = GetGameServerIndex(g_pSelfBody->wID);
     GameInit_ParamDefs();
     GameConfig_LoadRates();
-    if (g_pServerFrameWindow && g_bGObjCountEnabled == 1)
-        g_pServerFrameWindow->m_dwDumpFlags |= 4;
+    if (g_bGObjCountEnabled == 1)
+        g_dwServerDumpFlags |= SERVER_DUMP_CUSTOM;
 
     if (g_PCDataBuffer.m_pBuffer)
         BSAssertFail();

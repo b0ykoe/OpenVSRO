@@ -14,17 +14,19 @@
 #include "ServerFramework/CertData.h"
 #include "ServerFramework/CrashDump.h"
 #include "ServerFramework/FileTransMgr.h"
-#include "ServerFramework/GdiUtil.h"
 #include "Common/Framework/MassiveMsg.h"
 #include "ServerFramework/ModuleVersion.h"
 #include "ServerFramework/MonitorGraph.h"
 #include "ServerFramework/ServerConfig.h"
+#include "ServerFramework/ServerConsole.h"
 #include "ServerFramework/ServerDataExtern.h"
-#include "ServerFramework/ServerFrameWindow.h"
 #include "ServerFramework/ServerProcess.h"
 #include "ServerFramework/ServerProcessMain.h"
+#ifndef OPENVSRO_NO_UI
+#include "ServerFramework/ServerFrameWindow.h"
 #include "ServerFramework/ServerUiExtern.h"
 #include "ServerFramework/WindowBase.h"
+#endif
 
 #include <strsafe.h>
 
@@ -182,7 +184,7 @@ void SingleInstance_Close(HANDLE* phSemaphore)
     }
 }
 
-BOOL SingleInstance_Exists(const char* pszName)
+static BOOL Semaphore_Exists(const char* pszName)
 {
     HANDLE hSemaphore = CreateSemaphoreA(NULL, 0, 1, pszName);
     if (!hSemaphore)
@@ -194,6 +196,18 @@ BOOL SingleInstance_Exists(const char* pszName)
     }
     CloseHandle(hSemaphore);
     return FALSE;
+}
+
+BOOL SingleInstance_Exists(const char* pszName)
+{
+    if (Semaphore_Exists(pszName))
+        return TRUE;
+    // Not in the original: the modules of the 2011 framework (AgentServer, GlobalManager,
+    // SR_ShardManager, SR_GameServer) have theirs in the global namespace, where the 2008
+    // MachineManager never looked: it could not stop them and started a second one.
+    std::string strGlobal("Global\\");
+    strGlobal.append(pszName);
+    return Semaphore_Exists(strGlobal.c_str());
 }
 
 DWORD FindOtherProcessByExeName(const char* pszExeName)
@@ -614,8 +628,52 @@ void CServerApp::SetServerState(int nState)
 }
 
 // ---------------------------------------------------------------------------------------------
+// Diagnostic dumps
+
+DWORD g_dwServerDumpFlags = 0;
+
+void ServerDump_Write(DWORD dwFlags)
+{
+#ifdef JMX_FRAMEWORK_2011
+    // AgentServer 0x4579f0: the headers also go to the fatal log.
+    if (dwFlags & SERVER_DUMP_ENGINE_VERSION)
+    {
+        LogPrintf(0x2000001, "============== Engine Version ================");
+        g_pBSNet->PrintVersion();
+    }
+    if (dwFlags & SERVER_DUMP_MSG_USAGE)
+    {
+        LogPrintf(0x2000001, "============== Msg Usage ================");
+        g_pBSNet->DumpMsgPool(1, 0xFFFFFFFF);
+    }
+    if (dwFlags & SERVER_DUMP_CUSTOM)
+    {
+        LogPrintf(0x2000001, "============== Custom Dump ================");
+        g_pServerApp->CustomDump();
+    }
+#else
+    if (dwFlags & SERVER_DUMP_ENGINE_VERSION)
+    {
+        LogPrintf(0, "============== Engine Version ================");
+        g_pBSNet->PrintVersion();
+    }
+    if (dwFlags & SERVER_DUMP_MSG_USAGE)
+    {
+        LogPrintf(0, "============== Msg Usage ================");
+        g_pBSNet->DumpMsgPool(1, 0xFFFFFFFF);
+    }
+    if (dwFlags & SERVER_DUMP_CUSTOM)
+    {
+        LogPrintf(0, "============== Custom Dump ================");
+        g_pServerApp->CustomDump();
+    }
+#endif
+}
+
+// ---------------------------------------------------------------------------------------------
 // Run modes
 
+#ifndef OPENVSRO_NO_UI
 int CServerApp::RunWindowMode()
 {
     if (!g_pServerApp)
@@ -641,34 +699,27 @@ int CServerApp::RunWindowMode()
     g_pServerApp->OnWindowCreated();
     MonitorGraph_StartUpdateThread();
     g_hServerFrameWnd = g_pServerFrameWindow->m_hWnd;
+    // AgentServer 0x44d960: the completion port comes first, failures are shown. The older
+    // framework created the port after RegisterServerTasks: a log line of a task that was
+    // quicker than that got lost.
+    g_hServerIOCP = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 0);
+    if (!g_pServerApp->RegisterServerTasks())
+    {
 #ifdef JMX_FRAMEWORK_2011
-    // AgentServer 0x44d960: the completion port comes first, failures are shown.
-    g_hServerIOCP = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 0);
-    if (!g_pServerApp->RegisterServerTasks())
-    {
         BSMessageBoxPrintf("It has been failed to Initialize Server Task");
-        g_pServerApp->Shutdown();
-        return -1;
-    }
-    if (!g_pServerApp->RequestServerCertification())
-    {
-        BSMessageBoxPrintf("It has been failed to Request Certification");
-        g_pServerApp->Shutdown();
-        return -1;
-    }
-#else
-    if (!g_pServerApp->RegisterServerTasks())
-    {
-        g_pServerApp->Shutdown();
-        return -1;
-    }
-    g_hServerIOCP = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 0);
-    if (!g_pServerApp->RequestServerCertification())
-    {
-        g_pServerApp->Shutdown();
-        return -1;
-    }
 #endif
+        g_pServerApp->Shutdown();
+        return -1;
+    }
+    if (!g_pServerApp->RequestServerCertification())
+    {
+#ifdef JMX_FRAMEWORK_2011
+        BSMessageBoxPrintf("It has been failed to Request Certification");
+#endif
+        g_pServerApp->Shutdown();
+        return -1;
+    }
+    ServerStop_Listen();
 
     DWORD dwBytes = 0;
     ULONG_PTR ulKey = 0;
@@ -702,6 +753,7 @@ int CServerApp::RunWindowMode()
         }
     }
 
+    ServerStop_EndListen();
     g_pServerFrameWindow->Destroy();
     if (g_pServerFrameWindow)
         delete g_pServerFrameWindow;
@@ -711,10 +763,23 @@ int CServerApp::RunWindowMode()
     CloseHandle(g_hServerIOCP);
     return 1;
 }
+#endif // OPENVSRO_NO_UI
 
-BOOL WINAPI CServerApp::ConsoleCtrlHandler(DWORD)
+// The end of the console mode after a failed step, as at its regular end.
+static int StopConsoleMode(bool bSuccess)
 {
-    return PostQueuedCompletionStatus(g_hServerIOCP, 0, 0, NULL);
+    ServerStop_EndListen();
+    MonitorGraph_StopUpdateThreadAndFreeCounters();
+    g_pServerApp->Shutdown();
+    ServerConsole_Close(bSuccess);
+    return bSuccess ? 1 : -1;
+}
+
+static int FailConsoleMode(const char* pszStep)
+{
+    // Directly: nobody reads the completion port any more.
+    Console_WriteLogLine(0x2000000, pszStep);
+    return StopConsoleMode(false);
 }
 
 int CServerApp::RunConsoleMode()
@@ -722,43 +787,39 @@ int CServerApp::RunConsoleMode()
     if (!g_pServerApp)
         BSAssertFail();
     g_pServerApp->m_pfnLog = Console_WriteLogLine;
-    if (!g_pServerApp->Initialize() || !AllocConsole())
-    {
-        g_pServerApp->Shutdown();
-        return -1;
-    }
-
-    HWND hConsole = GetConsoleWindow();
-    g_hServerConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    // First of all, as the log lines of the start go through the port.
     g_hServerIOCP = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 0);
     g_ServerGlobals.bIOCPMode = TRUE;       // ServerApp_PostQuit posts to the port
-    SetConsoleCtrlHandler(ConsoleCtrlHandler, TRUE);
-    SetWindowTextA(hConsole, g_ServerGlobals.szServiceName);
-    SetForegroundWindow(hConsole);
-    HFONT hFont = CreateFontA(12, 0, 0, 0, 0, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "arial");
-    SendMessageA(hConsole, WM_SETFONT, (WPARAM)hFont, 0);
-    SetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), 0);
-    if (!g_pServerApp->InitNetEngine() || !g_pServerApp->RegisterServerTasks()
-        || !g_pServerApp->RequestServerCertification())
-    {
-        g_pServerApp->Shutdown();
-        return -1;
-    }
+    if (!g_pServerApp->Initialize())
+        return FailConsoleMode("cannot initialize the module");
+    if (!g_pServerApp->InitNetEngine())
+        return FailConsoleMode("cannot initialize the network engine");
+    MonitorGraph_StartUpdateThread();
+    if (!g_pServerApp->RegisterServerTasks())
+        return FailConsoleMode("cannot start the server tasks");
+    if (!g_pServerApp->RequestServerCertification())
+        return FailConsoleMode("cannot connect to the certification server");
+    ServerConsole_StartInput();
+    ServerStop_Listen();
 
-    DWORD dwBytes = 0;
-    ULONG_PTR ulKey;
-    LPOVERLAPPED pOverlapped = NULL;
-    while (GetQueuedCompletionStatus(g_hServerIOCP, &dwBytes, &ulKey, &pOverlapped, INFINITE)
-           && dwBytes)
+    for (;;)
     {
-        g_pServerApp->OnControlMsg((CMsg*)pOverlapped);
-        dwBytes = 0;
-        pOverlapped = NULL;
+        DWORD dwBytes = 0;
+        ULONG_PTR ulKey = 0;
+        LPOVERLAPPED pOverlapped = NULL;
+        // Ends with the empty packet of PostQuit.
+        if (!GetQueuedCompletionStatus(g_hServerIOCP, &dwBytes, &ulKey, &pOverlapped, INFINITE)
+            || !dwBytes)
+        {
+            break;
+        }
+        if (ulKey == SERVER_CONSOLE_COMMAND_KEY)
+            ServerConsole_OnCommand(pOverlapped);
+        else
+            g_pServerApp->OnControlMsg((CMsg*)pOverlapped);
     }
-    g_pServerApp->Shutdown();
-    DeleteObject(hFont);
-    CloseHandle(g_hServerIOCP);
-    return 1;
+    // The port stays open: the input thread and a late log line may still post to it.
+    return StopConsoleMode(true);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -819,13 +880,6 @@ int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
         SingleInstance_Close(&hSemaphore);
         return -1;
     }
-    // Checked after the module directory is known: the error file goes next to the exe.
-    if (!hSemaphore)
-    {
-        return StartupError(&hSemaphore, "cannot create semaphore : module already executing",
-                            "cannot create semaphore : module already executing");
-    }
-
     g_ServerGlobals.dwDebugOptionDebuggerPresent = 0x112;
     g_ServerGlobals.dwDebugOptionStandAlone = 0x201;
     g_ServerGlobals.bDumpMsgPool = FALSE;
@@ -833,13 +887,44 @@ int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
     g_ServerGlobals.bPromptAtClose = FALSE;
     g_ServerGlobals.dw2B4 = SERVER_CERTIFICATION_KEEP_ALIVE;
     g_ServerGlobals.bWritePerfLogToText = FALSE;
-    g_hServerFrameworkRes = LoadLibraryA("ServerFrameworkRes.dll");
-    if (!g_hServerFrameworkRes)
+
+    // Server.cfg comes before everything that can fail: it says whether an error may show a
+    // message box, and whether ServerFrameworkRes.dll is needed at all.
+    bool bConfigLoaded = ServerConfig_Load();
+    SERVER_UI nUI = ServerUI_FromCommandLine(pszCmdLine);
+    if (nUI == SERVER_UI_DEFAULT)
+        nUI = (SERVER_UI)g_ServerGlobals.nServerUI;
+#ifdef OPENVSRO_NO_UI
+    bool bConsole = true;
+#else
+    bool bConsole = nUI == SERVER_UI_CONSOLE;
+#endif
+    if (bConsole && !ServerConsole_Open())
     {
-        return StartupError(&hSemaphore, "cannot load ServerFrameworkRes.dll",
-                            "cannot load ServerFrameworkRes.dll");
+        return StartupError(&hSemaphore, "cannot open a console",
+                            "console mode needs a console or a redirected standard output");
     }
-    if (!ServerConfig_Load())
+    // Checked after the module directory is known: the error file goes next to the exe.
+    if (!hSemaphore)
+    {
+        return StartupError(&hSemaphore, "cannot create semaphore : module already executing",
+                            "cannot create semaphore : module already executing");
+    }
+#ifdef OPENVSRO_NO_UI
+    if (nUI == SERVER_UI_WINDOW)
+        Console_WriteLogLine(0x1000000, "this build has no server window (NO_UI): console mode");
+#else
+    if (!bConsole)
+    {
+        g_hServerFrameworkRes = LoadLibraryA("ServerFrameworkRes.dll");
+        if (!g_hServerFrameworkRes)
+        {
+            return StartupError(&hSemaphore, "cannot load ServerFrameworkRes.dll",
+                                "cannot load ServerFrameworkRes.dll");
+        }
+    }
+#endif
+    if (!bConfigLoaded)
     {
         return StartupError(&hSemaphore,
                             "can't find server.cfg or failed to parse server config block [%s]",
@@ -860,8 +945,16 @@ int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
     CrashDump_InstallFilter();
     BSDebugSetFlags(g_ServerGlobals.dwDebugOptionDebuggerPresent,
                     g_ServerGlobals.dwDebugOptionStandAlone);
-    CServerApp::RunWindowMode();
-    FreeLibrary(g_hServerFrameworkRes);
+#ifndef OPENVSRO_NO_UI
+    if (!bConsole)
+    {
+        CServerApp::RunWindowMode();
+        FreeLibrary(g_hServerFrameworkRes);
+        SingleInstance_Close(&hSemaphore);
+        return 0;
+    }
+#endif
+    int nResult = CServerApp::RunConsoleMode();
     SingleInstance_Close(&hSemaphore);
-    return 0;
+    return nResult == 1 ? 0 : -1;
 }

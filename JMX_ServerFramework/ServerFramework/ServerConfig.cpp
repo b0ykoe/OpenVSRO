@@ -5,6 +5,7 @@
 
 #include "BSLib/BSDebug.h"
 #include "BSNet/IBSNet.h"
+#include "ServerFramework/ServerConsole.h"
 
 // StrCmpI_Locale (0x41f430, server application layer): 0 when the strings are equal.
 int StrCmpI_Locale(const char* psz1, const char* psz2);
@@ -163,6 +164,17 @@ CFG_RESULT ReadOption(char*& p, char* pszToken)
     if (StrCmpI_Locale(pszToken, "WritePerfLogToText") == 0)
         return ReadBoolOption(p, pszToken, g.bWritePerfLogToText);
 #endif
+
+    // Not in the originals. Unlike the keys below a later line replaces an earlier one: the
+    // module's block can say something else than "common" above it.
+    if (StrCmpI_Locale(pszToken, "ServerUI") == 0)
+    {
+        p = Cfg_ReadNextToken(p, pszToken);
+        if (!p)
+            return CFG_LEAVE_BLOCK;
+        g.nServerUI = ServerUI_FromName(pszToken);
+        return g.nServerUI == SERVER_UI_DEFAULT ? CFG_FAIL : CFG_NEXT;
+    }
 
     std::string strKey(pszToken);
     p = Cfg_ReadNextToken(p, pszToken);

@@ -4,6 +4,7 @@
 
 #include "BSLib/BSDebug.h"
 #include "BSLib/Util/StringCheck.h"
+#include "BSLib/Util/StringUtil.h"
 #include "BSLib/Util/TimeSpan.h"            // CDateTime, CTimeSpan (SetFromRentItem)
 #include "ServerCommon/InstanceRecords.h"
 #include "ServerCommon/ReferenceData.h"
@@ -87,7 +88,7 @@ int CShardDB::CheckSqlInjection(const std::string& str, std::string& strFound)
                 return 1;
             }
         }
-        psz = CharNextA(psz);
+        psz = BSCharNext(psz);
     }
 
     for (std::vector<std::string>::iterator it = m_vecSqlKeywords.begin();

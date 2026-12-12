@@ -182,8 +182,10 @@ bool CertArch_BuildServerNotifyTargets(CertContentList* pContent, CertDivisionLi
         g_mapCertShard.insert(std::make_pair((*it)->wID, *it));
     }
 
+#ifndef OPENVSRO_NO_UI
     if (IsWindow(g_hServerArchView))
         PostMessageA(g_hServerArchView, WM_SERVER_ARCH_LOADED, 0, 0);
+#endif
 
     ServerCordList lstCords;
     ServerCord_CollectForBody(g_pSelfBody->wID, &lstCords);

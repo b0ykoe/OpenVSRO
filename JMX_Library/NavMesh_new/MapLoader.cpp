@@ -402,7 +402,7 @@ BOOL CMapLoader::Clear()
     {
         if (m_AutoFileManager.m_nRef)
         {
-            MessageBoxA(NULL, "Ref != 0", "FreeDll Fail!", 0);
+            BSMessageBox(NULL, "Ref != 0", "FreeDll Fail!", 0);
         }
         else
         {
@@ -822,15 +822,15 @@ CRTNavMesh* CMapLoader::LoadResourceMesh(const std::string* pstrName)
         if (!MakeDirectoryPath(std::string(strDir.c_str())))
         {
             // "Folder creation failed"
-            MessageBoxA(NULL, strDir.c_str(), "\xC6\xFA\xB4\xF5 \xBB\xFD\xBC\xBA \xBD\xC7\xC6\xD0",
-                        0);
+            BSMessageBox(NULL, strDir.c_str(), "\xC6\xFA\xB4\xF5 \xBB\xFD\xBC\xBA \xBD\xC7\xC6\xD0",
+                         0);
             g_poolNavMeshObj.Free(static_cast<CRTNavMeshObj*>(pMesh));
             return NULL;
         }
         if (!CopyFileA(szExisting, szFileName, FALSE))
         {
             // "Copy failed"
-            MessageBoxA(NULL, strMeshName.c_str(), "\xBA\xB9\xBB\xE7 \xBD\xC7\xC6\xD0", 0);
+            BSMessageBox(NULL, strMeshName.c_str(), "\xBA\xB9\xBB\xE7 \xBD\xC7\xC6\xD0", 0);
             g_poolNavMeshObj.Free(static_cast<CRTNavMeshObj*>(pMesh));
             return NULL;
         }
@@ -841,7 +841,7 @@ CRTNavMesh* CMapLoader::LoadResourceMesh(const std::string* pstrName)
                                      szDestination))
         {
             // "Save failed"
-            MessageBoxA(NULL, strMeshName.c_str(), "\xC0\xFA\xC0\xE5 \xBD\xC7\xC6\xD0", 0);
+            BSMessageBox(NULL, strMeshName.c_str(), "\xC0\xFA\xC0\xE5 \xBD\xC7\xC6\xD0", 0);
         }
     }
     return pMesh;
@@ -912,7 +912,7 @@ SNavMeshInst* CMapLoader::LoadInstance(const SNvmObjEntry* pEntry)
     CRTNavMesh* pMesh = m_ObjMeshCache.AcquireEx(&pInfo->strName, &nRef, &bFromUnused);
     if (!pMesh)
     {
-        MessageBoxA(NULL, pInfo->strName.c_str(), "Load Fail(NavMesh Obj)", 0);
+        BSMessageBox(NULL, pInfo->strName.c_str(), "Load Fail(NavMesh Obj)", 0);
         return NULL;
     }
     // The binary stores the SObjInfo address (its name is the first member).

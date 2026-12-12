@@ -986,8 +986,8 @@ int CNormalEvent::InsertScriptData(const char* pszScript)
         }
         else
         {
-            MessageBoxA(NULL, g_EventScriptState.CheckTopString(),
-                        "CNormalEvent::InsertScriptData", 0);
+            BSMessageBox(NULL, g_EventScriptState.CheckTopString(),
+                         "CNormalEvent::InsertScriptData", 0);
         }
         BSAssertFail();
         return 0;

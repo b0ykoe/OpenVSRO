@@ -37,6 +37,16 @@ void BSDebugOutput(const char* pszFormat, ...);
 // of 1024 characters or more show nothing (the result is then lstrlenA of the format).
 int BSMessageBoxPrintf(const char* pszFormat, ...);
 
+// Not in the originals: a server without a window (Server.cfg ServerUI "console", -console, a
+// NO_UI build) has nobody who could answer a message box. Every box of the servers and of the
+// libraries they use goes through BSMessageBox. Headless it shows nothing: the text goes to the
+// receiver (stderr without one) and the answer is OK (Yes for a Yes / No box), so the caller goes
+// on. An assert dialog (BSAssertDialog) continues, or exits where its only button exits.
+typedef void (*PFN_BSHEADLESS_OUTPUT)(const char* pszCaption, const char* pszText);
+void BSDebugSetHeadless(PFN_BSHEADLESS_OUTPUT pfnOutput);
+bool BSDebugIsHeadless();
+int BSMessageBox(HWND hWnd, const char* pszText, const char* pszCaption, UINT uType);
+
 // BS_NO_ASSERT_FAIL: the 2007 client build (silkroad.exe launcher) has no BSAssertFail. Every
 // BS_ASSERT and every direct BSAssertFail call of the framework leaves no code there (FarmManager,
 // built on the same 2007 framework, calls BSAssertFail 0x458bc0 at the same places, e.g. the

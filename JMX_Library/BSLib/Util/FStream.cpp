@@ -3,6 +3,8 @@
 #include <string.h>
 #include <strsafe.h>
 
+#include "BSLib/BSDebug.h"
+
 // sub_976200: the positions and the file; the name is left as it is.
 CFStream::CFStream()
 {
@@ -55,12 +57,12 @@ int CFStream::Open(const char* pszFileName)
     if (!m_lSize)
     {
         // "Huh? The file size is 0, what do you want to open it for... read it anyway?"
-        MessageBoxA(NULL,
-                    "\xBF\xC0\xC0\xD7? \xC8\xAD\xC0\xCF \xBB\xE7\xC0\xCC\xC1\xEE\xB0\xA1 "
-                    "0\xC0\xCE\xB5\xA5 \xBF\xAD\xBE\xEE\xBC\xAD \xB9\xB9\xC7\xD2\xB6\xF3"
-                    "\xB0\xED... \xB9\xB9 \xB1\xD7\xB7\xA1\xB5\xB5 \xC0\xD0\xC0\xBB\xB6\xF3"
-                    "\xB0\xED?",
-                    "MathLib", 0);
+        BSMessageBox(NULL,
+                     "\xBF\xC0\xC0\xD7? \xC8\xAD\xC0\xCF \xBB\xE7\xC0\xCC\xC1\xEE\xB0\xA1 "
+                     "0\xC0\xCE\xB5\xA5 \xBF\xAD\xBE\xEE\xBC\xAD \xB9\xB9\xC7\xD2\xB6\xF3"
+                     "\xB0\xED... \xB9\xB9 \xB1\xD7\xB7\xA1\xB5\xB5 \xC0\xD0\xC0\xBB\xB6\xF3"
+                     "\xB0\xED?",
+                     "MathLib", 0);
         Close();
         return 0;
     }
@@ -82,10 +84,10 @@ size_t CFStream::Read(void* pBuffer, size_t cb)
     if (m_nReadPos + cb > (size_t)m_lSize)
     {
         // "File: reading data beyond the file size?"
-        return (size_t)MessageBoxA(NULL,
-                                   "File \xBB\xE7\xC0\xCC\xC1\xEE \xC3\xCA\xB0\xFA\xC7\xD8\xBC\xAD "
-                                   "\xB5\xA5\xC0\xCC\xC5\xCD \xC0\xD0\xC0\xB8\xBD\xC7\xB6\xF3\xB1\xB8?",
-                                   "BSO", 0);
+        return (size_t)BSMessageBox(NULL,
+                                    "File \xBB\xE7\xC0\xCC\xC1\xEE \xC3\xCA\xB0\xFA\xC7\xD8\xBC\xAD "
+                                    "\xB5\xA5\xC0\xCC\xC5\xCD \xC0\xD0\xC0\xB8\xBD\xC7\xB6\xF3\xB1\xB8?",
+                                    "BSO", 0);
     }
     size_t nRead = fread(pBuffer, cb, 1, m_pFile);
     m_nReadPos += cb;

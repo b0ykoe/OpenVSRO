@@ -421,7 +421,7 @@ bool CGatewayServer::OnLocalDataInitialized()
             "\xc0\xcc\xb9\xcc\xc1\xf6 \xc0\xce\xc1\xf5 \xc3\xca\xb1\xe2\xc8\xad \xbf\xc0\xb7"
             "\xf9";
         LogPrintf(0x2000001, s_szText);
-        MessageBoxA(NULL, s_szText, s_szCaption, MB_OK);
+        BSMessageBox(NULL, s_szText, s_szCaption, MB_OK);
         BSAssertFail();
         return false;
     }

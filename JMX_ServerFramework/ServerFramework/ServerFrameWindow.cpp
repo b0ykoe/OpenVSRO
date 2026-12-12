@@ -232,40 +232,7 @@ LRESULT CServerFrameWindow::OnExit(WPARAM /*wParam*/, LPARAM /*lParam*/)
 
 LRESULT CServerFrameWindow::OnDump(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-#ifdef JMX_FRAMEWORK_2011
-    // AgentServer 0x4579f0: the headers also go to the fatal log.
-    if (m_dwDumpFlags & SERVER_DUMP_ENGINE_VERSION)
-    {
-        LogPrintf(0x2000001, "============== Engine Version ================");
-        g_pBSNet->PrintVersion();
-    }
-    if (m_dwDumpFlags & SERVER_DUMP_MSG_USAGE)
-    {
-        LogPrintf(0x2000001, "============== Msg Usage ================");
-        g_pBSNet->DumpMsgPool(1, 0xFFFFFFFF);
-    }
-    if (m_dwDumpFlags & SERVER_DUMP_CUSTOM)
-    {
-        LogPrintf(0x2000001, "============== Custom Dump ================");
-        g_pServerApp->CustomDump();
-    }
-#else
-    if (m_dwDumpFlags & SERVER_DUMP_ENGINE_VERSION)
-    {
-        LogPrintf(0, "============== Engine Version ================");
-        g_pBSNet->PrintVersion();
-    }
-    if (m_dwDumpFlags & SERVER_DUMP_MSG_USAGE)
-    {
-        LogPrintf(0, "============== Msg Usage ================");
-        g_pBSNet->DumpMsgPool(1, 0xFFFFFFFF);
-    }
-    if (m_dwDumpFlags & SERVER_DUMP_CUSTOM)
-    {
-        LogPrintf(0, "============== Custom Dump ================");
-        g_pServerApp->CustomDump();
-    }
-#endif
+    ServerDump_Write(m_dwDumpFlags | g_dwServerDumpFlags);
     return 0;
 }
 
@@ -490,21 +457,10 @@ void CServerFrameWindow::SaveReportLog()
     std::string strLevel;
     std::string strText;
     std::string strTime;
-    SYSTEMTIME st;
-    GetLocalTime(&st);
     char szFile[MAX_PATH];
-    if (StringCchPrintfA(szFile, MAX_PATH, "%s\\ReportLog_[%s][%04d-%02d-%02d %02d-%02d-%02d].txt",
-                         g_ServerGlobals.szModuleDir, g_ServerGlobals.szServiceName, st.wYear,
-                         st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond))
-    {
-        BSAssertFail();
-    }
-    FILE* pFile;
-    if (fopen_s(&pFile, szFile, "w"))
-    {
-        BSAssertFail();
+    FILE* pFile = ReportLog_Create(szFile);
+    if (!pFile)
         return;
-    }
     HWND hList = m_hLogList;
     for (int nItem = (int)ListView_GetFirstItem(hList); nItem != -1;
          nItem = (int)SendMessageA(hList, LVM_GETNEXTITEM, nItem, 0))

@@ -262,11 +262,11 @@ void CGlobalManagerSlave::LoadRIRFiles(CMsg* pMsg)
     {
         ++i;
         char szKey[32] = { 0 };
-        wsprintfA(szKey, "RIRFile%d", i);
+        sprintf_s(szKey, sizeof(szKey), "RIRFile%d", i);
         pszValue = ServerConfig_FindExtraValue(szKey);
         if (!pszValue)
             continue;
-        wsprintfA(szPath, "%s\\%s", szDirectory, pszValue);
+        sprintf_s(szPath, sizeof(szPath), "%s\\%s", szDirectory, pszValue);
         if (!CIPCountryTable::GetInstance()->LoadRIRFileTimed(szPath))
             LogPrintf(0x2000001, "Loading IP Table is Failed (%s)", szPath);
     }

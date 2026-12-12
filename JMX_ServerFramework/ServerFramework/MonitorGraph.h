@@ -49,8 +49,9 @@ enum
 // 0x4F9CDC: the monitor view of the server window, cached by MonitorGraph_StartUpdateThread.
 extern ServerFramework::CServerMoniterView* g_pMonitorGraphView;
 
-// MonitorGraph_StartUpdateThread (0x446820): without a server window does nothing. Otherwise
-// caches its monitor view, creates the stop event and starts the update thread.
+// MonitorGraph_StartUpdateThread (0x446820): caches the monitor view of the server window (NULL
+// without one; the original does nothing then), creates the stop event and starts the update
+// thread.
 void MonitorGraph_StartUpdateThread();
 
 // MonitorGraph_StopUpdateThreadAndFreeCounters (0x446870): stops the update thread, deletes
@@ -61,17 +62,23 @@ void MonitorGraph_StopUpdateThreadAndFreeCounters();
 DWORD WINAPI MonitorGraph_UpdateThreadProc(LPVOID pParam);
 
 // MonitorGraph_AddCounterLocked (0x446ab0): registers a counter of the caller (keeping 100
-// samples) and adds its graph to the view. Asserts if the ID is taken. Needs a server window.
+// samples) and adds its graph to the view. Asserts if the ID is taken. Needs
+// MonitorGraph_StartUpdateThread (the original: a server window).
 void MonitorGraph_AddCounterLocked(DWORD dwID, const char* pszName, MONITOR_COUNTER* pCounter);
 
 // MonitorGraph_RemoveCounterLocked (0x446bf0): unregisters the counter (not deleted) and removes
-// its graph. Needs a server window.
+// its graph. Needs MonitorGraph_StartUpdateThread.
 void MonitorGraph_RemoveCounterLocked(DWORD dwID);
 
 // MonitorGraph_RegisterNetEngineCounter (0x446d10): creates and registers one of the
-// MONITOR_COUNTER_* counters, read by MonitorGraph_ReadNetEngineCounter. Needs a server window
-// and its monitor view.
+// MONITOR_COUNTER_* counters, read by MonitorGraph_ReadNetEngineCounter. Needs
+// MonitorGraph_StartUpdateThread.
 void MonitorGraph_RegisterNetEngineCounter(DWORD dwID);
+
+// Not in the originals: every registered counter with its current value (the command "status" of
+// the console).
+typedef void (*PFN_MONITOR_COUNTER_ENUM)(const char* pszName, float fValue);
+void MonitorGraph_EnumCounters(PFN_MONITOR_COUNTER_ENUM pfnEnum);
 
 // MonitorGraph_ReadNetEngineCounter (0x446ed0): false only without an engine.
 bool __cdecl MonitorGraph_ReadNetEngineCounter(MONITOR_COUNTER* pCounter);

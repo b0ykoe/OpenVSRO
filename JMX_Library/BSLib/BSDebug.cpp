@@ -339,6 +339,56 @@ static LONG StackWalkFilter(EXCEPTION_POINTERS* pExceptionInfo)
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
+// Not in the original: without a window the failed assertions go to the log, whatever the debug
+// options of Server.cfg say about dialogs.
+
+// An assertion without a text: its place in the module, for the PDB. Every place once only, some
+// are hit for every object at a shutdown.
+static void LogAssertPlace(void* pAddress)
+{
+    if (!BSDebugIsHeadless())
+        return;
+    static PVOID volatile s_apKnown[256];
+    for (int i = 0; i < 256; ++i)
+    {
+        PVOID pOld = InterlockedCompareExchangePointer((PVOID*)&s_apKnown[i], pAddress, NULL);
+        if (pOld == pAddress)
+            return;
+        if (!pOld)
+            break;
+    }
+    char szModule[MAX_PATH];
+    MEMORY_BASIC_INFORMATION mbi;
+    if (!VirtualQuery(pAddress, &mbi, sizeof(mbi))
+        || !GetModuleFileNameA((HMODULE)mbi.AllocationBase, szModule, MAX_PATH))
+    {
+        return;
+    }
+    szModule[MAX_PATH - 1] = 0;
+    const char* pszName = strrchr(szModule, '\\');
+    char szText[MAX_PATH + 64];
+    StringCchPrintfA(szText, sizeof(szText), "assertion failed at %s+0x%X (reported once)",
+                     pszName ? pszName + 1 : szModule,
+                     (unsigned)((char*)pAddress - (char*)mbi.AllocationBase));
+    BSMessageBox(NULL, szText, "BSLib Debug Module", 0);
+}
+
+// The end of the process after an assertion that may not go on.
+static void ExitAfterAssert(int nLine, const char* pszFile, const char* pszExpr, bool bLog)
+{
+    if (!BSDebugIsHeadless())
+        ExitProcess(0);
+    if (bLog)
+    {
+        char szText[0x600];
+        StringCchPrintfA(szText, sizeof(szText), "Debug Assertion Failed: %s, line %d of %s",
+                         pszExpr, nLine, pszFile);
+        BSMessageBox(NULL, szText, "BSLib Debug Module", 0);
+    }
+    // Whoever started the server sees only this code (3 is that of abort()).
+    ExitProcess(3);
+}
+
 #ifndef BS_NO_ASSERT_FAIL
 BOOL BSAssertFail()
 {
@@ -356,6 +406,7 @@ BOOL BSAssertFail()
     // Not in the original: with a CrashReportURL the assert is reported (CrashReport.h; one
     // report per call site per 10 minutes, sent in the background). Nothing without it.
     CrashReport_ReportAssert(NULL, 0, NULL, _ReturnAddress(), false);
+    LogAssertPlace(_ReturnAddress());
     return noDebugger;
 }
 #endif
@@ -433,7 +484,7 @@ bool BSAssertDialog(int nLine, const char* pszFile, const char* pszFormat, ...)
 
     DWORD dwContinue = dwFlags & BSDBG_DIALOG_CONTINUE;
     if (!dwContinue && !(dwFlags & BSDBG_DIALOG_EXIT))
-        ExitProcess(0);
+        ExitAfterAssert(nLine, pszFile, szExpr, true);
 
     if (StringCchPrintfA(szText, sizeof(szText),
                          "Debug Assertion Failed.\n\nExpression : %s\nLine : %d\nFile : %s\n\n",
@@ -452,15 +503,22 @@ bool BSAssertDialog(int nLine, const char* pszFile, const char* pszFormat, ...)
 
     if (!dwContinue)
     {
-        if (StringCchCatA(szText, sizeof(szText), "(press \"ok\" to exit program)"))
+        if (!BSDebugIsHeadless()
+            && StringCchCatA(szText, sizeof(szText), "(press \"ok\" to exit program)"))
+        {
             return false;
-        MessageBoxA(NULL, szText, "BSLib Debug Module", MB_ICONHAND);
-        ExitProcess(0);
+        }
+        BSMessageBox(NULL, szText, "BSLib Debug Module", MB_ICONHAND);
+        ExitAfterAssert(nLine, pszFile, NULL, false);
     }
 
-    if (StringCchCatA(szText, sizeof(szText), "(press \"ok\" to advance, press \"cancel\" to exit)"))
+    if (!BSDebugIsHeadless()
+        && StringCchCatA(szText, sizeof(szText),
+                         "(press \"ok\" to advance, press \"cancel\" to exit)"))
+    {
         return false;
-    if (MessageBoxA(NULL, szText, "BSLib Debug Module", MB_OKCANCEL | MB_ICONHAND) != IDOK)
+    }
+    if (BSMessageBox(NULL, szText, "BSLib Debug Module", MB_OKCANCEL | MB_ICONHAND) != IDOK)
         ExitProcess(0);
     return (dwFlags & BSDBG_BREAK) == 0;
 }
@@ -481,7 +539,7 @@ static bool BSAssertDialog_ShowMessage(const char* pszFile, const char* pszExpr,
 
     DWORD dwContinue = dwFlags & BSDBG_DIALOG_CONTINUE;
     if (!dwContinue && !(dwFlags & BSDBG_DIALOG_EXIT))
-        ExitProcess(0);
+        ExitAfterAssert(nLine, pszFile, pszExpr, true);
 
     if (StringCchPrintfA(szText, sizeof(szText),
                          "Debug Assertion Failed.\n\nExpression : %s\nLine : %d\nFile : %s\n\n",
@@ -500,15 +558,22 @@ static bool BSAssertDialog_ShowMessage(const char* pszFile, const char* pszExpr,
 
     if (!dwContinue)
     {
-        if (StringCchCatA(szText, sizeof(szText), "(press \"ok\" to exit program)"))
+        if (!BSDebugIsHeadless()
+            && StringCchCatA(szText, sizeof(szText), "(press \"ok\" to exit program)"))
+        {
             return false;
-        MessageBoxA(NULL, szText, "BSLib Debug Module", MB_ICONHAND);
-        ExitProcess(0);
+        }
+        BSMessageBox(NULL, szText, "BSLib Debug Module", MB_ICONHAND);
+        ExitAfterAssert(nLine, pszFile, NULL, false);
     }
 
-    if (StringCchCatA(szText, sizeof(szText), "(press \"ok\" to advance, press \"cancel\" to exit)"))
+    if (!BSDebugIsHeadless()
+        && StringCchCatA(szText, sizeof(szText),
+                         "(press \"ok\" to advance, press \"cancel\" to exit)"))
+    {
         return false;
-    if (MessageBoxA(NULL, szText, "BSLib Debug Module", MB_OKCANCEL | MB_ICONHAND) != IDOK)
+    }
+    if (BSMessageBox(NULL, szText, "BSLib Debug Module", MB_OKCANCEL | MB_ICONHAND) != IDOK)
         ExitProcess(0);
     return (dwFlags & BSDBG_BREAK) == 0;
 }
@@ -585,6 +650,44 @@ void File_AppendString(const char* pszPath, const char* pszText)
 }
 #endif
 
+#ifdef OPENVSRO_NO_UI
+static bool                     s_bHeadless = true;
+#else
+static bool                     s_bHeadless = false;
+#endif
+static PFN_BSHEADLESS_OUTPUT    s_pfnHeadlessOutput = NULL;
+
+void BSDebugSetHeadless(PFN_BSHEADLESS_OUTPUT pfnOutput)
+{
+    s_pfnHeadlessOutput = pfnOutput;
+    s_bHeadless = true;
+}
+
+bool BSDebugIsHeadless()
+{
+    return s_bHeadless;
+}
+
+int BSMessageBox(HWND hWnd, const char* pszText, const char* pszCaption, UINT uType)
+{
+#ifndef OPENVSRO_NO_UI
+    if (!s_bHeadless)
+        return MessageBoxA(hWnd, pszText, pszCaption, uType);
+#else
+    (void)hWnd;
+#endif
+    if (!pszText)
+        pszText = "";
+    if (!pszCaption)
+        pszCaption = "Error";       // the caption MessageBoxA shows for NULL
+    if (s_pfnHeadlessOutput)
+        s_pfnHeadlessOutput(pszCaption, pszText);
+    else
+        fprintf(stderr, "[%s] %s\n", pszCaption, pszText);
+    UINT uButtons = uType & MB_TYPEMASK;
+    return uButtons == MB_YESNO || uButtons == MB_YESNOCANCEL ? IDYES : IDOK;
+}
+
 void BSDebugSetOutputCallback(PFN_BSDEBUG_OUTPUT pfn)
 {
     g_pfnDebugOutput = pfn;
@@ -616,5 +719,5 @@ int BSMessageBoxPrintf(const char* pszFormat, ...)
     va_start(args, pszFormat);
     StringCchVPrintfA(szText, 1024, pszFormat, args);
     va_end(args);
-    return MessageBoxA(NULL, szText, "BSObj Plugin", 0);
+    return BSMessageBox(NULL, szText, "BSObj Plugin", 0);
 }

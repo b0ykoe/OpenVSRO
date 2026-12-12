@@ -142,7 +142,7 @@ NTSERVICE_COMMAND NTService_ParseCommandLine(char* pszCmdLine, std::vector<char*
 
 static int ServiceMessage(const char* pszText)
 {
-    MessageBoxA(NULL, pszText, g_ServerGlobals.szServiceName, 0);
+    BSMessageBox(NULL, pszText, g_ServerGlobals.szServiceName, 0);
     return -1;
 }
 
@@ -179,13 +179,13 @@ static int InstallService(const char* pszAccount, const char* pszPassword)
             BSAssertFail();
             return -1;
         }
-        MessageBoxA(NULL, szText, g_ServerGlobals.szServiceName, 0);
+        BSMessageBox(NULL, szText, g_ServerGlobals.szServiceName, 0);
         CloseServiceHandle(hManager);
         return -1;
     }
     CloseServiceHandle(hService);
     CloseServiceHandle(hManager);
-    MessageBoxA(NULL, "service installed successfully", g_ServerGlobals.szServiceName, 0);
+    BSMessageBox(NULL, "service installed successfully", g_ServerGlobals.szServiceName, 0);
     return 1;
 }
 
@@ -230,7 +230,7 @@ static int UninstallService()
     }
     CloseServiceHandle(hService);
     CloseServiceHandle(hManager);
-    MessageBoxA(NULL, "service uninstalled successfully", g_ServerGlobals.szServiceName, 0);
+    BSMessageBox(NULL, "service uninstalled successfully", g_ServerGlobals.szServiceName, 0);
     return 1;
 }
 

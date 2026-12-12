@@ -4,7 +4,9 @@
 #include "ServerFramework/ServerApp.h"
 #include "ServerFramework/ServerConfig.h"
 #include "ServerFramework/ServerDataExtern.h"
+#ifndef OPENVSRO_NO_UI
 #include "ServerFramework/ServerFrameWindow.h"
+#endif
 #include "ServerFramework/ServerUiExtern.h"
 
 ServerFramework::CServerApp* g_pServerApp = NULL;
@@ -23,15 +25,20 @@ int StrCmpI_Locale(const char* psz1, const char* psz2)
 
 BOOL ServerFramework::CServerApp::PostQuit()
 {
-    if (g_ServerGlobals.bIOCPMode)
-        return PostQueuedCompletionStatus(g_hServerIOCP, 0, 0, NULL);
-    return PostMessageA(g_hServerFrameWnd, WM_CLOSE, 0, 0);
+#ifndef OPENVSRO_NO_UI
+    if (!g_ServerGlobals.bIOCPMode)
+        return PostMessageA(g_hServerFrameWnd, WM_CLOSE, 0, 0);
+#endif
+    return PostQueuedCompletionStatus(g_hServerIOCP, 0, 0, NULL);
 }
 
+#ifndef OPENVSRO_NO_UI
 ServerFramework::CServerMoniterView* ServerFrameWindow_GetMonitorView()
 {
-    return g_pServerFrameWindow->m_pMoniterView;
+    // Not in the original: NULL without a window (console mode).
+    return g_pServerFrameWindow ? g_pServerFrameWindow->m_pMoniterView : NULL;
 }
+#endif
 
 BOOL SelfDivision_IsInGroup1()
 {

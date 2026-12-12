@@ -13,6 +13,7 @@
 #include "PunishmentMgr.h"
 #include "BSLib/BSDebug.h"
 #include "BSLib/DB/DBQuery.h"
+#include "BSLib/Util/StringUtil.h"
 #include "BSNet/IBSNet.h"
 #include "BSNet/Msg.h"
 #include "ServerFramework/CertArch.h"
@@ -146,7 +147,7 @@ static void ReplaceQuotesWithSpace(std::string* pstr)
     {
         if (*p == '\'' || *p == '"')
             *p = ' ';
-        p = CharNextA(p);
+        p = BSCharNext(p);
     } while (*p);
 }
 

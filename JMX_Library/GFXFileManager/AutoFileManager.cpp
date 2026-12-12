@@ -1,9 +1,18 @@
 #include "GFXFileManager/AutoFileManager.h"
 
+#include "BSLib/BSDebug.h"
 #include "GFXFileManager/GFXFileManager.h"
 
 // The launcher build (AUTOFILEMANAGER_LAUNCHER) and the server build differ as AutoFileManager.h
 // says; the bodies are the same otherwise.
+
+// Not in the original: the file manager shows its errors in a message box when nobody handles
+// them. A server without a window gives every manager this handler: logged, and handled.
+static int __cdecl LogFileManagerError(int, const char* pszText, const char* pszCaption)
+{
+    BSMessageBox(NULL, pszText, pszCaption, 0);
+    return 1;
+}
 
 #ifdef AUTOFILEMANAGER_LAUNCHER
 
@@ -21,7 +30,7 @@ bool CAutoFileManager::FreeDll()
     {
         if (m_nRef)
         {
-            MessageBoxA(NULL, "Ref != 0", "FreeDll Fail!", MB_OK);
+            BSMessageBox(NULL, "Ref != 0", "FreeDll Fail!", MB_OK);
             return false;
         }
         FreeLibrary(m_hDll);
@@ -42,6 +51,8 @@ IFileManager* CAutoFileManager::CreateObject(AUTOFM_STRING strName, DWORD dwType
     pfnCreate(dwType, &pObject, GFXDLL_INTERFACE_VERSION);
     if (dwOption)
         pObject->SetCallback((PFN_FM_CALLBACK)dwOption);   // slot 41
+    else if (pObject && BSDebugIsHeadless())
+        pObject->SetCallback(LogFileManagerError);
     ++m_nRef;
 
     if (pObject->OpenContainer(strName.c_str(), pszKey, nMode))
@@ -72,7 +83,7 @@ CAutoFileManager::~CAutoFileManager()
     {
         if (m_nRef)
         {
-            MessageBoxA(NULL, "Ref != 0", "FreeDll Fail!", MB_OK);
+            BSMessageBox(NULL, "Ref != 0", "FreeDll Fail!", MB_OK);
         }
         else
         {
@@ -88,7 +99,7 @@ bool CAutoFileManager::LoadDll(AUTOFM_STRING strPath)
     {
         if (m_nRef)
         {
-            MessageBoxA(NULL, "Ref != 0", "FreeDll Fail!", MB_OK);
+            BSMessageBox(NULL, "Ref != 0", "FreeDll Fail!", MB_OK);
             return false;
         }
         FreeLibrary(m_hDll);
@@ -110,6 +121,8 @@ IFileManager* CAutoFileManager::CreateObject(DWORD dwOption, AUTOFM_STRING strNa
     pfnCreate(dwType, &pObject, GFXDLL_INTERFACE_VERSION);
     if (dwOption)
         pObject->SetCallback((PFN_FM_CALLBACK)dwOption);   // slot 41
+    else if (pObject && BSDebugIsHeadless())
+        pObject->SetCallback(LogFileManagerError);
     ++m_nRef;
     if (pObject->OpenContainer(strName.c_str(), pszKey, nMode))
         return pObject;
@@ -131,7 +144,7 @@ bool CAutoFileManager::FreeDll()
     {
         if (m_nRef)
         {
-            MessageBoxA(NULL, "Ref != 0", "FreeDll Fail!", MB_OK);
+            BSMessageBox(NULL, "Ref != 0", "FreeDll Fail!", MB_OK);
             return false;
         }
         FreeLibrary(m_hDll);

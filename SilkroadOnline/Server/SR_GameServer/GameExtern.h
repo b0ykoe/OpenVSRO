@@ -168,8 +168,10 @@ GAME_SINGLETON_GETTER(CVoteManager, GetSingleton_CVoteManager, g_pVoteManager)  
 GAME_SINGLETON_GETTER(CTrainingCampManager, GetSingleton_CTrainingCampManager,
                       g_pTrainingCampManager)                                           // 0x41CEA0
 
+#ifndef OPENVSRO_NO_UI
 GAME_SINGLETON_GETTER(CDisplayWindow, GetSingleton_CDisplayWindowGame,
                       g_pDisplayWindowGame)                                             // 0x41CEC0
+#endif
 
 GAME_SINGLETON_GETTER(CCallUserMgr, GetSingleton_CCallUserMgr, g_pCallUserMgr)        // 0x41CEE0
 

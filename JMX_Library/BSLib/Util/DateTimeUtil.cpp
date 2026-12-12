@@ -1,12 +1,15 @@
 #include "DateTimeUtil.h"
 
+#ifndef OPENVSRO_NO_UI
 #include <commctrl.h>
+#endif
 #include <string.h>
 #include <time.h>
 #include <strsafe.h>
 
 #include "BSLib/BSDebug.h"
 
+#ifndef OPENVSRO_NO_UI
 std::string DateTimePicker_FormatDateTimeString(HWND hDate, HWND hTime)
 {
     SYSTEMTIME stDate;
@@ -45,6 +48,7 @@ SYSTEMTIME* Dlg_GetDateTimeFromPickers(HWND hDlg, int nDateID, int nTimeID, SYST
     pst->wSecond = stTime.wSecond;
     return pst;
 }
+#endif // OPENVSRO_NO_UI
 
 std::string Time_FormatLocalDateTime(const SYSTEMTIME* pst)
 {

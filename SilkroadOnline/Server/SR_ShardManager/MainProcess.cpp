@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "BSLib/Util/StringUtil.h"
 #include "BSNet/IBSNet.h"
 #include "ServerFramework/ServerBody.h"
 #include "ServerFramework/ServerDataExtern.h"
@@ -64,7 +65,7 @@ bool Util_StrContainsAtSign(const std::string& str)
     {
         if (*p == '@')
             return true;
-        p = CharNextA(p);
+        p = BSCharNext(p);
     }
     return false;
 }

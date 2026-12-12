@@ -3,6 +3,20 @@
 #include <windows.h>
 #include <string>
 
+// CharNextA for text that does not end at psz: the character after the one at psz, the lead byte
+// of a double-byte character of the ANSI code page counted with its trail byte. A NO_UI build has
+// no user32.dll (CharNextA), only its own copy of it.
+inline char* BSCharNext(const char* psz)
+{
+#ifdef OPENVSRO_NO_UI
+    if (!*psz)
+        return (char*)psz;
+    return (char*)psz + (IsDBCSLeadByte((BYTE)*psz) && psz[1] ? 2 : 1);
+#else
+    return CharNextA(psz);
+#endif
+}
+
 // UTF-8 and code page helpers of the 2011 library (AgentServer 0x475a10..0x4767cc). Only the
 // display width (used by the truncation) and WideCharToMultiByte_wrap (used by
 // BSAssertDialogW) are referenced in AgentServer.

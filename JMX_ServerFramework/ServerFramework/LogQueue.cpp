@@ -8,30 +8,19 @@
 #include "BSLib/BSDebug.h"
 #include "BSLib/thread/ThreadManager.h"
 #include "BSNet/Msg.h"
-#include "ServerFramework/GdiUtil.h"
 #include "Common/Framework/MassiveMsg.h"
 #include "ServerFramework/ServerApp.h"
 #include "ServerFramework/ServerConfig.h"
 #include "ServerFramework/ServerDataExtern.h"
 #include "ServerFramework/ServerFramework.h"
-#include "ServerFramework/ServerFrameWindow.h"
 #include "ServerFramework/ServerUiExtern.h"
 
-#include <commctrl.h>
 #include <strsafe.h>
 
 using namespace ServerFramework;
 
 // Level names by the high byte of the log flags (0x4F81C8); higher levels give "".
 static const char* const s_apszLogLevel[4] = { "notify", "warnning", "fatal", "unknown" };
-#ifdef JMX_FRAMEWORK_2007
-// Console colours of the levels, the last for all higher ones (FarmManager 0x4CF7D8).
-static const WORD s_awConsoleColor[4] = { 0x7, 0xE, 0xC, 0xF };
-#else
-// Console colours of the levels, the last for all higher ones (0x4F8134).
-static const WORD s_awConsoleColor[5] = { 0x7, 0xE, 0xC, 0xF, 0x0 };
-#endif
-
 const char* LogLevel_ToString(DWORD dwFlags)
 {
     BYTE byLevel = HIBYTE(HIWORD(dwFlags));
@@ -101,28 +90,6 @@ void __cdecl CServerApp::LogMsgPoolEntry(DWORD dwOpcode, DWORD dwCount)
 #endif
 }
 
-int __cdecl Console_WriteLogLine(DWORD dwFlags, const char* pszText)
-{
-    BYTE byLevel = HIBYTE(HIWORD(dwFlags));
-#ifdef JMX_FRAMEWORK_2007
-    // FarmManager 0x43f360
-    if (byLevel >= 3)
-        byLevel = 3;
-#else
-    if (byLevel >= 4)
-        byLevel = 4;
-#endif
-    SetConsoleTextAttribute(g_hServerConsole, s_awConsoleColor[byLevel]);
-    DWORD dwWritten;
-    WriteConsoleA(g_hServerConsole, "[", 1, &dwWritten, NULL);
-    const char* pszLevel = LogLevel_ToString(dwFlags);
-    WriteConsoleA(g_hServerConsole, pszLevel, (DWORD)strlen(pszLevel), &dwWritten, NULL);
-    WriteConsoleA(g_hServerConsole, "] ", 2, &dwWritten, NULL);
-    WriteConsoleA(g_hServerConsole, pszText, (DWORD)strlen(pszText), &dwWritten, NULL);
-    WriteConsoleA(g_hServerConsole, "\n", 1, &dwWritten, NULL);
-    return 0;
-}
-
 void CServerApp::WriteStartupErrorFile(const char* pszModule, const char* pszFormat, ...)
 {
     char szText[MAX_PATH];
@@ -152,6 +119,25 @@ void CServerApp::WriteStartupErrorFile(const char* pszModule, const char* pszFor
         fprintf(pFile, "%s\n", szText);
         fclose(pFile);
     }
+}
+
+FILE* ReportLog_Create(char* pszFile)
+{
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    if (StringCchPrintfA(pszFile, MAX_PATH, "%s\\ReportLog_[%s][%04d-%02d-%02d %02d-%02d-%02d].txt",
+                         g_ServerGlobals.szModuleDir, g_ServerGlobals.szServiceName, st.wYear,
+                         st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond))
+    {
+        BSAssertFail();
+    }
+    FILE* pFile;
+    if (fopen_s(&pFile, pszFile, "w"))
+    {
+        BSAssertFail();
+        return NULL;
+    }
+    return pFile;
 }
 
 void FatalLog_AppendLine(const char* pszText)

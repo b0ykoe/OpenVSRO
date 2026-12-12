@@ -8,6 +8,7 @@
 #include "ServerFramework/CertArch.h"
 #include "ServerFramework/ServerApp.h"
 #include "ServerFramework/ServerConfig.h"
+#include "ServerFramework/ServerConsole.h"
 #include "ServerFramework/ServerDataExtern.h"
 
 #include <strsafe.h>
@@ -29,29 +30,53 @@ bool CMachineManagerMainProcess::BuildModuleExePath(char* pszPath, const char* p
     return true;
 }
 
-// BUG(MM-003): without a window WM_CLOSE goes to the calling thread's own queue; such a module
-// is always terminated after the timeout.
-// Without a window the process is found by its exe name "<pszName>.exe".
+// Asks the process to stop (ServerStop_Request, with or without a window) and waits for it. An
+// original server knows only its window: WM_CLOSE to the window named after the module. A process
+// that does not end in time is terminated. (The original only posted WM_CLOSE: a server without a
+// window never got it and was always terminated, MM-003.)
 bool CMachineManagerMainProcess::CloseOrTerminateProcess(const char* pszName)
 {
-    DWORD dwProcessID;
+    DWORD dwProcessID = 0;
+#ifndef OPENVSRO_NO_UI
     HWND hWnd = FindWindowA(pszName, pszName);
     if (hWnd)
-    {
         GetWindowThreadProcessId(hWnd, &dwProcessID);
-    }
-    else
-    {
+#endif
+    if (!dwProcessID)
         dwProcessID = FindOtherProcessByExeName(pszName);
-        if (!dwProcessID)
-            return false;
+    if (!dwProcessID)
+        return false;
+    HANDLE hProcess = OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE, FALSE, dwProcessID);
+    if (!hProcess)
+    {
+        LogPrintf(0x1000000, "cannot open server process : %s (error %d)", pszName,
+                  GetLastError());
+        return false;
     }
-    HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, dwProcessID);
-    PostMessageA(hWnd, WM_CLOSE, 0, 0);
-    DWORD dwTimeout = 15000;
+
+    bool bRequested = ServerStop_Request(dwProcessID);
+    // SR_ShardManager writes its data back first, which takes longer than the original's 15 s: a
+    // server that knows about the request gets more time.
+    DWORD dwTimeout = bRequested ? 120000 : 15000;
+#ifndef OPENVSRO_NO_UI
+    if (!bRequested && hWnd)
+    {
+        PostMessageA(hWnd, WM_CLOSE, 0, 0);
+        bRequested = true;
+    }
+#endif
     if (CMachineManager::FindShutdownProcessTimeoutConfig())
         dwTimeout = atol(CMachineManager::FindShutdownProcessTimeoutConfig());
-    if (WaitForSingleObject(hProcess, dwTimeout) == WAIT_TIMEOUT)
+    DWORD dwStart = GetTickCount();
+    DWORD dwWait;
+    do
+    {
+        // A server that is still starting cannot be asked yet: tried again until it can.
+        dwWait = WaitForSingleObject(hProcess, bRequested ? dwTimeout : 250);
+        if (!bRequested)
+            bRequested = ServerStop_Request(dwProcessID);
+    } while (dwWait == WAIT_TIMEOUT && GetTickCount() - dwStart < dwTimeout);
+    if (dwWait == WAIT_TIMEOUT)
     {
         TerminateProcess(hProcess, (UINT)-1);
         LogPrintf(0x1000000, "terminate server process abnormaly : %s", pszName);
@@ -123,7 +148,9 @@ void CMachineManagerMainProcess::OnMsg_6301(CMsg* pMsg, DWORD dwRelayID, DWORD, 
             PROCESS_INFORMATION pi;
             memset(&pi, 0, sizeof(pi));
             si.cb = sizeof(si);
-            if (CreateProcessA(szPath, szPath, NULL, NULL, FALSE, 0, NULL,
+            // CREATE_NEW_CONSOLE: a console server gets its own one, so that Ctrl+C in
+            // MachineManager's console does not stop it too. No effect on a window program.
+            if (CreateProcessA(szPath, szPath, NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL,
                                g_ServerGlobals.szModuleDir, &si, &pi))
             {
                 // The new process runs on its own: its handles are not needed.

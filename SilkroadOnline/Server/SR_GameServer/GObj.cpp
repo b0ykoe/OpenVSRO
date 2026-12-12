@@ -40,7 +40,9 @@
 #include "BSLib/DB/Database.h"
 #include "NavMesh_new/RegionID.h"
 #include "SR_GameServer/Region.h"
+#ifndef OPENVSRO_NO_UI
 #include "SR_GameServer/DisplayWindow.h"
+#endif
 #include "SR_GameServer/Guild.h"
 #include "SR_GameServer/WorldLayerObjContainer.h"
 #include "SR_GameServer/EventArg.h"             // CGameWorldMgr, CGameWorldLayer
@@ -820,6 +822,7 @@ void* CGObj::RaiseEventSingle(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
 // with the display updates on).
 void CGObj::AddDisplayEffect(const char* pszFormat, ...)
 {
+#ifndef OPENVSRO_NO_UI
     if (!g_bDisplayWindowUpdate || !g_pDisplayWindowGame)
         return;
     char szText[0x104];
@@ -840,6 +843,7 @@ void CGObj::AddDisplayEffect(const char* pszFormat, ...)
         BSAssertFail();
     // The formatted text goes through "%s" (the binary passes it as the format).
     g_pDisplayWindowGame->AddEffect(GetPlace(), "%s", szText);
+#endif
 }
 
 RefTeleLink* CGObj::FindTeleportLink(DWORD dwTargetID)
