@@ -242,6 +242,7 @@ def main():
     ap.add_argument('--stop', choices=['quit', 'ctrlc', 'event', 'close'])
     ap.add_argument('--gateway', default='127.0.0.1:15779')
     ap.add_argument('--manager', default='127.0.0.1:15880')
+    ap.add_argument('--play', metavar='ACCOUNT', help='world_play.py with this GM account')
     ap.add_argument('--clients', type=int, default=0, help='parallel clients after the first one')
     ap.add_argument('--stay', type=int, default=10)
     ap.add_argument('--gap', type=float, default=1.0, help='seconds between two starts')
@@ -257,6 +258,8 @@ def main():
     names = args.servers.split(',')
     folders = dict.fromkeys(names, args.bin)
     folders.update(r.split('=', 1) for r in args.replace)
+    if args.log:
+        os.makedirs(args.log, exist_ok=True)
     failed = []
 
     def step(ok, text):
@@ -321,6 +324,12 @@ def main():
 
         if not args.dry:
             play()
+            if args.play:
+                script('play: GM commands, items, monsters, shops, party', 'world_play.py',
+                       '--gateway', args.gateway, '--id', args.play, '--name',
+                       args.play.capitalize() + 'Player', '--results',
+                       os.path.join(args.log, 'play.txt'), '--log',
+                       os.path.join(args.log, 'play_packets.txt'))
             if args.clients:
                 script('%d clients at once' % args.clients, 'world_client.py', '--gateway',
                        args.gateway, '--clients', str(args.clients), '--stay', str(args.stay))

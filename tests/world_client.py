@@ -397,7 +397,7 @@ class Client:
             time.sleep(1)
 
 
-def main():
+def parser():
     p = argparse.ArgumentParser()
     p.add_argument('--gateway', default='127.0.0.1:15779')
     p.add_argument('--id', default='test')
@@ -413,7 +413,11 @@ def main():
     p.add_argument('--clients', type=int, default=1)
     p.add_argument('--stay', type=float, default=2)
     p.add_argument('--log')
-    a = p.parse_args()
+    return p
+
+
+def main():
+    a = parser().parse_args()
     log = open(a.log, 'w') if a.log else None
     failed = []
 
