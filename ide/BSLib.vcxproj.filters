@@ -62,6 +62,7 @@
     <ClInclude Include="..\JMX_Library\BSLib\Que.h" />
     <ClInclude Include="..\JMX_Library\BSLib\SingletonT.h" />
     <ClInclude Include="..\JMX_Library\BSLib\StdextHash.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\Toolset.h" />
     <ClInclude Include="..\JMX_Library\BSLib\DB\CustomAllocator.h"><Filter>DB</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\BSLib\DB\Database.h"><Filter>DB</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\BSLib\DB\DBQuery.h"><Filter>DB</Filter></ClInclude>
