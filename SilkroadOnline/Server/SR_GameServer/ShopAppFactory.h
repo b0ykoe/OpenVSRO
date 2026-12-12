@@ -84,7 +84,7 @@ public:
     virtual CShopAppGroup* CreateShopAppGroup();                            // 1
 };
 
-// VC++ 2005 layout: C_ASSERT(sizeof(CGShopFactory) == 0x14);   // the CSingletonT base at +11
+C_ASSERT(sizeof(CGShopFactory) == BS_LAYOUT(0x14, 0x10));   // the CSingletonT base at +11
 
 // SCNothing (vftable 0xB02A50): no condition.
 struct SCNothing : public SCGShopFiber

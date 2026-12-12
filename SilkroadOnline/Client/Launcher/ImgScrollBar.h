@@ -94,13 +94,13 @@ public:
     CWnd*       m_pOldFocus;                // +150
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_aBitmaps) == 0x54);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_aDCs) == 0x74);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_rcUp) == 0xB4);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_byUpState) == 0xF4);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_anWidth) == 0xF8);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_dcBack) == 0x118);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_nRange) == 0x128);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_ptDrag) == 0x138);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_pOldFocus) == 0x150);
-// VC++ 2005 layout: C_ASSERT(sizeof(CImgScrollBar) == 0x154);
+C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_aBitmaps) == BS_LAYOUT(0x54, 0x80));
+C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_aDCs) == BS_LAYOUT(0x74, 0xA0));
+C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_rcUp) == BS_LAYOUT(0xB4, 0xE0));
+C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_byUpState) == BS_LAYOUT(0xF4, 0x120));
+C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_anWidth) == BS_LAYOUT(0xF8, 0x124));
+C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_dcBack) == BS_LAYOUT(0x118, 0x144));
+C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_nRange) == BS_LAYOUT(0x128, 0x154));
+C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_ptDrag) == BS_LAYOUT(0x138, 0x164));
+C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_pOldFocus) == BS_LAYOUT(0x150, 0x17C));
+C_ASSERT(sizeof(CImgScrollBar) == BS_LAYOUT(0x154, 0x180));

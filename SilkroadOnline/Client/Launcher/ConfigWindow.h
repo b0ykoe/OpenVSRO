@@ -116,15 +116,15 @@ public:
     LVector<int>::Type  m_vecLanguages;     // +1C0
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_btnOK) == 0x74);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_dcBack) == 0x124);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_dcBg) == 0x138);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_rcClient) == 0x164);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_font) == 0x17C);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_dw188) == 0x188);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_byGraphic) == 0x194);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_byMode) == 0x19A);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_pSoundOn) == 0x19C);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_pMode2) == 0x1BC);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CConfigWindow, m_vecLanguages) == 0x1C0);
-// VC++ 2005 layout: C_ASSERT(sizeof(CConfigWindow) == 0x1D0);
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_btnOK) == BS_LAYOUT(0x74, 0xA8));
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_dcBack) == BS_LAYOUT(0x124, 0x188));
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_dcBg) == BS_LAYOUT(0x138, 0x19C));
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_rcClient) == BS_LAYOUT(0x164, 0x1C8));
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_font) == BS_LAYOUT(0x17C, 0x1E0));
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_dw188) == BS_LAYOUT(0x188, 0x1EC));
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_byGraphic) == BS_LAYOUT(0x194, 0x1F8));
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_byMode) == BS_LAYOUT(0x19A, 0x1FE));
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_pSoundOn) == BS_LAYOUT(0x19C, 0x200));
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_pMode2) == BS_LAYOUT(0x1BC, 0x220));
+C_ASSERT(FIELD_OFFSET(CConfigWindow, m_vecLanguages) == BS_LAYOUT(0x1C0, 0x224));
+C_ASSERT(sizeof(CConfigWindow) == BS_LAYOUT(0x1D0, 0x238));

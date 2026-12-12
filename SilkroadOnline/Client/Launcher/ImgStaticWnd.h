@@ -69,10 +69,10 @@ public:
     DWORD       m_bImageOnly;       // +D4  draw the normal image only (the review picture)
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_back) == 0x54);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_hover) == 0x90);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_hCursor) == 0xA4);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_rcInParent) == 0xB8);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_byID) == 0xD0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_bImageOnly) == 0xD4);
-// VC++ 2005 layout: C_ASSERT(sizeof(CImgStaticWnd) == 0xD8);
+C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_back) == BS_LAYOUT(0x54, 0x80));
+C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_hover) == BS_LAYOUT(0x90, 0xBC));
+C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_hCursor) == BS_LAYOUT(0xA4, 0xD0));
+C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_rcInParent) == BS_LAYOUT(0xB8, 0xE4));
+C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_byID) == BS_LAYOUT(0xD0, 0xFC));
+C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_bImageOnly) == BS_LAYOUT(0xD4, 0x100));
+C_ASSERT(sizeof(CImgStaticWnd) == BS_LAYOUT(0xD8, 0x108));

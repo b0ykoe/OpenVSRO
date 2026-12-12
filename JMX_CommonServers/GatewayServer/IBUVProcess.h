@@ -132,13 +132,13 @@ public:
     WCHAR                       m_szCharSet[256];       // +400F4
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_bEnabled) == 0x400BC);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_pOwnerTask) == 0x400CC);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_deqImage) == 0x400D0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_dwQueueReserveCount) == 0x400E4);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_dwCodePage) == 0x400EC);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_szCharSet) == 0x400F4);
-// VC++ 2005 layout: C_ASSERT(sizeof(CIBUVProcess) == 0x402F4);
+C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_bEnabled) == BS_LAYOUT(0x400BC, 0x400B8));
+C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_pOwnerTask) == BS_LAYOUT(0x400CC, 0x400C8));
+C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_deqImage) == BS_LAYOUT(0x400D0, 0x400CC));
+C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_dwQueueReserveCount) == BS_LAYOUT(0x400E4, 0x400E0));
+C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_dwCodePage) == BS_LAYOUT(0x400EC, 0x400E8));
+C_ASSERT(FIELD_OFFSET(CIBUVProcess, m_szCharSet) == BS_LAYOUT(0x400F4, 0x400F0));
+C_ASSERT(sizeof(CIBUVProcess) == BS_LAYOUT(0x402F4, 0x402F0));
 
 // Failed captchas per client address (0x53B398). Without a tolerance nothing is counted.
 class CIBUVIPBlockMgr : public CSingletonT<CIBUVIPBlockMgr>

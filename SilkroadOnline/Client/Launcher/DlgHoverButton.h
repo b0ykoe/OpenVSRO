@@ -61,11 +61,11 @@ public:
     STATE_POS   m_posPressed;       // +AC
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_byFlags) == 0x54);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_rcClient) == 0x60);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_bmpImage) == 0x70);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_bm) == 0x78);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_hCursor) == 0x98);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_strText) == 0xA0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_posPressed) == 0xAC);
-// VC++ 2005 layout: C_ASSERT(sizeof(CDlgHoverButton) == 0xB0);
+C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_byFlags) == BS_LAYOUT(0x54, 0x80));
+C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_rcClient) == BS_LAYOUT(0x60, 0x8C));
+C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_bmpImage) == BS_LAYOUT(0x70, 0x9C));
+C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_bm) == BS_LAYOUT(0x78, 0xA4));
+C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_hCursor) == BS_LAYOUT(0x98, 0xC4));
+C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_strText) == BS_LAYOUT(0xA0, 0xCC));
+C_ASSERT(FIELD_OFFSET(CDlgHoverButton, m_posPressed) == BS_LAYOUT(0xAC, 0xD8));
+C_ASSERT(sizeof(CDlgHoverButton) == BS_LAYOUT(0xB0, 0xE0));

@@ -64,10 +64,10 @@ public:
     HGDIOBJ             m_hOldFont;             // +B8
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_byIndex) == 0x54);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_rcClient) == 0x5C);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_dcBack) == 0x78);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_dcBg) == 0x8C);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_dcSelect) == 0xA0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_hFont) == 0xB4);
-// VC++ 2005 layout: C_ASSERT(sizeof(CDivisionInfoButton) == 0xBC);
+C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_byIndex) == BS_LAYOUT(0x54, 0x80));
+C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_rcClient) == BS_LAYOUT(0x5C, 0x88));
+C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_dcBack) == BS_LAYOUT(0x78, 0xA4));
+C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_dcBg) == BS_LAYOUT(0x8C, 0xB8));
+C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_dcSelect) == BS_LAYOUT(0xA0, 0xCC));
+C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_hFont) == BS_LAYOUT(0xB4, 0xE0));
+C_ASSERT(sizeof(CDivisionInfoButton) == BS_LAYOUT(0xBC, 0xE8));

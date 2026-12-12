@@ -703,7 +703,7 @@ public:
     static void OnSiegeAuthorityUpdated(trs_sm_guildjob* pJob);         // 0x5C9A80
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGuildManager, m_hashGuildByName) == 0x2C);
+C_ASSERT(FIELD_OFFSET(CGuildManager, m_hashGuildByName) == BS_LAYOUT(0x2C, 0x28));
 
 // 0xCF6F68: the static object (dynamic initializer sub_5C5B90).
 extern CGuildManager g_GuildManager;

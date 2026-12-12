@@ -159,15 +159,15 @@ public:
     static int SendToShardManager(CMsg* pMsg);              // 0x430990
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_dwLoopTick) == 0x400CC);
+C_ASSERT(FIELD_OFFSET(CMainProcess, m_dwLoopTick) == BS_LAYOUT(0x400CC, 0x400C8));
 C_ASSERT(FIELD_OFFSET(CMainProcess, m_Game) == 0x400D0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_Lobby) == 0x423B0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_pMainTask) == 0x423E0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_apOverlapTask) == 0x423E4);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CMainProcess, m_ShardInfo) == 0x42400);
+C_ASSERT(FIELD_OFFSET(CMainProcess, m_Lobby) == BS_LAYOUT(0x423B0, 0x423B8));
+C_ASSERT(FIELD_OFFSET(CMainProcess, m_pMainTask) == BS_LAYOUT(0x423E0, 0x423E8));
+C_ASSERT(FIELD_OFFSET(CMainProcess, m_apOverlapTask) == BS_LAYOUT(0x423E4, 0x423EC));
+C_ASSERT(FIELD_OFFSET(CMainProcess, m_ShardInfo) == BS_LAYOUT(0x42400, 0x42408));
 // RTC_CMainProcess (0xADEBEC) gives the object size 0x424A8: m_ShardInfo +42400 + 0xA8 (the
 // game server's sShardInfo has no dwOsTimeChangeState); CGame is 8-byte aligned.
-// VC++ 2005 layout: C_ASSERT(sizeof(CMainProcess) == 0x424A8);
+C_ASSERT(sizeof(CMainProcess) == BS_LAYOUT(0x424A8, 0x424B0));
 
 // sub_401D30
 inline CMainProcess* GetSingleton_CMainProcess()

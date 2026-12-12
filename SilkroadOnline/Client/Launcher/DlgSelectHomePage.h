@@ -39,6 +39,6 @@ public:
     CButton m_btnChannel2;      // +C8  IDC_HOMEPAGE_CHANNEL_2
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDlgSelectHomePage, m_btnChannel1) == 0x74);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CDlgSelectHomePage, m_btnChannel2) == 0xC8);
-// VC++ 2005 layout: C_ASSERT(sizeof(CDlgSelectHomePage) == 0x11C);
+C_ASSERT(FIELD_OFFSET(CDlgSelectHomePage, m_btnChannel1) == BS_LAYOUT(0x74, 0xA8));
+C_ASSERT(FIELD_OFFSET(CDlgSelectHomePage, m_btnChannel2) == BS_LAYOUT(0xC8, 0x128));
+C_ASSERT(sizeof(CDlgSelectHomePage) == BS_LAYOUT(0x11C, 0x1A8));

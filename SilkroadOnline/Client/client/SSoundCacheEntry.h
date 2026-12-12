@@ -15,6 +15,6 @@ struct SSoundCacheEntry
     IPrimSound*                             pSound;       // +0x04 the loaded sound
     LList<const LString*>::Type::iterator   itLru;        // +0x08 position in the LRU list (8 B, checked iterator)
 };
-// VC++ 2005 layout: C_ASSERT(sizeof(SSoundCacheEntry) == 0x10);
+C_ASSERT(sizeof(SSoundCacheEntry) == BS_LAYOUT(0x10, 0x14));
 C_ASSERT(offsetof(SSoundCacheEntry, pSound) == 0x04);
 C_ASSERT(offsetof(SSoundCacheEntry, itLru)  == 0x08);

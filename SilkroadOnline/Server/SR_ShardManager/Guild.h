@@ -315,7 +315,7 @@ public:
 // GuildWarRequest_ReadFromMsg (0x43f5a0): ServerCommon\GuildCommon.h (inline; the game server
 // has the same copy, LINKGAP pass 3).
 
-// VC++ 2005 layout: C_ASSERT(sizeof(CGuildManager) == 0x2C);   // the CSingletonT base at +29
+C_ASSERT(sizeof(CGuildManager) == BS_LAYOUT(0x2C, 0x28));   // the CSingletonT base at +29
 
 // 0x8A8924 (the object itself is the static at 0x89A398)
 #define g_pGuildManager (CSingletonT<CGuildManager>::ms_pInstance)

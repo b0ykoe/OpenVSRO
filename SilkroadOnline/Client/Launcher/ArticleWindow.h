@@ -80,12 +80,12 @@ public:
     bool            m_bOverLink;        // +274
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CArticleWindow, m_HTMLDrawer) == 0x74);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CArticleWindow, m_Font) == 0xB0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CArticleWindow, m_ScrollBar) == 0xD0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CArticleWindow, m_back) == 0x224);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CArticleWindow, m_bg) == 0x238);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CArticleWindow, m_rcClient) == 0x24C);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CArticleWindow, m_str268) == 0x268);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CArticleWindow, m_bOverLink) == 0x274);
-// VC++ 2005 layout: C_ASSERT(sizeof(CArticleWindow) == 0x278);
+C_ASSERT(FIELD_OFFSET(CArticleWindow, m_HTMLDrawer) == BS_LAYOUT(0x74, 0xA8));
+C_ASSERT(FIELD_OFFSET(CArticleWindow, m_Font) == BS_LAYOUT(0xB0, 0xE8));
+C_ASSERT(FIELD_OFFSET(CArticleWindow, m_ScrollBar) == BS_LAYOUT(0xD0, 0x108));
+C_ASSERT(FIELD_OFFSET(CArticleWindow, m_back) == BS_LAYOUT(0x224, 0x288));
+C_ASSERT(FIELD_OFFSET(CArticleWindow, m_bg) == BS_LAYOUT(0x238, 0x29C));
+C_ASSERT(FIELD_OFFSET(CArticleWindow, m_rcClient) == BS_LAYOUT(0x24C, 0x2B0));
+C_ASSERT(FIELD_OFFSET(CArticleWindow, m_str268) == BS_LAYOUT(0x268, 0x2CC));
+C_ASSERT(FIELD_OFFSET(CArticleWindow, m_bOverLink) == BS_LAYOUT(0x274, 0x2D8));
+C_ASSERT(sizeof(CArticleWindow) == BS_LAYOUT(0x278, 0x2E0));

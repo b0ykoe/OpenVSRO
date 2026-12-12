@@ -51,9 +51,9 @@ public:
     HFONT       m_hFont;            // +B4
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CProgress, m_rcClient) == 0x54);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CProgress, m_back) == 0x64);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CProgress, m_gauge) == 0x8C);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CProgress, m_nRange) == 0xA0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CProgress, m_strText) == 0xAC);
-// VC++ 2005 layout: C_ASSERT(sizeof(CProgress) == 0xB8);
+C_ASSERT(FIELD_OFFSET(CProgress, m_rcClient) == BS_LAYOUT(0x54, 0x80));
+C_ASSERT(FIELD_OFFSET(CProgress, m_back) == BS_LAYOUT(0x64, 0x90));
+C_ASSERT(FIELD_OFFSET(CProgress, m_gauge) == BS_LAYOUT(0x8C, 0xB8));
+C_ASSERT(FIELD_OFFSET(CProgress, m_nRange) == BS_LAYOUT(0xA0, 0xCC));
+C_ASSERT(FIELD_OFFSET(CProgress, m_strText) == BS_LAYOUT(0xAC, 0xD8));
+C_ASSERT(sizeof(CProgress) == BS_LAYOUT(0xB8, 0xE8));

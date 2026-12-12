@@ -63,7 +63,7 @@ public:
     static bool SaveLocalCopy(const char* pszFileName, const void* pData); // 0x40AF20
 };
 
-// VC++ 2005 layout: C_ASSERT(sizeof(CCrestUploader) == 0x400BC);
+C_ASSERT(sizeof(CCrestUploader) == BS_LAYOUT(0x400BC, 0x400B8));
 
 // 0x858850
 #define g_pCrestUploader (CSingletonT<CCrestUploader>::ms_pInstance)

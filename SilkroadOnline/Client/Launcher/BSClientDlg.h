@@ -181,20 +181,20 @@ public:
     HANDLE              m_hLauncherMutex;       // +590  "Silkroad Online Launcher"
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_btnMovie) == 0x74);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_hIcon) == 0x494);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_dcBack) == 0x4A8);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_dcPatch) == 0x4D0);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_byCurPanel) == 0x4E4);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_DownloadMgr) == 0x4F8);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_ArticleMgr) == 0x52C);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_strClientPath) == 0x554);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_mapGateways) == 0x55C);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_byGatewayID) == 0x568);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_dwVersion) == 0x56C);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_vecDivisions) == 0x574);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_bReviewShown) == 0x588);
-// VC++ 2005 layout: C_ASSERT(sizeof(CBSClientDlg) == 0x594);
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_btnMovie) == BS_LAYOUT(0x74, 0xA8));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_hIcon) == BS_LAYOUT(0x494, 0x5E8));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_dcBack) == BS_LAYOUT(0x4A8, 0x5FC));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_dcPatch) == BS_LAYOUT(0x4D0, 0x624));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_byCurPanel) == BS_LAYOUT(0x4E4, 0x638));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_DownloadMgr) == BS_LAYOUT(0x4F8, 0x64C));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_ArticleMgr) == BS_LAYOUT(0x52C, 0x680));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_strClientPath) == BS_LAYOUT(0x554, 0x6A8));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_mapGateways) == BS_LAYOUT(0x55C, 0x6B0));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_byGatewayID) == BS_LAYOUT(0x568, 0x6BC));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_dwVersion) == BS_LAYOUT(0x56C, 0x6C0));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_vecDivisions) == BS_LAYOUT(0x574, 0x6C8));
+C_ASSERT(FIELD_OFFSET(CBSClientDlg, m_bReviewShown) == BS_LAYOUT(0x588, 0x6DC));
+C_ASSERT(sizeof(CBSClientDlg) == BS_LAYOUT(0x594, 0x6E8));
 
 // 0x4b8f64: content ID, the first byte of DIVISIONINFO.TXT (1 TestIn, 6 TestExt).
 extern BYTE g_byContentID;

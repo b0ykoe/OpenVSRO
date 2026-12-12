@@ -189,31 +189,31 @@ private:
     CIFChatViewer& operator=(const CIFChatViewer&); // not defined
 };
 
-// VC++ 2005 layout: C_ASSERT(sizeof(CIFChatViewer) == 0x4CC);
+C_ASSERT(sizeof(CIFChatViewer) == BS_LAYOUT(0x4CC, 0x4D0));
 C_ASSERT(offsetof(CIFChatViewer, m_listHistory)          == 0x36C);
 C_ASSERT(offsetof(CIFChatViewer, m_itHistory)            == 0x378);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_astr380)              == 0x380);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_byRecentSendCount)    == 0x3F0);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_nCooldownSeconds)     == 0x3F4);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_bCanChat)             == 0x3F8);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_adwSendTimes)         == 0x3FC);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_abyLineSeq)           == 0x418);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_nCurrentTab)          == 0x420);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_byChatMode)           == 0x424);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_nHeightMode)          == 0x428);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_pAutoOffButton)       == 0x444);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_pCurrentBoard)        == 0x44C);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_apBoards)             == 0x450);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_pSettingButton)       == 0x464);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_pCooldownLabel)       == 0x468);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_apTabPages)           == 0x478);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_bPinned)              == 0x48C);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_pModeButton)          == 0x490);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_pWhisperList)         == 0x498);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_pInputEdit)           == 0x4A0);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_ppTabButtons)         == 0x4A4);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_bCollapsed)           == 0x4AC);
-// VC++ 2005 layout: C_ASSERT(offsetof(CIFChatViewer, m_strLastWhisperTarget) == 0x4B0);
+C_ASSERT(offsetof(CIFChatViewer, m_astr380)              == BS_LAYOUT(0x380, 0x384));
+C_ASSERT(offsetof(CIFChatViewer, m_byRecentSendCount)    == BS_LAYOUT(0x3F0, 0x3F4));
+C_ASSERT(offsetof(CIFChatViewer, m_nCooldownSeconds)     == BS_LAYOUT(0x3F4, 0x3F8));
+C_ASSERT(offsetof(CIFChatViewer, m_bCanChat)             == BS_LAYOUT(0x3F8, 0x3FC));
+C_ASSERT(offsetof(CIFChatViewer, m_adwSendTimes)         == BS_LAYOUT(0x3FC, 0x400));
+C_ASSERT(offsetof(CIFChatViewer, m_abyLineSeq)           == BS_LAYOUT(0x418, 0x41C));
+C_ASSERT(offsetof(CIFChatViewer, m_nCurrentTab)          == BS_LAYOUT(0x420, 0x424));
+C_ASSERT(offsetof(CIFChatViewer, m_byChatMode)           == BS_LAYOUT(0x424, 0x428));
+C_ASSERT(offsetof(CIFChatViewer, m_nHeightMode)          == BS_LAYOUT(0x428, 0x42C));
+C_ASSERT(offsetof(CIFChatViewer, m_pAutoOffButton)       == BS_LAYOUT(0x444, 0x448));
+C_ASSERT(offsetof(CIFChatViewer, m_pCurrentBoard)        == BS_LAYOUT(0x44C, 0x450));
+C_ASSERT(offsetof(CIFChatViewer, m_apBoards)             == BS_LAYOUT(0x450, 0x454));
+C_ASSERT(offsetof(CIFChatViewer, m_pSettingButton)       == BS_LAYOUT(0x464, 0x468));
+C_ASSERT(offsetof(CIFChatViewer, m_pCooldownLabel)       == BS_LAYOUT(0x468, 0x46C));
+C_ASSERT(offsetof(CIFChatViewer, m_apTabPages)           == BS_LAYOUT(0x478, 0x47C));
+C_ASSERT(offsetof(CIFChatViewer, m_bPinned)              == BS_LAYOUT(0x48C, 0x490));
+C_ASSERT(offsetof(CIFChatViewer, m_pModeButton)          == BS_LAYOUT(0x490, 0x494));
+C_ASSERT(offsetof(CIFChatViewer, m_pWhisperList)         == BS_LAYOUT(0x498, 0x49C));
+C_ASSERT(offsetof(CIFChatViewer, m_pInputEdit)           == BS_LAYOUT(0x4A0, 0x4A4));
+C_ASSERT(offsetof(CIFChatViewer, m_ppTabButtons)         == BS_LAYOUT(0x4A4, 0x4A8));
+C_ASSERT(offsetof(CIFChatViewer, m_bCollapsed)           == BS_LAYOUT(0x4AC, 0x4B0));
+C_ASSERT(offsetof(CIFChatViewer, m_strLastWhisperTarget) == BS_LAYOUT(0x4B0, 0x4B4));
 
 // 0x00EEC168: the CIFChatViewer runtime-class record (defined in CIFChatViewer.cpp).
 extern SGWndRuntimeClass g_CIFChatViewerRuntimeClass;

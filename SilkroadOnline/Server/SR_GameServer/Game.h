@@ -251,23 +251,23 @@ C_ASSERT(FIELD_OFFSET(CGame, m_bClosing) == 0x0C);
 
 C_ASSERT(FIELD_OFFSET(CGame, m_Map) == 0x4C);
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGame, m_pTownGuard) == 0x114);
+C_ASSERT(FIELD_OFFSET(CGame, m_pTownGuard) == BS_LAYOUT(0x114, 0x118));
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGame, m_NameFilter) == 0x118);
+C_ASSERT(FIELD_OFFSET(CGame, m_NameFilter) == BS_LAYOUT(0x118, 0x11C));
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGame, m_Timer) == 0x2200);
+C_ASSERT(FIELD_OFFSET(CGame, m_Timer) == BS_LAYOUT(0x2200, 0x2204));
 
 // The 8-byte member pointer of CGame makes the entries 24 bytes, as in the original.
 typedef CScheduledCallbacker<CGame, DWORD> CGameScheduler;
 C_ASSERT(sizeof(CGameScheduler::SCHEDULE) == 0x18);
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGame, m_mapItem) == 0x2234);
+C_ASSERT(FIELD_OFFSET(CGame, m_mapItem) == BS_LAYOUT(0x2234, 0x2238));
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGame, m_mapPCByJID) == 0x2290);
+C_ASSERT(FIELD_OFFSET(CGame, m_mapPCByJID) == BS_LAYOUT(0x2290, 0x2294));
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CGame, m_mapObject) == 0x22B4);
+C_ASSERT(FIELD_OFFSET(CGame, m_mapObject) == BS_LAYOUT(0x22B4, 0x22B8));
 
-// VC++ 2005 layout: C_ASSERT(sizeof(CGame) == 0x22E0);
+C_ASSERT(sizeof(CGame) == BS_LAYOUT(0x22E0, 0x22E8));
 
 // The game server IDs of the shard by their 1-based position (0xCC3FD4, filled by
 // sub_412360 at the start). The shard manager has the same table (SR_ShardManager\MainProcess);

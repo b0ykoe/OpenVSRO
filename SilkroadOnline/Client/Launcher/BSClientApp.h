@@ -76,10 +76,10 @@ public:
     CAgreement          m_dlgAgreement;     // +CC
 };
 
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientApp, m_pMediaPk2) == 0xA4);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientApp, m_Snapshot) == 0xB4);
-// VC++ 2005 layout: C_ASSERT(FIELD_OFFSET(CBSClientApp, m_dlgAgreement) == 0xCC);
-// VC++ 2005 layout: C_ASSERT(sizeof(CBSClientApp) == 0x1A0);
+C_ASSERT(FIELD_OFFSET(CBSClientApp, m_pMediaPk2) == BS_LAYOUT(0xA4, 0xCC));
+C_ASSERT(FIELD_OFFSET(CBSClientApp, m_Snapshot) == BS_LAYOUT(0xB4, 0xDC));
+C_ASSERT(FIELD_OFFSET(CBSClientApp, m_dlgAgreement) == BS_LAYOUT(0xCC, 0xF8));
+C_ASSERT(sizeof(CBSClientApp) == BS_LAYOUT(0x1A0, 0x230));
 
 // 0x4b8cc0
 extern CBSClientApp theApp;
