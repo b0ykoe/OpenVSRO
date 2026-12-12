@@ -24,6 +24,28 @@
 #define BS_BAD_ALLOC() std::bad_alloc()
 #endif
 
+// C_ASSERT pins the layouts of the originals, which are 32-bit: in an x64 build every class with a
+// pointer has another one, so it checks nothing there. BS_WIRE_ASSERT is for what has to be the
+// same everywhere: the structures that go over the network, come out of a file or are a row of the
+// database. (The check of all packet types is tools\check_packets.py.)
+#if defined(_WIN64) && defined(__cplusplus)
+#include <windows.h>
+#ifndef STRSAFE_NO_DEPRECATE
+#define STRSAFE_NO_DEPRECATE
+#endif
+#include <strsafe.h>            // it defines C_ASSERT again, as <intsafe.h> does
+#include <intsafe.h>
+#undef C_ASSERT
+// (The expression is still compiled: a sizeof lays a class template out with the packing in effect
+// at the assert, and GObjPC_QuestManager.h depends on that.)
+#define C_ASSERT(e) static_assert((e) || true, "x86 layout")
+#endif
+#if defined(_MSC_VER) && _MSC_VER < 1900
+#define BS_WIRE_ASSERT(e) typedef char __C_ASSERT__[(e)?1:-1]
+#else
+#define BS_WIRE_ASSERT(e) static_assert(e, #e)
+#endif
+
 #if defined(__cplusplus) && _MSC_VER >= 1900
 
 // What a failed check of the C++ library's checked iterators and subscripts does.

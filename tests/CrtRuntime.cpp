@@ -10,6 +10,12 @@
 // reads "0x10" (VC++ 2005: 0), "inf" and "nan"; strtoul of a negative number out of range;
 // sscanf(NULL) calls the invalid parameter handler instead of faulting (both end in catch (...));
 // _gmtime64 accepts years after 3000; printf("%n") to a FILE ends the process.
+//
+// An x64 build has its own expected file (CrtRuntime_x64.txt) with two differences: %p prints 16
+// digits, and the two fopen(NULL) lines are missing. There the CRT is compiled so that an
+// exception cannot leave fopen, _wfopen, fopen_s (a NULL name), fgets, fseek (a NULL file) and
+// getenv: the int of the invalid parameter handler ends the process. The servers call none of
+// them like that.
 
 #include <windows.h>
 #include <algorithm>
@@ -285,8 +291,10 @@ void Handlers()
     THROWS(_stricmp(pszNull, "a"))
     THROWS(_splitpath_s("C:\\a\\a long file name.txt", NULL, 0, NULL, 0, sz, 8, NULL, 0))
     THROWS(strtok_s(NULL, ",", &(char*&)pNull))
+#ifndef _WIN64
     THROWS(fopen(pszNull, "r"))
     THROWS(fopen("x", pszNull))
+#endif
     THROWS(fclose(NULL))
     THROWS(fprintf(NULL, "a"))
     THROWS({ time_t t = -5; struct tm u; localtime_s(&u, &t); })

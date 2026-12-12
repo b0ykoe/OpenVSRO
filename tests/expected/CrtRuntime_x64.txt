@@ -1,0 +1,107 @@
+static initialisers in order: 1123 4
+printf
+  [-5 7 4000000000 -9 9]
+  [-1234567890123 18446744073709551615 abcdef0123456789]
+  [03 003 0003  3 3   | +3]
+  [ff FF 0000beef 0000BEEF 000A 0a 0xa a]
+  [0000BEEF BEEF 0000000000001234]
+  [abc    xy|xy   |xy]
+  [(null)]
+  [wide narrow wide]
+  [1.500000 2.35 -0.001 10000000000.00 3    3.142]
+  [123456.789063 0.1000000000]
+  [0.5 100000 1234.5]
+  [50%]
+  [    42 0.333]
+  200000 random floats with %f %.3f: 275db6ea
+bounded printf
+  _snprintf_s(3, _TRUNCATE) = -1 [ab]
+  _snprintf_s(4, _TRUNCATE) = -1 [abc]
+  _snprintf_s(5, _TRUNCATE) = -1 [abcd]
+  _snprintf_s(6, _TRUNCATE) = 5 [abcde]
+  _snprintf_s(7, _TRUNCATE) = 5 [abcde]
+scanf
+  4: 1f ffffffff 12 -7
+  1: 1f
+  empty -1
+  too large 1: 1215752191
+  1: 125.000000
+  4: 5 1 2600 2180
+  "12": atoi 12 atol 12 _atoi64 12 atof 12.000000
+  " 34x": atoi 34 atol 34 _atoi64 34 atof 34.000000
+  "-5": atoi -5 atol -5 _atoi64 -5 atof -5.000000
+  "": atoi 0 atol 0 _atoi64 0 atof 0.000000
+  "abc": atoi 0 atol 0 _atoi64 0 atof 0.000000
+  "2147483648": atoi 2147483647 atol 2147483647 _atoi64 2147483648 atof 2147483648.000000
+  "4294967295": atoi 2147483647 atol 2147483647 _atoi64 4294967295 atof 4294967295.000000
+  "-9999999999": atoi -2147483648 atol -2147483648 _atoi64 -9999999999 atof -9999999999.000000
+  "+7": atoi 7 atol 7 _atoi64 7 atof 7.000000
+  "1e3": atoi 1 atol 1 _atoi64 1 atof 1000.000000
+  ".5": atoi 0 atol 0 _atoi64 0 atof 0.500000
+  "1,5": atoi 1 atol 1 _atoi64 1 atof 1.000000
+  100000 random decimals as float: aa3beee9
+strings
+  C:|\a b\c.d\|file.name|.txt
+  C:dir\sub\name.cfg
+  token a
+  token b
+  token c
+  _itoa ffffff01
+  _stricmp 0 1 1
+  _stricmp above 127 0
+  tolower 196 isalpha 0 isspace 0
+  _getmbcp is the system's 1
+time
+  0 111-7-16 12:0 wday 2 yday 227, time_t 8 bytes
+  carried 112-1-1
+  gmtime 614
+  strftime 2011-01-05 00:00:00
+rand
+  7584 19164 25795 22125 5828 23405 27477 5413 ... 7f77a8d9
+sort
+     2: std::sort eb741d64 eb741d64 list.sort eb741d64 qsort eb741d64 ordered 1
+     5: std::sort d5bd7f47 d5bd7f47 list.sort d5bd7f47 qsort 0785f10b ordered 1
+    10: std::sort ceec49fa ceec49fa list.sort ceec49fa qsort fab34ba8 ordered 1
+    31: std::sort 2aaf08f2 2aaf08f2 list.sort 2aaf08f2 qsort 891428de ordered 1
+    32: std::sort 38e24477 38e24477 list.sort 38e24477 qsort 0b89b2b5 ordered 1
+    33: std::sort 408d8661 408d8661 list.sort 5670cf29 qsort ac50ca51 ordered 1
+    40: std::sort 92efa2f7 92efa2f7 list.sort 36a1fe67 qsort edd9146f ordered 1
+    41: std::sort 1c3291ed 1c3291ed list.sort 3cf906b5 qsort db203231 ordered 1
+   100: std::sort 87d7e473 87d7e473 list.sort ccaf2155 qsort f5c2d9a5 ordered 1
+  1000: std::sort fd5ccfc9 fd5ccfc9 list.sort 00a8a16d qsort 16653df7 ordered 1
+fpu
+  control word 0009001f
+  (int)1e30 80000000 (int)NaN 80000000
+  (__int64)1e30 8000000000000000 (DWORD)-1.5 ffffffff (DWORD)3e9 b2d05e00
+  (BYTE)300.7 44 (WORD)-1.0 65535
+bad arguments
+  i  strcpy_s(sz, sizeof(sz), s_pszLong)
+  i  strcat_s(sz, 4, s_pszLong)
+  i  strcpy_s(pNull, 8, "a")
+  i  strcpy_s(sz, sizeof(sz), pszNull)
+  i  sprintf_s(sz, sizeof(sz), "%s", s_pszLong)
+  i  sprintf_s(sz, sizeof(sz), pszNull)
+  -  _snprintf_s(sz, sizeof(sz), _TRUNCATE, "%s", s_pszLong)
+  -  _snprintf_s(sz, sizeof(sz), 7, "%s", s_pszLong)
+  i  _snprintf_s(sz, sizeof(sz), 20, "%s", s_pszLong)
+  i  strncpy_s(sz, sizeof(sz), s_pszLong, 20)
+  -  strncpy_s(sz, sizeof(sz), s_pszLong, _TRUNCATE)
+  i  memcpy_s(sz, 2, s_pszLong, 8)
+  i  _itoa_s(123456789, sz, 4, 10)
+  i  atoi(pszNull)
+  i  _atoi64(pszNull)
+  i  atof(pszNull)
+  i  _stricmp(pszNull, "a")
+  -  _splitpath_s("C:\\a\\a long file name.txt", NULL, 0, NULL, 0, sz, 8, NULL, 0)
+  i  strtok_s(NULL, ",", &(char*&)pNull)
+  i  fclose(NULL)
+  i  fprintf(NULL, "a")
+  -  { time_t t = -5; struct tm u; localtime_s(&u, &t); }
+  -  { struct tm u; memset(&u, 0xFF, sizeof(u)); char szT[8]; strftime(szT, 8, "%Y", &u); }
+  u  *(volatile int*)pNull = 1
+  u  g_uRnd = (unsigned int)strlen(pszNull)
+  u  { volatile int nZero = 0; nZero = 5 / nZero; }
+  -  malloc((size_t)-64)
+  ?  std::vector<int> v; v.reserve((size_t)-1)
+  ?  std::string s((size_t)-8, 'a')
+  ?  operator new((size_t)-64)

@@ -25,6 +25,7 @@ typedef struct {
  ZIO* Z;
  Mbuffer* b;
  const char* name;
+ int sizet4;				/* OpenVSRO: a chunk with 4-byte string sizes */
 } LoadState;
 
 #ifdef LUAC_TRUST_BINARIES
@@ -76,7 +77,14 @@ static lua_Number LoadNumber(LoadState* S)
 static TString* LoadString(LoadState* S)
 {
  size_t size;
- LoadVar(S,size);
+ if (S->sizet4)
+ {
+  unsigned int size4;
+  LoadVar(S,size4);
+  size=size4;
+ }
+ else
+  LoadVar(S,size);
  if (size==0)
   return NULL;
  else
@@ -180,12 +188,22 @@ static Proto* LoadFunction(LoadState* S, TString* p)
  return f;
 }
 
+#define SIZET_POS	(sizeof(LUA_SIGNATURE)-1+4)	/* see luaU_header */
+
 static void LoadHeader(LoadState* S)
 {
  char h[LUAC_HEADERSIZE];
  char s[LUAC_HEADERSIZE];
  luaU_header(h);
  LoadBlock(S,s,LUAC_HEADERSIZE);
+ /* OpenVSRO: the scripts of the game (Script\*.sct) come precompiled by the 32-bit luac. Only the
+ ** size_t before a string differs from what the 64-bit luac writes. */
+ S->sizet4=0;
+ if (sizeof(size_t)==8 && s[SIZET_POS]==4)
+ {
+  S->sizet4=1;
+  s[SIZET_POS]=8;
+ }
  IF (memcmp(h,s,LUAC_HEADERSIZE)!=0, "bad header");
 }
 
